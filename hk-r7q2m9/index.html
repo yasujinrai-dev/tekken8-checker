@@ -77,6 +77,11 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 .bstat .bm.low .v:nth-child(2){color:#ffb15c}
 .bstat .bm.dead,.bstat .bm.dead .n{color:#776f86}
 .bstat .bm.hit{animation:hit .12s steps(2) 3}
+.bbl{position:absolute;pointer-events:none;transform:translateX(-50%);white-space:nowrap;font-size:9rem;line-height:12rem;padding:2rem 6rem;border-radius:5rem;z-index:5;animation:bblIn .12s ease-out}
+.bbl::after{content:'';position:absolute;left:50%;margin-left:-3rem;border:3rem solid transparent}
+.bbl.p{background:#fff6df;color:#2a1f12;border:1rem solid #c9a24e}.bbl.p::after{bottom:100%;border-bottom-color:#c9a24e}
+.bbl.e{background:#24112c;color:#e6c4ff;border:1rem solid #8b4fae}.bbl.e::after{top:100%;border-top-color:#8b4fae}
+@keyframes bblIn{from{opacity:0}to{opacity:1}}
 .blog,.elist{white-space:pre-wrap}
 .bcmd .ttl{color:var(--kin)}
 .tmenu{background:rgba(12,11,25,.86)}
@@ -2064,7 +2069,8 @@ const MEMBERS = {
     learn: [],
     cls: [{ name: '武闘家', noMp: true }], clsDef: () => 0 },
 };
-const EXP_TABLE = [0, 0, 15, 50, 105, 180, 310, 590, 870, 1260, 1750, 2310, 2940, 3710, 4620, 5740, 7000, 8540, 10360, 12460, 14840];
+// 2026-11-29：仲間はレベル1で加わるので、レベル1〜5の区間だけ少し軽くする（6から上はそのまま）
+const EXP_TABLE = [0, 0, 12, 40, 85, 150, 310, 590, 870, 1260, 1750, 2310, 2940, 3710, 4620, 5740, 7000, 8540, 10360, 12460, 14840];
 // 2026-11-27：第二章でレベル20で止まっていたので、40まで伸ばす（21以降は1つごとに約1割ずつ重くなる）
 for (let lv = 21, d = 2380; lv <= 40; lv++) { d = Math.round(d * 1.1 / 10) * 10; EXP_TABLE.push(EXP_TABLE[lv - 1] + d); }
 const MAX_LV = EXP_TABLE.length - 1;
@@ -2889,6 +2895,7 @@ async function afterStep() {
   if (enc) {
     const zone = enc(p.x, p.y, tileAt(p.x, p.y));
     if (zone && ENC[zone]) {
+      G.flags.lastZone = zone;   // 仲間が加わるときの体力の下限に使う
       G.encSteps++;
       if (G.mayoke > 0) { G.mayoke--; if (G.mayoke === 0) runEvent(() => say('魔除けの香の 効き目が きれた。')); return; }
       let rate = ENC[zone].rate; if (tileAt(p.x, p.y) === 'road') rate *= 1.6; if (G.party.length === 1) rate *= 1.3;
@@ -3266,6 +3273,40 @@ const pDef = m => m.fam ? m.d.def : Math.round(stat(m, 'def') * (B.kamae ? 1.4 :
 const bAgi = m => Math.round(stat(m, 'agi') * (B && B.agiUp.has(m) ? 1.5 : 1));
 const bAtk = m => stat(m, 'atk') * (B && B.focus.get(m) === B.round ? 2 : 1);   // 集中：次のターンだけ力が倍
 
+/* -------- 戦闘の台詞（2026-11-29）：行動した者の頭上に吹き出しで一瞬だけ出す。メッセージ送りの時間は増やさない -------- */
+const LINES_COMMON = ['いくぞ！', 'どうだ！', 'おーりゃ！', '成仏いたせ！'];
+const LINES_MEMBER = {
+  shino:    m => ['いざ！', '斬る！', '覚悟！', ...(clsOf(m) >= 1 ? ['孝の剣、受けてみよ！'] : []), ...(m.w === 'murasame' ? ['村雨の 錆と なれ！'] : [])],
+  sosuke:   m => ['そこだっ！', '遅い！', 'ほいっ！', 'こっちだ！', ...(clsOf(m) >= 1 ? ['義の棒、受けてみよ！'] : [])],
+  dosetsu:  m => ['ぬるいわ！', '火遁の前に 散れ！', '忠の炎よ！', ...(flag('jigen') ? ['チェストォ！'] : [])],
+  genpachi: m => ['御用だ！', '神妙に いたせ！', '逃がさん！', '縄を 受けよ！'],
+  kobungo:  m => ['ふんっ！', 'どすこい！', 'この拳で 砕く！', '力くらべだ！'],
+  ogin:     m => ['ほらよっ！', '高く つくよ！', 'まけて やらないよ！', 'お代は 命で いただくよ！'],
+};
+const EN_LINES = ['ふふ、若いな', '弱き者よ', 'わしに 敵うと 思ったか', '楽に して やろう', 'ひひ、震えて おるわ', '逃げても よいのだぞ'];
+const EN_LINES_YOKAI = ['うまそうだ', '骨まで しゃぶって やる'];
+const EN_LINES_HUMAN = ['その首、もらうぞ'];
+const EN_LINES_DUEL = ['参る！', '手加減は せぬ！', 'いざ 尋常に！'];   // 現八・示現流の門弟（悪人ではない相手）
+const HUMAN_EN = new Set(['sanzoku', 'kashira', 'ronin', 'samojiro', 'samojiro2', 'kaizoku', 'torikata', 'karo', 'nobuseri', 'suigun', 'iemonte', 'iemon']);
+const DUEL_EN = new Set(['genpachi', 'jigen1', 'jigen2', 'jigen3']);
+const LAST_LINE = new Map();
+function lineFrom(key, list) { const last = LAST_LINE.get(key); const c = list.length > 1 ? list.filter(s => s !== last) : list; const s = pick(c); LAST_LINE.set(key, s); return s; }
+function memberLine(m, t, mult = 1) {
+  if (m.fam) return null;
+  const tt = t && t.hp > 0 ? t : null;
+  if (tt) {   // 確実に倒せる一撃なら「とどめだ！」
+    const min = Math.floor((bAtk(m) / 2 - tt.d.def / 4) * mult * 0.875 * elemMul(tt.d, m.w && ITEMS[m.w].elem));
+    if (min >= tt.hp) return 'とどめだ！';
+  }
+  const own = LINES_MEMBER[m.id] ? LINES_MEMBER[m.id](m) : [];
+  return lineFrom(m.id, [...LINES_COMMON, ...own, ...own]);   // その仲間らしい台詞を多めに
+}
+function enemyLine(e) {
+  const id = e.id, d = e.d;
+  const list = d.lines || (DUEL_EN.has(id) ? EN_LINES_DUEL : [...EN_LINES, ...(HUMAN_EN.has(id) ? EN_LINES_HUMAN : EN_LINES_YOKAI)]);
+  return lineFrom('e:' + id, list);
+}
+
 /* -------- 出力（画面あり／なし） -------- */
 async function out(text, ms) { if (B.sim) return; BUI.log(text); await BUI.wait(ms); }
 async function fx(kind, a) { if (B.sim) return; await BUI.fx(kind, a); }
@@ -3379,7 +3420,7 @@ async function partyAct(a) {
     return;
   }
   if (m.sleep > 0) { await out(mName(m) + 'は 動けない！', 500); return; }
-  if (a.type === 'attack') { await out(mName(m) + 'の こうげき！', 350); await hitEnemy(m, a.target, 1, { elem: m.w && ITEMS[m.w].elem }); return; }
+  if (a.type === 'attack') { if (!B.sim) BUI.bubble(memberLine(m, a.target), 'p', m); await out(mName(m) + 'の こうげき！', 350); await hitEnemy(m, a.target, 1, { elem: m.w && ITEMS[m.w].elem }); return; }
   if (a.type === 'guard') { await out(mName(m) + 'は 身を まもっている。', 500); return; }
   if (a.type === 'talk') {
     const t = retarget(a.target); if (!t) return;
@@ -3508,6 +3549,7 @@ async function enemyAct(e) {
   if (e.hp <= 0 || e.left) return;
   if (e.good) { await out(pick(GOOD_IDLE).replace('{e}', e.name), 600); return; }
   if (e.sleep > 0) { await out(e.name + 'は 動けない。', 400); return; }
+  if (!B.sim && rand() < 0.6) BUI.bubble(enemyLine(e), 'e', e);
   const act = wpick(e.d.act);
   if (act === 'attack') {
     const t = enemyTarget(); if (!t) return;
@@ -3636,7 +3678,7 @@ const BUI = (() => {
     status();
   }
   async function leave(result, opt) {
-    clearTimeout(waitT);
+    clearTimeout(waitT); clearBubbles();
     statusEl && statusEl.remove(); logEl && logEl.remove(); enemyListEl && enemyListEl.remove();
     statusEl = logEl = enemyListEl = null;
     if (result === 'lose') return;
@@ -3657,6 +3699,21 @@ const BUI = (() => {
     if (DEBUG.measure) { const probe = UI.info({ x: 4, y: 0, w: 232, cls: 'blog' }); probe.style.visibility = 'hidden'; for (const ln of text.split('\n')) { probe.textContent = ln; const lh = parseFloat(getComputedStyle(probe).lineHeight); const n = Math.round((probe.getBoundingClientRect().height - 13 * S_PX()) / lh); if (n > 1) DEBUG.overflow.push('battle ' + n + ': ' + ln); } probe.remove(); }
   }
   function clear() { if (logEl) { logEl._lines = []; logEl.textContent = ''; } }
+  /* 吹き出し：味方は名前の札の下、敵は姿の上。時間は取らず、勝手に消える */
+  const bubbles = new Map();
+  function bubble(text, kind, who) {
+    if (!text || DEBUG.fast || !statusEl) return;
+    let x, y;
+    if (kind === 'p') { const n = B.party.length, i = B.party.indexOf(who); if (i < 0) return; const cw = (232 - 8 - 3 * (n - 1)) / n; x = 8 + i * (cw + 3) + cw / 2; y = 60; }
+    else { x = who.x + who.w / 2; y = Math.max(76, who.y + 2); }
+    clearBubbles();   // しゃべるのは一度に一人
+    const b = document.createElement('div'); b.className = 'bbl ' + kind; b.textContent = text;
+    b.style.top = y + 'rem'; b.style.left = x + 'rem'; UI.root.appendChild(b);
+    const w = b.offsetWidth / S_PX(); x = Math.max(w / 2 + 2, Math.min(VW - w / 2 - 2, x)); b.style.left = x + 'rem';
+    const t = setTimeout(() => { b.remove(); bubbles.delete(who); }, 1100);
+    bubbles.set(who, { el: b, t });
+  }
+  function clearBubbles() { for (const v of bubbles.values()) { clearTimeout(v.t); v.el.remove(); } bubbles.clear(); }
   function wait(ms = 500) {
     if (DEBUG.fast) return Promise.resolve();
     const k = G.settings.fastMsg ? 0.5 : 1;
@@ -3783,7 +3840,7 @@ const BUI = (() => {
     }
     FX.battle(dt);
   }
-  return { enter, leave, status, log, clear, wait, skipWait, setSkipHook, levelPanel, reachPanel, waitA, command, hideCmd, render, fx: fxRun, tap };
+  return { enter, leave, status, log, clear, wait, skipWait, setSkipHook, levelPanel, reachPanel, waitA, command, hideCmd, render, fx: fxRun, tap, bubble };
 })();
 
 /* =====================================================================
@@ -3811,6 +3868,7 @@ function stat(m, k) {
   let v = baseStat(m, k) + (m.bonus[k] || 0) + clsBonus(m, k);
   if (k === 'atk' && m.w) v += ITEMS[m.w].atk || 0;
   if (k === 'def' && m.a) v += ITEMS[m.a].def || 0;
+  if (k === 'hp' && m.hpFloor) v = Math.max(v, m.hpFloor);   // 加入時の体力の下限（レベルが追いつけば自然に消える）
   return v;
 }
 function skillsOf(m) {
@@ -3877,13 +3935,32 @@ function wieldText(id) {
   if (!ids.length) return 'そうびできる者が いない';
   return 'そうび：' + ids.map(k => JOB[k] + (G.party.some(m => m.id === k) ? '（' + MEMBERS[k].name + '）' : '')).join('・') + (it.curse && ryo() >= 0 ? '\n呪われていて 今は そうびできない' : '');
 }
+/* 2026-11-29：仲間は必ずレベル1で加わる。ただし今いる地域の妖怪の一撃では倒れないだけの体力を持たせる */
+function zoneMaxHit(m, zone) {
+  const z = ENC[zone]; if (!z) return 0;
+  const def = stat(m, 'def'); let top = 0;
+  for (const id of new Set(z.groups.flatMap(g => g[1]))) {
+    const d = ENEMIES[id]; if (!d) continue;
+    const phys = (mult = 1) => Math.max(1, (d.atk / 2 - def / 4) * mult * 1.125);
+    for (const [, a] of d.act) {
+      if (a === 'attack') { top = Math.max(top, phys()); continue; }
+      const sk = EN_SKILLS[a]; if (!sk) continue;
+      if (sk.kind === 'phys') top = Math.max(top, phys(sk.mult));
+      else if (sk.kind === 'multi') top = Math.max(top, phys(sk.mult) * sk.hits);
+      else if (sk.kind === 'magic' || sk.kind === 'drain') top = Math.max(top, sk.pow[1]);
+    }
+  }
+  return Math.ceil(top);
+}
 function joinParty(id, lv) {
   if (G.party.some(m => m.id === id)) return null;
-  const m = newMember(id, lv); G.party.push(m);
+  const m = newMember(id, 1); G.party.push(m);
   if (id === 'sosuke') { m.w = 'rokushaku'; m.a = 'nuno'; }
   if (id === 'dosetsu') { m.w = 'dosetsuto'; m.a = 'shirosho'; }
   if (id === 'genpachi') { m.w = 'jitte'; m.a = 'kawado'; }
   if (id === 'kobungo') { m.w = 'tekko'; m.a = 'kawado'; }
+  const hit = zoneMaxHit(m, G.flags.lastZone || 'near');
+  if (hit >= stat(m, 'hp')) m.hpFloor = Math.ceil(hit * 1.2) + 1;
   m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp');
   if (G.pl) refreshFollowers();
   return m;
@@ -7067,7 +7144,7 @@ async function oginHonshaTalk() {
   await say('旅先で 仕入れて、本社で 売る。|妖怪を 倒して 手に入る 珍しい|品も、いい 商売に なるからね。', { name: N.ogin });
   await say('それに……あんたたちに 返す|借りが まだ 残ってるんだ。|商人は 借りを 踏み倒さない！', { name: N.ogin });
   const lv = Math.round(G.party.reduce((s, m) => s + m.lv, 0) / G.party.length);
-  const m = joinParty('ogin', lv); m.w = 'tetsusoroban'; m.a = 'tosei'; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp');
+  const m = joinParty('ogin', 1); m.w = 'tetsusoroban'; m.a = 'tosei'; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp');
   setFlag('oginJoin');
   SND.stopBgm(); await SND.jingle('join'); SND.bgm('village');
   await say('お銀が 仲間に なった！');
