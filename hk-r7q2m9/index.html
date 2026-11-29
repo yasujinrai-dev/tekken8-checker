@@ -4132,8 +4132,10 @@ async function fieldMenu() {
   try {
     for (;;) {
       pp.redraw(); gp.redraw();
-      const c = await UI.choose(['どうぐ', 'わざ', 'そうび', 'つよさ', '八犬士', '記録', '設定', 'やめる'], { x: 148, y: 8, w: 84, start: last });
-      if (c < 0 || c === 7) break; last = c;
+      const c0 = await UI.choose(['どうぐ', 'わざ', 'そうび', 'つよさ', '八犬士', '相談', '記録', '設定', 'やめる'], { x: 148, y: 8, w: 84, rows: 9, start: last });
+      if (c0 < 0 || c0 === 8) break; last = c0;
+      if (c0 === 5) { pp.style.display = gp.style.display = 'none'; await menuSoudan(); pp.style.display = gp.style.display = ''; continue; }
+      const c = c0 > 5 ? c0 - 1 : c0;   // 2026-11-30 「相談」を足した。下の番号は元のまま
       pp.style.display = gp.style.display = 'none';
       if (c === 0) await menuItems(pp);
       else if (c === 1) await menuSkills(pp);
@@ -4151,6 +4153,74 @@ async function fieldMenu() {
       if (G.mapId !== null && G._warped) { G._warped = false; break; }
     }
   } finally { pp.remove(); gp.remove(); }
+}
+/* ---- 相談：仲間が今の目的を一言で言う（2026-11-30 船長：壮助のあと何をすればいいか迷う） ----
+   上から順に「まだ済んでいない一番先の目的」を探す。寄り道は本筋のあとに一つだけ添える */
+function goalNow() {
+  const f = flag, b = G.bag;
+  if (!f('ch1')) {   // 後の段階から順に見る（先に進んだ目印があれば、それより前の目的は出さない）
+    if (f('nueDone')) return '九州の 妖気が 晴れた。||門司の 港から 船で|本州へ 渡ろう。';
+    if (f('kobungo')) return '本物の 村雨丸は 国東の 古寺に ある。||古寺は 豊後の 府内から|東の 半島の 森の 中だ。';
+    if (f('bunbeOk')) return '肥前 諸富の 古那屋で、|小文吾と 話そう。';
+    if (f('genJoin')) return b.reishi
+      ? '赤い 霊芝が 手に入った。||肥前 諸富の 古那屋へ|届けよう。'
+      : '小文吾の 親父どのに|赤い 霊芝が いる。||霊芝は 日向の 西、妖の森の|いちばん 奥だ。||肥後の 関所は もう 通れない。|戻り鈴で 日向へ 帰り、|帰りは 豊後回りで。';
+    if (f('surikae')) return '城から 逃げなければ！';
+    if (f('tegata')) return '通行手形が あれば|肥後の 関所を 通れる。||熊本の 城へ 行こう。';
+    if (f('samojiroDone')) return '左母二郎を 討った。||ひとまず 日向村の|信乃の 家へ 帰ろう。';
+    if (f('rock')) return '霧島山の 頂に 左母二郎が いる。||洞窟を 登りきり、|浜路さまと 村雨丸を 取り返そう。';
+    if (f('sosuke')) return '山頂へは、洞窟の 下の 広間から|左の 細い 道を 北へ。||大岩も 二人なら 動かせる。';
+    if (f('kagiDone')) return '合鍵が できた。||霧島山の 洞窟の 牢を|開けに 行こう。';
+    if (f('kagiOrder')) return '合鍵は 打ち上がるまで|日を 置くらしい。||宿で ひと晩 休むか、|ひと回り してから 鍛冶屋へ。';
+    if (f('smithAsk')) {
+      const t = [];
+      if (!b.sumidawara) t.push(b.ono ? '炭焼きに 斧を 返して、|炭を 分けて もらおう。' : '諸県村の 炭焼きは、浪人に|斧を 取り上げられて 炭が|焼けないらしい。斧を 取り返そう。');
+      if (!b.satetsu) t.push(b.zaru ? '日向の 浜の 黒い 砂を|ザルで すくって 砂鉄に しよう。' : '峠の 茶屋で ザルを 借りて、|日向の 浜で 砂鉄を すくおう。');
+      return t.length ? t.join('||') : '炭と 砂鉄が そろった。|日向村の 鍛冶屋へ 持っていこう。';
+    }
+    if (f('gakuOre')) return '鍵が 折れて しまった。||日向村の 鍛冶屋なら|打ち直せるかも しれない。';
+    if (b.kashiraKagi) return '山賊の 頭の 鍵で|額蔵の 牢を 開けよう。';
+    if (f('cellTalk')) return f('neguroKnown')
+      ? '牢の 鍵は 山賊の 頭が 持っている。||頭の 小屋は 諸県村の 東、|海ぞいの 森の 奥だ。'
+      : '牢の 鍵は 山賊の 頭が 持っている。||諸県村の 村長に|頭の 居場所を 聞こう。';
+    if (f('caveKnown')) return '霧島山の 南の ふもと、|岩山の かげの 洞窟へ。||額蔵を 探そう。';
+    if (f('gakuCave')) return '額蔵と 浜路さまは|霧島山へ 連れて いかれた。||峠を 下りた 東の 村、|諸県村で 話を 聞こう。';
+    if (f('askBanya')) return '額蔵は 峠の ほうへ|走って いったらしい。||峠の 茶屋で 話を 聞こう。';
+    if (f('askGaku')) return '額蔵の 腕に 牡丹の 痣が|あるらしい。||額蔵を 最後に 見たのは|番屋の 牢番だそうだ。';
+    if (f('opening')) return '牡丹の 痣を 持つ 剣士を|探さねば。||まずは 日向村の 長老に|話を 聞いてみよう。';
+    return '家で じいやの 話を 聞こう。';
+  }
+  if (!f('ch2')) {
+    const names = { bingo: '備後', hoki: '伯耆', mimasaka: '美作', bizen: '備前' };
+    const left = KONTON.filter(k => !f('k_' + k)).map(k => names[k] || k);
+    if (left.length) return '黒い 霧に 包まれた 村を|救おう。||霧の 主の 混沌は あと ' + left.length + '匹。|' + left.join('・') + 'の 村だ。';
+    if (!f('samo2Done')) return '混沌は すべて 倒した。||備中の 鬼封じの寺へ。|左母二郎が いる。';
+    return '安芸の 港の 船乗りに 話して、|四国へ 渡ろう。';
+  }
+  return '第三章（四国）は 制作中です。||寄り道の 続きを 楽しもう。';
+}
+function sideGoal() {
+  const f = flag, b = G.bag;
+  if (b.chitegami) return 'お鈴の 血の手紙を、|鹿児島の 城の 殿へ。';
+  if (f('oginNews') && !f('iemonDone')) {
+    if (!f('tsuIn')) return '唐津の 湊から 対馬へ。|お銀を 助けよう。';
+    if (!f('oiwaTalk')) return '対馬で お銀が 捕まった|わけを 調べよう。';
+    if (!b.dokucho && !f('iemonFled')) return '肥後の 人吉で、左の 頬に|やけどの 痕の ある 下男、|直吉を 探そう。';
+    if (!f('iemonFled')) return '直吉の 売り帳を|対馬の 殿に 見せよう。';
+    return '伊右衛門は お銀を 連れて|流人の 島へ 逃げた。|追いかけよう。';
+  }
+  if (f('shomonGot') && !f('oginJoin')) return b.ginbo ? '銀の 延べ棒を、博多の|本社の お銀へ 届けよう。' : 'お銀の 証文を、本州の|石見の 銀山の 親方へ。';
+  if (f('kumoKnown') && !f('kishimoDone')) return '因幡の 浜の 南東、|蜘蛛の森へ。|親兵衛を 助けよう。';
+  if (f('majinOk') && !f('majinGot')) return '鹿児島の 城の 裏の 洞窟で|魔人像を 探そう。';
+  return null;
+}
+async function menuSoudan() {
+  const who = G.party.find(m => m.id !== 'shino' && !m.fam);
+  const o = who ? { name: mName(who) } : {};
+  const t = goalNow();
+  await say(who ? t : '（' + t.replace(/\|\|/g, '）||（') + '）', o);
+  const sd = sideGoal();
+  if (sd) await say('寄り道なら……|' + sd, o);
 }
 function bagList(filterFn) {
   return Object.keys(G.bag).filter(id => G.bag[id] > 0 && (!filterFn || filterFn(id)))
@@ -8168,7 +8238,7 @@ function boot(hot) {
 /* 試験用の入口（遊ぶ人には関係なし） */
 window.__fight = (ids, o) => fight(ids, o || {});
 window.__rf = zone => randomFight(zone);
-window.__T = { G, DEBUG, SND, tapField, interact, npc, fieldMenu, shop, inn, BUI, get B() { return B; }, MEMBERS, ITEMS, skillsOf, wpick, loadMap, battle, joinParty, newMember, setFlag, flag, stat, gainExp, addItem, Save, compileMap, MAPS, STORY, ENEMIES, ENC, Title, UI, healAll, runEvent, warp, newGame, applySave, resetGame,
+window.__T = { goalNow, sideGoal, menuSoudan, G, DEBUG, SND, tapField, interact, npc, fieldMenu, shop, inn, BUI, get B() { return B; }, MEMBERS, ITEMS, skillsOf, wpick, loadMap, battle, joinParty, newMember, setFlag, flag, stat, gainExp, addItem, Save, compileMap, MAPS, STORY, ENEMIES, ENC, Title, UI, healAll, runEvent, warp, newGame, applySave, resetGame,
   async sim(partyDef, ids, n = 200, seed = 1, bag = { yakusou: 6 }, boss = true, solo = false) {
     const save = { party: G.party, bag: G.bag, gold: G.gold }; RNG = seeded(seed);
     let wins = 0, hpLeft = 0, rounds = 0;
