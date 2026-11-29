@@ -1916,7 +1916,7 @@ const SND = (() => {
       case 'miss': noise(d, t, 0.18, 0.22, 'bandpass', 600, 2, 4000); break;
       case 'heal': [784, 988, 1175, 1568].forEach((f, i) => tone(d, 'tri', f, t + i * 0.06, 0.14, 0.2)); break;
       // 回復薬を使ったときの「ドルルル」（2026-11-29）：短い音を細かく刻んで、上がっていく巻き舌のように
-      case 'drink': for (let i = 0; i < 14; i++) tone(d, 0.25, 520 * Math.pow(2, i / 14) * (i % 2 ? 1.19 : 1), t + i * 0.032, 0.03, 0.15); break;
+      case 'drink': for (let i = 0; i < 14; i++) tone(d, 0.5, 360 * Math.pow(2, i / 14) * (i % 2 ? 1.19 : 1), t + i * 0.032, 0.03, 0.17); break;   // 2026-11-29 甲高いので半オクターブ下げ、角の丸い音色に
       case 'fire': noise(d, t, 0.5, 0.6, 'bandpass', 2400, 1.2, 300); tone(d, 0.5, 200, t, 0.3, 0.12, { slide: 60 }); break;
       case 'water': noise(d, t, 0.45, 0.5, 'lowpass', 4000, 3, 400); for (let i = 0; i < 5; i++) tone(d, 'sine', 600 + Math.random() * 900, t + i * 0.06, 0.05, 0.12, { slide: 1800 }); break;
       case 'dark': tone(d, 0.5, 80, t, 0.6, 0.18, { slide: 40 }); noise(d, t, 0.6, 0.3, 'lowpass', 400); break;
