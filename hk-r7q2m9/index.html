@@ -1915,6 +1915,8 @@ const SND = (() => {
       case 'hurt': noise(d, t, 0.18, 0.7, 'lowpass', 900, 1, 120); tone(d, 'tri', 110, t, 0.18, 0.4, { slide: 50 }); break;
       case 'miss': noise(d, t, 0.18, 0.22, 'bandpass', 600, 2, 4000); break;
       case 'heal': [784, 988, 1175, 1568].forEach((f, i) => tone(d, 'tri', f, t + i * 0.06, 0.14, 0.2)); break;
+      // 回復薬を使ったときの「ドルルル」（2026-11-29）：短い音を細かく刻んで、上がっていく巻き舌のように
+      case 'drink': for (let i = 0; i < 14; i++) tone(d, 0.25, 520 * Math.pow(2, i / 14) * (i % 2 ? 1.19 : 1), t + i * 0.032, 0.03, 0.15); break;
       case 'fire': noise(d, t, 0.5, 0.6, 'bandpass', 2400, 1.2, 300); tone(d, 0.5, 200, t, 0.3, 0.12, { slide: 60 }); break;
       case 'water': noise(d, t, 0.45, 0.5, 'lowpass', 4000, 3, 400); for (let i = 0; i < 5; i++) tone(d, 'sine', 600 + Math.random() * 900, t + i * 0.06, 0.05, 0.12, { slide: 1800 }); break;
       case 'dark': tone(d, 0.5, 80, t, 0.6, 0.18, { slide: 40 }); noise(d, t, 0.6, 0.3, 'lowpass', 400); break;
@@ -3438,7 +3440,7 @@ async function partyAct(a) {
     const r = tgt || it.target === 'dead' ? applyItem(a.item, tgt, m) : null;
     if (!r) { await out('しかし なにも おこらなかった。', 500); return; }
     if (!r.fail) removeItem(a.item);
-    if (r.sfx) { SND.sfx(r.sfx); if (r.sfx === 'heal') await fx('heal', tgt); }
+    if (r.sfx) { SND.sfx(r.sfx); if (r.sfx === 'heal' || r.sfx === 'drink') await fx('heal', tgt); }
     await out(r.text, 600); return;
   }
   if (a.type === 'skill') {
@@ -3972,7 +3974,7 @@ function applyItem(id, tgt, user) {
   const e = ITEMS[id].eff, nm = tgt ? mName(tgt) : '';
   if (e.yomi) {
     if (!tgt || tgt.hp <= 0) return null;
-    if (ryo() < 0) { const v = Math.min(stat(tgt, 'hp') - tgt.hp, ri(e.yomi[0], e.yomi[1])); tgt.hp += v; return { text: nm + 'の HPが ' + v + ' 回復した！', sfx: 'heal' }; }
+    if (ryo() < 0) { const v = Math.min(stat(tgt, 'hp') - tgt.hp, ri(e.yomi[0], e.yomi[1])); tgt.hp += v; return { text: nm + 'の HPが ' + v + ' 回復した！', sfx: 'drink' }; }
     const v = Math.min(tgt.hp - 1, ri(14, 20)); tgt.hp -= v; return { text: '黒い 雫が 体を 焼いた！\n' + nm + 'は ' + v + 'の ダメージを うけた！', sfx: 'hurt' };
   }
   if (e.yomirev) {
@@ -3984,7 +3986,7 @@ function applyItem(id, tgt, user) {
     u.hp = (B || others) ? 0 : 1; u.poison = false;
     return { text: '黄泉の けむりが ' + mName(u) + 'を つつんだ！\n' + mName(u) + 'は ' + (u.hp ? 'ひざから くずれおちた……' : '倒れた……'), sfx: 'dark' };
   }
-  if (e.heal) { if (!tgt || tgt.hp <= 0) return null; const v = Math.min(stat(tgt, 'hp') - tgt.hp, ri(e.heal[0], e.heal[1])); tgt.hp += v; return { text: nm + 'の HPが ' + v + ' 回復した！', sfx: 'heal' }; }
+  if (e.heal) { if (!tgt || tgt.hp <= 0) return null; const v = Math.min(stat(tgt, 'hp') - tgt.hp, ri(e.heal[0], e.heal[1])); tgt.hp += v; return { text: nm + 'の HPが ' + v + ' 回復した！', sfx: 'drink' }; }
   if (e.mp) { if (!tgt || tgt.hp <= 0) return null; const v = Math.min(stat(tgt, 'mp') - tgt.mp, ri(e.mp[0], e.mp[1])); tgt.mp += v; return { text: nm + 'の 気が ' + v + ' 回復した！', sfx: 'heal' }; }
   if (e.cure) { if (!tgt || tgt.hp <= 0) return null; if (!tgt.poison) return { text: nm + 'は 毒を うけていない。', fail: true }; tgt.poison = false; return { text: nm + 'の 毒が 消えた！', sfx: 'heal' }; }
   if (e.revive) { if (!tgt || tgt.hp > 0) return { text: nm + 'は 倒れていない。', fail: true }; tgt.hp = Math.ceil(stat(tgt, 'hp') * e.revive); tgt.poison = false; return { text: nm + 'が 生き返った！', sfx: 'heal' }; }
