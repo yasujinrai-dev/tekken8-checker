@@ -8277,7 +8277,7 @@ function testPreset() {
   if (t === 'higo') {   // 肥後の関所の手前から（2026-11-30 熊本城・現八の流れを試すため）。通行手形を受け取った直後
     const mk = (id, lv, w, a) => { const m = newMember(id, lv); m.w = w; m.a = a; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); return m; };
     const fl = {}; for (const k of ['dog', 'opening', 'askGaku', 'askBanya', 'gakuCave', 'caveKnown', 'caveIn', 'cellTalk', 'neguroKnown', 'kashira', 'gakuOre', 'smithAsk', 'kagiOrder', 'kagiDone', 'sosuke', 'rock', 'tsuchigumo', 'samojiroDone', 'pyreOut', 'tegata']) fl[k] = true;
-    return { v: 1, wv: 2, map: 'world', x: WP.gate2[0], y: WP.gate2[1] + 2, dir: 'up', party: [mk('shino', 10, 'murasame', 'kawado'), mk('sosuke', 9, 'kashibo', 'kawado')], gold: 600,
+    return { v: 1, wv: 2, map: 'world', x: WP.gate2[0], y: WP.gate2[1] + 2, dir: 'up', party: [mk('shino', 20, 'murasame', 'kawado'), mk('sosuke', 20, 'kashibo', 'kawado')], gold: 600,
       bag: { yakusou: 6, dokukeshi: 2, modorisuzu: 2, kou: 1, tegata: 1 }, flags: fl, opened: {}, steps: 0, playTime: 0, lastInn: 'otsuka', mayoke: 0 };
   }
   if (t !== 'sosuke') return null;
