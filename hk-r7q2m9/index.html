@@ -880,6 +880,73 @@ function mkDog() {
   const mk = (face, hop, flip) => { const p = new Pix(16, 16); p.strs(DOG[face], null, 0, hop ? -1 : 0, flip); return p.toCanvas(); };
   CHAR.dog = { down: [mk('down', 0), mk('down', 1), mk('down', 0), mk('down', 1)], up: [mk('up', 0), mk('up', 1), mk('up', 0), mk('up', 1)], left: [mk('side', 0), mk('side', 1), mk('side', 0), mk('side', 1)], right: [mk('side', 0, true), mk('side', 1, true), mk('side', 0, true), mk('side', 1, true)] };
 }
+/* 町家の屋根・壁の すき間に見える芝生の色を、石畳の色に塗り替えた版を作る（鹿児島の城下用） */
+function onPave(name) {
+  const nm = name + '_pv'; if (TILE[nm]) return nm;
+  const GR = new Set(['#62a544', '#3f7f38', '#93cc5c'].map(h => h.slice(1).match(/../g).map(v => parseInt(v, 16)).join(',')));
+  TILE[nm] = TILE[name].map(src => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); x.drawImage(src, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height); for (let i = 0; i < d.data.length; i += 4) if (GR.has(d.data[i] + ',' + d.data[i + 1] + ',' + d.data[i + 2])) { d.data[i] = 0xa3; d.data[i + 1] = 0xa1; d.data[i + 2] = 0xa8; }
+    x.putImageData(d, 0, 0); return c; });
+  return nm;
+}
+/* 鹿児島の城下の石畳と天守（2026-11-29）。天守は 112×96 の一枚絵に描いて 7×6 マスに切り分ける */
+function buildCastleTiles() {
+  const pave = (p, r) => { p.fill('#a3a1a8'); p.speck('#94929b', 12, r); p.speck('#b3b1b7', 6, r); p.hl(0, 15, 16, '#8f8d96'); p.vl(15, 0, 16, '#8f8d96'); p.set(7, 7, '#8f8d96'); p.set(8, 7, '#8f8d96'); };
+  defTile('jPave', pave);
+  const A = new Pix(112, 96);
+  const RF = '#3b4a63', RF2 = '#2e3a50', RFH = '#7f90ad', RFE = '#1d2433', WH = '#f1ede1', WS = '#d3ccba', BK = '#232029', GD = '#f3d44c', GD2 = '#b8912c';
+  const roof = (y0, y1, xt0, xt1, xb0, xb1) => {          // 瓦屋根：上が狭く下が広い台形。軒の両端を少し反らせる
+    for (let y = y0; y <= y1; y++) { const k = (y - y0) / (y1 - y0), a = Math.round(xt0 + (xb0 - xt0) * k), b = Math.round(xt1 + (xb1 - xt1) * k);
+      for (let x = a; x <= b; x++) A.set(x, y, (x - a) % 3 === 0 ? RF2 : RF); A.set(a, y, RFE); A.set(b, y, RFE); }
+    A.hl(xt0, y0, xt1 - xt0 + 1, RFH); A.hl(xb0, y1, xb1 - xb0 + 1, RFE); A.hl(xb0 + 1, y1 - 1, xb1 - xb0 - 1, '#c9d1dc');
+    for (let i = 0; i < 3; i++) { A.set(xb0 - 1 - i, y1 - 1 - i, RFE); A.set(xb1 + 1 + i, y1 - 1 - i, RFE); A.set(xb0 - i, y1 - 1 - i, RF); A.set(xb1 + i, y1 - 1 - i, RF); }
+  };
+  const wall = (y0, y1, x0, x1, win, black) => {           // 白壁と窓。いちばん下の段は黒い下見板
+    A.rect(x0, y0, x1 - x0 + 1, y1 - y0 + 1, WH); A.vl(x1, y0, y1 - y0 + 1, WS); A.hl(x0, y1, x1 - x0 + 1, WS);
+    if (black) A.rect(x0, y1 - black + 1, x1 - x0 + 1, black, BK);
+    for (let x = x0 + 4; x + 3 <= x1 - 3; x += win) { A.rect(x, y0 + 2, 4, 4, BK); A.vl(x + 1, y0 + 2, 4, '#5b5966'); A.vl(x + 3, y0 + 2, 4, '#5b5966'); }
+  };
+  const hafu = (cx, yt, w, yb) => {                         // 破風（白い三角の屋根飾り）
+    for (let y = yt; y <= yb; y++) { const h = Math.round((y - yt) / (yb - yt) * w); A.hl(cx - h, y, h * 2 + 1, WH); A.set(cx - h, y, BK); A.set(cx + h, y, BK); }
+    A.hl(cx - w, yb, w * 2 + 1, BK); A.set(cx, yt + 2, GD); A.set(cx, yt + 3, GD2);
+  };
+  // 石垣（下ほど広い）と大手門
+  for (let y = 70; y < 96; y++) { const d = Math.round((95 - y) * 0.25), a = 3 + d, b = 108 - d;
+    for (let x = a; x <= b; x++) { const row = Math.floor((y - 70) / 5), brick = Math.floor((x + (row % 2) * 4) / 8);
+      A.set(x, y, (y - 70) % 5 === 0 || (x + (row % 2) * 4) % 8 === 0 ? '#5e5c66' : (brick + row) % 3 ? '#8a8790' : '#9a97a0'); }
+    A.set(a, y, '#4d4b55'); A.set(b, y, '#4d4b55'); }
+  A.hl(9, 70, 94, '#b4b1ba');
+  A.rect(49, 79, 14, 17, '#2a1c14'); A.rect(50, 81, 6, 15, '#6a4426'); A.rect(56, 81, 6, 15, '#5a3a20'); A.vl(55, 81, 15, BK);
+  for (const yy of [84, 89, 93]) for (const xx of [51, 53, 58, 60]) A.set(xx, yy, GD2);
+  A.rect(46, 77, 20, 2, BK); A.rect(45, 74, 22, 3, RF); A.hl(45, 74, 22, RFH); A.hl(44, 76, 24, RFE);
+  // 一の重（いちばん下の段）
+  wall(58, 70, 13, 98, 9, 4);
+  roof(48, 57, 20, 91, 7, 104);
+  hafu(56, 41, 12, 53);
+  // 二の重
+  wall(37, 47, 26, 85, 9, 0);
+  roof(28, 36, 31, 80, 19, 92);
+  hafu(38, 25, 6, 32); hafu(73, 25, 6, 32);
+  // 三の重と最上の屋根（入母屋）、金のしゃちほこ
+  wall(19, 27, 36, 75, 8, 0);
+  roof(9, 18, 40, 71, 29, 82);
+  hafu(56, 3, 8, 13);
+  A.rect(38, 6, 3, 4, GD); A.set(37, 5, GD); A.set(38, 5, GD2); A.set(40, 10, GD2);
+  A.rect(71, 6, 3, 4, GD); A.set(74, 5, GD); A.set(73, 5, GD2); A.set(71, 10, GD2);
+  for (let r = 0; r < 6; r++) for (let c = 0; c < 7; c++) defTile('jc' + c + '_' + r, (p, rr) => {
+    pave(p, rr);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const v = A.get(c * 16 + x, r * 16 + y); if (v) p.d[y * 16 + x] = v; }
+  });
+  // 石畳の上に置く石灯籠・井戸・看板（芝生の四角が出ないように）
+  defTile('jToro', (p, r) => { pave(p, r); p.strs([
+    '................', '.......kk.......', '.....kkeekk.....', '....keeeeeek....', '...kkkkkkkkkk...', '....keyyyyek....',
+    '....keyooyek....', '....keyyyyek....', '...kkkkkkkkkk...', '.....keeeek.....', '......keek......', '......keek......',
+    '......keek......', '....kkeeeekk....', '....keeEeeek....', '....kkkkkkkk....']); });
+  defTile('jWell', (p, r) => { pave(p, r);
+    p.ell(7.5, 10.5, 6.5, 4.5, 'k'); p.ell(7.5, 10, 6, 4, 'e'); p.ell(7.5, 9, 6, 3.4, 'W'); p.ell(7.5, 9, 4, 2, 'k'); p.ell(7.5, 9.3, 3, 1.3, 'B');
+    p.vl(1, 1, 8, 'N'); p.vl(14, 1, 8, 'N'); p.rect(0, 0, 16, 2, 'n'); p.hl(0, 2, 16, 'N'); p.vl(7, 2, 5, 't'); p.rect(6, 6, 3, 2, 'n'); });
+  defTile('jSign', (p, r) => { pave(p, r); p.rect(7, 8, 2, 7, 'N'); p.rect(2, 2, 12, 7, 'k'); p.rect(3, 3, 10, 5, 't'); p.hl(4, 4, 7, 'N'); p.hl(4, 6, 5, 'N'); p.hl(6, 15, 4, 'k'); });
+}
 function buildChars() {
   mkChar('shino', 'young', 'hakama', {});
   mkChar('sosuke', 'short', 'hakama', { H: '#3a2a22', C: '#4f9a4a', c: '#356e36', O: '#6a4426', P: '#8a6a44', p: '#6a4f30' });
@@ -896,6 +963,7 @@ function buildChars() {
   mkChar('oldman', 'old', 'kimono', { H: '#e2ddd0', C: '#8d8b94', c: '#6a6872', O: '#5b5966', F: '#3a2a1a' });
   mkChar('child', 'child', 'kimono', { C: '#d6463a', c: '#96291f', O: '#f3d44c', F: '#3a2a1a' });
   mkChar('merchant', 'mage', 'kimono', { C: '#27386e', c: '#1b2850', O: '#f4f0e2', F: '#f4f0e2' });
+  mkChar('doshin', 'mage', 'hakama', { C: '#2b2838', c: '#1c1a26', O: '#c9a03a', w: '#c9a03a', P: '#5b5966', p: '#44424e' });   // 同心：黒い羽織
   mkChar('guard', 'band', 'hakama', { X: '#d6463a', C: '#5b5966', c: '#44424e', O: '#2b2838', P: '#2b2838', p: '#1c1a26' });
   mkChar('traveler', 'kasa', 'hakama', { C: '#7c8198', c: '#5c6078', O: '#6a4426', P: '#4d5169', p: '#3a3d52' });
   mkChar('bandit', 'ronin', 'hakama', { H: '#3a2a22', C: '#6a4426', c: '#4a2f1a', O: '#2b2838', w: '#c99a5e', P: '#44403a', p: '#2f2c28' });
@@ -1812,6 +1880,23 @@ const SND = (() => {
     { w: 'drum', v: 0.13, intro: '| G:6 G:6 G:4 | G:16 |', seq: rep('G:16 | r:16', 4) + ' | ' + rep('G:8 r:8', 6) + ' | r:16 | G:6 G:6 G:4' },
   ]);
 
+  // 城（2026-11-29）：鹿児島の城下と城の中。ニ長調・126の行進曲で勇ましく、でも不穏にはしない。
+  //   イントロ：太鼓の「ドン・ドン・ドドドン」に乗せて、ラ→レ→ファ#と上がる号令。Aメロ：同じ型（レレミ・ファ#ラ）を2回、2回目は高いレまで上げて落ち着く。
+  //   Bメロ：長い音で上へ伸びる（ソ→ラ→シ→レ→ミ）勇ましい所。最後はラ（属和音）で止めてAへ戻す。旋律の型は2つだけで覚えやすく
+  def('castle', 126, true, [
+    { w: 0.25, v: 0.15, intro: '| a4:2 r:2 a4:2 d5:2 a4:2 d5:2 f#5:4 | a5:6 f#5:2 a5:8 |',
+      seq: '| d5:4 d5:2 e5:2 f#5:4 a5:4 | b5:6 a5:2 f#5:8 | e5:4 e5:2 f#5:2 a5:4 f#5:4 | e5:12 r:4 | ' +
+        'd5:4 d5:2 e5:2 f#5:4 a5:4 | b5:6 a5:2 d6:8 | b5:4 a5:2 f#5:2 e5:4 f#5:4 | d5:12 r:4 | ' +
+        'g5:8 a5:8 | b5:6 a5:2 f#5:8 | g5:8 a5:8 | b5:4 d6:4 e6:8 | ' +
+        'd6:6 b5:2 a5:8 | b5:6 a5:2 f#5:8 | e5:4 f#5:4 a5:4 b5:4 | a5:12 r:4 |' },
+    { w: 0.125, v: 0.06, s: 0.35, intro: '| r:16 | r:4 d5:2 r:2 r:4 f#5:2 r:2 |', seq: '| r:4 f#4:2 r:2 r:4 a4:2 r:2 | r:4 b4:2 r:2 r:4 d5:2 r:2 | r:4 c#5:2 r:2 r:4 e5:2 r:2 | r:4 c#5:2 r:2 r:4 e5:2 r:2 | r:4 f#4:2 r:2 r:4 a4:2 r:2 | r:4 b4:2 r:2 r:4 d5:2 r:2 | r:4 c#5:2 r:2 r:4 e5:2 r:2 | r:4 f#4:2 r:2 r:4 a4:2 r:2 | r:4 b4:2 r:2 r:4 d5:2 r:2 | r:4 b4:2 r:2 r:4 d5:2 r:2 | r:4 b4:2 r:2 r:4 d5:2 r:2 | r:4 c#5:2 r:2 r:4 e5:2 r:2 | r:4 f#4:2 r:2 r:4 a4:2 r:2 | r:4 b4:2 r:2 r:4 d5:2 r:2 | r:4 c#5:2 r:2 r:4 e5:2 r:2 | r:4 c#5:2 r:2 r:4 e5:2 r:2 |' },
+    { w: 'tri', v: 0.22, intro: '| d3:4 d3:4 d3:2 d3:2 d3:4 | d3:4 a2:4 d3:8 |', seq: '| d3:4 a3:4 d3:4 a3:4 | g2:4 d3:4 g2:4 d3:4 | a2:4 e3:4 a2:4 e3:4 | a2:4 e3:4 a2:4 e3:4 | d3:4 a3:4 d3:4 a3:4 | g2:4 d3:4 g2:4 d3:4 | a2:4 e3:4 a2:4 e3:4 | d3:4 a3:4 d3:4 a3:4 | g2:4 d3:4 g2:4 d3:4 | g2:4 d3:4 g2:4 d3:4 | g2:4 d3:4 g2:4 d3:4 | a2:4 e3:4 a2:4 e3:4 | d3:4 a3:4 d3:4 a3:4 | g2:4 d3:4 g2:4 d3:4 | a2:4 e3:4 a2:4 e3:4 | a2:4 e3:4 a2:4 e3:4 |' },
+    { w: 'drum', v: 0.07, intro: '| D:4 D:4 D:2 D:2 D:4 | D:4 D:4 D:2 D:2 D:4 |', seq: rep('D:8 D:8', 16) },
+    { w: 'drum', v: 0.2, intro: '| r:16 | S:1 S:1 S:1 S:1 S:1 S:1 S:1 S:1 S:2 S:2 S:2 S:2 |', seq: rep('r:4 S:4 r:4 S:4', 3) + ' | r:4 S:4 S:2 S:2 S:4 | ' + rep('r:4 S:4 r:4 S:4', 3) + ' | r:4 S:4 S:2 S:2 S:4 | ' + rep('r:4 S:4 r:4 S:4', 7) + ' | S:2 S:2 S:2 S:2 S:1 S:1 S:1 S:1 S:1 S:1 S:1 S:1' },
+    { w: 'drum', v: 0.5, intro: '| r:16 | r:16 |', seq: rep('r:2 h:2 r:2 h:2 r:2 h:2 r:2 h:2', 16) },
+    { w: 'drum', v: 0.16, intro: '| B:4 r:12 | r:16 |', seq: rep('r:16', 7) + ' | r:12 B:4 | ' + rep('r:16', 7) + ' | r:12 B:4' },
+  ]);
+
   /* ---------------- 楽器の割り当て ---------------- */
   const ORCH = {
     title: ['flute', 'epiano'], night: ['flute', 'epiano'],
@@ -2165,6 +2250,7 @@ const LEGENDS = {
     'M': ['mount', 0], 'f': ['pyre', 0],
     'Q': 'mRoad', 'G': ['mGlass', 0], 'X': ['mWall', 0], 'E': ['mDoor', 0], 'Y': ['mLamp', 0], 'U': ['mTree', 0], 'J': ['rift', 0], 'n': ['cSky', 0], 'a': ['cSpire', 0], 'b': ['cShaft', 0], 'c': ['cBody', 0], 'd': ['cBody2', 0], 'q': ['cCrown', 0], 'e': ['cTer0', 0], 'i': ['cTer1', 0], 'k': ['cTer2', 0], 'm': ['cGrove', 0], '4': ['cFar0', 0], '5': ['cFar1', 0], '6': ['cFar2', 0], 'Z': ['CHEST', 0], '1': ['mShopW', 0], '2': ['mShopI', 0], '3': ['mShopN', 0],
     'R': ['ROOF_th', 0], 'K': ['ROOF_kw', 0], 'W': ['WALL', 0], 'D': 'doorPlain', 'I': 'doorItem', 'A': 'doorWeapon', 'N': 'doorInn', 'B': 'doorBig',
+    'P': 'jPave', '0': ['jCas', 0], '9': 'jGate',   // 鹿児島の城下（2026-11-29）：石畳と天守
   },
   in: {
     '#': ['wallIn', 0], 'S': ['wallShoji', 0], 'L': ['wallScroll', 0], 'Y': ['shelfItem', 0], 'Q': ['rackWeapon', 0], 'a': ['altar', 0],
@@ -7289,8 +7375,35 @@ MAPS.osumi = { name: '大隅村', kind: 'out', bgm: 'village', rows: [
   'T.....=======~~....T',
   'TT~~.....=.....~~TTT',
   'TTTTTTTTT=TTTTTTTTTT'] };
-MAPS.kagoshima = { name: '鹿児島の城下', kind: 'out', bgm: 'village', rows: MAPS.kumamoto.rows };
-MAPS.kagoshima_jo = { name: '鹿児島城 御殿', kind: 'in', bgm: 'village', rows: MAPS.kumamoto_jo.rows };
+/* 鹿児島の城下（2026-11-29 船長「薩摩らへんがショボい」）：森に囲まれた石畳の広場の奥に天守がそびえ、
+   大通りの両側に町家が並ぶ。天守は 7×6 マスの一枚絵を切り分けたもの（KAGO_CASTLE）。城下と城の中は勇ましい城の曲 */
+const KAGO_CASTLE = { x: 9, y: 2 };
+MAPS.kagoshima = { name: '鹿児島の城下', kind: 'out', bgm: 'castle', rows: [
+  'TTTTTTTTTTTTTTTTTTTTTTTTTT',
+  'TTTTTTPPPPPPPPPPPPPPTTTTTT',
+  'TTTTTPPPPP00000PPPPPPTTTTT',
+  'TTTTPPPPPP00000PPPPPPPTTTT',
+  'TTTTPPPPPP00000PPPPPPPTTTT',
+  'TTTTPPPPP0000000PPPPPPTTTT',
+  'TTTTPPPPP0000000PPPPPPTTTT',
+  'TTTTPPPPP0009000PPPPPPTTTT',
+  'TTTTPPPPPPPP=PPPPPPPPPTTTT',
+  'TTTTPPPPPPlP=PlPPPPPPPTTTT',
+  'TTTTPKKKKPPP=PPPKKKKPPTTTT',
+  'TTTTPKKKKPPP=PPPKKKKPPTTTT',
+  'TTTTPWNWWPPP=PPPWWIWPPTTTT',
+  'TTTTPP=============PPPTTTT',
+  'TTTTPPPPPPPP=PPoPPPPPPTTTT',
+  'TTTTPKKKKPPP=PPPKKKKPPTTTT',
+  'TTTTPKKKKPPP=PPPKKKKPPTTTT',
+  'TTTTPWAWWPPP=PPPWDWWPPTTTT',
+  'TTTTPP============PPsPTTTT',
+  'TTTTPPPPPPPP=PPPPPPPPPTTTT',
+  'TTTTlPPPPPPP=PPPPPPPPlTTTT',
+  'TTTTTTTTTTT.=.TTTTTTTTTTTT',
+  'TTTTTTTTTTTT=TTTTTTTTTTTTT',
+  'TTTTTTTTTTTT=TTTTTTTTTTTTT'] };
+MAPS.kagoshima_jo = { name: '鹿児島城 御殿', kind: 'in', bgm: 'castle', rows: MAPS.kumamoto_jo.rows };
 MAPS.dojo = { name: '示現流の道場', kind: 'in', bgm: 'village', rows: [
   'XX#L#L#L#XX',
   'X_________X',
@@ -7299,7 +7412,7 @@ MAPS.dojo = { name: '示現流の道場', kind: 'in', bgm: 'village', rows: [
   'X_________X',
   'X_________X',
   'XXXXXEXXXXX'] };
-MAPS.majin_do = { name: '薩摩の裏の洞窟', kind: 'cave', bgm: 'cave', enc: () => 'majin', rows: [
+MAPS.majin_do = { name: '薩摩の裏の洞窟', kind: 'cave', bgm: 'cave', enc: (x, y) => (flag('majinOk') || y < 11) ? 'majin' : null, rows: [
   '####################',
   '#..................#',
   '#.######.####.####.#',
@@ -7362,35 +7475,37 @@ async function osuzuTalk() {
 
 /* ---------------- 鹿児島の城下 ---------------- */
 STORY.kagoshima = {
+  tile: (name, p, x, y) => (name === 'jCas' || name === 'jGate') ? 'jc' + (x - KAGO_CASTLE.x) + '_' + (y - KAGO_CASTLE.y) : ({ toro: 'jToro', well: 'jWell', sign: 'jSign' })[name] || (/^(kw|wall|door)/.test(name) ? onPave(name) : name),
   edges: { s: { to: 'world', x: WP.kago[0], y: WP.kago[1] + 1, dir: 'down' } },
   warps: [
-    { x: 11, y: 3, to: 'kagoshima_jo', tx: 5, ty: 5, dir: 'up' },
-    { x: 3, y: 8, to: 'inn_kago', tx: 5, ty: 5, dir: 'up' }, { x: 19, y: 8, to: 'shop_kago', tx: 4, ty: 4, dir: 'up' },
-    { x: 4, y: 13, to: 'arms_kago', tx: 4, ty: 4, dir: 'up' }, { x: 18, y: 13, to: 'dojo', tx: 5, ty: 5, dir: 'up' },
+    { x: 12, y: 7, to: 'kagoshima_jo', tx: 5, ty: 5, dir: 'up' },
+    { x: 6, y: 12, to: 'inn_kago', tx: 5, ty: 5, dir: 'up' }, { x: 18, y: 12, to: 'shop_kago', tx: 4, ty: 4, dir: 'up' },
+    { x: 6, y: 17, to: 'arms_kago', tx: 4, ty: 4, dir: 'up' }, { x: 17, y: 17, to: 'dojo', tx: 5, ty: 5, dir: 'up' },
   ],
   npcs: [
-    { id: 'mon', sprite: 'guard', name: '門番', x: 10, y: 4, dir: 'down', talk: say1('門番', '鹿児島城の 大手門で ござる。|殿は 気さくな お方ゆえ、|旅の 者でも お会いに なる。') },
-    { id: 'm1', sprite: 'man2', name: '町人', x: 8, y: 10, wander: true, radius: 3, talk: say1('町人',
+    { id: 'mon', sprite: 'guard', name: '門番', x: 11, y: 8, dir: 'down', talk: say1('門番', '鹿児島城の 大手門で ござる。|殿は 気さくな お方ゆえ、|旅の 者でも お会いに なる。') },
+    { id: 'mon2', sprite: 'guard', name: '門番', x: 13, y: 8, dir: 'down', talk: say1('門番', '見よ、この 天守を。|薩摩の 侍の 誇りじゃ。') },
+    { id: 'm1', sprite: 'man2', name: '町人', x: 9, y: 14, wander: true, radius: 3, talk: say1('町人',
       '城下の 外は 黒い 土。|夜な夜な 妖怪が 出るから、|日が 暮れたら 門を 閉めるのさ。',
       'それでも 殿さまは 「薩摩は 安泰」の|一点張りだ。') },
-    { id: 'm2', sprite: 'man1', name: '侍', x: 15, y: 5, wander: true, radius: 2, talk: say1('侍',
+    { id: 'm2', sprite: 'man1', name: '侍', x: 16, y: 9, wander: true, radius: 2, talk: say1('侍',
       '城の 裏手の 洞窟には|魔人像と いう 古い 像が|祀られて おる。',
-      '妖怪が 棲みついたゆえ、|兵が 入口を 固めて おるのだ。|殿の お許しなくば 通れぬぞ。') },
-    { id: 'w1', sprite: 'woman2', name: '町の女', x: 15, y: 14, wander: true, radius: 2, talk: say1('町の女',
+      '妖怪が 棲みついたゆえ、|同心が 中で 見張って おるのだ。|殿の お許しなくば 通れぬぞ。') },
+    { id: 'w1', sprite: 'woman2', name: '町の女', x: 16, y: 19, wander: true, radius: 2, talk: say1('町の女',
       '大隅の 沼の 奥に 村が あるって|聞くけど、もう 何年も|誰も 行って ないねえ。') },
-    { id: 'c1', sprite: 'child', name: '子ども', x: 6, y: 15, wander: true, radius: 2, talk: say1('子ども',
+    { id: 'c1', sprite: 'child', name: '子ども', x: 8, y: 19, wander: true, radius: 2, talk: say1('子ども',
       'チェストォ！||道場の まねっこ だよ。|示現流は 一の 太刀で|勝負を 決めるんだ！') },
   ],
-  objects: [look(14, 12, ['井戸だ。']), look(2, 4, ['石灯籠だ。']), look(21, 4, ['石灯籠だ。']),
-    look(18, 12, ['看板に 太い 字で|『示現流』と ある。||中から 「チェストォ！」と|鋭い 掛け声が 聞こえる。'])],
+  objects: [look(15, 14, ['井戸だ。']), look(10, 9, ['石灯籠だ。']), look(14, 9, ['石灯籠だ。']), look(4, 20, ['石灯籠だ。']), look(21, 20, ['石灯籠だ。']),
+    look(20, 18, ['看板に 太い 字で|『示現流』と ある。||中から 「チェストォ！」と|鋭い 掛け声が 聞こえる。'])],
 };
-townInn('inn_kago', '鹿児島の宿', ['kagoshima', 3, 9], 14, 'kago');
-townShop('shop_kago', '道具屋', ['kagoshima', 19, 9], T_ITEMS, '道具屋');
-townShop('arms_kago', '鍛冶屋', ['kagoshima', 4, 14], T_ARMS, '鍛冶屋', '薩摩の 刀は 重いぞ。|一の 太刀で 斬り伏せる ための 刀だ。');
+townInn('inn_kago', '鹿児島の宿', ['kagoshima', 6, 13], 14, 'kago');
+townShop('shop_kago', '道具屋', ['kagoshima', 18, 13], T_ITEMS, '道具屋');
+townShop('arms_kago', '鍛冶屋', ['kagoshima', 6, 18], T_ARMS, '鍛冶屋', '薩摩の 刀は 重いぞ。|一の 太刀で 斬り伏せる ための 刀だ。');
 
 /* ---------------- 鹿児島城：薩摩の殿 ---------------- */
 STORY.kagoshima_jo = {
-  warps: [{ x: 5, y: 6, to: 'kagoshima', tx: 11, ty: 4, dir: 'down' }],
+  warps: [{ x: 5, y: 6, to: 'kagoshima', tx: 12, ty: 8, dir: 'down' }],
   npcs: [
     { id: 'tono', sprite: 'tono', name: '薩摩の殿', x: 5, y: 1, dir: 'down', talk: satsumaTono },
     { id: 'g1', sprite: 'guard', name: '侍', x: 1, y: 4, dir: 'right', talk: say1('侍', '殿の 御前で あるぞ。') },
@@ -7423,7 +7538,7 @@ async function satsumaTono() {
 
 /* ---------------- 示現流の道場 ---------------- */
 STORY.dojo = {
-  warps: [{ x: 5, y: 6, to: 'kagoshima', tx: 18, ty: 14, dir: 'down' }],
+  warps: [{ x: 5, y: 6, to: 'kagoshima', tx: 17, ty: 18, dir: 'down' }],
   npcs: [
     { id: 'shihan', sprite: 'oldman', name: '師範', x: 5, y: 1, dir: 'down', talk: dojoTalk },
     { id: 'd1', sprite: 'man1', name: '門弟', x: 2, y: 3, dir: 'right', talk: say1('門弟', '示現流に 二の 太刀は ない。|一の 太刀を 疑わず、|地まで 斬り下ろすのだ。') },
@@ -7478,8 +7593,23 @@ async function dojoTalk() {
 }
 
 /* ---------------- 薩摩の裏の洞窟：魔人像 ---------------- */
+/* 2026-11-29：洞窟には入れる。殿の お許しが ないうちは、奥へ 進もうと すると 見張りの 同心に 追い出される */
+async function doshinOust() {
+  const D = { name: '同心' };
+  SND.sfx('bump');
+  await say('こらっ！ そこの 者！', D);
+  await say('ここは 魔人像を 祀る 洞窟。|妖怪が 棲みついて おる ゆえ、|殿の お許しなき 者は 通せぬ！', D);
+  await say('さあ、出た 出た！', D);
+  await say('（同心に 背中を 押されて、|洞窟の 外へ 追い出された……）');
+  await warp('world', WP.majin[0], WP.majin[1] + 1, 'down', { sfx: 'bump' });
+}
 STORY.majin_do = {
   warps: [{ x: 9, y: 12, to: 'world', tx: WP.majin[0], ty: WP.majin[1] + 1, dir: 'down', sfx: 'stairs' }],
+  npcs: [
+    { id: 'doshin', sprite: 'doshin', name: '同心', x: 9, y: 10, dir: 'down', cond: () => !flag('majinOk'), talk: doshinOust },
+    { id: 'doshin2', sprite: 'doshin', name: '同心', x: 11, y: 11, dir: 'left', cond: () => flag('majinOk'), talk: say1('同心', '殿の お許しは 聞いて おる。|お通り くだされ。||中は 妖怪の 巣じゃ。|お気を つけて。') },
+  ],
+  triggers: [{ area: [1, 1, 18, 10], cond: () => !flag('majinOk'), run: doshinOust }],
   objects: [
     { type: 'sparkle', x: 18, y: 1, cond: () => !G.bag.majinzo && !flag('majinGot') },
     look(18, 1, async () => {
@@ -7497,17 +7627,9 @@ STORY.majin_do = {
   const W = STORY.world;
   W.objects = W.objects.filter(o => !(o.type === 'look' && o.x === WP.kago[0] && o.y === WP.kago[1]));
   W.warps.push(
-    { x: WP.kago[0], y: WP.kago[1], to: 'kagoshima', tx: 11, ty: 16, dir: 'up', sfx: 'step' },
+    { x: WP.kago[0], y: WP.kago[1], to: 'kagoshima', tx: 12, ty: 22, dir: 'up', sfx: 'step' },
     { x: WP.osumi[0], y: WP.osumi[1], to: 'osumi', tx: 9, ty: 12, dir: 'up', sfx: 'step' },
-    { x: WP.majin[0], y: WP.majin[1], to: 'majin_do', tx: 9, ty: 11, dir: 'up', sfx: 'stairs', cond: async () => {
-      if (flag('majinOk')) {
-        if (!flag('majinOpen')) { setFlag('majinOpen'); await say('殿の お許しは 聞いて おる。|お通り くだされ。||中は 妖怪の 巣じゃ。|お気を つけて。', { name: '薩摩の兵' }); }
-        return true;
-      }
-      await say('洞窟の 前で 薩摩の 兵が 二人、|槍を 交えて 立ちふさがった。');
-      await say('ここは 魔人像を 祀る 洞窟。|妖怪が 棲みついたゆえ、|殿の お許しなくば 通せぬ！', { name: '薩摩の兵' });
-      return false;
-    } },
+    { x: WP.majin[0], y: WP.majin[1], to: 'majin_do', tx: 9, ty: 11, dir: 'up', sfx: 'stairs' },
   );
   // 巴：大隅の村を守っていることを一言足す
   const tb = W.npcs.find(n => n.id === 'tomoe');
@@ -7905,7 +8027,7 @@ function frame(now) {
 }
 function boot(hot) {
   cv = document.getElementById('cv'); cx = cv.getContext('2d'); cx.imageSmoothingEnabled = false;
-  buildTiles(); buildChars(); buildEnemies(); applyYokaiArt();
+  buildTiles(); buildCastleTiles(); buildChars(); buildEnemies(); applyYokaiArt();
   UI.init(); layout(); setupControls();
   Save.loadPrefs(); SND.setOn(G.settings.sound);
   Save.initCloud();
