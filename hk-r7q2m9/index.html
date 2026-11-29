@@ -1916,18 +1916,14 @@ const SND = (() => {
   // 城（2026-11-29）：鹿児島の城下と城の中。ニ長調・126の行進曲で勇ましく、でも不穏にはしない。
   //   イントロ：太鼓の「ドン・ドン・ドドドン」に乗せて、ラ→レ→ファ#と上がる号令。Aメロ：同じ型（レレミ・ファ#ラ）を2回、2回目は高いレまで上げて落ち着く。
   //   Bメロ：長い音で上へ伸びる（ソ→ラ→シ→レ→ミ）勇ましい所。最後はラ（属和音）で止めてAへ戻す。旋律の型は2つだけで覚えやすく
-  def('castle', 126, true, [
-    { w: 0.25, v: 0.15, intro: '| a4:2 r:2 a4:2 d5:2 a4:2 d5:2 f#5:4 | a5:6 f#5:2 a5:8 |',
-      seq: '| d5:4 d5:2 e5:2 f#5:4 a5:4 | b5:6 a5:2 f#5:8 | e5:4 e5:2 f#5:2 a5:4 f#5:4 | e5:12 r:4 | ' +
-        'd5:4 d5:2 e5:2 f#5:4 a5:4 | b5:6 a5:2 d6:8 | b5:4 a5:2 f#5:2 e5:4 f#5:4 | d5:12 r:4 | ' +
-        'g5:8 a5:8 | b5:6 a5:2 f#5:8 | g5:8 a5:8 | b5:4 d6:4 e6:8 | ' +
-        'd6:6 b5:2 a5:8 | b5:6 a5:2 f#5:8 | e5:4 f#5:4 a5:4 b5:4 | a5:12 r:4 |' },
-    { w: 0.125, v: 0.06, s: 0.35, intro: '| r:16 | r:4 d5:2 r:2 r:4 f#5:2 r:2 |', seq: '| r:4 f#4:2 r:2 r:4 a4:2 r:2 | r:4 b4:2 r:2 r:4 d5:2 r:2 | r:4 c#5:2 r:2 r:4 e5:2 r:2 | r:4 c#5:2 r:2 r:4 e5:2 r:2 | r:4 f#4:2 r:2 r:4 a4:2 r:2 | r:4 b4:2 r:2 r:4 d5:2 r:2 | r:4 c#5:2 r:2 r:4 e5:2 r:2 | r:4 f#4:2 r:2 r:4 a4:2 r:2 | r:4 b4:2 r:2 r:4 d5:2 r:2 | r:4 b4:2 r:2 r:4 d5:2 r:2 | r:4 b4:2 r:2 r:4 d5:2 r:2 | r:4 c#5:2 r:2 r:4 e5:2 r:2 | r:4 f#4:2 r:2 r:4 a4:2 r:2 | r:4 b4:2 r:2 r:4 d5:2 r:2 | r:4 c#5:2 r:2 r:4 e5:2 r:2 | r:4 c#5:2 r:2 r:4 e5:2 r:2 |' },
-    { w: 'tri', v: 0.22, intro: '| d3:4 d3:4 d3:2 d3:2 d3:4 | d3:4 a2:4 d3:8 |', seq: '| d3:4 a3:4 d3:4 a3:4 | g2:4 d3:4 g2:4 d3:4 | a2:4 e3:4 a2:4 e3:4 | a2:4 e3:4 a2:4 e3:4 | d3:4 a3:4 d3:4 a3:4 | g2:4 d3:4 g2:4 d3:4 | a2:4 e3:4 a2:4 e3:4 | d3:4 a3:4 d3:4 a3:4 | g2:4 d3:4 g2:4 d3:4 | g2:4 d3:4 g2:4 d3:4 | g2:4 d3:4 g2:4 d3:4 | a2:4 e3:4 a2:4 e3:4 | d3:4 a3:4 d3:4 a3:4 | g2:4 d3:4 g2:4 d3:4 | a2:4 e3:4 a2:4 e3:4 | a2:4 e3:4 a2:4 e3:4 |' },
-    { w: 'drum', v: 0.07, intro: '| D:4 D:4 D:2 D:2 D:4 | D:4 D:4 D:2 D:2 D:4 |', seq: rep('D:8 D:8', 16) },
-    { w: 'drum', v: 0.2, intro: '| r:16 | S:1 S:1 S:1 S:1 S:1 S:1 S:1 S:1 S:2 S:2 S:2 S:2 |', seq: rep('r:4 S:4 r:4 S:4', 3) + ' | r:4 S:4 S:2 S:2 S:4 | ' + rep('r:4 S:4 r:4 S:4', 3) + ' | r:4 S:4 S:2 S:2 S:4 | ' + rep('r:4 S:4 r:4 S:4', 7) + ' | S:2 S:2 S:2 S:2 S:1 S:1 S:1 S:1 S:1 S:1 S:1 S:1' },
-    { w: 'drum', v: 0.5, intro: '| r:16 | r:16 |', seq: rep('r:2 h:2 r:2 h:2 r:2 h:2 r:2 h:2', 16) },
-    { w: 'drum', v: 0.16, intro: '| B:4 r:12 | r:16 |', seq: rep('r:16', 7) + ' | r:12 B:4 | ' + rep('r:16', 7) + ' | r:12 B:4' },
+  // 城の曲（2026-11-30 船長「ヘボい。いかつい、勢いのある感じ」）：ホ短調・152、太鼓の頭打ちと8分の刻みで押す。イントロ→A→B
+  def('castle', 152, true, [
+    { w: 0.25, v: 0.16, intro: '| e5:2 r:2 e5:2 r:2 e5:2 r:2 d5:2 e5:2 | g5:2 r:2 g5:2 r:2 a5:2 b5:2 d6:2 e6:2 |', seq: '| e5:4 e5:2 g5:2 a5:4 b5:4 | a5:2 g5:2 e5:4 d5:8 | e5:4 e5:2 g5:2 a5:4 b5:4 | d6:6 b5:2 e6:8 | d6:4 b5:2 a5:2 b5:4 g5:4 | a5:4 g5:2 e5:2 d5:4 e5:4 | g5:4 a5:2 b5:2 a5:4 g5:4 | e5:12 r:4 | b5:4 b5:4 d6:4 b5:4 | a5:2 b5:2 a5:4 g5:8 | a5:4 a5:4 b5:4 a5:4 | g5:2 a5:2 g5:4 e5:8 | e6:6 d6:2 b5:8 | d6:4 b5:2 a5:2 g5:8 | a5:4 b5:4 d6:4 b5:4 | e6:12 r:4 |' },
+    { w: 0.125, v: 0.07, intro: '| b4:2 r:2 b4:2 r:2 b4:2 r:2 a4:2 b4:2 | d5:2 r:2 d5:2 r:2 e5:2 r:2 e5:2 e5:2 |', seq: '| r:2 b4:2 r:2 b4:2 r:2 b4:2 b4:2 b4:2 | r:2 a4:2 r:2 a4:2 r:2 a4:2 a4:2 a4:2 | r:2 b4:2 r:2 b4:2 r:2 b4:2 b4:2 b4:2 | r:2 g4:2 r:2 g4:2 r:2 g4:2 g4:2 g4:2 | r:2 d5:2 r:2 d5:2 r:2 d5:2 d5:2 d5:2 | r:2 a4:2 r:2 a4:2 r:2 a4:2 a4:2 a4:2 | r:2 g4:2 r:2 g4:2 r:2 g4:2 g4:2 g4:2 | r:2 b4:2 r:2 b4:2 r:2 b4:2 b4:2 b4:2 | r:2 d5:2 r:2 d5:2 r:2 d5:2 d5:2 d5:2 | r:2 a4:2 r:2 a4:2 r:2 a4:2 a4:2 a4:2 | r:2 e5:2 r:2 e5:2 r:2 e5:2 e5:2 e5:2 | r:2 b4:2 r:2 b4:2 r:2 b4:2 b4:2 b4:2 | r:2 g4:2 r:2 g4:2 r:2 g4:2 g4:2 g4:2 | r:2 d5:2 r:2 d5:2 r:2 d5:2 d5:2 d5:2 | r:2 a4:2 r:2 a4:2 r:2 a4:2 a4:2 a4:2 | r:2 b4:2 r:2 b4:2 r:2 b4:2 b4:2 b4:2 |' },
+    { w: 'tri', v: 0.26, intro: '| e2:2 e3:2 e2:2 e3:2 e2:2 e3:2 d2:2 d3:2 | e2:2 e3:2 e2:2 e3:2 e2:2 e3:2 e2:2 e3:2 |', seq: '| e2:2 e3:2 e2:2 e3:2 e2:2 e3:2 e2:2 e3:2 | d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 | e2:2 e3:2 e2:2 e3:2 e2:2 e3:2 e2:2 e3:2 | c2:2 c3:2 c2:2 c3:2 c2:2 c3:2 c2:2 c3:2 | g2:2 g3:2 g2:2 g3:2 g2:2 g3:2 g2:2 g3:2 | d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 | c2:2 c3:2 c2:2 c3:2 c2:2 c3:2 c2:2 c3:2 | e2:2 e3:2 e2:2 e3:2 e2:2 e3:2 e2:2 e3:2 | g2:2 g3:2 g2:2 g3:2 g2:2 g3:2 g2:2 g3:2 | d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 | a2:2 a3:2 a2:2 a3:2 a2:2 a3:2 a2:2 a3:2 | e2:2 e3:2 e2:2 e3:2 e2:2 e3:2 e2:2 e3:2 | c2:2 c3:2 c2:2 c3:2 c2:2 c3:2 c2:2 c3:2 | g2:2 g3:2 g2:2 g3:2 g2:2 g3:2 g2:2 g3:2 | d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 | e2:2 e3:2 e2:2 e3:2 e2:2 e3:2 e2:2 e3:2 |' },
+    { w: 'drum', v: 0.24, intro: '| B:4 B:4 B:2 B:2 B:4 | B:2 B:2 B:2 B:2 B:1 B:1 B:1 B:1 B:4 |', seq: rep('B:4 r:4 B:2 B:2 r:4', 7) + ' | B:2 B:2 B:2 B:2 B:1 B:1 B:1 B:1 B:4 | ' + rep('B:4 r:4 B:2 B:2 r:4', 7) + ' | B:2 B:2 B:2 B:2 B:1 B:1 B:1 B:1 B:4' },
+    { w: 'drum', v: 0.2, intro: '| r:16 | r:16 |', seq: rep('r:4 S:4 r:4 S:4', 7) + ' | r:4 S:2 S:2 S:2 S:2 S:2 S:2 | ' + rep('r:4 S:4 r:4 S:4', 7) + ' | r:4 S:2 S:2 S:2 S:2 S:2 S:2' },
+    { w: 'drum', v: 0.45, intro: '| r:16 | r:16 |', seq: rep('h:2 h:2 h:2 h:2 h:2 h:2 h:2 h:2', 16) },
   ]);
 
   /* ---------------- 楽器の割り当て ---------------- */
@@ -3193,7 +3189,7 @@ function renderField() {
   for (const m of all) drawSprite(m, camX, camY);
   // 夜・夕暮れ
   if (G.map.def.night || G.tint) {
-    const tint = G.tint || { c: 'rgba(30,20,80,0.35)' };
+    const tint = G.tint || { c: G.map.def.nightTint || 'rgba(30,20,80,0.35)' };
     cx.save(); cx.globalCompositeOperation = 'multiply'; cx.fillStyle = tint.c; cx.fillRect(0, 0, VW, VH); cx.restore();
     if (tint.fog) { cx.fillStyle = 'rgba(232,236,244,' + (tint.fog + 0.05 * Math.sin(G.time * 0.7)) + ')'; cx.fillRect(0, 0, VW, VH); }   // 霧（対馬・流刑島）
   }
@@ -3212,6 +3208,11 @@ function renderField() {
     for (let y = 0; y < G.map.h; y++) for (let x = 0; x < G.map.w; x++) if (G.map.tiles[y][x] === 'pyre' && !flag('pyreOut')) {
       const gx = x * TS + 8 - camX, gy = y * TS + 8 - camY, r = 70 + Math.sin(G.time * 9) * 3;
       const gr = cx.createRadialGradient(gx, gy, 4, gx, gy, r); gr.addColorStop(0, flag('purpleFire') ? 'rgba(170,90,255,0.45)' : 'rgba(255,170,60,0.42)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
+      cx.save(); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = gr; cx.fillRect(0, 0, VW, VH); cx.restore();
+    }
+    if (G.map.def.lampGlow) for (let y = 0; y < G.map.h; y++) for (let x = 0; x < G.map.w; x++) if (G.map.tiles[y][x] === 'toro') {   // 石灯籠の灯り（川原）
+      const gx = x * TS + 8 - camX, gy = y * TS + 6 - camY, r = 40 + Math.sin(G.time * 5 + x) * 2;
+      const gr = cx.createRadialGradient(gx, gy, 3, gx, gy, r); gr.addColorStop(0, 'rgba(255,190,90,0.5)'); gr.addColorStop(1, 'rgba(0,0,0,0)');
       cx.save(); cx.globalCompositeOperation = 'lighter'; cx.fillStyle = gr; cx.fillRect(0, 0, VW, VH); cx.restore();
     }
   }
@@ -4185,6 +4186,7 @@ function goalNow() {
     if (f('genJoin') || f('genLeft')) return b.reishi
       ? '赤い 霊芝が 手に入った。||肥前 諸富の 古那屋へ|届けよう。'
       : '小文吾の 親父どのに|赤い 霊芝が いる。||霊芝は 日向の 西、妖の森の|いちばん 奥だ。||肥後の 関所は もう 通れない。|戻り鈴で 日向へ 帰り、|帰りは 豊後回りで。';
+    if (f('genFight') && !f('genLeft')) return f('genCarry') ? '現八を 担いで、|川下の 灯りの ほうへ 行こう。' : '川原の どこかに|現八が 流れついている はずだ。';
     if (f('surikae')) return '廊下を 走れ！ 足を 止めるな。||上へ 逃げる 階段を 探せ！';
     if (f('swordGiven')) return '家老に 刀を 預けた。||奥の 御殿へ 上がろう。|殿が お待ちだ。';
     if (f('tegata')) return '通行手形が あれば|肥後の 関所を 通れる。||熊本の 城へ 行こう。';
@@ -5578,6 +5580,16 @@ MAPS.horyukaku = { name: '芳流閣の屋根', kind: 'out', bgm: 'night', night:
   '~KKKKKKKKKKK~',
   '~KKKKKKKKKKK~',
   '~~~~~~~~~~~~~'] };
+/* 川原：芳流閣から落ちたあと、自分の足で現八を担いで灯りまで歩く（2026-11-30 船長：屋根から古那屋が急） */
+MAPS.kawara = { name: '夜の川原', kind: 'out', bgm: 'night', night: true, nightTint: 'rgba(40,40,120,0.7)', lampGlow: true, rows: [
+  'TTTTTTTTTTTTTTTTTTTTTT',
+  'TT.,..T...,..TT..,.l==',
+  'T..........,.......===',
+  'T.,...,.......,....l==',
+  'T.....,.......,......T',
+  '~~.......~~~.........T',
+  '~~~~~~~~~~~~~~~~~~~~~~',
+  '~~~~~~~~~~~~~~~~~~~~~~'] };
 MAPS.konaya = { name: '古那屋', kind: 'in', bgm: 'village', rows: MAPS.inn.rows };
 MAPS.ogin_mise = { name: 'お銀の店', kind: 'in', bgm: 'village', rows: MAPS.item_shop.rows };
 MAPS.kodera1 = { name: '国東の古寺・本堂', kind: 'in', bgm: 'cave', enc: () => 'kodera', rows: [
@@ -5796,6 +5808,36 @@ async function tonoTalk() {
 }
 
 /* ---------------- 芳流閣の屋根：現八と一騎打ち ---------------- */
+STORY.kawara = {
+  npcs: [{ id: 'genk', sprite: 'genpachi', name: N.gen, x: 4, y: 5, dir: 'up', cond: () => !flag('genCarry'), talk: async () => {
+    await say('（現八が 倒れている。|……息は ある。|ひどく 水を 飲んだようだ）');
+    await say('う……ぐ……', { name: N.gen });
+    await say('（さっきまで 斬り合っていた 相手だ。|だが、ここに 置いては いけない）');
+    setFlag('genCarry'); SND.sfx('door');
+    G.npcs = G.npcs.filter(n => n.id !== 'genk');
+    const m = newMember('genpachi', 1); m.tmp = true; G.party.push(m); refreshFollowers();
+    await say('信乃は 現八を 担ぎあげた。||川下に、ぽつりと 灯りが 見える……');
+  } }],
+  triggers: [
+    { area: [19, 1, 21, 3], cond: () => !flag('genCarry'), run: async () => {
+      await say('（あの 男は まだ 川原に 倒れている。|置いては いけない……）');
+      G.pl.x -= 1; G.pl.fx = G.pl.x; G.pl.dir = 'left';
+    } },
+    { area: [19, 1, 21, 3], cond: () => flag('genCarry'), run: async () => {
+      SND.sfx('door');
+      await say('おーい！ そこに 誰か おるのか！', { name: '？？？' });
+      await say('（提灯を 手にした 大柄な 若者が|駆けてくる……）');
+      await say('こりゃ ひどい！ 二人とも ずぶ濡れじゃ ないか。|うちの 宿へ 運ぶぞ！', { name: '？？？' });
+      await say('（張りつめていた 糸が 切れ、|信乃の 目の前が 暗くなった……）');
+      G.party = G.party.filter(m => !m.tmp); refreshFollowers();
+      SND.stopBgm(); await fadeTo(1, 900); await sleep(DEBUG.fast ? 0 : 700);
+      loadMap('konaya', 5, 2, 'down');
+      await fadeTo(0, 900);
+      await konayaWake();
+    } },
+  ],
+  objects: [look(20, 1, ['石灯籠に 灯が ともっている。|この 先に 町が あるらしい。'], { block: true })],
+};
 STORY.horyukaku = {
   tile: n => n.startsWith('kw') ? [n, 1] : n,
   npcs: [{ id: 'gen', sprite: 'genpachi', name: '？？？', x: 6, y: 1, dir: 'down', cond: () => !flag('genFight') }],
@@ -5823,9 +5865,10 @@ async function genDuel() {
   SND.sfx('water'); G.whiteFlash = 0.4;
   await say('ざぶん！|眼下の 川へ 落ちて いった……');
   SND.stopBgm(); await fadeTo(1, 900); await sleep(DEBUG.fast ? 0 : 700);
-  loadMap('konaya', 5, 2, 'down');
+  loadMap('kawara', 2, 4, 'right');
   await fadeTo(0, 900);
-  await konayaWake();
+  await say('……冷たい。||気がつくと、見知らぬ 川原に|打ち上げられていた。');
+  await say('（現八は……どこだ？）');
 }
 
 /* ---------------- 肥前・諸富の湊と古那屋 ---------------- */
@@ -5861,8 +5904,8 @@ STORY.konaya = {
 INN_HOME.moro = ['konaya', 2, 3, 'up'];
 async function konayaWake() {
   await say('…………||……気が ついたか。', { name: '？？？' });
-  await say('ここは 肥前 諸富の 湊、|宿屋 古那屋だ。||おぬしら 二人、組みあったまま|小舟に 引っかかって 流れついたのよ。', { name: '？？？' });
-  await say('おれは 犬田小文吾。|この 宿の せがれだ。||川で 網を 打って いたら、|とんだ 大物が かかったぜ。', { name: N.kobun });
+  await say('ここは 肥前 諸富の 湊、|宿屋 古那屋だ。||あんたら 二人、丸一日|眠りこけて おったぞ。', { name: '？？？' });
+  await say('おれは 犬田小文吾。|この 宿の せがれだ。||ゆうべ 川原で 人を 担いで|歩いとる あんたを 見つけてな。', { name: N.kobun });
   await say('……う……ここは……', { name: N.gen });
   await say('信乃どの……と 申したな。|川の 中で おぬしの 肩の 痣を 見た。', { name: N.gen });
   SND.sfx('shine'); G.whiteFlash = 0.3;
@@ -8390,7 +8433,7 @@ function boot(hot) {
 /* 試験用の入口（遊ぶ人には関係なし） */
 window.__fight = (ids, o) => fight(ids, o || {});
 window.__rf = zone => randomFight(zone);
-window.__T = { karoAsk, castleScene, konayaWake, reishiEvent, giveReishi, castleEnter, CHAR, goalNow, sideGoal, menuSoudan, G, DEBUG, SND, tapField, interact, npc, fieldMenu, shop, inn, BUI, get B() { return B; }, MEMBERS, ITEMS, skillsOf, wpick, loadMap, battle, joinParty, newMember, setFlag, flag, stat, gainExp, addItem, Save, compileMap, MAPS, STORY, ENEMIES, ENC, Title, UI, healAll, runEvent, warp, newGame, applySave, resetGame,
+window.__T = { runEvent, genDuel, karoAsk, castleScene, konayaWake, reishiEvent, giveReishi, castleEnter, CHAR, goalNow, sideGoal, menuSoudan, G, DEBUG, SND, tapField, interact, npc, fieldMenu, shop, inn, BUI, get B() { return B; }, MEMBERS, ITEMS, skillsOf, wpick, loadMap, battle, joinParty, newMember, setFlag, flag, stat, gainExp, addItem, Save, compileMap, MAPS, STORY, ENEMIES, ENC, Title, UI, healAll, runEvent, warp, newGame, applySave, resetGame,
   async sim(partyDef, ids, n = 200, seed = 1, bag = { yakusou: 6 }, boss = true, solo = false) {
     const save = { party: G.party, bag: G.bag, gold: G.gold }; RNG = seeded(seed);
     let wins = 0, hpLeft = 0, rounds = 0;
