@@ -4787,8 +4787,8 @@ async function releaseSosuke() {
   if (G.pl) refreshFollowers();
   SND.stopBgm(); await SND.jingle('join'); SND.bgm('cave');
   await say('犬川荘助が 仲間に くわわった！');
-  await say('上へ 続く 道は 大岩で|ふさがれて おります。|二人なら 動かせるはず。', { name: N.sosuke });
-  await say('それと 権六さまの 家の 長持。|あの 鍵は わたしが 預かって おります。|旅の 役に 立つ物が あるはず。', { name: N.sosuke });
+  await say('山頂へは、この 下の 広間から|左の 細い 道を 北へ。||その 先を 大岩が ふさいで|おりますが、二人なら|動かせるはずです。', { name: N.sosuke });
+  await say('急ぎでは ありませんが、|村へ もどったら 権六さまの|家の 長持を 開けましょう。|鍵は わたしが 預かって おります。', { name: N.sosuke });
   Save.auto();
 }
 async function nagamochi() {
