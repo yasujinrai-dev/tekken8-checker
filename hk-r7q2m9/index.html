@@ -2274,6 +2274,7 @@ const LEGENDS = {
     '#': ['wallIn', 0], 'S': ['wallShoji', 0], 'L': ['wallScroll', 0], 'Y': ['shelfItem', 0], 'Q': ['rackWeapon', 0], 'a': ['altar', 0],
     '_': 'wood', ':': 'tatami', 'd': 'doma', 'X': ['void', 0], 'E': 'exitMat', 'C': ['counter', 0], 'O': ['koshi', 0], 'Z': ['CHEST', 0], 'f': ['futon', 0],
     'i': ['irori', 0], 'n': ['tansu', 0], 'P': ['pot', 0], 'b': ['barrel', 0], 'z': 'zabuton', 'k': ['katanaStand', 0], 'm': ['kamado', 0],
+    'U': 'stairsUp', 'D': 'stairsDn',   // 城の中の階段（2026-11-29 鹿児島城）
   },
   cave: {
     '#': ['CWALL', 0], '.': 'CFLOOR', 'O': ['koshi', 0], 'K': ['cboulder', 0], 'o': ['crock', 0], 'Z': ['CHEST', 0], 'U': 'stairsUp', 'D': 'stairsDn', 'E': 'caveMouth', 'S': ['spring', 0], 'b': 'bones',
@@ -7463,7 +7464,36 @@ MAPS.kagoshima = { name: '鹿児島の城下', kind: 'out', bgm: 'castle', rows:
   'TTTTTTTTTTT.=.TTTTTTTTTTTT',
   'TTTTTTTTTTTT=TTTTTTTTTTTTT',
   'TTTTTTTTTTTT=TTTTTTTTTTTTT'] };
-MAPS.kagoshima_jo = { name: '鹿児島城 御殿', kind: 'in', bgm: 'castle', rows: MAPS.kumamoto_jo.rows };
+/* 鹿児島城の中（2026-11-29 船長「城が部屋一室しかないのはどうなのだ」）：
+   大手門の番所 → 本丸御殿（家老の間・台所・武具の間・納戸）→ 天守の殿の間、の三つの階 */
+MAPS.kagoshima_jo1 = { name: '鹿児島城 大手門の番所', kind: 'in', bgm: 'castle', rows: [
+  'X#S#Q#U#Q#S#X',
+  'X___________X',
+  'Xk_________kX',
+  'X___________X',
+  'Xb__:::::__bX',
+  'XQ__:::::__QX',
+  'X___________X',
+  'Xb_________PX',
+  'XXXXXXEXXXXXX'] };
+MAPS.kagoshima_jo2 = { name: '鹿児島城 本丸御殿', kind: 'in', bgm: 'castle', rows: [
+  'X#L#S#S#U#S#L#X',
+  'X:::#_____#mmPX',
+  'Xz:z#_____#___X',
+  'X:::______b__bX',
+  'X###S_____S###X',
+  'Xk_kS_____SZ_nX',
+  'X__________b__X',
+  'X###S__D__S###X',
+  'XXXXXXXXXXXXXXX'] };
+MAPS.kagoshima_jo = { name: '鹿児島城 天守 殿の間', kind: 'in', bgm: 'castle', rows: [
+  'XX#S#L#S#XX',
+  'X::::z::::X',
+  'X:::::::::X',
+  'X:::::::::X',
+  'X_________X',
+  'X_________X',
+  'XXXXXDXXXXX'] };
 MAPS.dojo = { name: '示現流の道場', kind: 'in', bgm: 'village', rows: [
   'XX#L#L#L#XX',
   'X_________X',
@@ -7568,8 +7598,39 @@ STORY.shop_kago.npcs[0].talk = () => shop(T_ITEMS, { name: '道具屋', pic: ['k
 STORY.arms_kago.npcs[0].talk = () => shop(T_ARMS, { name: '鍛冶屋', hello: '薩摩の 刀は 重いぞ。|一の 太刀で 斬り伏せる ための 刀だ。', pic: ['kago_smith'] });
 
 /* ---------------- 鹿児島城：薩摩の殿 ---------------- */
+STORY.kagoshima_jo1 = {
+  warps: [
+    { x: 6, y: 8, to: 'world', tx: KAGO_WCASTLE.x + 1, ty: KAGO_WCASTLE.y + 3, dir: 'down', sfx: 'step' },
+    { x: 6, y: 0, to: 'kagoshima_jo2', tx: 7, ty: 7, dir: 'up', sfx: 'stairs' },
+  ],
+  npcs: [
+    { id: 'ban1', sprite: 'guard', name: '番兵', x: 5, y: 7, dir: 'up', talk: say1('番兵', '鹿児島城へ ようこそ。|殿は 天守の 上の 間に おられる。||奥の 階段を 上がられよ。') },
+    { id: 'ban2', sprite: 'guard', name: '番兵', x: 7, y: 7, dir: 'up', talk: () => flag('majinOk')
+      ? say1('番兵', '殿が 大隅へ 兵を 出された。|城の 中も 慌ただしく なったわ。')()
+      : say1('番兵', '城下の 外は 黒い 土。|妖怪が 増える 一方じゃが、|殿は 「安泰」の 一点張りでな。')() },
+    { id: 'samu1', sprite: 'man1', name: '侍', x: 4, y: 5, dir: 'right', talk: say1('侍', '薩摩の 剣は 一の太刀に 命を 懸ける。|二の太刀は 考えるな、と|道場で 叩き込まれたものよ。') },
+    { id: 'yari', sprite: 'guard', name: '槍持ち', x: 9, y: 2, dir: 'left', talk: say1('槍持ち', '槍は 毎朝 磨いて おる。|使う 日が 来ぬのが 一番じゃがな。') },
+  ],
+  objects: [look(4, 0, ['槍が ずらりと 掛けて ある。']), look(8, 0, ['槍が ずらりと 掛けて ある。'])],
+};
+STORY.kagoshima_jo2 = {
+  warps: [
+    { x: 7, y: 7, to: 'kagoshima_jo1', tx: 6, ty: 0, dir: 'down', sfx: 'stairs' },
+    { x: 8, y: 0, to: 'kagoshima_jo', tx: 5, ty: 6, dir: 'up', sfx: 'stairs' },
+  ],
+  npcs: [
+    { id: 'karo', sprite: 'oldman', name: '家老', x: 2, y: 2, dir: 'down', talk: () => flag('majinOk')
+      ? say1('家老', '殿が 目を 覚まされた。|あの 文を 届けて くれたのは|そなたか。礼を 言う。')()
+      : say1('家老', '殿は 豪気な お方じゃが、|黒い 土の 話だけは|耳に 入れたがらぬ。', '……民の 声が 殿に 届けば|よいのじゃが。')() },
+    { id: 'jochu', sprite: 'woman1', name: '女中', x: 12, y: 2, dir: 'left', talk: say1('女中', '台所は 毎日が 戦ですよ。|殿は 黒豚の 汁が お好きでね。') },
+    { id: 'samu2', sprite: 'man2', name: '侍', x: 5, y: 2, dir: 'right', talk: say1('侍', '天守の 殿の 間は この上じゃ。|くれぐれも 無礼の ないように。') },
+    { id: 'samu3', sprite: 'guard', name: '侍', x: 2, y: 6, dir: 'up', talk: say1('侍', 'ここは 武具の 間。|刀は 侍の 魂じゃ、触れるでないぞ。') },
+  ],
+  objects: [look(2, 0, ['掛け軸に 桜島の 絵。']), look(12, 0, ['掛け軸に 「一の太刀」と|太い 字で 書いて ある。']),
+    chest('c_kagojo', 11, 5, { item: 'reisui' })],
+};
 STORY.kagoshima_jo = {
-  warps: [{ x: 5, y: 6, to: 'world', tx: KAGO_WCASTLE.x + 1, ty: KAGO_WCASTLE.y + 3, dir: 'down', sfx: 'step' }],
+  warps: [{ x: 5, y: 6, to: 'kagoshima_jo2', tx: 8, ty: 0, dir: 'down', sfx: 'stairs' }],
   npcs: [
     { id: 'tono', sprite: 'tono', name: '薩摩の殿', x: 5, y: 1, dir: 'down', talk: satsumaTono },
     { id: 'g1', sprite: 'guard', name: '侍', x: 1, y: 4, dir: 'right', talk: say1('侍', '殿の 御前で あるぞ。') },
@@ -7692,7 +7753,7 @@ STORY.majin_do = {
   W.objects = W.objects.filter(o => !(o.type === 'look' && o.x === WP.kago[0] && o.y === WP.kago[1]));
   W.warps.push(
     { x: WP.kago[0], y: WP.kago[1], to: 'kagoshima', tx: 12, ty: 22, dir: 'up', sfx: 'step' },
-    { x: KAGO_WCASTLE.x + 1, y: KAGO_WCASTLE.y + 2, to: 'kagoshima_jo', tx: 5, ty: 5, dir: 'up', sfx: 'door' },
+    { x: KAGO_WCASTLE.x + 1, y: KAGO_WCASTLE.y + 2, to: 'kagoshima_jo1', tx: 6, ty: 7, dir: 'up', sfx: 'door' },
     { x: WP.osumi[0], y: WP.osumi[1], to: 'osumi', tx: 9, ty: 12, dir: 'up', sfx: 'step' },
     { x: WP.majin[0], y: WP.majin[1], to: 'majin_do', tx: 9, ty: 11, dir: 'up', sfx: 'stairs' },
   );
