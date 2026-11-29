@@ -3425,7 +3425,7 @@ async function startRandomBattle(zone) {
   return battle(wpick(z.groups), { bg: z.bg });
 }
 async function battle(ids, opt = {}) {
-  B = { zoneMul: opt.mul || 1, en: makeEnemies(ids, (opt.solo ? 0.8 : 1) * (opt.mul || 1)), party: G.party, bg: opt.bg || 'field', boss: !!opt.boss, kamae: false, guard: new Set(), agiUp: new Set(), focus: new Map(), runFails: 0, once: new Set(), sim: !!opt.sim, policy: opt.policy, round: 0, opt };
+  B = { en: makeEnemies(ids, opt.solo ? 0.8 : 1), party: G.party, bg: opt.bg || 'field', boss: !!opt.boss, kamae: false, guard: new Set(), agiUp: new Set(), focus: new Map(), runFails: 0, once: new Set(), sim: !!opt.sim, policy: opt.policy, round: 0, opt };
   if (opt.mixGood) for (const e of B.en) if (GOOD_OK.includes(e.id) && rand() < 1 / 8) e.good = true;
   const ryo0 = ryo();
   if (!B.sim) { G.mode = 'battle'; await BUI.enter(opt); }
@@ -3694,8 +3694,7 @@ async function enemyAct(e) {
 /* -------- 勝ち負け -------- */
 async function victory() {
   const dead = B.en.filter(e => e.hp <= 0 && !e.left);
-  const zm = e => Math.max(1, B.zoneMul || 1);   // 強くした土地の妖怪は、経験値とお金もその分多い
-  const exp = dead.reduce((s, e) => s + Math.round(e.d.exp * zm(e)), 0), gold = dead.reduce((s, e) => s + Math.round(e.d.gold * zm(e)), 0);
+  const exp = dead.reduce((s, e) => s + e.d.exp, 0), gold = dead.reduce((s, e) => s + e.d.gold, 0);
   if (!B.sim) { BUI.clear(); SND.stopBgm(); }
   let vj = (!B.sim && !B.opt.noJingle) ? SND.jingle('victory') : null;
   // 勝利の曲：鳴り始めて1秒たてばAで切れる。切ったときは0.8秒の間（切れない）を置く
@@ -4539,7 +4538,7 @@ function pot(id, x, y, item) {
 async function randomFight(zone) {
   const z = ENC[zone], solo = G.party.length === 1;
   let ids = wpick(z.groups); if (solo && !z.full) ids = ids.slice(0, zone.startsWith('cave') ? 2 : 1);
-  return fight(ids, { bg: z.bg, solo, mixGood: true, mul: z.mul || 1 });
+  return fight(ids, { bg: z.bg, solo, mixGood: true });
 }
 async function fight(ids, opt = {}) {
   for (;;) {
@@ -7386,23 +7385,24 @@ Object.assign(ENEMIES, {
   jigen2: { name: '示現流の高弟', spr: 'jigen2', hp: 200, atk: 62, def: 18, agi: 14, exp: 200, gold: 0, boss: true, act: [[3, 'attack'], [1, 'kesagiri'], [1, 'iai']] },
   jigen3: { name: '示現流の師範代', spr: 'jigen3', hp: 240, atk: 60, def: 20, agi: 16, exp: 320, gold: 0, boss: true, acts: 2, act: [[3, 'attack'], [2, 'kesagiri'], [1, 'iai']] },
 });
-/* 鹿児島の城下の周り（薩摩の黒い土）の妖怪（2026-11-29）。2026-11-30、船長「敵が弱い」で、この土地の妖怪は体力・力・術を1.5倍（経験値とお金も1.5倍）、3匹の群れも増やした：桜島の火と灰の妖怪、街道に出る落ち武者の亡霊、毒ガエル、
+/* 鹿児島の城下の周り（薩摩の黒い土）の妖怪（2026-11-29）。2026-11-30、船長「敵が弱い」で新しい6種そのものを強くし、3匹の群れを増やした。
+   【禁忌】同じ妖怪の強さを土地によって変えてはならない（船長：ゲームに不信感が生まれる）。強くするなら妖怪そのものの値を上げる：桜島の火と灰の妖怪、街道に出る落ち武者の亡霊、毒ガエル、
    道場を破門された示現流くずれ、めったに出ず すぐ逃げるが お金を どっさり落とすコガネムシ。前の野原の強い妖怪も混ぜる */
 Object.assign(ITEMS, {
   satsumato: { name: '薩摩の剛刀', kind: 'w', wt: 'sword', atk: 30, price: 0, sell: 5, desc: '示現流の 一の太刀に 耐える 肉厚の 刀。ずしりと 重い' },
 });
 Object.assign(EN_SKILLS, {
-  kaenguruma: { name: '火炎車', msg: '{e}は 炎の 車輪で\nかけまわった！', kind: 'magic', elem: 'fire', target: 'all', pow: [10, 14], sfx: 'fire' },
+  kaenguruma: { name: '火炎車', msg: '{e}は 炎の 車輪で\nかけまわった！', kind: 'magic', elem: 'fire', target: 'all', pow: [15, 21], sfx: 'fire' },
   haifubuki:  { name: '灰吹雪', msg: '{e}は 熱い 灰を\n吹きつけた！', kind: 'sleep', target: 'all', chance: 0.3, turns: 1, sfx: 'dark', verb: '灰が 目に 入って 動けない！' },
   dokueki:    { name: '毒液', msg: '{e}は 毒液を\n{t}に 吐きかけた！', kind: 'phys', target: 'one', mult: 0.9, poison: 0.7, sfx: 'hurt' },
   nigeru:     { name: '逃げる', msg: '{e}は すばやく 逃げだした！', kind: 'flee', target: 'none' },
 });
 Object.assign(ENEMIES, {
-  kasha:       { name: '火車', spr: 'kasha', drops: [[48, 'hangontan']], hp: 80, atk: 38, def: 14, agi: 13, exp: 40, gold: 24, weak: ['water'], resist: ['fire'], act: [[3, 'attack'], [1, 'kaenguruma']] },
-  haibozu:     { name: '灰坊主', spr: 'haibozu', drops: [[40, 'reisui']], hp: 70, atk: 34, def: 16, agi: 8, exp: 36, gold: 20, resist: ['fire'], act: [[3, 'attack'], [1, 'haifubuki']] },
-  ochimusha:   { name: '落ち武者の亡霊', spr: 'ochimusha', drops: [[60, 'uchigatana']], hp: 86, atk: 40, def: 18, agi: 9, exp: 44, gold: 26, act: [[3, 'attack'], [1, 'iai'], [1, 'noroi']] },
-  dokugaeru:   { name: '毒ガエル', spr: 'dokugaeru', drops: [[32, 'dokukeshi']], hp: 50, atk: 30, def: 10, agi: 11, exp: 30, gold: 16, resist: ['water'], act: [[2, 'attack'], [2, 'dokueki']] },
-  jigenkuzure: { name: '示現流くずれ', spr: 'jigenkuzure', drops: [[20, 'satsumato'], [40, 'uchigatana']], hp: 90, atk: 46, def: 15, agi: 10, exp: 48, gold: 30, act: [[3, 'attack'], [2, 'kesagiri']] },
+  kasha:       { name: '火車', spr: 'kasha', drops: [[48, 'hangontan']], hp: 120, atk: 57, def: 17, agi: 13, exp: 60, gold: 36, weak: ['water'], resist: ['fire'], act: [[3, 'attack'], [1, 'kaenguruma']] },
+  haibozu:     { name: '灰坊主', spr: 'haibozu', drops: [[40, 'reisui']], hp: 105, atk: 51, def: 19, agi: 8, exp: 54, gold: 30, resist: ['fire'], act: [[3, 'attack'], [1, 'haifubuki']] },
+  ochimusha:   { name: '落ち武者の亡霊', spr: 'ochimusha', drops: [[60, 'uchigatana']], hp: 129, atk: 60, def: 21, agi: 9, exp: 66, gold: 39, act: [[3, 'attack'], [1, 'iai'], [1, 'noroi']] },
+  dokugaeru:   { name: '毒ガエル', spr: 'dokugaeru', drops: [[32, 'dokukeshi']], hp: 75, atk: 45, def: 13, agi: 11, exp: 45, gold: 24, resist: ['water'], act: [[2, 'attack'], [2, 'dokueki']] },
+  jigenkuzure: { name: '示現流くずれ', spr: 'jigenkuzure', drops: [[20, 'satsumato'], [40, 'uchigatana']], hp: 135, atk: 69, def: 18, agi: 10, exp: 72, gold: 45, act: [[3, 'attack'], [2, 'kesagiri']] },
   koganemushi: { name: 'コガネムシ', spr: 'koganemushi', hp: 10, atk: 20, def: 40, agi: 30, exp: 60, gold: 400, capMax: 0.0001, act: [[1, 'attack'], [1, 'nigeru']] },
 });
 // 絵は文豪（Gemini）の原画から切り抜いたもの（2026-11-29）。既存の妖怪と同じく、色数を30前後にしぼり、輪郭のいちばん外側を濃い色の線でふちどる（デバッガ省の検閲で直した）
@@ -7411,9 +7411,9 @@ Object.assign(YOKAI_IMG, {"kasha": [84, 81, "data:image/png;base64,iVBORw0KGgoAA
 Object.assign(YOKAI_VAR, { dokugaeru: ['ogama', 220, 1.5, 0.95] });
 HUMAN_EN.add('jigenkuzure'); HUMAN_EN.add('ochimusha');
 Object.assign(ENC, {
-  satsu: { bg: 'field', rate: 8, mul: 1.5, groups: [[2, ['kasha', 'haibozu', 'dokugaeru']], [1, ['jigenkuzure', 'haibozu']], [3, ['kasha']], [3, ['haibozu', 'haibozu']], [2, ['kasha', 'haibozu']], [3, ['dokugaeru', 'dokugaeru']], [2, ['dokugaeru', 'ogama']],
+  satsu: { bg: 'field', rate: 8, groups: [[2, ['kasha', 'haibozu', 'dokugaeru']], [1, ['jigenkuzure', 'haibozu']], [3, ['kasha']], [3, ['haibozu', 'haibozu']], [2, ['kasha', 'haibozu']], [3, ['dokugaeru', 'dokugaeru']], [2, ['dokugaeru', 'ogama']],
     [2, ['jigenkuzure']], [2, ['hitotsume', 'haibozu']], [2, ['kamaitachi', 'kamaitachi', 'kasha']], [1, ['ogama', 'ogama']], [0.6, ['koganemushi']]] },
-  satsuRoad: { bg: 'field', rate: 10, mul: 1.5, groups: [[2, ['jigenkuzure', 'ochimusha']], [1, ['ochimusha', 'ochimusha', 'haibozu']], [3, ['ochimusha']], [2, ['ochimusha', 'ochimusha']], [3, ['jigenkuzure']], [2, ['ochimusha', 'kasha']], [2, ['hitotsume']],
+  satsuRoad: { bg: 'field', rate: 10, groups: [[2, ['jigenkuzure', 'ochimusha']], [1, ['ochimusha', 'ochimusha', 'haibozu']], [3, ['ochimusha']], [2, ['ochimusha', 'ochimusha']], [3, ['jigenkuzure']], [2, ['ochimusha', 'kasha']], [2, ['hitotsume']],
     [2, ['kamaitachi', 'dokugaeru']], [0.6, ['koganemushi']]] },
   majin: { bg: 'cave', rate: 9, groups: [[3, ['ogama', 'ogama']], [3, ['kappa', 'kappa', 'uramibi']], [2, ['ogama', 'uramibi']], [1, ['uramibi', 'uramibi', 'uramibi']]] },
 });
@@ -8169,13 +8169,13 @@ function boot(hot) {
 window.__fight = (ids, o) => fight(ids, o || {});
 window.__rf = zone => randomFight(zone);
 window.__T = { G, DEBUG, SND, tapField, interact, npc, fieldMenu, shop, inn, BUI, get B() { return B; }, MEMBERS, ITEMS, skillsOf, wpick, loadMap, battle, joinParty, newMember, setFlag, flag, stat, gainExp, addItem, Save, compileMap, MAPS, STORY, ENEMIES, ENC, Title, UI, healAll, runEvent, warp, newGame, applySave, resetGame,
-  async sim(partyDef, ids, n = 200, seed = 1, bag = { yakusou: 6 }, boss = true, solo = false, mul = 1) {
+  async sim(partyDef, ids, n = 200, seed = 1, bag = { yakusou: 6 }, boss = true, solo = false) {
     const save = { party: G.party, bag: G.bag, gold: G.gold }; RNG = seeded(seed);
     let wins = 0, hpLeft = 0, rounds = 0;
     for (let i = 0; i < n; i++) {
       G.party = partyDef.map(([id, lv, w, a, extra]) => { const m = newMember(id, lv); m.w = w; m.a = a; if (extra) Object.assign(m.bonus, extra); m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); return m; });
       G.bag = { ...bag }; G.gold = 100;
-      let rr = 0; const res = await battle(ids, { sim: true, boss, solo, mul, policy: m => { rr = B.round; return simPolicy(m); } });
+      let rr = 0; const res = await battle(ids, { sim: true, boss, solo, policy: m => { rr = B.round; return simPolicy(m); } });
       rounds += rr;
       if (res === 'win') { wins++; hpLeft += G.party.reduce((s, m) => s + m.hp / stat(m, 'hp'), 0) / G.party.length; }
     }
