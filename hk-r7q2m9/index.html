@@ -44,7 +44,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 .list .ttl{color:var(--kin);font-size:9rem;line-height:12rem;margin:0 0 2rem;padding-bottom:1rem;border-bottom:1rem solid rgba(236,227,207,.22);white-space:nowrap}
 .items{display:grid;column-gap:4rem}
 .opt{position:relative;display:flex;justify-content:space-between;gap:8rem;padding:0 2rem 0 11rem;line-height:16rem;white-space:nowrap;cursor:pointer}
-.opt .r{color:#d6ccb4}
+.opt .r{color:#d6ccb4}.opt .r.up,.desc .up{color:#7fc4ff}.opt .r.dn,.desc .dn{color:#ff7a6e}.opt .r.eq,.desc .eq{color:#9a94ac}
 .opt.dis{color:#6f6a80}.opt.dis .r{color:#6f6a80}
 .opt.sel::before{content:'';position:absolute;left:1rem;top:4rem;border-left:6rem solid #f3ecdc;border-top:4rem solid transparent;border-bottom:4rem solid transparent;animation:blink .8s steps(2) infinite}
 .scr{position:absolute;right:3rem;font-size:7rem;line-height:8rem;padding:0 4rem;cursor:pointer;color:var(--kin)}
@@ -2709,6 +2709,7 @@ MAPS.world = { name: '九州', kind: 'world', bgm: 'field', rows: buildWorldRows
     if (k === 'h' || k === 'z' || k === 'c') return t === 'forest' ? 'wood2' : k === 'h' ? 'higo' : 'hizen';   // 肥後・肥前・筑前
     if (k === 'g' || k === 'b') return t === 'forest' ? 'wood2' : 'bungo';                                   // 豊後・豊前
     if (k !== 'y' && k !== 'o' && k !== 's') return null;         // 海の向こう（今は行けない）
+    if (k === 's' && inStrong(x, y) && typeof ENC.satsu !== 'undefined') return t === 'road' ? 'satsuRoad' : 'satsu';   // 鹿児島の城下の周り（2026-11-29）
     if (inStrong(x, y)) return t === 'road' ? 'far' : 'numa';     // 薩摩・大隅（黒い土）：妖怪が強い。街道の上は少しまし
     if (inYami(x, y)) return 'yami';                                 // 妖の森（黒い土）
     if (t === 'forest') return 'wood';
@@ -3279,7 +3280,7 @@ const UI = (() => {
       const nodes = items.map((it, i) => {
         const n = el('div', 'opt' + (it.dis ? ' dis' : ''));
         const l = el('span', 'l', it.label); n.appendChild(l);
-        if (it.right != null) n.appendChild(el('span', 'r', it.right));
+        if (it.right != null) n.appendChild(el('span', 'r' + (it.rcls ? ' ' + it.rcls : ''), it.right));
         n.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); n._down = true; });
         n.addEventListener('pointerup', e => { e.preventDefault(); e.stopPropagation(); if (!n._down) return; n._down = false; if (i !== cur) { cur = i; render(); if (o.onMove) o.onMove(cur); } pickIt(); });
         n.addEventListener('pointerleave', () => { n._down = false; });
@@ -3581,6 +3582,7 @@ async function famAct(f) {
   const act = wpick(f.d.act), t = pick(liveEn()); if (!t) return;
   if (act === 'attack') { await out(f.name + 'の こうげき！', 350); SND.sfx('hit'); await damageEnemy(t, physDamage(f.atk, t.d.def)); return; }
   const s = EN_SKILLS[act];
+  if (s.kind === 'flee') { await out(f.name + 'の こうげき！', 350); SND.sfx('hit'); await damageEnemy(t, physDamage(f.atk, t.d.def)); return; }   // 放った妖怪は逃げない
   await out(s.msg.replace('{e}', f.name).replace('{t}', t.name).replace(/\n.*$/s, ''), 500);
   if (s.kind === 'phys') { SND.sfx(s.sfx || 'hit'); await damageEnemy(t, physDamage(f.atk, t.d.def, s.mult)); return; }
   if (s.kind === 'multi') { for (let k = 0; k < s.hits && t.hp > 0; k++) { SND.sfx('hit'); await damageEnemy(t, physDamage(f.atk, t.d.def, s.mult)); } return; }
@@ -3647,6 +3649,7 @@ async function enemyAct(e) {
     return;
   }
   const s = EN_SKILLS[act];
+  if (s.kind === 'flee') { e.left = true; if (!B.sim) { SND.sfx('run'); await fx('edie', e); } await out(s.msg.replace('{e}', e.name), 600); return; }
   const t1 = enemyTarget(); if (!t1) return;
   await out(s.msg.replace('{e}', e.name).replace('{t}', mName(t1)), 500);
   if (s.sfx && s.kind !== 'phys' && s.kind !== 'multi') SND.sfx(s.sfx);
@@ -4207,8 +4210,10 @@ async function equipMember(m, preset) {
     const opts = bagList(id => ITEMS[id].kind === kind && canEquip(m, id));
     const cur = m[kind];
     const preview = id => { const old = m[kind]; m[kind] = id; const v = stat(m, key); m[kind] = old; return v; };
-    const list = opts.map(id => ({ label: itemName(id), right: (key === 'atk' ? '力' : '守') + preview(id) }));
-    if (cur) list.push({ label: 'はずす', right: (key === 'atk' ? '力' : '守') + preview(null) });
+    // 2026-11-29：今の値→装備したときの値と、上がり下がりを色で出す（上がる＝青、下がる＝赤）
+    const now = stat(m, key), row = (label, id) => { const v = preview(id), d = v - now; return { label, right: (key === 'atk' ? '力' : '守') + now + '→' + v + (d > 0 ? ' ↑' + d : d < 0 ? ' ↓' + (-d) : ''), rcls: d > 0 ? 'up' : d < 0 ? 'dn' : 'eq' }; };
+    const list = opts.map(id => row(itemName(id), id));
+    if (cur) list.push(row('はずす', null));
     const i = await UI.choose(list, { x: 60, y: 40, w: 172, title: (kind === 'w' ? '武器' : '防具') + '  いま ' + (cur ? itemName(cur) : 'なし'), empty: 'そうびできる物が ない', start: preset ? Math.max(0, opts.indexOf(preset)) : 0 });
     if (i >= 0) {
       if (cur) addItem(cur);
@@ -4283,8 +4288,14 @@ async function shopBuy(list, gp, o) {
   let start = 0;
   for (;;) {
     const desc = UI.info({ x: 8, y: 180, w: 224, cls: 'desc' });
-    const who = id => { const it = ITEMS[id]; if (it.kind === 'w' || it.kind === 'a') { const ms = G.party.filter(m => canEquip(m, id)).map(mName); return ms.length ? ms.join('・') + 'が そうびできる' : 'いまの仲間は そうびできない'; } return it.desc; };
-    const i = await UI.choose(list.map(id => ({ label: itemName(id), right: ITEMS[id].price })), { x: 104, y: 8, w: 128, rows: 9, start, onMove: k => { const id = list[k]; const it = ITEMS[id]; desc.textContent = it.desc + (it.atk ? '（力+' + it.atk + '）' : it.def ? '（守り+' + it.def + '）' : '') + ((it.kind === 'w' || it.kind === 'a') ? '\n' + who(id) : ''); } });
+    const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
+    // 2026-11-29：そうびできる仲間ごとに、今の装備と比べた上がり下がりを色で出す
+    const who = id => { const it = ITEMS[id]; if (it.kind === 'w' || it.kind === 'a') {
+      const ms = G.party.filter(m => canEquip(m, id)); if (!ms.length) return 'いまの仲間は そうびできない';
+      const key = it.kind === 'w' ? 'atk' : 'def';
+      return ms.map(m => { const now = stat(m, key), old = m[it.kind]; m[it.kind] = id; const v = stat(m, key); m[it.kind] = old; const d = v - now;
+        return esc(mName(m)) + ' <span class="' + (d > 0 ? 'up' : d < 0 ? 'dn' : 'eq') + '">' + (d > 0 ? '↑' + d : d < 0 ? '↓' + (-d) : '＝') + '</span>'; }).join('　'); } return esc(it.desc); };
+    const i = await UI.choose(list.map(id => ({ label: itemName(id), right: ITEMS[id].price })), { x: 104, y: 8, w: 128, rows: 9, start, onMove: k => { const id = list[k]; const it = ITEMS[id]; desc.innerHTML = esc(it.desc + (it.atk ? '（力+' + it.atk + '）' : it.def ? '（守り+' + it.def + '）' : '')) + ((it.kind === 'w' || it.kind === 'a') ? '\n' + who(id) : ''); } });
     desc.remove();
     if (i < 0) return; start = i;
     const id = list[i], it = ITEMS[id];
@@ -7351,7 +7362,36 @@ Object.assign(ENEMIES, {
   jigen2: { name: '示現流の高弟', spr: 'jigen2', hp: 200, atk: 62, def: 18, agi: 14, exp: 200, gold: 0, boss: true, act: [[3, 'attack'], [1, 'kesagiri'], [1, 'iai']] },
   jigen3: { name: '示現流の師範代', spr: 'jigen3', hp: 240, atk: 60, def: 20, agi: 16, exp: 320, gold: 0, boss: true, acts: 2, act: [[3, 'attack'], [2, 'kesagiri'], [1, 'iai']] },
 });
+/* 鹿児島の城下の周り（薩摩の黒い土）の妖怪（2026-11-29）：桜島の火と灰の妖怪、街道に出る落ち武者の亡霊、毒ガエル、
+   道場を破門された示現流くずれ、めったに出ず すぐ逃げるが お金を どっさり落とすコガネムシ。前の野原の強い妖怪も混ぜる */
+Object.assign(ITEMS, {
+  satsumato: { name: '薩摩の剛刀', kind: 'w', wt: 'sword', atk: 30, price: 0, sell: 5, desc: '示現流の 一の太刀に 耐える 肉厚の 刀。ずしりと 重い' },
+});
+Object.assign(EN_SKILLS, {
+  kaenguruma: { name: '火炎車', msg: '{e}は 炎の 車輪で\nかけまわった！', kind: 'magic', elem: 'fire', target: 'all', pow: [10, 14], sfx: 'fire' },
+  haifubuki:  { name: '灰吹雪', msg: '{e}は 熱い 灰を\n吹きつけた！', kind: 'sleep', target: 'all', chance: 0.3, turns: 1, sfx: 'dark', verb: '灰が 目に 入って 動けない！' },
+  dokueki:    { name: '毒液', msg: '{e}は 毒液を\n{t}に 吐きかけた！', kind: 'phys', target: 'one', mult: 0.9, poison: 0.7, sfx: 'hurt' },
+  nigeru:     { name: '逃げる', msg: '{e}は すばやく 逃げだした！', kind: 'flee', target: 'none' },
+});
+Object.assign(ENEMIES, {
+  kasha:       { name: '火車', spr: 'kasha', drops: [[48, 'hangontan']], hp: 80, atk: 38, def: 14, agi: 13, exp: 40, gold: 24, weak: ['water'], resist: ['fire'], act: [[3, 'attack'], [1, 'kaenguruma']] },
+  haibozu:     { name: '灰坊主', spr: 'haibozu', drops: [[40, 'reisui']], hp: 70, atk: 34, def: 16, agi: 8, exp: 36, gold: 20, resist: ['fire'], act: [[3, 'attack'], [1, 'haifubuki']] },
+  ochimusha:   { name: '落ち武者の亡霊', spr: 'ochimusha', drops: [[60, 'uchigatana']], hp: 86, atk: 40, def: 18, agi: 9, exp: 44, gold: 26, act: [[3, 'attack'], [1, 'iai'], [1, 'noroi']] },
+  dokugaeru:   { name: '毒ガエル', spr: 'dokugaeru', drops: [[32, 'dokukeshi']], hp: 50, atk: 30, def: 10, agi: 11, exp: 30, gold: 16, resist: ['water'], act: [[2, 'attack'], [2, 'dokueki']] },
+  jigenkuzure: { name: '示現流くずれ', spr: 'jigenkuzure', drops: [[20, 'satsumato'], [40, 'uchigatana']], hp: 90, atk: 46, def: 15, agi: 10, exp: 48, gold: 30, act: [[3, 'attack'], [2, 'kesagiri']] },
+  koganemushi: { name: 'コガネムシ', spr: 'koganemushi', hp: 10, atk: 20, def: 40, agi: 30, exp: 60, gold: 400, capMax: 0.0001, act: [[1, 'attack'], [1, 'nigeru']] },
+});
+// 文豪の原画が届くまでの仮の絵（色替え）
+Object.assign(YOKAI_VAR, {
+  kasha: ['tanuki', 330, 1.4, 0.95], haibozu: ['hitotsume', 0, 0.12, 0.8], ochimusha: ['ronin', 170, 0.45, 0.85],
+  dokugaeru: ['ogama', 250, 1.4, 0.9], jigenkuzure: ['ronin', 25, 0.55, 0.75], koganemushi: ['kitsunebi', 45, 1.6, 1.2],
+});
+HUMAN_EN.add('jigenkuzure'); HUMAN_EN.add('ochimusha');
 Object.assign(ENC, {
+  satsu: { bg: 'field', rate: 8, groups: [[3, ['kasha']], [3, ['haibozu', 'haibozu']], [2, ['kasha', 'haibozu']], [3, ['dokugaeru', 'dokugaeru']], [2, ['dokugaeru', 'ogama']],
+    [2, ['jigenkuzure']], [2, ['hitotsume', 'haibozu']], [2, ['kamaitachi', 'kamaitachi', 'kasha']], [1, ['ogama', 'ogama']], [0.6, ['koganemushi']]] },
+  satsuRoad: { bg: 'field', rate: 10, groups: [[3, ['ochimusha']], [2, ['ochimusha', 'ochimusha']], [3, ['jigenkuzure']], [2, ['ochimusha', 'kasha']], [2, ['hitotsume']],
+    [2, ['kamaitachi', 'dokugaeru']], [0.6, ['koganemushi']]] },
   majin: { bg: 'cave', rate: 9, groups: [[3, ['ogama', 'ogama']], [3, ['kappa', 'kappa', 'uramibi']], [2, ['ogama', 'uramibi']], [1, ['uramibi', 'uramibi', 'uramibi']]] },
 });
 Object.assign(ITEMS, {
