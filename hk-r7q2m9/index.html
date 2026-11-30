@@ -2092,7 +2092,7 @@ const ITEMS = {
   mamori:    { name: '守りの丸薬', kind: 'use', price: 0, target: 'ally', battle: false, eff: { stat: ['def', 3] }, desc: '飲んだ者の守りが3上がる' },
   // 武器
   nisemura:  { name: '村雨丸？', kind: 'w', wt: 'sword', atk: 2, price: 0, nosell: true, desc: '村雨丸…のはずの刀。どこか軽い' },
-  murasame:  { name: '村雨丸', kind: 'w', wt: 'sword', atk: 26, elem: 'water', price: 0, nosell: true, desc: '刃に露が宿る名刀。斬れば水の力が走る' },
+  murasame:  { name: '村雨丸', kind: 'w', wt: 'sword', atk: 26, elem: 'water', price: 0, nosell: true, desc: '刃に露が宿る名刀。斬れば水の力が走り、散った露が傷を癒す' },
   bokuto:    { name: '木刀', kind: 'w', wt: 'sword', atk: 4, price: 12, desc: '稽古用の木の刀' },
   wakizashi: { name: '脇差', kind: 'w', wt: 'sword', atk: 9, price: 45, desc: '短めの刀' },
   uchigatana:{ name: '打刀', kind: 'w', wt: 'sword', atk: 16, price: 190, desc: '侍の使う刀' },
@@ -3526,6 +3526,13 @@ async function battleLoop() {
 }
 /* -------- 味方の行動 -------- */
 function retarget(t) { if (t && t.hp > 0) return t; const l = liveEn(); return l.length ? pick(l) : null; }
+/* 村雨丸の付加価値（2026-11-30 船長「店売りの強い武器に早々に変わられて構わない。付加価値をつけるのはいい」）：
+   斬るたびに刃の露が散り、与えた傷の4分の1だけ持ち主のHPが戻る。攻撃力では店の刀に抜かれても、粘り強さで持ち続ける意味を残す */
+async function murasameDew(m, v) {
+  if (m.w !== 'murasame' || !v || m.hp <= 0) return;
+  const h = Math.min(stat(m, 'hp') - m.hp, Math.ceil(v / 4)); if (h <= 0) return;
+  m.hp += h; await out('刃の 露が 散り、' + mName(m) + 'の HPが ' + h + ' 戻った！', 450);
+}
 async function hitEnemy(m, t, mult, opt = {}) {
   t = retarget(t); if (!t) return;
   const crit = !opt.noCrit && rand() < 1 / 24;
@@ -3536,6 +3543,7 @@ async function hitEnemy(m, t, mult, opt = {}) {
   if (crit) { SND.sfx('crit'); await fx('crit'); await out('会心の一撃！', 300); }
   else SND.sfx(opt.elem === 'water' ? 'water' : 'hit');
   await damageEnemy(t, v);
+  return v;
 }
 async function damageEnemy(t, v) {
   t.hp = Math.max(0, t.hp - v); if (t.sleep && v > 0 && rand() < 0.6) t.sleep = 0;
@@ -3557,7 +3565,7 @@ async function partyAct(a) {
     return;
   }
   if (m.sleep > 0) { await out(mName(m) + 'は 動けない！', 500); return; }
-  if (a.type === 'attack') { if (!B.sim) BUI.bubble(memberLine(m, a.target), 'p', m); await out(mName(m) + 'の こうげき！', 350); await hitEnemy(m, a.target, 1, { elem: m.w && ITEMS[m.w].elem }); return; }
+  if (a.type === 'attack') { if (!B.sim) BUI.bubble(memberLine(m, a.target), 'p', m); await out(mName(m) + 'の こうげき！', 350); const v = await hitEnemy(m, a.target, 1, { elem: m.w && ITEMS[m.w].elem }); await murasameDew(m, v); return; }
   if (a.type === 'guard') { await out(mName(m) + 'は 身を まもっている。', 500); return; }
   if (a.type === 'talk') {
     const t = retarget(a.target); if (!t) return;
