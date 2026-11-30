@@ -1747,14 +1747,19 @@ const SND = (() => {
   ]);
   // 題名：王道進行、ゆったり
   const titleP = ['F', 'G', 'Em', 'Am', 'F', 'G', 'Am', 'Am'];
-  // 題名（2026-11-30 船長「優しいおとぎ話の雰囲気を、少し勇ましく。本家SNK版に近づけて」）：ニ短調・112の行進。ファンファーレのイントロ→A→B
-  def('title', 112, true, [
-    { w: 0.25, v: 0.17, intro: '| d5:2 d5:2 d5:2 r:2 d5:2 d5:2 a5:4 | g5:2 f5:2 g5:2 a5:2 d6:8 |', seq: '| d5:6 a4:2 d5:4 f5:4 | g5:6 f5:2 e5:4 d5:4 | c5:4 d5:2 f5:2 e5:4 c5:4 | d5:12 r:4 | f5:6 g5:2 a5:4 c6:4 | d6:6 c6:2 a5:8 | g5:4 a5:2 g5:2 f5:4 e5:4 | a5:12 r:4 | d6:4 d6:4 c6:4 a5:4 | bb5:6 a5:2 g5:8 | c6:4 c6:4 bb5:4 g5:4 | a5:6 g5:2 f5:8 | g5:4 a5:4 bb5:4 c6:4 | d6:6 c6:2 a5:8 | g5:4 f5:2 e5:2 f5:4 e5:4 | d5:12 r:4 |' },
-    { w: 0.125, v: 0.06, intro: '| a4:2 a4:2 a4:2 r:2 a4:2 a4:2 d5:4 | d5:2 c5:2 d5:2 e5:2 a5:8 |', seq: '| r:2 a4:2 r:2 a4:2 r:2 a4:2 r:2 a4:2 | r:2 d5:2 r:2 d5:2 r:2 d5:2 r:2 d5:2 | r:2 g4:2 r:2 g4:2 r:2 g4:2 r:2 g4:2 | r:2 a4:2 r:2 a4:2 r:2 a4:2 r:2 a4:2 | r:2 c5:2 r:2 c5:2 r:2 c5:2 r:2 c5:2 | r:2 f4:2 r:2 f4:2 r:2 f4:2 r:2 f4:2 | r:2 d5:2 r:2 d5:2 r:2 d5:2 r:2 d5:2 | r:2 e5:2 r:2 e5:2 r:2 e5:2 r:2 e5:2 | r:2 a4:2 r:2 a4:2 r:2 a4:2 r:2 a4:2 | r:2 d5:2 r:2 d5:2 r:2 d5:2 r:2 d5:2 | r:2 g4:2 r:2 g4:2 r:2 g4:2 r:2 g4:2 | r:2 c5:2 r:2 c5:2 r:2 c5:2 r:2 c5:2 | r:2 d5:2 r:2 d5:2 r:2 d5:2 r:2 d5:2 | r:2 a4:2 r:2 a4:2 r:2 a4:2 r:2 a4:2 | r:2 e5:2 r:2 e5:2 r:2 e5:2 r:2 e5:2 | r:2 a4:2 r:2 a4:2 r:2 a4:2 r:2 a4:2 |' },
-    { w: 'tri', v: 0.24, intro: '| d2:2 d2:2 d2:2 r:2 d2:2 d2:2 d3:4 | d2:4 d3:4 d2:8 |', seq: '| d2:4 d3:4 d2:4 d3:4 | g2:4 d3:4 g2:4 d3:4 | c2:4 g2:4 c2:4 g2:4 | d2:4 d3:4 d2:4 d3:4 | f2:4 c3:4 f2:4 c3:4 | bb1:4 f2:4 bb1:4 f2:4 | g2:4 d3:4 g2:4 d3:4 | a1:4 e2:4 a1:4 e2:4 | d2:4 d3:4 d2:4 d3:4 | g2:4 d3:4 g2:4 d3:4 | c2:4 g2:4 c2:4 g2:4 | f2:4 c3:4 f2:4 c3:4 | g2:4 d3:4 g2:4 d3:4 | d2:4 d3:4 d2:4 d3:4 | a1:4 e2:4 a1:4 e2:4 | d2:4 d3:4 d2:4 d3:4 |' },
-    { w: 'drum', v: 0.22, intro: '| B:2 B:2 B:2 r:2 B:2 B:2 B:4 | S:1 S:1 S:1 S:1 S:1 S:1 S:1 S:1 B:8 |', seq: rep('B:4 r:4 B:4 r:4', 7) + ' | B:4 r:4 B:2 B:2 B:4 | ' + rep('B:4 r:4 B:4 r:4', 7) + ' | B:4 r:4 B:2 B:2 B:4' },
-    { w: 'drum', v: 0.18, intro: '| r:16 | r:16 |', seq: rep('r:4 S:4 r:4 S:2 S:2', 7) + ' | S:2 S:2 S:2 S:2 S:1 S:1 S:1 S:1 S:4 | ' + rep('r:4 S:4 r:4 S:2 S:2', 7) + ' | S:2 S:2 S:2 S:2 S:1 S:1 S:1 S:1 S:4' },
-    { w: 'drum', v: 0.35, intro: '| r:16 | r:16 |', seq: rep('h:4 h:4 h:4 h:4', 16) },
+  // 題名（2026-11-30 二度目。船長「前よりへぼくなった」）：旋律・低音はニ短調の行進のまま。
+  //   へぼく聞こえた原因＝ファミコンの細い音色のままで残響がなく、拍子木「カン」と細いハイハットの刻みだけで軽かった。
+  //   → 旋律を厚い音色（lead）に戻して残響とこだまを付け、和音を伸ばす伴奏（pad）で下を埋め、太鼓を大太鼓の「ドン」と締太鼓に替えて重くする。テンポは112→120
+  def('title', 120, true, [
+    { w: 0.25, v: 0.099, intro: '| d5:2 d5:2 d5:2 r:2 d5:2 d5:2 a5:4 | g5:2 f5:2 g5:2 a5:2 d6:8 |', seq: '| d5:6 a4:2 d5:4 f5:4 | g5:6 f5:2 e5:4 d5:4 | c5:4 d5:2 f5:2 e5:4 c5:4 | d5:12 r:4 | f5:6 g5:2 a5:4 c6:4 | d6:6 c6:2 a5:8 | g5:4 a5:2 g5:2 f5:4 e5:4 | a5:12 r:4 | d6:4 d6:4 c6:4 a5:4 | bb5:6 a5:2 g5:8 | c6:4 c6:4 bb5:4 g5:4 | a5:6 g5:2 f5:8 | g5:4 a5:4 bb5:4 c6:4 | d6:6 c6:2 a5:8 | g5:4 f5:2 e5:2 f5:4 e5:4 | d5:12 r:4 |' },
+    { w: 0.125, v: 0.037, intro: '| a4:2 a4:2 a4:2 r:2 a4:2 a4:2 d5:4 | d5:2 c5:2 d5:2 e5:2 a5:8 |', seq: '| r:2 a4:2 r:2 a4:2 r:2 a4:2 r:2 a4:2 | r:2 d5:2 r:2 d5:2 r:2 d5:2 r:2 d5:2 | r:2 g4:2 r:2 g4:2 r:2 g4:2 r:2 g4:2 | r:2 a4:2 r:2 a4:2 r:2 a4:2 r:2 a4:2 | r:2 c5:2 r:2 c5:2 r:2 c5:2 r:2 c5:2 | r:2 f4:2 r:2 f4:2 r:2 f4:2 r:2 f4:2 | r:2 d5:2 r:2 d5:2 r:2 d5:2 r:2 d5:2 | r:2 e5:2 r:2 e5:2 r:2 e5:2 r:2 e5:2 | r:2 a4:2 r:2 a4:2 r:2 a4:2 r:2 a4:2 | r:2 d5:2 r:2 d5:2 r:2 d5:2 r:2 d5:2 | r:2 g4:2 r:2 g4:2 r:2 g4:2 r:2 g4:2 | r:2 c5:2 r:2 c5:2 r:2 c5:2 r:2 c5:2 | r:2 d5:2 r:2 d5:2 r:2 d5:2 r:2 d5:2 | r:2 a4:2 r:2 a4:2 r:2 a4:2 r:2 a4:2 | r:2 e5:2 r:2 e5:2 r:2 e5:2 r:2 e5:2 | r:2 a4:2 r:2 a4:2 r:2 a4:2 r:2 a4:2 |' },
+    { w: 'tri', v: 0.149, intro: '| d2:2 d2:2 d2:2 r:2 d2:2 d2:2 d3:4 | d2:4 d3:4 d2:8 |', seq: '| d2:4 d3:4 d2:4 d3:4 | g2:4 d3:4 g2:4 d3:4 | c2:4 g2:4 c2:4 g2:4 | d2:4 d3:4 d2:4 d3:4 | f2:4 c3:4 f2:4 c3:4 | bb1:4 f2:4 bb1:4 f2:4 | g2:4 d3:4 g2:4 d3:4 | a1:4 e2:4 a1:4 e2:4 | d2:4 d3:4 d2:4 d3:4 | g2:4 d3:4 g2:4 d3:4 | c2:4 g2:4 c2:4 g2:4 | f2:4 c3:4 f2:4 c3:4 | g2:4 d3:4 g2:4 d3:4 | d2:4 d3:4 d2:4 d3:4 | a1:4 e2:4 a1:4 e2:4 | d2:4 d3:4 d2:4 d3:4 |' },
+    { w: 'pad', v: 0.028, pan: -0.25, rev: 0.35, intro: '| r:16 | r:16 |', seq: '| f4:16 | g4:16 | e4:16 | f4:16 | a4:16 | f4:16 | g4:16 | e4:16 | f4:16 | g4:16 | e4:16 | a4:16 | g4:16 | f4:16 | e4:16 | f4:16 |' },
+    { w: 'pad', v: 0.028, pan: 0.25, rev: 0.35, intro: '| r:16 | r:16 |', seq: '| a4:16 | bb4:16 | g4:16 | a4:16 | c5:16 | bb4:16 | bb4:16 | c#5:16 | a4:16 | bb4:16 | g4:16 | c5:16 | bb4:16 | a4:16 | c#5:16 | a4:16 |' },
+    { w: 'drum', v: 0.124, intro: '| t:2 t:2 t:2 r:2 t:2 t:2 t:4 | r:8 t:2 t:2 t:4 |', seq: rep('t:4 r:4 t:4 r:4', 7) + ' | t:4 r:4 t:2 t:2 t:2 t:2 | ' + rep('t:4 r:4 t:4 r:4', 7) + ' | t:4 r:4 t:2 t:2 t:2 t:2' },
+    { w: 'drum', v: 0.099, intro: '| r:16 | S:1 S:1 S:1 S:1 S:1 S:1 S:1 S:1 r:8 |', seq: rep('r:4 S:4 r:4 S:4', 7) + ' | r:4 S:2 S:2 S:1 S:1 S:1 S:1 S:2 S:2 | ' + rep('r:4 S:4 r:4 S:4', 7) + ' | r:4 S:2 S:2 S:1 S:1 S:1 S:1 S:2 S:2' },
+    { w: 'drum', v: 0.174, intro: '| r:16 | r:16 |', seq: rep('r:2 h:2 r:2 h:2 r:2 h:2 r:2 h:2', 16) },
+    { w: 'drum', v: 0.074, intro: '| r:16 | r:8 G:8 |', seq: 'G:16 | ' + rep('r:16', 7) + ' | G:16 | ' + rep('r:16', 7) },
   ]);
   // 夜：ホ短調、4小節
   const nightP = ['Em', 'C', 'Am', 'B'];
@@ -1930,7 +1935,7 @@ const SND = (() => {
 
   /* ---------------- 楽器の割り当て ---------------- */
   const ORCH = {
-    night: ['flute', 'epiano'],   // 題名はファミコンの音色のまま（2026-11-30 勇ましく）
+    title: ['lead', 'pluck'], night: ['flute', 'epiano'],   // 題名は厚い音色＋残響（2026-11-30 二度目。ファミコンの音色のままだとへぼかった）
     item: ['pluck'], gameover: ['flute'], join: ['lead'], jigen: ['lead', 'pluck'],   // 村・野原・洞窟・大将戦・勝利・レベルアップ・宿は戦闘曲と同じファミコンの音色のまま
   };
   for (const id in ORCH) {
@@ -2607,7 +2612,8 @@ const WP = {
   kago: [92, 110], moro: [131, 106], neguro: [143, 103],                               // 鹿児島の城下・諸県村（霧島山のふもと）                                                // 鹿児島の城下
   kumamoto: [90, 72], fukuoka: [96, 46], moji: [118, 37], karatsu: [70, 44], funai: [140, 62],
   tsushima: [69, 18], busan: [50, 10], jeju: [18, 76],
-  morodomi: [70, 63], kodera: [147, 57],                         // 肥前・諸富の湊（古那屋）・豊後・国東の古寺
+  morodomi: [70, 63], kodera: [147, 57],
+  warnHz: [79, 62], warnBz: [108, 45],                          // 段階の境目の立て札（肥後→肥前、筑前→豊前）                         // 肥前・諸富の湊（古那屋）・豊後・国東の古寺
 };
 /* 関所：肥後は殿の手形で開く（謀反人にされてから鵺を討つまでは閉じる）。豊後は川を流れて諸富に着いてから開く */
 const gateHigoOpen = () => flag('tegata') && (!flag('surikae') || flag('nueDone'));
@@ -2727,7 +2733,7 @@ function buildWorldRows() {
   // 目印
   const mark = (k, c) => set(WP[k][0], WP[k][1], c);
   mark('village', 'O'); mark('doso', 'J'); mark('tea', 'Q'); mark('cave', 'C'); mark('gate', 'G'); mark('town', 'K'); mark('gate2', 'G'); mark('town2', 'K');
-  mark('temple', 'R'); mark('shrine', 'S'); mark('pine', 'P'); mark('sign', 'I'); mark('warnW', 'I'); mark('warnS', 'I'); mark('warnF', 'I'); mark('castle', 'X'); mark('kago', 'K'); mark('moro', 'O'); mark('neguro', 'C');
+  mark('temple', 'R'); mark('shrine', 'S'); mark('pine', 'P'); mark('sign', 'I'); mark('warnW', 'I'); mark('warnS', 'I'); mark('warnF', 'I'); mark('warnHz', 'I'); mark('warnBz', 'I'); mark('castle', 'X'); mark('kago', 'K'); mark('moro', 'O'); mark('neguro', 'C');
   for (const k of ['kumamoto', 'fukuoka', 'moji', 'karatsu', 'morodomi', 'tsushima', 'busan', 'jeju']) { const [x, y] = WP[k]; blob(x, y, 2, 2, '.', 3, ['~']); set(x, y, 'K'); set(x, y + 1, get(x, y + 1) === '~' ? '.' : get(x, y + 1)); }
   { const [x, y] = WP.kodera; blob(x, y, 1.6, 1.6, '.', 4, ['~']); set(x, y, 'R'); set(x, y + 1, '.'); }
   for (const [x, y] of [[135, 82], [137, 82], [134, 82], [138, 82]]) set(x, y, 'T');
@@ -5088,6 +5094,8 @@ STORY.world = {
     ...MIRRORS.filter(m => m.map === 'world' && m.has).map(m => ({ type: 'mirror', x: m.x, y: m.y, block: true, run: () => magicMirror(m) })),
     look(...WP.warnW, ['立て札だ。|『これより 西 薩摩|黒き 土に 強き 妖怪 群れなす|腕に 覚え なき者 立ち入るべからず』']),
     look(...WP.warnS, ['立て札だ。|『これより 南 大隅の 沼|大蝦蟇 出る　近づくべからず』']),
+    look(...WP.warnHz, ['立て札だ。|『これより 西 肥前|妖怪 一段と 強し|諸富の 鍛冶にて 備えを 固めよ』']),
+    look(...WP.warnBz, ['立て札だ。|『これより 東 豊前・豊後|妖怪 さらに 強し|門司の 鍛冶にて 備えを 固めよ』']),
     look(...WP.warnF, ['立て札だ。|『これより 西 妖の森|一つ目小僧 出る　入るべからず』']),
     look(...WP.sign, ['立て札だ。|『青島 渡し舟|波 荒きにつき 休み』||沖の 小さな 島に|鳥居が かすんで 見える。']),
   ],
@@ -5432,7 +5440,33 @@ async function summitEvent() {
    ===================================================================== */
 const INN_HOME = { otsuka: ['inn', 2, 3, 'up'], tea: ['teahouse', 2, 3, 'up'] };
 const T_ITEMS = ['yakusou', 'dokukeshi', 'reisui', 'hangontan', 'mayoke', 'modorisuzu'];
-const T_ARMS = ['uchigatana', 'tachi', 'kongozue', 'jitte', 'tetsujitte', 'tekko', 'kurotekko', 'kusari', 'okegawa'];
+const T_ARMS = ['uchigatana', 'tachi', 'kongozue', 'jitte', 'tetsujitte', 'tekko', 'kurotekko', 'kusari', 'okegawa'];   // 一段目：肥後（人吉・熊本）
+/* 店の品の段階（2026-11-30 船長「町や村が増えても店のラインナップが増えん」）：町が進むごとに店の品が一段上がり、敵も一段強くなる。
+   一段目 肥後（人吉・熊本）→ 二段目 肥前・筑前（諸富・博多）→ 三段目 豊前・豊後（門司・府内）→ 第二章の中国（T2_ARMS） */
+Object.assign(ITEMS, {
+  dotanuki:    { name: '同田貫', kind: 'w', wt: 'sword', atk: 28, price: 720, desc: '肥後の 刀工が 打った 頑丈な 刀' },
+  rokkakubo:   { name: '鉄の六角棒', kind: 'w', wt: 'staff', atk: 26, price: 690, desc: '角を 立てて 鉄を 巻いた 棒' },
+  kagijitte:   { name: '鉤十手', kind: 'w', wt: 'jitte', atk: 26, price: 680, desc: '鉤を 大きくした 十手。刀を からめ取る' },
+  haganetekko: { name: '鋼の手甲', kind: 'w', wt: 'fist', atk: 28, price: 740, desc: '鋼の 板を 打った 手甲' },
+  nanbando:    { name: '南蛮胴', kind: 'a', def: 19, price: 800, desc: '異国の 鉄の 胴を 仕立て直した 具足' },
+  yukihira:    { name: '豊後行平', kind: 'w', wt: 'sword', atk: 31, price: 880, desc: '豊後の 刀工が 打った 古い 名刀' },
+  hakkakubo:   { name: '鉄の八角棒', kind: 'w', wt: 'staff', atk: 28, price: 840, desc: '八つの 角を 立てた 重い 鉄の 棒' },
+  kitaejitte:  { name: '鍛え十手', kind: 'w', wt: 'jitte', atk: 28, price: 830, desc: '何度も 鍛え直した 重い 十手' },
+  tetsuzume:   { name: '鉄爪の手甲', kind: 'w', wt: 'fist', atk: 31, price: 900, desc: '拳に 鉄の 爪を つけた 手甲' },
+  domaru:      { name: '鉄の胴丸', kind: 'a', def: 20, price: 950, desc: '鉄の 小札を 綴じた 胴丸' },
+});
+const T_ARMS2 = ['tachi', 'kongozue', 'tetsujitte', 'kurotekko', 'dotanuki', 'rokkakubo', 'kagijitte', 'haganetekko', 'okegawa', 'nanbando'];   // 二段目：肥前・筑前（諸富・博多）
+const T_ARMS3 = ['dotanuki', 'rokkakubo', 'kagijitte', 'haganetekko', 'yukihira', 'hakkakubo', 'kitaejitte', 'tetsuzume', 'nanbando', 'domaru'];   // 三段目：豊前・豊後（門司・府内）
+/* 敵も段階ごとに一段強く。【禁忌】既存の妖怪の値は変えず、強い新しい妖怪を足す。絵は既存の妖怪の色違い（亜種は色違いでよい） */
+Object.assign(ENEMIES, {
+  umibozu:      { name: '海坊主', spr: 'umibozu', drops: [[96, 'kappako']], hp: 88, atk: 45, def: 15, agi: 9, exp: 42, gold: 26, weak: ['fire'], resist: ['water'], chest: [6, 'yakusou', 'nanbando', 14], act: [[3, 'attack'], [1, 'sumo']] },
+  aobozu:       { name: '青坊主', spr: 'aobozu', drops: [[72, 'chisui']], hp: 104, atk: 49, def: 17, agi: 11, exp: 50, gold: 30, chest: [6, 'reisui', 'domaru', 14], act: [[3, 'attack'], [1, 'niramu']] },
+  ookamaitachi: { name: '大鎌鼬', spr: 'ookamaitachi', drops: [[48, 'kama']], hp: 78, atk: 51, def: 14, agi: 20, exp: 48, gold: 26, chest: [8, 'dokukeshi', 'hakkakubo', 12], act: [[3, 'attack'], [1, 'renzan']] },
+});
+Object.assign(YOKAI_VAR, { umibozu: ['kappa', 200, 0.9, 0.8], aobozu: ['hitotsume', 200, 1.3, 0.9], ookamaitachi: ['kamaitachi', 300, 1.3, 0.85] });
+ENC.hizen.groups.push([2, ['umibozu']], [1, ['umibozu', 'kaizoku']]);
+ENC.bungo.groups = [[3, ['aobozu']], [3, ['ookamaitachi', 'kitsunebi']], [2, ['aobozu', 'mujina']], [2, ['ookamaitachi', 'ookamaitachi']], [1, ['oogumo']], [1, ['aobozu', 'uramibi', 'uramibi']]];
+ENC.kodera.groups.push([2, ['aobozu', 'oogumo']], [2, ['ookamaitachi', 'kitsunebi']]);
 /* 町の中の建物：宿・道具屋・鍛冶屋・民家は同じ間取りを使い回す */
 function townInn(id, name, back, price, innId, npcs = []) {
   MAPS[id] = { name, kind: 'in', bgm: 'village', rows: MAPS.inn.rows };
@@ -5442,7 +5476,7 @@ function townInn(id, name, back, price, innId, npcs = []) {
   INN_HOME[innId] = [id, 2, 3, 'up'];
 }
 function townShop(id, name, back, list, who, hello) {
-  const arms = list === T_ARMS;
+  const arms = [T_ARMS, T_ARMS2, T_ARMS3].includes(list);
   MAPS[id] = { name, kind: 'in', bgm: 'village', rows: arms ? MAPS.weapon_shop.rows : MAPS.item_shop.rows };
   STORY[id] = { warps: [{ x: 4, y: 5, to: back[0], tx: back[1], ty: back[2], dir: 'down' }],
     npcs: [{ id: 'shop', sprite: arms ? 'man2' : 'merchant', name: who, x: 4, y: 1, talk: () => shop(list, { name: who, hello }) }],
@@ -5947,7 +5981,7 @@ STORY.morodomi = {
   objects: [look(10, 6, ['井戸だ。']), look(21, 5, ['小舟が 杭に つながれている。|ゆらゆらと 波に ゆれている。'])],
 };
 townShop('shop_moro', '道具屋', ['morodomi', 14, 4], T_ITEMS, '道具屋');
-townShop('arms_moro', '鍛冶屋', ['morodomi', 4, 10], T_ARMS, '鍛冶屋', '湊の 鍛冶屋だ。|十手も 手甲も 打つぜ。');
+townShop('arms_moro', '鍛冶屋', ['morodomi', 4, 10], T_ARMS2, '鍛冶屋', '湊の 鍛冶屋だ。|十手も 手甲も 打つぜ。');
 townHouse('house_moro', '民家', ['morodomi', 14, 10], [{ id: 'baa', sprite: 'kamezasa', name: 'ばあさま', x: 3, y: 2, wander: true, radius: 1, talk: say1('ばあさま', '古那屋の 文五兵衛さんが|妖気に あてられて 寝こんで しもうてな。||近ごろ 九州じゅうで|妖怪が 増えとる。何の 前ぶれかのう。') }], 70);
 STORY.konaya = {
   warps: [{ x: 5, y: 6, to: 'morodomi', tx: 4, ty: 4, dir: 'down' }],
@@ -6024,7 +6058,7 @@ STORY.ogin_mise = {
 };
 townInn('inn_haka', '博多の宿', ['hakata', 15, 4], 12, 'haka');
 townShop('shop_haka', '道具屋', ['hakata', 4, 10], T_ITEMS, '道具屋');
-townShop('arms_haka', '鍛冶屋', ['hakata', 17, 10], T_ARMS, '鍛冶屋');
+townShop('arms_haka', '鍛冶屋', ['hakata', 17, 10], T_ARMS2, '鍛冶屋');
 
 /* ---------------- 豊後・府内の町 ---------------- */
 STORY.funai = {
@@ -6044,7 +6078,7 @@ STORY.funai = {
 };
 townInn('inn_funa', '府内の宿', ['funai', 3, 4], 12, 'funa');
 townShop('shop_funa', '道具屋', ['funai', 16, 4], T_ITEMS, '道具屋');
-townShop('arms_funa', '鍛冶屋', ['funai', 15, 10], T_ARMS, '鍛冶屋');
+townShop('arms_funa', '鍛冶屋', ['funai', 15, 10], T_ARMS3, '鍛冶屋');
 townHouse('house_funa', '民家', ['funai', 4, 10], [{ id: 'oba', sprite: 'kamezasa', name: 'おばば', x: 3, y: 2, wander: true, radius: 1, talk: say1('おばば', '鵺は 火を いやがると 昔から|言うてな。||古寺の 坊さまたちも、火を 焚いて|追い払おうと したそうじゃが……') }], 90);
 
 /* ---------------- 国東の古寺：家老と鵺 ---------------- */
@@ -6147,7 +6181,7 @@ STORY.moji = {
 };
 townInn('inn_moji', '門司の宿', ['moji', 4, 4], 12, 'moji');
 townShop('shop_moji', '道具屋', ['moji', 14, 4], T_ITEMS, '道具屋');
-townShop('arms_moji', '鍛冶屋', ['moji', 4, 10], T_ARMS, '鍛冶屋');
+townShop('arms_moji', '鍛冶屋', ['moji', 4, 10], T_ARMS3, '鍛冶屋');
 townHouse('house_moji', '民家', ['moji', 14, 10], [{ id: 'oba', sprite: 'woman1', name: '女', x: 3, y: 2, wander: true, radius: 1, talk: say1('女', 'うちに 甥っ子の 親兵衛が|遊びに 来てるんだけどね、|わんぱくで 手を 焼くよ。') }], 100);
 async function shinbeTalk() {
   if (!G.party.some(m => m.id === 'kobungo')) { await say('おいら 親兵衛！|叔父上が 迎えに 来るのを|待ってるんだ！', { name: '子ども' }); return; }
