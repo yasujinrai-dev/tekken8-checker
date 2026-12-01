@@ -954,6 +954,7 @@ function buildCastleTiles() {
       for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const v = B.get(c * 16 + x, r * 16 + y); if (v) pix.d[y * 16 + x] = v; }
       const top = pix.toCanvas();
       TILE[nm] = TILE.ash0.map(src => { const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; const g = cv.getContext('2d'); g.drawImage(src, 0, 0); g.drawImage(top, 0, 0); return cv; });
+      TILE['wcg' + c + '_' + r] = TILE.grass0.map(src => { const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; const g = cv.getContext('2d'); g.drawImage(src, 0, 0); g.drawImage(top, 0, 0); return cv; });   // 草地の上の城（熊本）
     } }
   // 石畳の上に置く石灯籠・井戸・看板（芝生の四角が出ないように）
   defTile('jToro', (p, r) => { pave(p, r); p.strs([
@@ -5086,9 +5087,11 @@ STORY.world = {
     { x: WP.cave[0], y: WP.cave[1], to: 'cave1', tx: 12, ty: 20, dir: 'up', sfx: 'stairs' },
     { x: WP.neguro[0], y: WP.neguro[1], to: 'neguro', tx: 11, ty: 14, dir: 'up', sfx: 'stairs' },
     { x: WP.town2[0], y: WP.town2[1], to: 'hitoyoshi', tx: 8, ty: 12, dir: 'up', sfx: 'step' },
-    { x: WP.kumamoto[0], y: WP.kumamoto[1], to: 'kumamoto', tx: 11, ty: 16, dir: 'up', sfx: 'step', cond: async () => {
+    { x: WP.kumamoto[0], y: WP.kumamoto[1], to: 'kumamoto', tx: 11, ty: 21, dir: 'up', sfx: 'step', cond: async () => {
       if (!flag('surikae') || flag('nueDone')) return true;
-      await say('城下の 入口に 捕り方が|ずらりと 並んでいる。||『謀反人 犬塚信乃 見つけ次第|召し捕るべし』……||（今は 近づけない）'); return false; } },
+      // 2026-12-02 デバッガ省：ここで止めると 小文吾に 霊芝を 届けられず 先へ 進めなくなっていた。表は ふさがれているが 裏道から 入れる
+      if (!flag('uraMichi')) { setFlag('uraMichi'); await say('城下の 表口に 捕り方が|ずらりと 並んでいる。||『謀反人 犬塚信乃 見つけ次第|召し捕るべし』……||（表は 通れない。|川べりの 裏道から 入ろう）'); }
+      return true; } },
     { x: WP.morodomi[0], y: WP.morodomi[1], to: 'morodomi', tx: 8, ty: 12, dir: 'up', sfx: 'step' },
     { x: WP.fukuoka[0], y: WP.fukuoka[1], to: 'hakata', tx: 10, ty: 12, dir: 'up', sfx: 'step' },
     { x: WP.town[0], y: WP.town[1], to: 'funai', tx: 8, ty: 12, dir: 'up', sfx: 'step' },
@@ -5563,6 +5566,7 @@ MAPS.hitoyoshi = { name: '人吉の町', kind: 'out', bgm: 'village', rows: ROWS
 MAPS.funai = { name: '府内の町', kind: 'out', bgm: 'village', rows: ROWS_SMALL };
 MAPS.morodomi = { name: '諸富の湊', kind: 'out', bgm: 'village', rows: ROWS_PORT };
 MAPS.moji = { name: '門司の港', kind: 'out', bgm: 'village', rows: ROWS_PORT };
+/* 2026-12-02 船長「熊本の城下だけ増やせ」：家を足し、南に町並みを一筋のばす */
 MAPS.kumamoto = { name: '熊本の城下', kind: 'out', bgm: 'village', rows: [
   'TTTTTTTTTTTTTTTTTTTTTTTT',
   'TKKKKKKKKKKKKKKKKKKKKKKT',
@@ -5570,17 +5574,22 @@ MAPS.kumamoto = { name: '熊本の城下', kind: 'out', bgm: 'village', rows: [
   'TWWWWWWWWWWBWWWWWWWWWWWT',
   'T.l........=.........l.T',
   'T..........=...........T',
-  'T.KKKK.....=.....KKKK..T',
-  'T.KKKK.....=.....KKKK..T',
-  'T.WNWW.....=.....WWIW..T',
+  'T.KKKK.KKK.=.KKK.KKKK..T',
+  'T.KKKK.KKK.=.KKK.KKKK..T',
+  'T.WNWW.WWW.=.WWW.WWIW..T',
   'T..=.......=.......=...T',
   'T..=================...T',
-  'T.KKKK.....=.....KKKK..T',
-  'T.KKKK.....=..o..KKKK..T',
-  'T.WWAW.....=.....WDWW..T',
-  'TKKK=......=......=....T',
-  'TWDW===============....T',
-  'TT.........=.........TTT',
+  'T.KKKK.KKK.=.....KKKK..T',
+  'T.KKKK.KKK.=..o..KKKK..T',
+  'T.WWAW.WWW.=.....WDWW..T',
+  'TKKK=......=......=.KKKT',
+  'TWDW===============.WWWT',
+  'T..........=...........T',
+  'T.KKKK.KKK.=.KKK.KKKK..T',
+  'T.KKKK.KKK.=.KKK.KKKK..T',
+  'T.WWWW.WDW.=.WWW.WWWW..T',
+  'T..........=...........T',
+  'TT.l.......=.......l.TTT',
   'TTTTTTTTTTT=TTTTTTTTTTTT'] };
 MAPS.hakata = { name: '博多の町', kind: 'out', bgm: 'village', rows: [
   'TTTTTTTTTTTTTTTTTTTTTT',
@@ -5751,9 +5760,9 @@ STORY.kumamoto = {
   // 現八を担いで川原から戻る間は夜（2026-12-02 デバッガ省：夜の川原から昼の町に出るのはおかしい）
   tint: () => flag('genCarry') && !flag('genInn') ? { c: 'rgba(70,50,90,0.6)' } : null,
   bgm: () => flag('genCarry') && !flag('genInn') ? 'night' : G.map.def.bgm,
-  triggers: [{ area: [10, 16, 12, 17], cond: () => flag('genCarry') && !flag('genInn'), run: async () => {
+  triggers: [{ area: [10, 21, 12, 22], cond: () => flag('genCarry') && !flag('genInn'), run: async () => {
     await say('（まずは 現八を|宿で 休ませなければ）');
-    G.pl.y = 15; G.pl.fy = 15; G.pl.dir = 'up';
+    G.pl.y = 20; G.pl.fy = 20; G.pl.dir = 'up';
   } }],
   edges: { s: { to: 'world', x: WP.kumamoto[0], y: WP.kumamoto[1] + 1, dir: 'down' } },
   warps: [
@@ -5761,6 +5770,7 @@ STORY.kumamoto = {
     { x: 2, y: 15, to: 'house_kobun', tx: 3, ty: 4, dir: 'up' },
     { x: 3, y: 8, to: 'inn_kuma', tx: 5, ty: 5, dir: 'up' }, { x: 19, y: 8, to: 'shop_kuma', tx: 4, ty: 4, dir: 'up' },
     { x: 4, y: 13, to: 'arms_kuma', tx: 4, ty: 4, dir: 'up' }, { x: 18, y: 13, to: 'house_kuma', tx: 3, ty: 4, dir: 'up' },
+    { x: 8, y: 19, to: 'house_kuma2', tx: 3, ty: 4, dir: 'up' },
   ],
   npcs: [
     { id: 'mon', sprite: 'guard', name: '門番', x: 10, y: 4, dir: 'down', talk: async () => {
@@ -5780,7 +5790,7 @@ STORY.kumamoto = {
       : '腕は 九州 一の 捕手なんだが、|曲がった ことが 大嫌いでね。|上の 者には 煙たがられて いたよ。') },
     { id: 'w1', sprite: 'woman2', name: '町の女', x: 15, y: 14, wander: true, radius: 2, talk: say1('町の女', () => flag('nueDone') ? '家老さまの お屋敷から 妙な|お札が 山ほど 出てきたんだって。|くわばら くわばら。' : '城の 牢には 腕の 立つ|捕手が つながれて いるそうだよ。||殿の 機嫌を そこねたとか。') },
   ],
-  objects: [look(14, 12, ['井戸だ。']), look(2, 4, ['石灯籠だ。']), look(21, 4, ['石灯籠だ。'])],
+  objects: [look(14, 12, ['井戸だ。']), look(2, 4, ['石灯籠だ。']), look(21, 4, ['石灯籠だ。']), look(3, 21, ['石灯籠だ。']), look(19, 21, ['石灯籠だ。'])],
 };
 townInn('inn_kuma', '熊本の宿', ['kumamoto', 3, 9], 12, 'kuma', [
   { id: 'genz', sprite: 'genpachi', name: N.gen, x: 6, y: 1, dir: 'down', lying: true, cond: () => flag('genInn') && !flag('genGone'), talk: say1(N.gen, '（現八は 深く 眠っている……）') },
@@ -5830,6 +5840,7 @@ STORY.house_kobun = {
 };
 townShop('shop_kuma', '道具屋', ['kumamoto', 19, 9], T_ITEMS, '道具屋');
 townShop('arms_kuma', '鍛冶屋', ['kumamoto', 4, 14], T_ARMS, '鍛冶屋', '城下 一の 鍛冶屋だ。|腕の いい 刀工の 品が そろってるぜ。');
+townHouse('house_kuma2', '町家', ['kumamoto', 8, 20], [{ id: 'oba', sprite: 'kamezasa', name: 'おばば', x: 3, y: 2, wander: true, radius: 1, talk: say1('おばば', () => flag('nueDone') ? '謀反人の 騒ぎも おさまって、|城下も ようやく 静かに なったねえ。' : '近ごろ 城下は 捕り方だらけさ。|表口は 見張られて いるけど、|川べりの 裏道は 手薄でね。') }], 60);
 townHouse('house_kuma', '武家屋敷', ['kumamoto', 18, 14], [{ id: 'bushi', sprite: 'man1', name: '侍', x: 3, y: 2, wander: true, radius: 1, talk: say1('侍', () => flag('nueDone') ? '家老の 密書が 見つかって、|城は 上を 下への 大さわぎよ。' : '家老どのは 殿の 名刀道楽に|うまく 取り入って おる。||わしは どうも 好かぬがな。') }], 80);
 async function castleEnter() {
   if (flag('nueDone')) return true;
@@ -5969,7 +5980,7 @@ STORY.kawara = {
     } },
     { area: [19, 1, 21, 3], cond: () => flag('genCarry') && !flag('genInn'), run: async () => {
       await fadeTo(1, 600);
-      loadMap('kumamoto', 11, 15, 'up');
+      loadMap('kumamoto', 11, 20, 'up');
       await fadeTo(0, 600);
       await say('（熊本の 城下だ。|川を 下って 戻ってきたらしい）||（まずは 宿で|現八を 休ませよう）');
     } },
@@ -7749,6 +7760,17 @@ OPEN_TOWNS.push('kago');
   STORY.world.tile = (n, p, x, y) => { const c = x - KAGO_WCASTLE.x, r = y - KAGO_WCASTLE.y;
     if (c >= 0 && c < 3 && r >= 0 && r < 3) return ['wc' + c + '_' + r, c === 1 && r === 2 ? 1 : 0];
     return wt0(n, p, x, y); }; }
+/* 熊本城も九州の地図の上に建てる（2026-12-02 船長「町の絵に入ると中に城があった。ああいうのはダメ。野原で城が見えなければ」）。
+   鹿児島城と同じ3×3の天守を、街道の西・城下の北西に置く。大手門のマスから城下の大手門前へ入れる */
+const KUMA_WCASTLE = { x: WP.kumamoto[0] - 3, y: WP.kumamoto[1] - 3 };
+{ const wt1 = STORY.world.tile;
+  STORY.world.tile = (n, p, x, y) => { const c = x - KUMA_WCASTLE.x, r = y - KUMA_WCASTLE.y;
+    if (c >= 0 && c < 3 && r >= 0 && r < 3) return ['wcg' + c + '_' + r, c === 1 && r === 2 ? 1 : 0];
+    return wt1(n, p, x, y); };
+  STORY.world.warps.push({ x: KUMA_WCASTLE.x + 1, y: KUMA_WCASTLE.y + 2, to: 'kumamoto', tx: 11, ty: 4, dir: 'down', sfx: 'door', cond: async () => {
+    if (!flag('surikae') || flag('nueDone')) return true;
+    await say('大手門は 固く 閉ざされ、|番兵が こちらを にらんでいる。||（城には 近づけない。|城下へは 南東の 町の 入口から）');
+    return false; } }); }
 (function () {   // 地図に大隅村と裏の洞窟の目印を置く
   const put = (x, y, c) => { const r = MAPS.world.rows; r[y] = r[y].slice(0, x) + c + r[y].slice(x + 1); };
   put(...WP.osumi, 'O'); put(WP.osumi[0], WP.osumi[1] + 1, 's');
