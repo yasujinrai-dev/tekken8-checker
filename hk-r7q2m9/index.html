@@ -171,7 +171,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-11-28e';
+const BUILD = '2026-12-02r';
 (async () => {
   try {
     const r = await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
@@ -4240,8 +4240,9 @@ async function fieldMenu() {
   try {
     for (;;) {
       pp.redraw(); gp.redraw();
-      const c0 = await UI.choose(['どうぐ', 'わざ', 'そうび', 'つよさ', '八犬士', '相談', '記録', '設定', 'やめる'], { x: 148, y: 8, w: 84, rows: 9, start: last });
-      if (c0 < 0 || c0 === 8) break; last = c0;
+      const c0 = await UI.choose(['どうぐ', 'わざ', 'そうび', 'つよさ', '八犬士', '相談', '記録', '設定', 'リセット', 'やめる'], { x: 148, y: 8, w: 84, rows: 10, start: last });
+      if (c0 < 0 || c0 === 9) break; last = c0;
+      if (c0 === 8) { pp.style.display = gp.style.display = 'none'; await menuReset(); pp.style.display = gp.style.display = ''; continue; }   // 2026-12-02 船長「リセットを作れ」
       if (c0 === 5) { pp.style.display = gp.style.display = 'none'; await menuSoudan(); pp.style.display = gp.style.display = ''; continue; }
       const c = c0 > 5 ? c0 - 1 : c0;   // 2026-11-30 「相談」を足した。下の番号は元のまま
       pp.style.display = gp.style.display = 'none';
@@ -4460,6 +4461,16 @@ async function menuBeads() {
   e.appendChild(UI.el('div', 'bn', found.length < 8 ? 'あと ' + (8 - found.length) + '人の 犬士が どこかに いる' : '八犬士が そろった！'));
   await new Promise(res => { const w = { el: e, keepEl: true, catchTaps: true, onKey: k => { if (k === 'a' || k === 'b' || k === 'menu') { UI.remove(w); res(); } } }; UI.push(w); if (DEBUG.auto) setTimeout(() => w.onKey('a'), 0); });
   e.remove();
+}
+/* ---- リセット：題名画面に戻る（2026-12-02 船長「スタート画面に戻るボタン」）。
+   ページを読み込み直して起動からやり直す。記録していない分は消えるので、念押しを一度だけ出す ---- */
+async function menuReset() {
+  const c = await ask('題名画面に もどりますか？|記録して いない 冒険は|消えて しまいます。', ['もどる', 'やめる'], { chooseOpt: { start: 1 } });
+  if (c !== 0) return;
+  G.resetting = true;   // 読み込み直す途中で自動記録が走らないように
+  SND.stopBgm(); await fadeTo(1, 400);
+  location.reload();
+  await new Promise(() => {});
 }
 async function menuSettings() {
   for (;;) {
@@ -8453,6 +8464,7 @@ const Save = (() => {
     async save() { if (!G.pl) return; const d = data(); writeLocal(d); if (slot === 1) cloudData = d; writeCloud(d); for (let i = 0; i < 40 && writing; i++) await new Promise(r => setTimeout(r, 100)); },
     auto() {
       if (TEST_NO_AUTOSAVE) return;   // テスト中は自動記録しない（メニューの「記録」だけで残す）
+      if (G.resetting) return;   // リセットで題名画面へ戻る途中は残さない
       if (!G.pl || !G.party.length || G.mode === 'title' || G.mode === 'prologue') return;
       const d = data(); writeLocal(d); if (slot === 1) cloudData = d; writeCloud(d);
     },
