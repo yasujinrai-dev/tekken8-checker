@@ -138,6 +138,20 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 .rbar{height:5rem;background:rgba(0,0,0,.45);border:1rem solid #6b5a3a;margin-top:1rem;position:relative}
 .rbar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(#ffe27a,#d9a62a);transition:width .7s ease-out}
 .status .rbar{margin:0 0 2rem}
+/* 旅の編成（仲間が5人以上になったとき）2026-12-02 */
+.form{pointer-events:auto;padding:6rem 8rem;background:#141022}
+.form .ft{color:var(--kin);font-size:11rem;line-height:15rem;text-align:center;letter-spacing:2rem}
+.form .fs{font-size:7.5rem;line-height:10rem;text-align:center;color:#b9b0c9;margin-bottom:4rem;white-space:nowrap}
+.form .fg{display:flex;flex-direction:column;gap:2.5rem}
+.form .fc{display:flex;align-items:center;gap:5rem;padding:0 5rem;height:22rem;border:1rem solid #3a3352;border-radius:3rem;color:#8f88a3;white-space:nowrap}
+.form .fc canvas{width:20rem;height:20rem;image-rendering:pixelated;opacity:.4;flex:none}
+.form .fc .fn{font-size:9.5rem;width:42rem}.form .fc .fl{font-size:7.5rem;flex:1;overflow:hidden}
+.form .fc.on{border-color:var(--kin);color:var(--washi);background:#221c33}.form .fc.on canvas{opacity:1}
+.form .fc .tag{font-size:7.5rem;color:#8f88a3;width:40rem;text-align:right}.form .fc.on .tag{color:var(--kin)}
+.form .fc.cur,.form .fgo.cur{box-shadow:0 0 0 1.5rem var(--washi)}
+.form .fgo{margin:6rem auto 0;width:96rem;text-align:center;font-size:10rem;line-height:16rem;border:1rem solid #3a3352;border-radius:3rem;color:#6f6884}
+.form .fgo.ok{border-color:var(--kin);color:var(--washi)}
+.form .fn2{font-size:8rem;line-height:11rem;text-align:center;margin-top:4rem;color:#b9b0c9}
 .lvup .lvh{margin-bottom:3rem;color:#f3d44c}
 .lvup .lvh b{font-size:1.15em}
 .lvup table{border-collapse:collapse;margin:0 auto}
@@ -6479,15 +6493,16 @@ Object.assign(YOKAI_VAR, {
   aoonibi: ['onibi', 35, 1.25, 0.8], oonyudo: ['hitotsume', 30, 0.8, 0.85], yamawaro: ['kappa', 90, 0.9, 1.0], kurodanuki: ['tanuki', 0, 0.5, 0.6],
   shiroitachi: ['kamaitachi', 0, 0.25, 1.35], nobuseri: ['ronin', 330, 0.7, 0.85], suigun: ['kaizoku', 170, 0.8, 0.9], akagumo: ['oogumo', 330, 1.3, 1.0],
 });
+// 2026-12-02 船長：中国の雑魚は「中国の武器に替えて しばらくレベルを上げないと辛い」強さに（HP×2.4 力×2.7 守り×2.2、経験×2 お金×1.6）。どれも中国にしか出ない妖怪
 Object.assign(ENEMIES, {
-  aoonibi:    { name: '蒼鬼火', spr: 'aoonibi', drops: [[20, 'yomishizuku']], hp: 58, atk: 44, def: 13, agi: 15, exp: 34, gold: 18, weak: ['water'], resist: ['fire'], chest: [8, 'reisui', 'hangontan', 8], act: [[2, 'attack'], [1, 'onnen']] },
-  oonyudo:    { name: '大入道', spr: 'oonyudo', drops: [[60, 'chisui']], hp: 120, atk: 50, def: 17, agi: 9, exp: 52, gold: 30, chest: [6, 'hangontan', 'mamori', 8], act: [[3, 'attack'], [1, 'niramu']] },
-  yamawaro:   { name: '山童', spr: 'yamawaro', drops: [[90, 'kappako']], hp: 96, atk: 48, def: 16, agi: 11, exp: 44, gold: 26, weak: ['fire'], chest: [7, 'yakusou', 'kusari', 10], act: [[3, 'attack'], [1, 'sumo']] },
-  kurodanuki: { name: '黒狸', spr: 'kurodanuki', drops: [[90, 'haramaki']], hp: 100, atk: 46, def: 16, agi: 12, exp: 46, gold: 34, chest: [6, 'yakusou', 'hangontan', 8], act: [[3, 'attack'], [1, 'haratsuzumi']] },
-  shiroitachi:{ name: '白鎌鼬', spr: 'shiroitachi', drops: [[40, 'kama']], hp: 70, atk: 50, def: 14, agi: 22, exp: 44, gold: 22, chest: [8, 'dokukeshi', 'kongozue', 12], act: [[3, 'attack'], [1, 'renzan']] },
-  nobuseri:   { name: '野伏せり', spr: 'nobuseri', drops: [[120, 'kurouchi'], [60, 'tachi'], [30, 'okegawa']], hp: 110, atk: 52, def: 17, agi: 13, exp: 54, gold: 48, chest: [5, 'hangontan', 'tachi', 10], act: [[3, 'attack'], [1, 'iai']] },
-  suigun:     { name: '水軍くずれ', spr: 'suigun', drops: [[110, 'kazenoha'], [60, 'tetsujitte']], hp: 115, atk: 53, def: 17, agi: 11, exp: 54, gold: 50, chest: [5, 'yakusou', 'okegawa', 12], act: [[4, 'attack'], [1, 'nusumu']] },
-  akagumo:    { name: '赤蜘蛛', spr: 'akagumo', hp: 140, atk: 54, def: 18, agi: 14, exp: 66, gold: 36, weak: ['fire'], chest: [5, 'dokukeshi', 'kurotekko', 10], act: [[3, 'attack'], [2, 'dokuga'], [1, 'ito']] },
+  aoonibi:    { name: '蒼鬼火', spr: 'aoonibi', drops: [[20, 'yomishizuku']], hp: 139, atk: 119, def: 29, agi: 15, exp: 68, gold: 29, weak: ['water'], resist: ['fire'], chest: [8, 'reisui', 'hangontan', 8], act: [[2, 'attack'], [1, 'onnen']] },
+  oonyudo:    { name: '大入道', spr: 'oonyudo', drops: [[60, 'chisui']], hp: 288, atk: 135, def: 37, agi: 9, exp: 104, gold: 48, chest: [6, 'hangontan', 'mamori', 8], act: [[3, 'attack'], [1, 'niramu']] },
+  yamawaro:   { name: '山童', spr: 'yamawaro', drops: [[90, 'kappako']], hp: 230, atk: 130, def: 35, agi: 11, exp: 88, gold: 42, weak: ['fire'], chest: [7, 'yakusou', 'kusari', 10], act: [[3, 'attack'], [1, 'sumo']] },
+  kurodanuki: { name: '黒狸', spr: 'kurodanuki', drops: [[90, 'haramaki']], hp: 240, atk: 124, def: 35, agi: 12, exp: 92, gold: 54, chest: [6, 'yakusou', 'hangontan', 8], act: [[3, 'attack'], [1, 'haratsuzumi']] },
+  shiroitachi:{ name: '白鎌鼬', spr: 'shiroitachi', drops: [[40, 'kama']], hp: 168, atk: 135, def: 31, agi: 22, exp: 88, gold: 35, chest: [8, 'dokukeshi', 'kongozue', 12], act: [[3, 'attack'], [1, 'renzan']] },
+  nobuseri:   { name: '野伏せり', spr: 'nobuseri', drops: [[120, 'kurouchi'], [60, 'tachi'], [30, 'okegawa']], hp: 264, atk: 140, def: 37, agi: 13, exp: 108, gold: 77, chest: [5, 'hangontan', 'tachi', 10], act: [[3, 'attack'], [1, 'iai']] },
+  suigun:     { name: '水軍くずれ', spr: 'suigun', drops: [[110, 'kazenoha'], [60, 'tetsujitte']], hp: 276, atk: 143, def: 37, agi: 11, exp: 108, gold: 80, chest: [5, 'yakusou', 'okegawa', 12], act: [[4, 'attack'], [1, 'nusumu']] },
+  akagumo:    { name: '赤蜘蛛', spr: 'akagumo', hp: 336, atk: 146, def: 40, agi: 14, exp: 132, gold: 58, weak: ['fire'], chest: [5, 'dokukeshi', 'kurotekko', 10], act: [[3, 'attack'], [2, 'dokuga'], [1, 'ito']] },
 });
 Object.assign(ENC, {
   chuW:    { bg: 'field', rate: 11, groups: [[3, ['aoonibi', 'aoonibi']], [3, ['yamawaro']], [2, ['kurodanuki', 'aoonibi']], [2, ['suigun']], [1, ['shiroitachi', 'yamawaro']]] },
@@ -6535,7 +6550,7 @@ const dosetsuRumor = (who, text) => say1(who, text);
 /* ---------------- 長門・下関の港（第二章の始まり） ---------------- */
 STORY.shimo = {
   edges: chuEdge('shimo'),
-  warps: ch2Town('shimo', true, '下関の宿', 14, '本州の 鍛冶は 刃が 長いぜ。|九州の 刀とは 勝手が ちがう。',
+  warps: ch2Town('shimo', true, '下関の宿', 14, '本州の 妖怪は 九州より ずっと 手ごわいぜ。|九州の 刀のままじゃ 歯が 立たん。||うちの 長物で そろえ直して、|宿の 近くで 腕を 上げて いきな。',
     [{ id: 'oji', sprite: 'oldman', name: 'じいさま', x: 3, y: 2, wander: true, radius: 1, talk: say1('じいさま', '本州の 西の はしは|山で 南と 北に 分かれておる。||南の 海ぞいが 山陽の 道、|北の 海ぞいが 山陰の 道じゃ。', '道祖神の 辻から 北へ 山を 越えれば|石見に 出られるぞ。') }], 120),
   npcs: [
     { id: 'sendo', sprite: 'man2', name: '船頭', x: 20, y: 5, dir: 'left', talk: async () => {
@@ -7082,19 +7097,65 @@ async function reunion(place) {
   if ((await ask('仲間を 入れかえますか？', ['入れかえる', 'このまま'])) === 0) await swapMembers();
   await say('では また 先で 待つ。|しくじるなよ。', { name: mName(G.reserve[0]) });
 }
-// 5人目以降：会社があれば本社へ、無ければ先に行く
-async function benchPick2() {
-  while (G.party.length > 4) {
-    await say(flag('kaisha') ? '連れて 行けるのは 4人までだ。|里八株式会社の 本社で 待つ 仲間を|えらんでください。' : '連れて 行けるのは 4人までだ。|ひと足 先に 行く 仲間を|えらんでください。');
-    const c = await UI.choose(G.party.map(m => ({ label: mName(m), right: 'Lv' + m.lv })), { x: 60, y: 50, w: 140, cancel: false, start: G.party.length - 1 });
-    const m = G.party[c];
-    if (!m) continue;
-    if (m.id === 'shino') { await say('信乃は 外せない。'); continue; }
-    if ((await ask(mName(m) + (flag('kaisha') ? 'を 本社に 残しますか？' : 'を 先に 行かせますか？'), ['はい', 'いいえ'])) !== 0) continue;
-    G.party.splice(c, 1); (G.reserve || (G.reserve = [])).push(m); refreshFollowers();
+// 5人目以降：編成画面で連れていく4人を選び直す。外れた仲間は、会社があれば本社へ、無ければ先に行く（2026-12-02 船長：大げさな選択画面で4人を選び直させる）
+async function partyForm() {
+  const all = G.party.slice();
+  const on = new Set(['shino']);   // 信乃だけ決まった状態から、残り3人を選び直す
+  const away = flag('kaisha') ? '本社で 待つ' : '先に 行く';
+  const e = UI.info({ x: 8, y: 8, w: 224, h: 224, cls: 'form' });
+  e.appendChild(UI.el('div', 'ft', '旅の 編成'));
+  e.appendChild(UI.el('div', 'fs', '連れて いける のは 4人まで。残りの 仲間は ' + away + '。'));
+  const grid = UI.el('div', 'fg'); e.appendChild(grid);
+  const cards = all.map(m => {
+    const c = UI.el('div', 'fc');
+    const cv = document.createElement('canvas'); cv.width = 24; cv.height = 24;
+    const im = CHAR[MEMBERS[m.id].sprite || m.id]?.down?.[0] || CHAR[partySprites()[0]].down[0];
+    cv.getContext('2d').drawImage(im, 12 - (im.width >> 1), 24 - im.height);
+    const tag = UI.el('span', 'tag');
+    c.append(cv, UI.el('span', 'fn', mName(m)), UI.el('span', 'fl', 'Lv' + m.lv + '　' + clsName(m)), tag); grid.appendChild(c); return { c, tag, m };
+  });
+  const go = UI.el('div', 'fgo', '出発'); e.appendChild(go);
+  const note = UI.el('div', 'fn2'); e.appendChild(note);
+  let cur = 0;
+  const N = cards.length;
+  const render = () => {
+    cards.forEach((k, i) => { const o = on.has(k.m.id); k.c.classList.toggle('on', o); k.c.classList.toggle('cur', i === cur); k.tag.textContent = k.m.id === 'shino' ? '固定' : o ? '連れて行く' : ''; });
+    go.classList.toggle('ok', on.size === 4); go.classList.toggle('cur', cur === N);
+    note.textContent = on.size === 4 ? '4人 そろった。「出発」で 決定' : on.size < 4 ? 'あと ' + (4 - on.size) + '人 えらんでください' : (on.size - 4) + '人 多い。外す 仲間を えらんでください';
+  };
+  const toggle = i => {
+    const id = cards[i].m.id;
+    if (id === 'shino') { SND.sfx('bump'); return; }
+    if (on.has(id)) on.delete(id); else { if (on.size >= 4) { SND.sfx('bump'); return; } on.add(id); }
+    SND.sfx('ok'); render();
+  };
+  await new Promise(res => {
+    const finish = () => { if (on.size !== 4) { SND.sfx('bump'); return; } SND.sfx('ok'); UI.remove(w); res(); };
+    const w = { el: e, keepEl: true, catchTaps: false, onKey: k => {
+      if (k === 'a') { if (cur === N) finish(); else toggle(cur); return; }
+      let n = cur;
+      if (k === 'up') n = cur - 1;
+      else if (k === 'down') n = cur + 1;
+      if (n !== cur && n >= 0 && n <= N) { cur = n; SND.sfx('cursor'); render(); }
+    } };
+    cards.forEach((k, i) => k.c.addEventListener('pointerup', ev => { ev.preventDefault(); ev.stopPropagation(); cur = i; toggle(i); }));
+    go.addEventListener('pointerup', ev => { ev.preventDefault(); ev.stopPropagation(); cur = N; render(); finish(); });
+    UI.push(w); render();
+    if (DEBUG.autoPick) setTimeout(() => { for (const k of cards) if (on.size < 4) on.add(k.m.id); cur = N; render(); finish(); }, 0);
+  });
+  e.remove();
+  const out = all.filter(m => !on.has(m.id));
+  G.party = all.filter(m => on.has(m.id));
+  (G.reserve || (G.reserve = [])).push(...out); refreshFollowers();
+  for (const m of out) {
     if (flag('kaisha')) { await say(mName(m) + 'は 博多の 本社へ|向かった。'); await say('本社で 待っている。|用が あれば 呼びに 来い。', { name: mName(m) }); }
     else { await say(mName(m) + 'は ひと足 先に|旅立って いった。'); await say('では 先で 待っている。|噂を 聞いたら 追いついて こい。', { name: mName(m) }); }
   }
+}
+async function benchPick2() {
+  if (G.party.length <= 4) return;
+  await say('連れて 行けるのは 4人までだ。|旅の 編成を 決めよう。');
+  await partyForm();
 }
 
 /* =====================================================================
@@ -7114,7 +7175,7 @@ Object.assign(EN_SKILLS, {
   jorodoku:    { name: '毒の口づけ', msg: '{e}は {t}に|顔を 寄せた……', kind: 'poison', target: 'one', chance: 0.8, sfx: 'dark' },
 });
 Object.assign(ENEMIES, {
-  kumoko:   { name: '蜘蛛の子', spr: 'kumoko', hp: 64, atk: 46, def: 14, agi: 18, exp: 36, gold: 12, weak: ['fire'], chest: [10, 'dokukeshi', 'hangontan', 8], act: [[3, 'attack'], [1, 'ito']] },
+  kumoko:   { name: '蜘蛛の子', spr: 'kumoko', hp: 154, atk: 124, def: 31, agi: 18, exp: 72, gold: 19, weak: ['fire'], chest: [10, 'dokukeshi', 'hangontan', 8], act: [[3, 'attack'], [1, 'ito']] },
   kishimo:  { name: '鬼子母神', spr: 'kishimo', hp: 2400, atk: 71, def: 23, agi: 16, exp: 2600, gold: 0, boss: true, noRyo: true, acts: 2, act: [[3, 'attack'], [2, 'kijonotsume'], [2, 'nakigoe2'], [1, 'noroi']] },
   jorogumo: { name: '女郎蜘蛛', spr: 'jorogumo', hp: 2600, atk: 72, def: 24, agi: 17, exp: 2800, gold: 1200, boss: true, acts: 2, weak: ['fire'], act: [[3, 'attack'], [2, 'yoshibari'], [2, 'jorodoku'], [2, 'dokuga']] },
 });
@@ -8738,6 +8799,107 @@ function boot(hot) {
   if (hot && hot.party) { applySave(hot); G.mode = 'field'; loadMap(hot.map, hot.x, hot.y, hot.dir); return; }
   Title.show();
 }
+/* 2026-12-02 船長「町は可変させてくれ」：中国の5つの町を、九州の町（人吉・府内・門司など）と違う地形に作り分ける。
+   下関＝関門の桟橋と干物棚、周防＝川と田んぼ、石見＝銀山の山あい、安芸＝沖に鳥居の立つ大きな港、出雲＝大社への参道 */
+(function ch2TownLayouts() {
+  const L = {
+    shimo: { entry: [8, 12], well: [11, 6], doors: {"inn": [2, 3], "shop": [8, 3], "arms": [4, 10], "house": [14, 3]}, npcs: {"sendo": [20, 5], "so": [10, 7], "w1": [13, 11], "m1": [6, 5]},
+      rows: [
+      'TTTTTTTTTTTTTTTTTT~~~~~~',
+      'TRRRR.KKKKK.RRRR..~~~~~~',
+      'TRRRR.KKKKK.RRRR.l~~~~~~',
+      'TWNWW.WWIWW.WWDW..~~~~~~',
+      'T..=....=.....=...~~~~~~',
+      'T..==============HHHH~~~',
+      'T.......=..o.....~~~~~~~',
+      'T.;.....=.....#.#.~~~~~~',
+      'T.KKKK..=..RRRR....~~~~~',
+      'T.KKKK..=..RRRR..;.~~~~~',
+      'T.WWAW..=..WWWW..l.~~~~~',
+      'T...=...=..........~~~~~',
+      'T...=====.....*....~~~~~',
+      'TTTTTTTT=TTTTTTTTTT~~~~~'] },
+    suo: { entry: [8, 12], well: [10, 9], doors: {"inn": [2, 3], "shop": [16, 3], "arms": [17, 9], "house": [4, 9]}, npcs: {"m1": [9, 7], "w1": [15, 12], "tr": [5, 4]},
+      rows: [
+      'TTTTTTTTTTTT~TTTTTTTTT',
+      'TKKKK..pppp.~.RRRR...T',
+      'TKKKK..pppp.~.RRRR...T',
+      'TWNWW..pppp.~.WWIW...T',
+      'T..=........~...=....T',
+      'T..=========H====....T',
+      'T.......=...~........T',
+      'T.RRRR..=...~..KKKK..T',
+      'T.RRRR..=...~..KKKK..T',
+      'T.WWDW..=.o.~..WWAW..T',
+      'T...=...=...~....=...T',
+      'T...========H=====...T',
+      'T.......=...~...*....T',
+      'TTTTTTTT=TTT~TTTTTTTTT'] },
+    iwami: { entry: [10, 12], well: [14, 6], doors: {"inn": [5, 3], "shop": [16, 3], "arms": [3, 8], "house": [17, 8]}, npcs: {"m1": [8, 7], "w1": [14, 11], "tr": [4, 4]},
+      rows: [
+      'MMMMMMMMMMMMMMMMMMMM',
+      'MM.RRRR..MMMM.KKKKMM',
+      'MM.RRRR..MMM..KKKKMM',
+      'MM.WWNW...MM..WWIWMM',
+      'M....=..........=..M',
+      'M....============..M',
+      'M.KKK.....=...o.RRRM',
+      'M.KKK.....=.....RRRM',
+      'M.WAW.....=.....WDWM',
+      'M..=......=.......TM',
+      'M..========....;..TM',
+      'MT........=..j....TM',
+      'MTT.......=......TTM',
+      'MMMMMMMMMM=MMMMMMMMM'] },
+    aki: { entry: [8, 12], well: [8, 9], doors: {"inn": [3, 3], "shop": [9, 3], "arms": [4, 9], "house": [15, 9]}, npcs: {"sendo": [20, 5], "m1": [9, 6], "w1": [13, 11], "dosetsu_aki": [17, 6]},
+      rows: [
+      'TTTTTTTTTTTTTTT~~~~~~~~~',
+      'TKKKKK.RRRR..l.~~~~~~~~~',
+      'TKKKKK.RRRR....~~~~~t~~~',
+      'TWWNWW.WWIW..l.~~~~~~~~~',
+      'T...=....=......~~~~~~~~',
+      'T...============HHHHH~~~',
+      'T.........=.......~~~~~~',
+      'T.RRRR....=..KKKK.~~~~~~',
+      'T.RRRR....=..KKKK.~~~~~~',
+      'T.WWAW..o.=..WWDW..~~~~~',
+      'T...=.....=....=...~~~~~',
+      'T...===========....~~~~~',
+      'T.......=........~~~~~~~',
+      'TTTTTTTT=TTTTTT~~~~~~~~~'] },
+    izumo: { entry: [10, 14], well: [12, 12], doors: {"inn": [4, 8], "shop": [17, 8], "arms": [4, 13], "house": [17, 13]}, npcs: {"kannushi": [12, 5], "m1": [14, 9], "tr": [6, 9]},
+      rows: [
+      'TTTTTTTTTTTTTTTTTTTTTT',
+      'TTTTTT.KKKKKKK.TTTTTTT',
+      'TTTTT..KKKKKKK..TTTTTT',
+      'TTTTT..WWWBWWW..TTTTTT',
+      'T..l.....l=l.....l...T',
+      'T.........=..........T',
+      'T.RRRR..l.t.l..KKKK..T',
+      'T.RRRR....=....KKKK..T',
+      'T.WWNW....=....WWIW..T',
+      'T...=.....=......=...T',
+      'T...======t=======...T',
+      'T.KKKK....=....RRRR..T',
+      'T.KKKK....=.o..RRRR..T',
+      'T.WWAW....=....WWDW..T',
+      'T...=======.......;..T',
+      'TTTTTTTTTT=TTTTTTTTTTT'] },
+  };
+  for (const [id, d] of Object.entries(L)) {
+    MAPS[id] = Object.assign({}, MAPS[id], { rows: d.rows });
+    const S = STORY[id];
+    for (const [k, p] of Object.entries(d.doors)) {
+      const inner = k + '_' + id;
+      for (const w of S.warps) if (w.to === inner) { w.x = p[0]; w.y = p[1]; }
+      for (const w of (STORY[inner].warps || [])) if (w.to === id) { w.tx = p[0]; w.ty = p[1] + 1; }
+    }
+    for (const n of S.npcs) if (d.npcs[n.id]) { n.x = d.npcs[n.id][0]; n.y = d.npcs[n.id][1]; }
+    for (const o of S.objects) if (o.x === 10 && o.y === 6) { o.x = d.well[0]; o.y = d.well[1]; }
+    for (const w of STORY.chugoku.warps) if (w.to === id) { w.tx = d.entry[0]; w.ty = d.entry[1]; }
+  }
+  STORY.izumo.objects.push(look(10, 3, ['出雲の 大社の 拝殿だ。|太い しめ縄が 張られている。||（信乃たちは 手を 合わせた）']));
+})();
 /* 試験用の入口（遊ぶ人には関係なし） */
 window.__fight = (ids, o) => fight(ids, o || {});
 window.__rf = zone => randomFight(zone);
