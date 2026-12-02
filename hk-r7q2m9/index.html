@@ -6523,7 +6523,10 @@ function ch2Town(id, port, innName, price, armsHello, houseNpcs, gold) {
   for (const k of ['inn_', 'shop_', 'arms_', 'house_']) CH2_MAPS.add(k + id);
   return [w('inn', 'inn_' + id, 5, 5), w('shop', 'shop_' + id, 4, 4), w('arms', 'arms_' + id, 4, 4), w('house', 'house_' + id, 3, 4)];
 }
-const chuEdge = id => ({ s: { to: 'chugoku', x: CP[id][0], y: CP[id][1] + 1, dir: 'down' } });
+/* 町から出たときの立ち位置。ふつうは町の真下。下が海の町は横へ（2026-12-02 デバッガ省：下関を出ると海の上に立たされ、本州へ一歩も出られなかった） */
+const CP_OUT = { shimo: [1, 0, 'right'], harima: [-1, 0, 'left'] };
+const chuOut = id => { const [dx, dy, dir] = CP_OUT[id] || [0, 1, 'down']; return { x: CP[id][0] + dx, y: CP[id][1] + dy, dir }; };
+const chuEdge = id => ({ s: { to: 'chugoku', ...chuOut(id) } });
 // 道節の噂：行く先々で「さっきまでいた」
 const dosetsuRumor = (who, text) => say1(who, text);
 
@@ -6829,7 +6832,7 @@ function chuVillage(key, o) {
   CH2_MAPS.add(id);
   const bp = L.boss || [10, 8];
   STORY[id] = {
-    edges: { s: { to: 'chugoku', x: CP[key][0], y: CP[key][1] + 1, dir: 'down' } },
+    edges: { s: { to: 'chugoku', ...chuOut(key) } },
     bgm: () => free() ? 'village' : 'night',
     tint: () => free() ? null : { c: 'rgba(70,50,90,0.6)' },
     warps: chuVillageRooms(key),
@@ -7792,7 +7795,7 @@ async function ch2EndBoat() {
   // 中国の野：因幡の村・因幡の浜・蜘蛛の森
   for (const [k, to, tx, ty] of [['inaba', 'v_inaba', 8, 12], ['inahama', 'v_inahama', 8, 12], ['kumomori', 'kumomori1', 10, 12]]) {
     STORY.chugoku.warps.push({ x: CP[k][0], y: CP[k][1], to, tx, ty, dir: 'up', sfx: 'step' });
-    STORY[to].edges.s = { to: 'chugoku', x: CP[k][0], y: CP[k][1] + 1, dir: 'down' };
+    STORY[to].edges.s = { to: 'chugoku', ...chuOut(k) };
   }
   for (const id of ['v_inaba', 'vinn_inaba', 'vhouse_inaba', 'koma_house', 'v_inahama', 'shinbe_house', 'vinn_inahama', 'vshop_inahama', 'kumomori1', 'kumomori2']) CH2_MAPS.add(id);
   // 寺の奥の院：道節が加わったあとの入れ替えも会社に合わせる
