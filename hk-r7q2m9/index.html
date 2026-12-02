@@ -4294,6 +4294,7 @@ function goalNow() {
     const left = KONTON.filter(k => !f('k_' + k)).map(k => names[k] || k);
     if (left.length) return '黒い 霧に 包まれた 村を|救おう。||霧の 主の 混沌は あと ' + left.length + '匹。|' + left.join('・') + 'の 村だ。';
     if (!f('samo2Done')) return '混沌は すべて 倒した。||備中の 鬼封じの寺へ。|左母二郎が いる。';
+    if (!hasMember('dosetsu')) return '道節が 安芸の 港で|待っている。';
     return '安芸の 港の 船乗りに 話して、|四国へ 渡ろう。';
   }
   return '第三章（四国）は 制作中です。||寄り道の 続きを 楽しもう。';
@@ -4523,7 +4524,8 @@ async function inn(price, o = {}) {
   if (o.pic) await Pic.scene(o.pic[0], o.pic[1]);
   const gp = goldPanel(o.pic && Pic.has(o.pic[0]) ? 136 : 8);
   try {
-    const c = await ask((o.hello || '旅の宿へ ようこそ。') + '\nひと晩 ' + total + '文ですが\nお泊まりに なりますか？', undefined, { name: o.name });
+    const h = o.hello || '旅の宿へ ようこそ。';   // あいさつが2行のときは別の吹き出しに（3行＋1行に割れないように）
+    const c = await ask(h + (/[|\n]/.test(h) ? '||' : '\n') + 'ひと晩 ' + total + '文ですが\nお泊まりに なりますか？', undefined, { name: o.name });
     if (c !== 0) { await say('またの お越しを。', { name: o.name }); return; }
     if (G.gold < total) { await say('お代が たりないようですね。', { name: o.name }); return; }
     G.gold -= total; gp.redraw();
@@ -5457,7 +5459,7 @@ STORY.summit = {
 async function regainBead(id, item, text, line, who) {
   if (!G.bag[item]) addItem(item);
   SND.sfx('shine'); G.whiteFlash = 0.3;
-  await say(text);
+  if (text) await say(text);
   if (line) await say(line, { name: who });
   const m = G.party.find(x => x.id === id); if (!m) return;
   const c = MEMBERS[id].cls, n = Math.max(1, m.cls || 0);
@@ -6608,6 +6610,7 @@ const CH2_VILLAGE = { bingo: '備後の村', hoki: '伯耆の村', mimasaka: '�
 STORY.chugoku = {
   tile: (n, p, x, y) => {
     if (n === 'fTown' && CH2_TOWNS.some(k => CP[k][0] === x && CP[k][1] === y)) return ['fTown', 1];
+    if (n === 'fTemple' && x === CP.tera[0] && y === CP.tera[1]) return ['fTemple', 1];   // 2026-12-02 デバッガ省：寺の絵の上に乗れず、混沌を全部倒しても寺に入れなかった
     return n;
   },
   warps: [
@@ -6897,7 +6900,7 @@ chuVillage('hoki', {
       after: ['井戸の 水が 澄んできた！|大山の 神さまの おかげじゃ……||いや、あんたがたの おかげじゃな。'] },
     { id: 'father', sprite: 'man2', name: '男', x: 4, y: 10, dir: 'up',
       before: ['牛鬼は 火を 嫌うと 聞くが、|この 霧では 火も つかん。'], after: ['毒消しの 草を 摘んでおいた。|旅に 持っていけ。'],
-      extra: async () => { if (flag('k_hoki') && !flag('hokiGift')) { setFlag('hokiGift'); addItem('dokukeshi', 3); SND.sfx('item'); await say('毒消しを 3つ もらった！'); } } },
+      extra: async () => { if (flag('k_hoki') && !flag('hokiGift')) { setFlag('hokiGift'); addItem('dokukeshi', 3); SND.sfx('item'); await say('毒消し草を 3つ もらった！'); } } },
     { id: 'woman', sprite: 'woman2', name: '女', x: 12, y: 6, wander: true, radius: 1,
       before: ['白装束の 行者さまが 火の 術で|牛鬼を 焼こうと したの。||でも 炎が 弱くて……|「玉さえ 取り返せば」と。'],
       after: ['行者さまは 東の 寺の 方へ|行ったわ。', '……そういえば、北東の 因幡では|夜に 子どもが さらわれるって|噂よ。こわいわね。'] },
@@ -6994,23 +6997,37 @@ async function samojiro2Event() {
   await say('階段から 白装束の 男が|駆け上がってきた！');
   { const s = npc('samo'); const d = Object.assign(mkMover('dosetsu', 8, 6, 'left'), { id: 'dosetsu', def: {}, hx: 8, hy: 6, wt: 1 }); G.npcs.push(d); }
   await say('き、きさまは……|あの 行者……！', { name: N.samo });
-  await say('わが 玉、わが 忠義、|もはや 許さん！', { name: N.dosetsu });
+  await say('わが 玉、わが 忠義、|もはや 許さん！', { name: '白装束の男' });
   SND.sfx('crit'); G.whiteFlash = 0.5; G.shake = 0.5;
   await say('一閃！||左母二郎は 声も なく|その場に 崩れ落ちた……');
   { const s = npc('samo'); if (s) s.visible = false; G.npcs = G.npcs.filter(n => n.id !== 'samo'); }
   setFlag('samo2Done');
-  await say('……九州で 浜路どのを 救った|犬塚信乃どのと お見受けする。', { name: N.dosetsu });
+  await say('……九州で 浜路どのを 救った|犬塚信乃どのと お見受けする。', { name: '白装束の男' });
   await say('それがしは 犬山道節。|この 男に 忠の 玉を 奪われ、|ここまで 追って まいった。', { name: N.dosetsu });
   await say('四匹の 混沌を 倒したのは|貴殿らで あろう。||玉なき それがしには、|あやつらに 太刀打ち できなんだ。', { name: N.dosetsu });
   await say('道節どの……！|では、あなたも 玉の 剣士！');
   setFlag('chuBack');
-  const lv = Math.round(G.party.reduce((s, m) => s + m.lv, 0) / G.party.length);
-  joinParty('dosetsu', lv);
-  await regainBead('dosetsu', 'chu', '道節が 床の 玉を 拾うと、|『忠』の 字が 赤く 輝いた！', 'この 火こそ、わが 火遁の 源。|……礼を 言う。', N.dosetsu);
+  /* 2026-12-02 デバッガ省：登場・左母二郎の最期・加入・仲間の入れかえが一場面に詰まっていた（船長は現八・小文吾で場面を分けさせた）→ 加入は安芸の港で */
+  SND.sfx('shine'); G.whiteFlash = 0.3;
+  await say('道節が 床の 玉を 拾うと、|『忠』の 字が 赤く 輝いた！');
+  await say('この 火こそ、わが 火遁の 源。|……礼を 言う。', { name: N.dosetsu });
+  await say('それがしは 先に 安芸の 港へ 下りて、|海の 様子を 見て おく。||四国へ 渡るなら、|港で 声を かけて くれ。', { name: N.dosetsu });
+  await walkNpc('dosetsu', ['down', 'down'], 0.3);
   G.npcs = G.npcs.filter(n => n.id !== 'dosetsu');
-  SND.stopBgm(); await SND.jingle('join'); SND.bgm('cave');
-  await say('道節が 仲間に なった！');
+  SND.sfx('door');
+  Save.auto();
+}
+const hasMember = id => G.party.some(m => m.id === id) || (G.reserve || []).some(m => m.id === id);
+/* 安芸の港で道節が仲間になる */
+async function dosetsuAkiJoin() {
+  await say('来たか、信乃どの。||四匹の 混沌が 消えて、|渦潮も 静まりつつ ある。', { name: N.dosetsu });
   await say('玉を 狙って 妖怪どもが|ますます 集まって こよう。||それがしも 同行 いたす。', { name: N.dosetsu });
+  const lv = Math.round(G.party.reduce((s, m) => s + m.lv, 0) / G.party.length);
+  const m = joinParty('dosetsu', lv);
+  if (m) { await regainBead('dosetsu', 'chu', null, null, N.dosetsu, true); }
+  G.npcs = G.npcs.filter(n => n.id !== 'dosetsu_aki');
+  SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);
+  await say('道節が 仲間に なった！');
   await benchPick();
   Save.auto();
 }
@@ -7841,7 +7858,8 @@ async function ch2EndBoat() {
   if (sj) { const t0 = sj.talk; sj.talk = async () => { if (oginOpen() && !flag('oginNews')) { await say('博多の お銀の 店の 番頭が、|腕の 立つ 者を 探してるそうだ。||九州へは 船頭に 頼めば|門司へ 渡れるぜ。', { name: '港の男' }); return; } await t0(); }; }
   // 安芸の船乗り：道節が仲間になったら四国へ（第二章の終わり）
   const ak = STORY.aki.npcs.find(n => n.id === 'sendo');
-  if (ak) { const t0 = ak.talk; ak.talk = async () => { if (flag('samo2Done')) return ch2EndBoat(); await t0(); }; }
+  if (ak) { const t0 = ak.talk; ak.talk = async () => { if (flag('samo2Done') && hasMember('dosetsu')) return ch2EndBoat(); if (flag('samo2Done')) { await say('渦潮が おさまって きたぜ。||白装束の お侍が、あんたらを|待ってるって 言ってたよ。', { name: '船乗り' }); return; } await t0(); }; }
+  STORY.aki.npcs.push({ id: 'dosetsu_aki', sprite: 'dosetsu', name: N.dosetsu, x: 17, y: 6, dir: 'left', cond: () => flag('samo2Done') && !hasMember('dosetsu'), talk: dosetsuAkiJoin });
 })();
 
 /* =====================================================================
