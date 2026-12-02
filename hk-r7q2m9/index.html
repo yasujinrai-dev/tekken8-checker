@@ -739,6 +739,16 @@ function buildTiles() {
     p.strs(['.......kk.......', '......kwwk......', '.....kkkkkk.....', '....kwwKwwwk....', '...kkkkkkkkkk...', '...kwwKwwKwwk...', '..kkkkkkkkkkkk..', '..kwwKwwwwKwwk..',
       '.kkkkkkkkkkkkkk.', '.keeeEeeeeEeeek.', '.keEeeeekkeeEek.', 'keeeeEeekNkeeeek', 'keEeeeeekNkeEeek', 'kkkkkkkkkkkkkkkk', '................', '................']);
   });
+  /* 有明の沖に沈んだ水軍の船（2×2マス）と、大潮の夜に現れる干潟（2026-12-02 船長「諸富に後から来る理由を」） */
+  defTile('higata', (p, r) => { p.fill('#7a6a58'); p.speck('#5f5244', 10, r); p.speck('#8f7e69', 8, r); p.set(4, 6, 'B'); p.set(5, 6, 'B'); p.set(11, 12, 'B'); p.set(12, 12, 'b'); });
+  defTile('wrk00w', (p, r) => { p.fill('b'); p.speck('B', 6, r); p.strs(['................', '..............k.', '.............kNk', '.............kNk', '.............kNk', '.............kNk', '............kNk.', '............kNk.', '...........kNk..', '...........kNk..', '..........kNk...', '..........kNk...', '..k......kNk....', '..kk.....kNk....', '..knkkkkkkNkkkkk', '...knnnnnnnnnnnn']); });
+  defTile('wrk00m', (p, r) => { p.fill('#7a6a58'); p.speck('#5f5244', 10, r); p.speck('#8f7e69', 8, r); p.strs(['................', '..............k.', '.............kNk', '.............kNk', '.............kNk', '.............kNk', '............kNk.', '............kNk.', '...........kNk..', '...........kNk..', '..........kNk...', '..........kNk...', '..k......kNk....', '..kk.....kNk....', '..knkkkkkkNkkkkk', '...knnnnnnnnnnnn']); });
+  defTile('wrk01w', (p, r) => { p.fill('b'); p.speck('B', 6, r); p.strs(['...kntnnnntnnnnn', '....kNNNNNNNNNNN', '....knnnnnnnnnnk', '.....kNNNNNNNNkK', '......knnnnnnnkK', '.......kkkkkkkkk', '.....cc..cccc...', '................', '................', '................', '................', '................', '................', '................', '................', '................']); });
+  defTile('wrk01m', (p, r) => { p.fill('#7a6a58'); p.speck('#5f5244', 10, r); p.speck('#8f7e69', 8, r); p.strs(['...kntnnnntnnnnn', '....kNNNNNNNNNNN', '....knnnnnnnnnnk', '.....kNNNNNNNNkK', '......knnnnnnnkK', '.......kkkkkkkkk', '.....cc..cccc...', '................', '................', '................', '................', '................', '................', '................', '................', '................']); });
+  defTile('wrk10w', (p, r) => { p.fill('b'); p.speck('B', 6, r); p.strs(['................', '................', '................', 'WWW.............', 'WWWW............', 'WW.W............', 'WWW.............', '.W..............', '................', '................', '................', '........kk......', '.......knk......', '......knnk......', 'kkkkkknnnk......', 'nnnnnnnnnk......']); });
+  defTile('wrk10m', (p, r) => { p.fill('#7a6a58'); p.speck('#5f5244', 10, r); p.speck('#8f7e69', 8, r); p.strs(['................', '................', '................', 'WWW.............', 'WWWW............', 'WW.W............', 'WWW.............', '.W..............', '................', '................', '................', '........kk......', '.......knk......', '......knnk......', 'kkkkkknnnk......', 'nnnnnnnnnk......']); });
+  defTile('wrk11w', (p, r) => { p.fill('b'); p.speck('B', 6, r); p.strs(['tnnnnntnk.......', 'NNNNNNNNk.......', 'knnnnnnk........', 'KkNNNNk.........', 'Kknnnk..........', 'kkkkk...........', 'ccc..cc.........', '................', '................', '................', '................', '................', '................', '................', '................', '................']); });
+  defTile('wrk11m', (p, r) => { p.fill('#7a6a58'); p.speck('#5f5244', 10, r); p.speck('#8f7e69', 8, r); p.strs(['tnnnnntnk.......', 'NNNNNNNNk.......', 'knnnnnnk........', 'KkNNNNk.........', 'Kknnnk..........', 'kkkkk...........', 'ccc..cc.........', '................', '................', '................', '................', '................', '................', '................', '................', '................']); });
   defTile('fTemple', (p, r) => {               // 妖の森の荒れ寺
     p.fill('#2f5a33'); p.speck('d', 10, r);
     p.strs(['................', '.....kkkkkk.....', '...kkNNNNNNkk...', '.kkNNnNNnNNNNkk.', 'kNNNNNNNNNNNNNNk', 'kkkkkkkkkkkkkkkk', '.kWkWWWkkWWWkWk.', '.kWkW.WkkW.WkWk.',
@@ -2161,6 +2171,7 @@ const ITEMS = {
   tegata:    { name: '通行手形', kind: 'key', desc: '肥後の殿様が下さった手形。九州の関所を通れる' },
   reishi:    { name: '森の霊芝', kind: 'key', desc: '妖の森の奥に生える赤い茸。病によく効く' },
   karoFumi:  { name: '家老の密書', kind: 'key', desc: '肥後の家老が玉梓の手の者と交わした書状' },
+  rashin:    { name: '水軍の羅針盤', kind: 'key', desc: '昔の水軍が使った羅針盤。霧の海でも行く手を指す' },
 };
 const SKILLS = {
   kounohikari: { name: '孝の光', mp: 3, target: 'ally', kind: 'heal', pow: [30, 38], field: true, desc: '味方ひとりのHPを回復' },
@@ -4285,6 +4296,7 @@ function sideGoal() {
   if (f('shomonGot') && !f('oginJoin')) return b.ginbo ? '銀の 延べ棒を、博多の|本社の お銀へ 届けよう。' : 'お銀の 証文を、本州の|石見の 銀山の 親方へ。';
   if (f('kumoKnown') && !f('kishimoDone')) return '因幡の 浜の 南東、|蜘蛛の森へ。|親兵衛を 助けよう。';
   if (f('majinOk') && !f('majinGot')) return '鹿児島の 城の 裏の 洞窟で|魔人像を 探そう。';
+  if (f('suigunHint') && !f('rashinGot')) return f('ooshio') ? '大潮の 夜だ。干潟を 渡って、|沖の 水軍の 船を 調べよう。' : '霧の 海でも 迷わない 水軍の 道具……||肥前の 諸富の 湊で、|漁師に 話を 聞いてみよう。';
   return null;
 }
 async function menuSoudan() {
@@ -5564,7 +5576,7 @@ const ROWS_PORT = [    // 諸富・門司
   'TTTTTTTT=TTTTTTTTT~~~~'];
 MAPS.hitoyoshi = { name: '人吉の町', kind: 'out', bgm: 'village', rows: ROWS_SMALL };
 MAPS.funai = { name: '府内の町', kind: 'out', bgm: 'village', rows: ROWS_SMALL };
-MAPS.morodomi = { name: '諸富の湊', kind: 'out', bgm: 'village', rows: ROWS_PORT };
+MAPS.morodomi = { name: '諸富の湊', kind: 'out', bgm: 'village', rows: ROWS_PORT.map(r => r + '~~~~~~~~~~') };   // 東の沖に水軍の船（2026-12-02）
 MAPS.moji = { name: '門司の港', kind: 'out', bgm: 'village', rows: ROWS_PORT };
 /* 2026-12-02 船長「熊本の城下だけ増やせ」：家を足し、南に町並みを一筋のばす */
 MAPS.kumamoto = { name: '熊本の城下', kind: 'out', bgm: 'village', rows: [
@@ -6021,22 +6033,57 @@ async function genDuel() {
 }
 
 /* ---------------- 肥前・諸富の湊と古那屋 ---------------- */
+const WRECK = { x: 25, y: 5 };   // 沈んだ船の左上
+const moroTide = () => flag('ooshio') && !flag('rashinGot');   // 大潮の夜（船の中の物を取るまで）
 STORY.morodomi = {
+  tile: (n, p, x, y) => {
+    const c = x - WRECK.x, r = y - WRECK.y;
+    if (c >= 0 && c < 2 && r >= 0 && r < 2) return ['wrk' + c + r + (moroTide() ? 'm' : 'w'), 0];
+    if (n === 'water' && moroTide() && x >= 18 && y >= 1 && y <= 12) return ['higata', 1];
+    return n;
+  },
+  tint: () => moroTide() ? { c: 'rgba(70,50,90,0.6)' } : null,
+  bgm: () => moroTide() ? 'night' : G.map.def.bgm,
   edges: { s: { to: 'world', x: WP.morodomi[0], y: WP.morodomi[1] + 1, dir: 'down' } },
   warps: [
     { x: 4, y: 3, to: 'konaya', tx: 5, ty: 5, dir: 'up' }, { x: 14, y: 3, to: 'shop_moro', tx: 4, ty: 4, dir: 'up' },
     { x: 4, y: 9, to: 'arms_moro', tx: 4, ty: 4, dir: 'up' }, { x: 14, y: 9, to: 'house_moro', tx: 3, ty: 4, dir: 'up' },
   ],
   npcs: [
-    { id: 'fisher', sprite: 'man2', name: '漁師', x: 17, y: 5, dir: 'right', talk: say1('漁師', '有明の 海は 潮の 満ち干きが|ものすごいんだ。||引き潮に なると、沖まで|歩いて 行けるほど 干上がるよ。') },
+    { id: 'fisher', sprite: 'man2', name: '漁師', x: 17, y: 5, dir: 'right', talk: fisherTalk },
     { id: 'm1', sprite: 'man1', name: '湊の男', x: 9, y: 7, wander: true, radius: 3, talk: async () => {
       if (flag('koderaOpen') && !flag('nueDone')) await say('国東の 古寺へ 行くなら、|筑前の 博多から 門司へ 出て、|豊前を 南へ 下るんだ。', { name: '湊の男' });
       else await say('古那屋は 昔、文五兵衛さんって 人が|やってた 旅籠でね。息子の 小文吾は|湊 一の 力持ちだった。||今は 親子で 熊本の 城下に|移ったって 聞いたよ。', { name: '湊の男' });
     } },
     { id: 'kid', sprite: 'child', name: '子ども', x: 6, y: 11, wander: true, radius: 2, talk: say1('子ども', '浜には むつごろうが いっぱい いるよ！|ぴょんぴょん はねるんだ。') },
   ],
-  objects: [look(10, 6, ['井戸だ。']), look(21, 5, ['小舟が 杭に つながれている。|ゆらゆらと 波に ゆれている。'])],
+  objects: [look(10, 6, ['井戸だ。']), look(21, 5, ['小舟が 杭に つながれている。|ゆらゆらと 波に ゆれている。']),
+    ...[[0, 0], [1, 0], [0, 1], [1, 1]].map(([c, r]) => look(WRECK.x + c, WRECK.y + r, wreckEvent))],
 };
+async function fisherTalk() {
+  if (flag('rashinGot')) { await say('沖の 船まで 行ったのかい！|たいした もんだ。', { name: '漁師' }); return; }
+  if (flag('ooshio')) { await say('今のうちだ。|潮が 満ちる 前に 戻って こいよ。', { name: '漁師' }); return; }
+  if (flag('suigunHint')) {
+    await say('霧の 海でも 迷わない|水軍の 道具？||……それなら 沖の あの 船だ。|昔の 水軍の 船だって 話さ。', { name: '漁師' });
+    await say('ちょうど 今夜は 大潮だ。|引き潮に なれば、沖の 船まで|歩いて 行けるぞ。', { name: '漁師' });
+    setFlag('ooshio');
+    await fadeTo(1, 700); loadMap('morodomi', G.pl.x, G.pl.y, G.pl.dir); await fadeTo(0, 700);
+    await say('夜が ふけて、潮が 沖へ|引いていく……||干潟に 道が 現れた！');
+    return;
+  }
+  await say('有明の 海は 潮の 満ち干きが|ものすごいんだ。||引き潮に なると、沖まで|歩いて 行けるほど 干上がるよ。', { name: '漁師' });
+  await say('沖に 傾いた 船が 見えるだろ。|昔の 水軍の 船だって 話だ。||よほどの 大潮で ないと、|あそこまでは 行けんがね。', { name: '漁師' });
+}
+async function wreckEvent() {
+  if (flag('rashinGot')) { await say('朽ちた 船の 中は|もう からっぽだ。'); return; }
+  if (!flag('ooshio')) { await say('沖に 傾いた 古い 船が 見える。||……ここからでは 届かない。'); return; }
+  await say('潮の 引いた 干潟に、|古い 水軍の 船が 横たわっている。||船底の 穴から 中へ 入れそうだ……');
+  SND.sfx('door');
+  await say('船の 奥に、漆塗りの 小箱が|しっかりと 括りつけられている……');
+  setFlag('rashinGot');
+  await getItem('rashin', '水軍の 羅針盤を 手に入れた！');
+  await say('（霧の 海でも 行く手を 指すと いう|水軍の 道具だ。||対馬の 霧も、これが あれば……）');
+}
 townShop('shop_moro', '道具屋', ['morodomi', 14, 4], T_ITEMS, '道具屋');
 townShop('arms_moro', '鍛冶屋', ['morodomi', 4, 10], T_ARMS2, '鍛冶屋', '湊の 鍛冶屋だ。|十手も 手甲も 打つぜ。');
 townHouse('house_moro', '民家', ['morodomi', 14, 10], [{ id: 'baa', sprite: 'kamezasa', name: 'ばあさま', x: 3, y: 2, wander: true, radius: 1, talk: say1('ばあさま', '古那屋の 文五兵衛さんが|妖気に あてられて 寝こんで しもうてな。||近ごろ 九州じゅうで|妖怪が 増えとる。何の 前ぶれかのう。') }], 70);
@@ -7373,7 +7420,12 @@ STORY.tsushima = {
     { id: 'oiwa', sprite: 'oiwa', name: '？？？', x: 3, y: 12, dir: 'right', alpha: 0.55, cond: () => !iemonDone(), talk: oiwaTalk },
     { id: 'm1', sprite: 'man1', name: '町人', x: 9, y: 7, wander: true, radius: 3, talk: say1('町人', () => iemonDone() ? '伊右衛門が 海に 沈んだって？|お岩さまの たたりだと、|みんな 噂してるよ。' : 'お奉行の 伊右衛門さまは、|前の 奉行の 娘婿さ。||奥方の お岩さまが 急な 病で|亡くなってから、羽振りが いいね。') },
     { id: 'w1', sprite: 'woman2', name: '町の女', x: 13, y: 11, wander: true, radius: 2, talk: say1('町の女', () => iemonDone() ? '霧が 晴れたら、海が こんなに|青かったなんて……' : '夜に なると、墓場の あたりに|白い 着物の 女が 立つのよ。||片目が はれあがってて……|ああ、思い出したくない！') },
-    { id: 'tr', sprite: 'traveler', name: '旅の男', x: 6, y: 5, wander: true, radius: 2, talk: say1('旅の男', '釜山へ 渡ろうと 来たんだが、|この 霧じゃ 船が 出せない。||昔の 水軍は、霧の 海でも|迷わない 道具を 持ってたそうだが。') },
+    { id: 'tr', sprite: 'traveler', name: '旅の男', x: 6, y: 5, wander: true, radius: 2, talk: async () => {
+      if (G.bag.rashin) { await say('それは 水軍の 羅針盤！||これが あれば 霧の 海でも|釜山へ 渡れるかも しれんぞ。', { name: '旅の男' }); return; }
+      await say('釜山へ 渡ろうと 来たんだが、|この 霧じゃ 船が 出せない。||昔の 水軍は、霧の 海でも|迷わない 道具を 持ってたそうだが。', { name: '旅の男' });
+      await say('水軍の 船は、有明の 海にも|出入り して いたと 聞く。||諸富の 湊の 漁師なら、|何か 知って いるかも しれん。', { name: '旅の男' });
+      setFlag('suigunHint');
+    } },
   ],
   objects: [look(10, 6, ['井戸だ。']), look(2, 11, ['古い 墓だ。|『民谷 岩』と 刻まれている。']), look(2, 12, ['無縁仏の 墓だ。'])],
   onEnter: async () => { if (!flag('tsuIn')) { setFlag('tsuIn'); await say('対馬の 湊は 白い 霧に|包まれていた。||沖の 方は 何も 見えない……'); } },
@@ -7381,9 +7433,11 @@ STORY.tsushima = {
 async function tsuSendo() {
   const opts = ['唐津へ 戻る'];
   if (flag('iemonFled') && !iemonDone()) opts.unshift('流刑島へ 渡る');
+  if (G.bag.rashin) opts.unshift('釜山へ 渡る');
   opts.push('やめる');
   const c = await ask(flag('iemonFled') && !iemonDone() ? '流刑島へは 牢番の 舟で|霧の 道を 抜けて いくしか ねえ。|お殿さまの お許しは 出てるぜ。' : '釜山？ この 霧じゃ 無理だ。|唐津へ 戻るなら 出すよ。', opts, { name: '船頭' });
   const s = opts[c];
+  if (s === '釜山へ 渡る') { await say('その 羅針盤が あれば|霧も 怖くねえ。||……だが 釜山行きの 船は|まだ 支度中だ。（制作中）', { name: '船頭' }); return; }
   if (s === '唐津へ 戻る') { await fadeTo(1, 400); loadMap('karatsu', 19, 5, 'left'); await fadeTo(0, 400); }
   if (s === '流刑島へ 渡る') { await fadeTo(1, 400); loadMap('rukei', 10, 11, 'up'); await fadeTo(0, 400); if (STORY.rukei.onEnter) await STORY.rukei.onEnter(); }
 }
