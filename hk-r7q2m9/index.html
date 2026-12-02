@@ -171,7 +171,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-02r';
+const BUILD = '2026-12-03a';
 (async () => {
   try {
     const r = await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
@@ -2079,6 +2079,7 @@ const SND = (() => {
       case 'step': noise(d, t, 0.03, 0.05, 'lowpass', 600); break;
       case 'door': noise(d, t, 0.06, 0.4, 'lowpass', 700); noise(d, t + 0.09, 0.06, 0.32, 'lowpass', 600); break;
       case 'stairs': for (let i = 0; i < 4; i++) tone(d, 0.5, 300 - i * 40, t + i * 0.07, 0.05, 0.12); break;
+      case 'popet': tone(d, 0.5, 523, t, 0.05, 0.16, { slide: 784 }); tone(d, 0.5, 1047, t + 0.075, 0.06, 0.13); break;   // 宝箱：ポ・ペッ
       case 'chest': [523, 659, 784, 1047].forEach((f, i) => tone(d, 0.25, f, t + i * 0.06, 0.09, 0.12)); break;
       case 'hit': noise(d, t, 0.12, 0.6, 'lowpass', 2600, 1, 300); tone(d, 0.5, 180, t, 0.08, 0.2, { slide: 60 }); break;
       case 'crit': noise(d, t, 0.25, 0.8, 'lowpass', 5000, 1, 200); tone(d, 0.25, 900, t, 0.18, 0.18, { slide: 120 }); break;
@@ -4726,9 +4727,11 @@ async function getItem(id, text) {
 function chest(id, x, y, content) {
   return { type: 'chest', id, x, y, block: true, run: async () => {
     if (G.opened[id]) { await say('宝箱は からっぽだ。'); return; }
-    G.opened[id] = true; SND.sfx('chest');
+    // 2026-12-03 船長：宝箱で曲（ジングル）を鳴らさない。文字が出るのと同時に「ポペッ」とだけ鳴らす
+    G.opened[id] = true; SND.sfx('popet');
     if (content.gold) { G.gold += content.gold; await say('宝箱を あけた。|' + content.gold + '文 入っていた！'); return; }
-    await say('宝箱を あけた。'); await getItem(content.item);
+    addItem(content.item);
+    await say('宝箱を あけた。|' + mName(G.party[0]) + 'は ' + itemName(content.item) + 'を 手に入れた！');
   } };
 }
 function look(x, y, text, o = {}) { return { type: 'look', x, y, block: o.block !== false, cond: o.cond, run: typeof text === 'function' ? text : async () => { for (const p of [].concat(text)) await say(p); } }; }
