@@ -2854,6 +2854,7 @@ function compileMap(id) {
 const inMap = (x, y) => G.map && x >= 0 && y >= 0 && x < G.map.w && y < G.map.h;
 const tileAt = (x, y) => inMap(x, y) ? G.map.tiles[y][x] : null;
 const objAt = (x, y) => G.map.objects.find(o => o.x === x && o.y === y && (!o.cond || o.cond()));
+const objAtR = (x, y) => G.map.objects.find(o => o.x === x && o.y === y && o.run && (!o.cond || o.cond())) || objAt(x, y);   // 調べられる物を先に（2026-12-02）
 const npcAt = (x, y) => G.npcs.find(n => n.visible && ((n.x === x && n.y === y) || (n.t < 1 && n.fx === x && n.fy === y)));
 function passable(x, y) {
   if (!inMap(x, y) || !G.map.pass[y][x]) return false;
@@ -3074,8 +3075,10 @@ async function interact() {
   let n = npcAt(fx, fy);
   if (!n && ACROSS_T.has(tileAt(fx, fy))) { const [dx, dy] = DIRS[G.pl.dir]; n = npcAt(fx + dx, fy + dy); }
   if (n) { n.dir = OPP[G.pl.dir]; SND.sfx('talk'); await runEvent(talkTo, n); return; }
-  const o = objAt(fx, fy) || objAt(G.pl.x, G.pl.y);
-  if (o && o.run) { await runEvent(o.run, o); return; }
+  // 2026-12-02 デバッガ省：光る印（sparkle）が先に見つかり、霊芝や魔人像が取れなかった → 調べられる物を優先する
+  const runAt = (x, y) => G.map.objects.find(o => o.x === x && o.y === y && o.run && (!o.cond || o.cond()));
+  const o = runAt(fx, fy) || runAt(G.pl.x, G.pl.y);
+  if (o) { await runEvent(o.run, o); return; }
 }
 const SHUN_FREE = ['bandit', 'sosuke', 'dosetsu', 'samojiro', 'shino', 'genpachi', 'kobungo'];   // 総スカンでも口をきく者（浪人・山賊・犬士）
 async function talkTo(n) {
@@ -3114,8 +3117,8 @@ function findPath(tx, ty, adj) {
 function tapField(tx, ty) {
   if (G.mode !== 'field' || G.lock || UI.top() || G.fade > 0) return;
   const p = G.pl;
-  if (tx === p.x && ty === p.y) { const o = objAt(tx, ty); if (o && o.run) runEvent(o.run, o); return; }
-  const n = npcAt(tx, ty), o = objAt(tx, ty), cnt = ACROSS_T.has(tileAt(tx, ty));
+  if (tx === p.x && ty === p.y) { const o = objAtR(tx, ty); if (o && o.run) runEvent(o.run, o); return; }
+  const n = npcAt(tx, ty), o = objAtR(tx, ty), cnt = ACROSS_T.has(tileAt(tx, ty));
   const target = n || (o && (o.run || o.block)) || cnt;
   if (target || !passable(tx, ty)) {
     const path = findPath(tx, ty, true);
@@ -5128,7 +5131,7 @@ STORY.world = {
       if (flag('surikae')) await say('関所の 柱に 手配書が 貼られている。||『謀反人 犬塚信乃』……||（ここは 通れない）');
       else await say('肥後へ 通じる 関所だ。|門の 向こうには 人吉の 町が ある。||「この先は 肥後の 国。|手形なき者は 一歩も 通さぬ！」');
     }, { cond: () => !gateHigoOpen() }),
-    look(...WP.karatsu, ['唐津の 町だ。|妖怪 さわぎで 木戸が|閉ざされている。||（今は 用が ない）']),
+    look(...WP.karatsu, () => say(flag('nueDone') ? '唐津の 町だ。|木戸は まだ 閉ざされている。||（今は 用が ない）' : '唐津の 町だ。|妖怪 さわぎで 木戸が|閉ざされている。||（今は 用が ない）')),
     // 小文吾の親父の薬：妖の森の奥の霊芝（森の主が守っている）
     { type: 'sparkle', x: 121, y: 88, cond: () => flag('kobungoMet') && !G.bag.reishi && !flag('bunbeOk') },
     look(121, 88, reishiEvent, { block: false, cond: () => flag('kobungoMet') && !G.bag.reishi && !flag('bunbeOk') }),
@@ -6115,7 +6118,7 @@ async function wreckEvent() {
 }
 townShop('shop_moro', '道具屋', ['morodomi', 14, 4], T_ITEMS, '道具屋');
 townShop('arms_moro', '鍛冶屋', ['morodomi', 4, 10], T_ARMS2, '鍛冶屋', '湊の 鍛冶屋だ。|十手も 手甲も 打つぜ。');
-townHouse('house_moro', '民家', ['morodomi', 14, 10], [{ id: 'baa', sprite: 'kamezasa', name: 'ばあさま', x: 3, y: 2, wander: true, radius: 1, talk: say1('ばあさま', '古那屋の 文五兵衛さんが|妖気に あてられて 寝こんで しもうてな。||近ごろ 九州じゅうで|妖怪が 増えとる。何の 前ぶれかのう。') }], 70);
+townHouse('house_moro', '民家', ['morodomi', 14, 10], [{ id: 'baa', sprite: 'kamezasa', name: 'ばあさま', x: 3, y: 2, wander: true, radius: 1, talk: say1('ばあさま', () => flag('nueDone') ? '妖気が 晴れて、浜にも|人が 戻って きたよ。||熊本へ 移った 文五兵衛さんも、|元気に なったそうな。' : flag('bunbeOk') ? '熊本へ 移った 文五兵衛さんが|寝こんで おったが、|治ったと 聞いて ほっとしたよ。' : '古那屋を やってた 文五兵衛さんが、|移った 熊本で 寝こんで|しもうたそうな。||近ごろ 九州じゅうで|妖怪が 増えとる。何の 前ぶれかのう。') }], 70);   // 2026-12-02 湊の男の話（熊本へ移った）と食い違っていた
 STORY.konaya = {
   warps: [{ x: 5, y: 6, to: 'morodomi', tx: 4, ty: 4, dir: 'down' }],
   npcs: [
@@ -7451,7 +7454,7 @@ STORY.tsushima = {
     { id: 'w1', sprite: 'woman2', name: '町の女', x: 13, y: 11, wander: true, radius: 2, talk: say1('町の女', () => iemonDone() ? '霧が 晴れたら、海が こんなに|青かったなんて……' : '夜に なると、墓場の あたりに|白い 着物の 女が 立つのよ。||片目が はれあがってて……|ああ、思い出したくない！') },
     { id: 'tr', sprite: 'traveler', name: '旅の男', x: 6, y: 5, wander: true, radius: 2, talk: async () => {
       if (G.bag.rashin) { await say('それは 水軍の 羅針盤！||これが あれば 霧の 海でも|釜山へ 渡れるかも しれんぞ。', { name: '旅の男' }); return; }
-      await say('釜山へ 渡ろうと 来たんだが、|この 霧じゃ 船が 出せない。||昔の 水軍は、霧の 海でも|迷わない 道具を 持ってたそうだが。', { name: '旅の男' });
+      await say(iemonDone() ? '島の 霧は 晴れたが、|釜山へ 向かう 沖は|まだ 濃い 霧の 中だ。||昔の 水軍は、霧の 海でも|迷わない 道具を 持ってたそうだが。' : '釜山へ 渡ろうと 来たんだが、|この 霧じゃ 船が 出せない。||昔の 水軍は、霧の 海でも|迷わない 道具を 持ってたそうだが。', { name: '旅の男' });   // 2026-12-02 伊右衛門の後は島の霧が晴れる
       await say('水軍の 船は、有明の 海にも|出入り して いたと 聞く。||諸富の 湊の 漁師なら、|何か 知って いるかも しれん。', { name: '旅の男' });
       setFlag('suigunHint');
     } },
@@ -7974,7 +7977,7 @@ MAPS.kagoshima_jo2 = { name: '鹿児島城 本丸御殿', kind: 'in', bgm: 'cast
   'X#L#S#S#U#S#L#X',
   'X:::#_____#mmPX',
   'Xz:z#_____#___X',
-  'X:::______b__bX',
+  'X:::_________bX',   // 2026-12-02 樽で台所がふさがり女中に話しかけられなかった
   'X###S_____S###X',
   'Xk_kS_____SZ_nX',
   'X__________b__X',
@@ -8006,7 +8009,7 @@ MAPS.majin_do = { name: '薩摩の裏の洞窟', kind: 'cave', bgm: 'cave', enc:
   '#####.######.#####.#',
   '#.....#....#.#.....#',
   '#.#####.##.#.#.#####',
-  '#.#.....#..#...#..Z#',
+  '#.#.....#..#......Z#',   // 2026-12-02 奥の魔人像へ行けなかった（行き止まりを一つ開けた）
   '#.#.#####.######.###',
   '#...#..............#',
   '#########E##########'] };
@@ -8245,7 +8248,8 @@ STORY.majin_do = {
   warps: [{ x: 9, y: 12, to: 'world', tx: WP.majin[0], ty: WP.majin[1] + 1, dir: 'down', sfx: 'stairs' }],
   npcs: [
     { id: 'doshin', sprite: 'doshin', name: '同心', x: 9, y: 10, dir: 'down', cond: () => !flag('majinOk'), talk: doshinOust },
-    { id: 'doshin2', sprite: 'doshin', name: '同心', x: 11, y: 11, dir: 'left', cond: () => flag('majinOk'), talk: say1('同心', '殿の お許しは 聞いて おる。|お通り くだされ。||中は 妖怪の 巣じゃ。|お気を つけて。') },
+    { id: 'doshin2', sprite: 'doshin', name: '同心', x: 8, y: 11, dir: 'right',   // 2026-12-02 通路の真ん中に立って奥へ行けなかった
+      cond: () => flag('majinOk'), talk: say1('同心', '殿の お許しは 聞いて おる。|お通り くだされ。||中は 妖怪の 巣じゃ。|お気を つけて。') },
   ],
   triggers: [{ area: [1, 1, 18, 10], cond: () => !flag('majinOk'), run: doshinOust }],
   objects: [
