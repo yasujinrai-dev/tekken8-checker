@@ -2253,7 +2253,7 @@ const ENEMIES = {
   kashira:    { name: '山賊の頭', spr: 'sanzoku', hp: 190, atk: 40, def: 11, agi: 8, exp: 70, gold: 60, boss: true, act: [[4, 'attack'], [1, 'nusumu']] },
   ronin:      { name: '浪人', spr: 'ronin', drops: [[140, 'kazenoha'], [110, 'kurouchi'], [32, 'uchigatana'], [36, 'kusari']], hp: 50, atk: 35, def: 13, agi: 11, exp: 30, gold: 30, chest: [5, 'hangontan', 'uchigatana', 8], act: [[3, 'attack'], [1, 'iai']] },
   tsuchigumo: { name: '土蜘蛛', spr: 'tsuchigumo', hp: 260, atk: 32, def: 16, agi: 12, exp: 150, gold: 120, boss: true, acts: 2, weak: ['fire'], act: [[4, 'attack'], [2, 'dokuga'], [1, 'ito']] },
-  samojiro:   { name: '網乾左母二郎', spr: 'samojiro', hp: 270, atk: 31, def: 18, agi: 15, exp: 260, gold: 240, boss: true, acts: 2, act: [[4, 'attack'], [2, 'iaigiri'], [1, 'shibuki']] },
+  samojiro:   { name: '網乾左母二郎', spr: 'samojiro', hp: 220, atk: 29, def: 18, agi: 15, exp: 260, gold: 240, boss: true, acts: 2, act: [[4, 'attack'], [2, 'iaigiri'], [1, 'shibuki']] },
   // 肥後・肥前・豊後（関所の向こう）。絵は今ある妖怪の色を変えた仮の絵（あいもんの原画で差し替える）
   kitsunebi:  { name: '狐火', spr: 'kitsunebi', drops: [[24, 'yomishizuku']], hp: 40, atk: 35, def: 11, agi: 14, exp: 24, gold: 12, weak: ['water'], resist: ['fire'], chest: [8, 'reisui', 'hangontan', 8], act: [[2, 'attack'], [1, 'onnen']] },
   hyosube:    { name: 'ひょうすべ', spr: 'hyosube', drops: [[96, 'kappako']], hp: 64, atk: 39, def: 13, agi: 10, exp: 32, gold: 18, weak: ['fire'], resist: ['water'], chest: [7, 'yakusou', 'kusari', 10], act: [[3, 'attack'], [1, 'sumo']] },
@@ -5832,7 +5832,7 @@ townInn('inn_kuma', '熊本の宿', ['kumamoto', 3, 9], 12, 'kuma', [
 /* すり替えられた偽の村雨丸（攻撃2）を持ったままにしない（2026-12-02 デバッガ省：持ち替えに気づかず全滅しがち） */
 async function swapFakeSword() {
   const sh = G.party.find(m => m.id === 'shino'); if (!sh || sh.w !== 'nisemura') return;
-  const sw = Object.keys(G.bag).filter(k => G.bag[k] > 0 && ITEMS[k] && ITEMS[k].kind === 'w' && ITEMS[k].wt === 'sword' && k !== 'nisemura').sort((a, b) => ITEMS[b].atk - ITEMS[a].atk)[0];
+  const sw = Object.keys(G.bag).filter(k => G.bag[k] > 0 && ITEMS[k] && ITEMS[k].kind === 'w' && ITEMS[k].wt === 'sword' && !ITEMS[k].curse && k !== 'nisemura')   /* 呪いの妖刀は勧めない */.sort((a, b) => ITEMS[b].atk - ITEMS[a].atk)[0];
   if (sw) {
     await say('その 錆びた 刀では 戦えません。|しばらくは ' + ITEMS[sw].name + 'を お使いください。', { name: N.sosuke });
     removeItem(sw); addItem('nisemura'); sh.w = sw;
