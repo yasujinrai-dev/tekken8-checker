@@ -6574,7 +6574,7 @@ STORY.iwami = {
   warps: ch2Town('iwami', false, '石見の宿', 14, '銀山の 町の 鍛冶だ。|鋼の 質は 悪くないぜ。',
     [{ id: 'oji', sprite: 'oldman', name: '鉱夫の父', x: 3, y: 2, wander: true, radius: 1, talk: say1('鉱夫の父', 'せがれは 銀山で 働いておる。|この 町の 者は みな 銀で 食っとる。') }], 140),
   npcs: [
-    { id: 'm1', sprite: 'man2', name: '鉱夫', x: 9, y: 7, wander: true, radius: 3, talk: say1('鉱夫', '石見の 銀山さ。|掘った 銀は 博多の|お銀さんの 店にも 卸してるんだ。', 'ところが お銀さん、|対馬へ 渡ったきり|音沙汰が ないんだと。||番頭さんが 青い 顔してたよ。') },
+    { id: 'm1', sprite: 'man2', name: '鉱夫の親方', x: 9, y: 7, wander: true, radius: 3, talk: say1('鉱夫の親方', '石見の 銀山さ。|掘った 銀は 博多の|お銀さんの 店にも 卸してるんだ。', 'ところが お銀さん、|対馬へ 渡ったきり|音沙汰が ないんだと。||番頭さんが 青い 顔してたよ。') },
     { id: 'w1', sprite: 'woman1', name: '町の娘', x: 14, y: 11, wander: true, radius: 2, talk: say1('町の娘', '出雲の 大社へ お参りに 行くなら|海ぞいの 道を 東へ どうぞ。') },
     { id: 'tr', sprite: 'traveler', name: '旅の男', x: 5, y: 5, wander: true, radius: 2, talk: dosetsuRumor('旅の男', '白装束の 行者？|ああ、きのうまで 宿に いたよ。||山陰の 道を 東へ 行くと 言ってた。|ひどく 思いつめた 顔でな。') },
   ],
@@ -7155,7 +7155,7 @@ STORY.v_inaba = {
       await say('よそ者に 話す ことは ない。||……子どもが 消える？|山の 獣の しわざじゃろう。|村の ことに 口を 出すな。', { name: '村長' });
     } },
     { id: 'm1', sprite: 'man1', name: '男', x: 12, y: 6, wander: true, radius: 2, talk: async () => {
-      if (komaDone()) { await say('お駒が 寺に 入ったって 本当か。|……おれは 石を 投げた ことが ある。|会わせる 顔も ねえよ。', { name: '男' }); return; }
+      if (komaDone()) { await say(flag('komaSaved') ? 'お駒が 寺に 入ったって 本当か。|……おれは 石を 投げた ことが ある。|会わせる 顔も ねえよ。' : 'お駒は 森で 死んだそうだな。|……おれは 石を 投げた ことが ある。|あやまる ことも できねえ。', { name: '男' }); return; }   // 2026-12-02 倒した場合と話して救った場合で分ける
       await say('去年の 秋、九州から 流れてきた|浪人の 一味が この 村に 居すわってな。||頭は 網乾 左母二郎とか いう 男だ。', { name: '男' });
       await say('米を 奪い、酒を 飲み、|好き放題 したあげく、|なにかの 玉を 追って 出ていったよ。||……女を 一人、残してな。', { name: '男' });
     } },
@@ -7169,7 +7169,7 @@ STORY.v_inaba = {
       await say('東の 浜の 村でも|子どもが さらわれたって……', { name: '母親' });
     } },
     { id: 'sanba', sprite: 'kamezasa', name: '産婆', x: 17, y: 5, dir: 'left', talk: async () => {
-      if (komaDone()) { await say('お駒は 鬼封じの寺へ 行ったそうだね。|あの 子の ために 毎日|経を あげるんだと。', { name: '産婆' }); return; }
+      if (komaDone()) { await say(flag('komaSaved') ? 'お駒は 鬼封じの寺へ 行ったそうだね。|あの 子の ために 毎日|経を あげるんだと。' : 'お駒は 森で 息を 引きとったと|聞いたよ。||せめて あの 子の 墓の 隣に|葬って やりたいね。', { name: '産婆' }); return; }
       await say('……あんた、お駒の ことを|聞きに 来たのかい。||村の 連中は 口を つぐむだろうね。', { name: '産婆' });
       await say('お駒は 気立ての いい 娘だったよ。|左母二郎に 甘い ことを 言われて、|だまされたのさ。', { name: '産婆' });
       await say('左母二郎が 出ていった あと、|村は お駒を 「あの 男の 女」と|呼んで 誰も 口を きかなくなった。||米も 売らない、水も 汲ませない。|村八分さ。', { name: '産婆' });
@@ -7264,7 +7264,7 @@ async function fusaTalk() {
   if (flag('kishimoDone')) {
     await say('親兵衛は……親兵衛は|どうなったのですか！', { name: N.nui });
     await say('信乃は 森の 奥で 見た ことを|すべて 話した。||鬼女を 止めたこと。|伏姫の 声が 親兵衛を|光の 中へ 迎えたこと……');
-    if (kobunIn()) await say('沼藺、親兵衛は 生きている。|伏姫さまが 守って くださる。||わしの 目で 見た。まちがいない。', { name: N.kobun });
+    if (kobunIn()) await say('沼藺、親兵衛は 生きている。|伏姫さまが 守って くださる。||おれの 目で 見た。まちがいない。', { name: N.kobun });
     await say('……そうですか。|あの 子の 手の 牡丹の 痣は、|やはり……', { name: N.nui });
     await say('みなさまに お礼を しなくては。|わずかですが、これを。', { name: N.fusa });
     setFlag('shinbeHome'); addItem('hangontan', 2); G.gold += 800; SND.sfx('item');
@@ -7330,7 +7330,9 @@ STORY.kumomori2 = {
   objects: [
     chest('c_kumo2', 18, 7, { item: 'reisui' }), chest('c_kumo3', 1, 9, { gold: 600 }),
     { type: 'sparkle', x: 11, y: 2, cond: () => !flag('kishimoDone') },
-    { type: 'boss', spr: 'kishimo', x: 9, y: 2, scale: 0.42, block: true, cond: () => !flag('kishimoDone'), run: () => kishimoEvent() },
+    { type: 'boss', spr: 'kishimo', x: 9, y: 2, scale: 0.42, block: true, cond: () => !flag('kishimoDone') && !flag('kishimoBeat'), run: () => kishimoEvent() },
+    // 2026-12-02 デバッガ省：女郎蜘蛛に負けると鬼子母神（HP2400）から戦い直しだった → 鬼子母神を倒したら女郎蜘蛛からやり直せる
+    { type: 'boss', spr: 'jorogumo', x: 9, y: 2, scale: 0.42, block: true, cond: () => !flag('kishimoDone') && flag('kishimoBeat'), run: async () => { const c = await ask('女郎蜘蛛が 巣の 奥で|こちらを 見下ろしている。|たたかいますか？'); if (c === 0) await jorogumoEvent(true); } },
     look(9, 2, ['巣の 奥は がらんとしている。|小さな 骨と、ちぎれた 糸だけが|残っている……'], { cond: () => flag('kishimoDone') }),
   ],
   triggers: [{ area: [6, 5, 13, 6], cond: () => !flag('kishimoDone') && !flag('kishiReunion'), run: async () => { setFlag('kishiReunion'); await reunion('鬼女の 巣'); } }],
@@ -7355,6 +7357,7 @@ async function kishimoEvent() {
     await say('……わたしの 子は……|どこ……', { name: N.koma });
     await say('お駒は 息を 引きとった。');
   } else return;
+  setFlag('kishimoBeat');
   await jorogumoEvent();
 }
 // 戦いの「はなす」：鬼子母神だけに効く
@@ -7376,8 +7379,9 @@ async function kishimoTalk(t, m) {
   await out('鬼子母神の 目から 涙が こぼれた……', 1200);
   return 'end';
 }
-async function jorogumoEvent() {
+async function jorogumoEvent(retry) {
   SND.sfx('dark'); G.shake = 0.4;
+  if (retry) { await say('ほほほ……また 来たかえ。||その 光る 小僧の 玉、|今度こそ もらうぞえ！', { name: N.jorogumo }); healAll(); } else {
   await say('ほほほ……つまらぬ。|子を 喰らう 母の 鬼、|もう少し 楽しめると 思うたに。', { name: '？？？' });
   await say('天井の 闇から、大きな 蜘蛛が|ゆっくりと 降りてきた！');
   await say('わらわは 女郎蜘蛛。|あの 女に 玉を 貸して やったのは|わらわよ。', { name: N.jorogumo });
@@ -7385,6 +7389,7 @@ async function jorogumoEvent() {
   SND.sfx('shine'); G.whiteFlash = 0.4;
   await say('その とき、親兵衛の 体から|やわらかな 光が あふれた！||光は 一行を 包み、傷を いやした。');
   healAll();
+  }
   const r = await fight(['jorogumo'], { boss: true, bg: 'cave', intro: '女郎蜘蛛が 八本の 足を ひろげた！', winText: '女郎蜘蛛を うちたおした！' });
   if (r !== 'win') return;
   await say('ぎ……ぎぎ……|玉梓さまに……なんと……', { name: N.jorogumo });
@@ -7850,7 +7855,7 @@ async function ch2EndBoat() {
       await say('博多の お銀さんに|よろしく 伝えて くれ！', { name: '鉱夫の親方' });
       return;
     }
-    if (flag('kaisha')) { await say('お銀さんが 戻ったって？|そりゃ めでたい！', { name: '鉱夫' }); return; }
+    if (flag('kaisha')) { await say('お銀さんが 戻ったって？|そりゃ めでたい！', { name: '鉱夫の親方' }); return; }
     await t0();
   }; }
   // 下関：お銀の噂（仲間が5人そろったら）
@@ -7860,6 +7865,25 @@ async function ch2EndBoat() {
   const ak = STORY.aki.npcs.find(n => n.id === 'sendo');
   if (ak) { const t0 = ak.talk; ak.talk = async () => { if (flag('samo2Done') && hasMember('dosetsu')) return ch2EndBoat(); if (flag('samo2Done')) { await say('渦潮が おさまって きたぜ。||白装束の お侍が、あんたらを|待ってるって 言ってたよ。', { name: '船乗り' }); return; } await t0(); }; }
   STORY.aki.npcs.push({ id: 'dosetsu_aki', sprite: 'dosetsu', name: N.dosetsu, x: 17, y: 6, dir: 'left', cond: () => flag('samo2Done') && !hasMember('dosetsu'), talk: dosetsuAkiJoin });
+})();
+
+/* 第二章の町の人：霧が晴れた後・左母二郎を討った後の話（2026-12-02 デバッガ省：終わった後も「霧で近づけない」「新入りの僧が熱心」のままだった） */
+(function ch2After() {
+  const P = (map, id, cond, text) => { const n = STORY[map] && STORY[map].npcs.find(x => x.id === id); if (!n) return; const t0 = n.talk; n.talk = async () => { if (cond()) { await say(text, { name: n.name }); return; } await t0(); }; };
+  const S = () => flag('samo2Done'), B = () => flag('k_bingo'), H = () => flag('k_hoki');
+  P('shimo', 'so', S, '鬼封じの寺の 新入りの 僧は、|網乾 左母二郎 だったそうな。||仏の 前で 悪さを したから|罰が あたったのじゃ。');
+  P('shimo', 'w1', B, '備後から また 魚を 買いに|来るように なったの。||黒い 霧も 晴れたって。');
+  P('house_suo', 'oba', S, 'あの 白装束の 行者さん、|仇を 討ったんですって？||今度は ゆっくり お茶でも|飲んで いって ほしいわ。');
+  P('suo', 'm1', S, '白装束の 行者は、網乾 という|男を 討ったそうだ。||今は 若い 剣士たちと|旅を して いるらしい。');
+  P('suo', 'tr', B, '備後の 霧が 晴れたって？||これで 東へ 商いに 行けるよ。');
+  P('iwami', 'tr', S, '白装束の 行者？||あの お人なら、仇を 討ったと|風の うわさに 聞いたよ。');
+  P('house_aki', 'oba', B, '備後の 人、霧が 晴れたって|村へ 帰って いったわ。||もう うなされて ないと いいけど。');
+  P('aki', 'm1', S, '海賊を 追っ払った 行者さま、|仇を 討ったんだってね。||名は 犬山 道節と 言うそうだ。');
+  P('aki', 'w1', B, '備後の 村へ 行く 人が|また 増えたわ。');
+  P('izumo', 'kannushi', S, '神々の 声が 静まった。||「備中の 凶」は|去ったようじゃ。');
+  P('izumo', 'm1', S, '鬼封じの寺の 新入りの 僧、|とんでもない 悪党 だったそうだ。||寺も これで 静かに なるかね。');
+  P('izumo', 'tr', H, '伯耆の 村の 霧が 晴れたそうだ。||大山の 雪どけ水も|井戸に 戻ったとか。');
+  P('house_izumo', 'oji', S, '壺の 封が 解けて おったと？||……混沌が 消えたなら、|それで よい。');
 })();
 
 /* =====================================================================
