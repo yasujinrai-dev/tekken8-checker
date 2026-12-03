@@ -171,7 +171,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-04e';
+const BUILD = '2026-12-04f';
 (async () => {
   try {
     const r = await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
@@ -3078,7 +3078,7 @@ async function afterStep() {
       G.flags.lastZone = zone;   // 仲間が加わるときの体力の下限に使う
       G.encSteps++;
       if (G.mayoke > 0) { G.mayoke--; if (G.mayoke === 0) runEvent(() => say('魔除けの香の 効き目が きれた。')); return; }
-      let rate = ENC[zone].rate; if (tileAt(p.x, p.y) === 'road') rate *= 1.6; if (G.party.length === 1) rate *= 1.3;
+      let rate = ENC[zone].rate * 1.15; /* 2026-12-04 船長「出現率が気持ち高い」：全地域で少しだけ出にくく */ if (tileAt(p.x, p.y) === 'road') rate *= 1.6; if (G.party.length === 1) rate *= 1.3;
       if (G.encSteps > 3 && !DEBUG.noEnc && rand() < 1 / rate) { G.path = null; G.encSteps = 0; await runEvent(randomFight, zone); }
     }
   }
