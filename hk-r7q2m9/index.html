@@ -59,7 +59,8 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 .gold{text-align:right;color:var(--kin)}
 .desc{font-size:9rem;line-height:13rem;white-space:pre-wrap;min-height:34rem}
 .status{font-size:10rem;line-height:13.4rem}
-.status .srow{display:flex;justify-content:space-between;gap:10rem;border-bottom:1rem dotted rgba(236,227,207,.14)}
+.status .srow{display:flex;justify-content:space-between;align-items:flex-end;gap:10rem;height:13.4rem;overflow:visible;border-bottom:1rem dotted rgba(236,227,207,.14)}
+/* 2026-12-04：ふりがな付きの名前（鎖帷子など）で行が高くなり、最後の「一行の徳」が枠の外へ押し出されていた。行の高さを固定し、ふりがなは上へはみ出させる */
 .status .srow:first-child{color:var(--kin)}
 .status .k{color:#b9b0c9;white-space:nowrap}.status .v{text-align:right}
 .beads{text-align:center}
@@ -171,7 +172,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-04g';
+const BUILD = '2026-12-04h';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
