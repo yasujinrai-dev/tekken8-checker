@@ -171,7 +171,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-04c';
+const BUILD = '2026-12-04d';
 (async () => {
   try {
     const r = await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
@@ -8040,7 +8040,7 @@ Object.assign(ENEMIES, {
   dokugaeru:   { name: '毒ガエル', spr: 'dokugaeru', drops: [[32, 'dokukeshi']], hp: 75, atk: 45, def: 13, agi: 11, exp: 45, gold: 24, resist: ['water'], act: [[2, 'attack'], [2, 'dokueki']] },
   jigenkuzure: { name: '示現流くずれ', spr: 'jigenkuzure', drops: [[20, 'satsumato'], [40, 'uchigatana']], hp: 135, atk: 69, def: 18, agi: 10, exp: 72, gold: 45, act: [[3, 'attack'], [2, 'kesagiri']] },
   azuki:       { name: '小豆洗い', spr: 'azuki', good: true, hp: 300, atk: 66, def: 24, agi: 13, exp: 100, gold: 60, capMax: 0.0001,
-    talk: 'シャキ シャキ……|おや、お侍さん。|宿屋の おばあちゃんに|ザルを 貸したよ。', gift: [12, 20], act: [[3, 'attack'], [1, 'niramu']] },
+    talk: 'シャキ シャキ……|おや、お侍さん。|宿屋の おばあちゃんに|ザルを 貸したよ。', gift: [12, 20], act: [[3, 'attack'], [1, 'niramu'], [1, 'nigeru']] },
   koganemushi: { name: 'コガネムシ', spr: 'koganemushi', hp: 10, atk: 20, def: 40, agi: 30, exp: 60, gold: 400, capMax: 0.0001, act: [[1, 'attack'], [1, 'nigeru']] },
 });
 // 絵は文豪（Gemini）の原画から切り抜いたもの（2026-11-29）。既存の妖怪と同じく、色数を30前後にしぼり、輪郭のいちばん外側を濃い色の線でふちどる（デバッガ省の検閲で直した）
@@ -8066,9 +8066,9 @@ Object.assign(ENC, {
    九州の関所の内側＝小豆洗い、熊本の関所の先＝座敷わらし、中国地方＝猫又。洞窟には出さない */
 Object.assign(ENEMIES, {
   zashiki:  { name: '座敷わらし', spr: 'zashiki', good: true, hp: 380, atk: 70, def: 26, agi: 18, exp: 160, gold: 110, capMax: 0.0001,
-    talk: 'くすくす……|お侍さんたち、|いい 顔を してるね。|これ、あげる。', gift: [22, 20], act: [[3, 'attack'], [1, 'ayashi']] },
+    talk: 'くすくす……|お侍さんたち、|いい 顔を してるね。|これ、あげる。', gift: [22, 20], act: [[3, 'attack'], [1, 'ayashi'], [1, 'nigeru']] },
   nekomata: { name: '猫又', spr: 'nekomata', good: true, hp: 900, atk: 180, def: 48, agi: 20, exp: 500, gold: 250, capMax: 0.0001,
-    talk: 'にゃあ……|人の 言葉を 話すのは|久しぶりじゃ。|寺の 和尚に よろしくな。', gift: [50, 20], act: [[3, 'attack'], [1, 'renzan']] },
+    talk: 'にゃあ……|人の 言葉を 話すのは|久しぶりじゃ。|寺の 和尚に よろしくな。', gift: [50, 20], act: [[3, 'attack'], [1, 'renzan'], [1, 'nigeru']] },
 });
 const GOOD_ZONES = { azuki: ['near', 'far', 'wood', 'river', 'yami', 'numa', 'satsu', 'satsuRoad'], zashiki: ['higo', 'hizen', 'bungo', 'wood2'], nekomata: ['chuW', 'chuM', 'chuE', 'chuWood', 'kumoWood'] };
 for (const id in GOOD_ZONES) for (const z of GOOD_ZONES[id]) if (ENC[z]) ENC[z].groups.push([0.5, [id]]);
