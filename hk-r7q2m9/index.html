@@ -171,14 +171,24 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-04f';
-(async () => {
+const BUILD = '2026-12-04g';
+// 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
+// 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
+let NEW_BUILD = null;
+const gMode = () => { try { return G.mode; } catch (e) { return null; } };
+const goNewBuild = () => { if (sessionStorage.getItem('reloadedTo' + NEW_BUILD)) return; sessionStorage.setItem('reloadedTo' + NEW_BUILD, '1'); location.replace(location.pathname + '?v=' + NEW_BUILD); };
+async function checkBuild() {
   try {
     const r = await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
     const m = /const BUILD = '([^']+)'/.exec(await r.text());
-    if (m && m[1] !== BUILD && !sessionStorage.getItem('reloadedTo' + m[1])) { sessionStorage.setItem('reloadedTo' + m[1], '1'); location.replace(location.pathname + '?v=' + m[1]); }
+    if (!m || m[1] === BUILD) return;
+    NEW_BUILD = m[1];
+    if (!gMode() || gMode() === 'title') goNewBuild();
   } catch (e) {}
-})();
+}
+checkBuild();
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') checkBuild(); });
+setInterval(() => { if (NEW_BUILD && gMode() === 'title') goNewBuild(); }, 1500);
 /* =====================================================================
    00 CORE  定数・乱数・ドット絵の下地
    ===================================================================== */
@@ -3522,7 +3532,7 @@ async function startRandomBattle(zone) {
 }
 async function battle(ids, opt = {}) {
   B = { en: makeEnemies(ids, opt.solo ? 0.8 : 1), party: G.party, bg: opt.bg || 'field', boss: !!opt.boss, kamae: false, guard: new Set(), agiUp: new Set(), focus: new Map(), runFails: 0, once: new Set(), sim: !!opt.sim, policy: opt.policy, round: 0, opt };
-  const ryo0 = ryo();
+  const ryo0 = ryo(); B.ryo0 = ryo0;
   if (!B.sim) { G.mode = 'battle'; await BUI.enter(opt); }
   let result;
   try {
@@ -3858,6 +3868,8 @@ async function victory() {
     panel.remove();
   }
   G.gold += gold; await out((gold > 0 ? gold + '文を 手に入れた！\n' : '') + '所持金 ' + G.gold + '文', 700);
+  // 2026-12-04 船長：徳は隠しパラメータにしない。倒すたびに増減と今の値を見せる
+  if (!B.sim && B.ryo0 != null) { const dt = ryo() - B.ryo0; if (dt) await out('徳が ' + Math.abs(dt) + (dt > 0 ? ' 上がった！' : ' 下がった……') + '\n一行の徳 ' + ryo(), 700); }
   await tryCapture(dead);
   // 宝箱：1戦で1つまで。強い妖怪ほど落としやすく、まれに当たりの品が入っている
   for (const e of dead) {
