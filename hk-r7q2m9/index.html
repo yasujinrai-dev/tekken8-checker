@@ -171,7 +171,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-04b';
+const BUILD = '2026-12-04c';
 (async () => {
   try {
     const r = await fetch(location.pathname + '?t=' + Date.now(), { cache: 'no-store' }); if (!r.ok) return;
@@ -3461,8 +3461,10 @@ function makeEnemies(ids, mul = 1) {
   });
 }
 const liveEn = () => B.en.filter(e => e.hp > 0 && !e.left);
-const allGood = () => !B.en.some(e => !e.good);   // 善玉だけの戦い：1回りしたら去る
-const evilLeft = () => allGood() ? liveEn().length > 0 : liveEn().some(e => !e.good);
+const allGood = () => !B.en.some(e => !e.good);
+// 2026-12-04 船長：善玉もまともに戦うと強く、普通に攻撃・不意打ちしてくる。去らずに居座り、「はなす」で去る
+const evilLeft = () => liveEn().length > 0;
+async function quietEnd() { if (!B.sim) { BUI.clear(); SND.stopBgm(); } return 'talked'; }   // 話して善玉が去っただけ（倒した敵なし）
 async function goodsLeave() { for (const e of liveEn()) { e.left = true; await fx('edie', e); await out(e.name + 'は どこかへ 去っていった。', 600); } }
 const liveP = () => B.party.filter(m => m.hp > 0);
 const elemMul = (d, el) => !el ? 1 : (d.weak || []).includes(el) ? 1.5 : (d.resist || []).includes(el) ? 0.5 : 1;
@@ -3526,6 +3528,13 @@ async function battle(ids, opt = {}) {
   try {
     const names = [...new Set(B.en.map(e => e.d.name))];
     await out(opt.intro || (names.length === 1 ? names[0] + 'が ' + (B.en.length > 1 ? B.en.length + 'ひき ' : '') + 'あらわれた！' : '妖怪の むれが あらわれた！'), 900);
+    // 先制攻撃・不意打ち（2026-12-04）：道中の戦いだけ。味方の一番速い者と敵の平均の素早さで決まる（荘助がいると不意打ちを食らいにくく、仕掛けやすい）
+    if (opt.mixGood && !B.sim && !opt.boss) {
+      const pmax = Math.max(...liveP().map(m => stat(m, 'agi'))), ea = B.en.reduce((s, e) => s + e.d.agi, 0) / B.en.length;
+      const r = rand(), pre = clamp(0.06 + (pmax - ea) * 0.006, 0.03, 0.25), amb = clamp(0.06 + (ea - pmax) * 0.006, 0.03, 0.2);
+      if (r < pre) { B.first = 'party'; await out('敵は まだ こちらに 気づいていない！', 800); }
+      else if (r < pre + amb) { B.first = 'enemy'; SND.sfx('hurt'); await out('不意を つかれた！\n敵が いきなり おそいかかってきた！', 900); }
+    }
     result = await battleLoop();
   } finally { if (!B.sim) await BUI.leave(result, opt); }
   const sim = B.sim, r = result; B = null;
@@ -3538,7 +3547,7 @@ async function battleLoop() {
     // コマンド
     const cmds = [];
     if (!B.sim) BUI.status();
-    const actors = B.party.filter(m => m.hp > 0);
+    const actors = B.round === 1 && B.first === 'enemy' ? [] : B.party.filter(m => m.hp > 0);   // 不意打ち：最初の回は動けない
     for (let i = 0; i < actors.length;) {
       const m = actors[i];
       if (m.sleep > 0) { cmds[i] = { who: m, type: 'sleep' }; i++; continue; }
@@ -3563,7 +3572,7 @@ async function battleLoop() {
     }
     // 敵の行動
     const acts = cmds.filter(Boolean).map(c => ({ ...c, side: 'p', spd: bAgi(c.who) * (0.6 + rand() * 0.6) }));
-    for (const e of liveEn()) for (let k = 0; k < (e.d.acts || 1); k++) acts.push({ who: e, side: 'e', spd: e.d.agi * (0.6 + rand() * 0.6) - k * 4 });
+    if (!(B.round === 1 && B.first === 'party')) for (const e of liveEn()) for (let k = 0; k < (e.d.acts || 1); k++) acts.push({ who: e, side: 'e', spd: e.d.agi * (0.6 + rand() * 0.6) - k * 4 });
     if (B.fam && B.fam.hp > 0) acts.push({ who: B.fam, side: 'f', spd: B.fam.d.agi * (0.6 + rand() * 0.6) });
     for (const a of acts) if (a.type === 'guard') B.guard.add(a.who);
     acts.sort((a, b) => b.spd - a.spd);
@@ -3573,7 +3582,7 @@ async function battleLoop() {
       if (a.side === 'p') await partyAct(a); else if (a.side === 'f') await famAct(a.who); else await enemyAct(a.who);
       if (!B.sim) BUI.status();
       if (B.talked) { if (!B.sim) { BUI.clear(); SND.stopBgm(); } return 'talked'; }   // 話して戦いが終わった
-      if (!evilLeft()) { await goodsLeave(); return await victory(); }
+      if (!evilLeft()) return B.en.some(e => e.hp <= 0 && !e.left) ? await victory() : await quietEnd();
       if (!liveP().length) return await defeat();
       if (B.opt.rescue && !B.rescued && (B.party[0].hp <= stat(B.party[0], 'hp') * 0.3 || B.round >= 4)) { B.rescued = true; await B.opt.rescue(); if (!B.sim) BUI.status(); break; }
     }
@@ -3585,7 +3594,7 @@ async function battleLoop() {
     for (const e of liveEn()) if (e.sleep > 0 && --e.sleep === 0) await out(e.name + 'は 目をさました！', 400);
     if (!B.sim) BUI.status();
     if (!liveP().length) return await defeat();
-    if (!evilLeft() || allGood()) { if (!B.sim) BUI.clear(); await goodsLeave(); return await victory(); }
+    if (!evilLeft()) { if (!B.sim) BUI.clear(); return B.en.some(e => e.hp <= 0 && !e.left) ? await victory() : await quietEnd(); }
   }
 }
 /* -------- 味方の行動 -------- */
@@ -3758,7 +3767,6 @@ async function hurtMember(t, v) {
 }
 async function enemyAct(e) {
   if (e.hp <= 0 || e.left) return;
-  if (e.good) { await out(pick(GOOD_IDLE).replace('{e}', e.name), 600); return; }
   if (e.sleep > 0) { await out(e.name + 'は 動けない。', 400); return; }
   if (!B.sim && rand() < 0.6) BUI.bubble(enemyLine(e), 'e', e);
   const act = wpick(e.d.act);
@@ -8031,8 +8039,8 @@ Object.assign(ENEMIES, {
   ochimusha:   { name: '落ち武者の亡霊', spr: 'ochimusha', drops: [[60, 'uchigatana']], hp: 129, atk: 60, def: 21, agi: 9, exp: 66, gold: 39, act: [[3, 'attack'], [1, 'iai'], [1, 'noroi']] },
   dokugaeru:   { name: '毒ガエル', spr: 'dokugaeru', drops: [[32, 'dokukeshi']], hp: 75, atk: 45, def: 13, agi: 11, exp: 45, gold: 24, resist: ['water'], act: [[2, 'attack'], [2, 'dokueki']] },
   jigenkuzure: { name: '示現流くずれ', spr: 'jigenkuzure', drops: [[20, 'satsumato'], [40, 'uchigatana']], hp: 135, atk: 69, def: 18, agi: 10, exp: 72, gold: 45, act: [[3, 'attack'], [2, 'kesagiri']] },
-  azuki:       { name: '小豆洗い', spr: 'azuki', good: true, hp: 60, atk: 1, def: 10, agi: 8, exp: 100, gold: 60, capMax: 0.0001,
-    talk: 'シャキ シャキ……|おや、お侍さん。|宿屋の おばあちゃんに|ザルを 貸したよ。', gift: [12, 20], act: [[1, 'attack']] },
+  azuki:       { name: '小豆洗い', spr: 'azuki', good: true, hp: 300, atk: 66, def: 24, agi: 13, exp: 100, gold: 60, capMax: 0.0001,
+    talk: 'シャキ シャキ……|おや、お侍さん。|宿屋の おばあちゃんに|ザルを 貸したよ。', gift: [12, 20], act: [[3, 'attack'], [1, 'niramu']] },
   koganemushi: { name: 'コガネムシ', spr: 'koganemushi', hp: 10, atk: 20, def: 40, agi: 30, exp: 60, gold: 400, capMax: 0.0001, act: [[1, 'attack'], [1, 'nigeru']] },
 });
 // 絵は文豪（Gemini）の原画から切り抜いたもの（2026-11-29）。既存の妖怪と同じく、色数を30前後にしぼり、輪郭のいちばん外側を濃い色の線でふちどる（デバッガ省の検閲で直した）
@@ -8051,15 +8059,16 @@ Object.assign(ENC, {
     [2, ['kamaitachi', 'dokugaeru']], [0.6, ['koganemushi']]] },
   majin: { bg: 'cave', rate: 9, groups: [[3, ['ogama', 'ogama']], [3, ['kappa', 'kappa', 'uramibi']], [2, ['ogama', 'uramibi']], [1, ['uramibi', 'uramibi', 'uramibi']]] },
 });
-/* 善玉妖怪（2026-12-04 船長）：関所で区切った地域ごとに1種類だけ。めったに出ない。攻撃してこず、1回りで去る。
+/* 善玉妖怪（2026-12-04 船長）：関所で区切った地域ごとに1種類だけ。めったに出ない。まともに戦うとその地域ではかなり強く、
+   異常な強さで「善玉では？」と見当をつけさせる。不意打ちもしてくる。「はなす」なら無傷でお金がもらえる。
    見た目は怪しく、悪玉と思って斬ってしまいそうにする（それがこの遊びの面白さ）。
    はなす→少しのお金と徳20。倒す→徳−500、そのかわりお金と経験値はその地域の相場の5倍。
    九州の関所の内側＝小豆洗い、熊本の関所の先＝座敷わらし、中国地方＝猫又。洞窟には出さない */
 Object.assign(ENEMIES, {
-  zashiki:  { name: '座敷わらし', spr: 'zashiki', good: true, hp: 90, atk: 1, def: 15, agi: 12, exp: 160, gold: 110, capMax: 0.0001,
-    talk: 'くすくす……|お侍さんたち、|いい 顔を してるね。|これ、あげる。', gift: [22, 20], act: [[1, 'attack']] },
-  nekomata: { name: '猫又', spr: 'nekomata', good: true, hp: 150, atk: 1, def: 25, agi: 14, exp: 500, gold: 250, capMax: 0.0001,
-    talk: 'にゃあ……|人の 言葉を 話すのは|久しぶりじゃ。|寺の 和尚に よろしくな。', gift: [50, 20], act: [[1, 'attack']] },
+  zashiki:  { name: '座敷わらし', spr: 'zashiki', good: true, hp: 380, atk: 70, def: 26, agi: 18, exp: 160, gold: 110, capMax: 0.0001,
+    talk: 'くすくす……|お侍さんたち、|いい 顔を してるね。|これ、あげる。', gift: [22, 20], act: [[3, 'attack'], [1, 'ayashi']] },
+  nekomata: { name: '猫又', spr: 'nekomata', good: true, hp: 900, atk: 180, def: 48, agi: 20, exp: 500, gold: 250, capMax: 0.0001,
+    talk: 'にゃあ……|人の 言葉を 話すのは|久しぶりじゃ。|寺の 和尚に よろしくな。', gift: [50, 20], act: [[3, 'attack'], [1, 'renzan']] },
 });
 const GOOD_ZONES = { azuki: ['near', 'far', 'wood', 'river', 'yami', 'numa', 'satsu', 'satsuRoad'], zashiki: ['higo', 'hizen', 'bungo', 'wood2'], nekomata: ['chuW', 'chuM', 'chuE', 'chuWood', 'kumoWood'] };
 for (const id in GOOD_ZONES) for (const z of GOOD_ZONES[id]) if (ENC[z]) ENC[z].groups.push([0.5, [id]]);
