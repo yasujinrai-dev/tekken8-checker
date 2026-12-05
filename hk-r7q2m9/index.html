@@ -535,6 +535,8 @@ function buildTiles() {
         return yy % 4 === 0 ? 'l' : 'm';
       }, 'k');
     });
+    if (part[0] === 'B') for (const [base, tex] of [['tr', (x, yy) => (yy % 4 === 3 || (x + ((yy >> 2) & 1) * 2) % 4 === 0) ? 'M' : (yy % 4 === 0 ? 'l' : 'm')], ['kw', (x, yy) => (yy % 4 === 3 || (x + ((yy >> 2) & 1) * 2) % 4 === 0) ? 'M' : (yy % 4 === 0 ? 'l' : 'm')]])
+      defTile(base + 'C' + part[1], (p, r) => { grassBase(p, r); roofShape(p, 'C' + part[1], (x, y) => tex(x, y + 16), 'k'); });   // 2026-12-06 大きな屋根の中段：軒の線を引かない
     defTile('kw' + part, (p, r) => {
       grassBase(p, r);
       roofShape(p, part, (x, y, top) => {
@@ -573,6 +575,7 @@ function buildTiles() {
   defTile('doorItem', (p) => door(p, 'G', q => { q.rect(7, 4, 2, 3, 'w'); q.hl(6, 5, 4, 'w'); }));           // 薬（十字）
   defTile('doorWeapon', (p) => door(p, 'R', q => { q.line(5, 7, 10, 3, 'w'); q.set(6, 5, 'y'); }));            // 刀
   defTile('doorInn', (p) => door(p, 'B', q => { q.ell(7.5, 5, 1.6, 1.6, 'w'); }));
+  defTile('teraWall', (p) => { p.fill('w'); p.hl(0, 0, 16, 'R'); p.hl(0, 1, 16, 'R'); p.hl(0, 2, 16, 'k'); p.rect(0, 0, 3, 16, 'R'); p.vl(3, 0, 16, 'k'); p.hl(0, 14, 16, 'N'); p.hl(0, 15, 16, 'k'); p.rect(7, 6, 5, 5, 'N'); p.rect(8, 7, 3, 3, 'n'); });   // 2026-12-06 寺の壁：朱の柱と白壁、格子窓
   defTile('doorTera', (p) => door(p, 'k', q => { q.ell(7.5, 5.5, 1.4, 1.4, 'y'); q.set(7, 3, 'y'); q.set(8, 3, 'y'); }));   // 寺：墨の暖簾に金の宝珠                             // 丸
   defTile('doorBig', (p) => { door(p, null); p.rect(3, 2, 10, 14, 'N'); p.rect(4, 3, 4, 12, 'n'); p.rect(8, 3, 4, 12, 'n'); p.vl(8, 3, 12, 'k'); p.set(6, 9, 'y'); p.set(9, 9, 'y'); p.hl(4, 5, 8, 'k'); p.hl(4, 12, 8, 'k'); });
   /* ---- 屋内 ---- */
@@ -2381,7 +2384,7 @@ const LEGENDS = {
     's': ['sign', 0], 'j': ['jizo', 0], 'g': ['grave', 0], 'l': ['toro', 0], 't': 'torii', 'h': ['hokora', 0],
     'M': ['mount', 0], 'f': ['pyre', 0],
     'Q': 'mRoad', 'G': ['mGlass', 0], 'X': ['mWall', 0], 'E': ['mDoor', 0], 'Y': ['mLamp', 0], 'U': ['mTree', 0], 'J': ['rift', 0], 'n': ['cSky', 0], 'a': ['cSpire', 0], 'b': ['cShaft', 0], 'c': ['cBody', 0], 'd': ['cBody2', 0], 'q': ['cCrown', 0], 'e': ['cTer0', 0], 'i': ['cTer1', 0], 'k': ['cTer2', 0], 'm': ['cGrove', 0], '4': ['cFar0', 0], '5': ['cFar1', 0], '6': ['cFar2', 0], 'Z': ['CHEST', 0], '1': ['mShopW', 0], '2': ['mShopI', 0], '3': ['mShopN', 0],
-    'R': ['ROOF_th', 0], 'K': ['ROOF_kw', 0], 'W': ['WALL', 0], 'D': 'doorPlain', 'I': 'doorItem', 'A': 'doorWeapon', 'N': 'doorInn', 'B': 'doorBig', 'L': 'doorTera', 'O': ['ROOF_tr', 0],
+    'R': ['ROOF_th', 0], 'K': ['ROOF_kw', 0], 'W': ['WALL', 0], 'D': 'doorPlain', 'I': 'doorItem', 'A': 'doorWeapon', 'N': 'doorInn', 'B': 'doorBig', 'L': 'doorTera', 'O': ['ROOF_tr', 0], 'u': ['teraWall', 0],
     'P': 'jPave', '0': ['jCas', 0], '9': 'jGate',   // 鹿児島の城下（2026-11-29）：石畳と天守
   },
   in: {
@@ -2892,7 +2895,8 @@ function compileMap(id) {
       else if (name === 'ASH') name = hh < 0.6 ? 'ash0' : hh < 0.85 ? 'ash1' : 'ash2';
       else if (name.startsWith('ROOF_')) {
         const top = at(x, y - 1) !== ch, l = at(x - 1, y) !== ch, r = at(x + 1, y) !== ch;
-        name = name.slice(5) + (top ? 'T' : 'B') + (l ? 'L' : r ? 'R' : 'M');
+        const base = name.slice(5), side = (l ? 'L' : r ? 'R' : 'M'), mid = !top && at(x, y + 1) === ch && TILE[base + 'C' + side];
+        name = base + (top ? 'T' : mid ? 'C' : 'B') + side;
       } else if (name === 'WALL') {
         const isW = c => c && 'WDIANBL'.includes(c);
         name = !isW(at(x - 1, y)) ? 'wallL' : !isW(at(x + 1, y)) ? 'wallR' : (x % 2 ? 'wallM' : 'wallP');
@@ -9031,14 +9035,16 @@ function boot(hot) {
 /* =====================================================================
    寺（2026-12-05 船長：反魂丹は売らない。倒れた仲間は寺で、かなりのお布施を払って生き返らせる）
    ===================================================================== */
-MAPS.tera = { name: '寺', kind: 'in', bgm: 'village', rows: [
-  'X##L#L##X',
-  'X:::a:::X',
-  'X:::::::X',
-  'X:z:z:z:X',
-  'X_______X',
-  'X_______X',
-  'XXXXEXXXX'] };
+MAPS.tera = { name: '寺', kind: 'in', bgm: 'village', rows: [   // 2026-12-06 船長：寺はデカく。本堂も広く
+  'X#L#L###L#L#X',
+  'X:::a:a:a:::X',
+  'X:::::::::::X',
+  'X:z:z:z:z:z:X',
+  'X:::::::::::X',
+  'X:z:z:z:z:z:X',
+  'X___________X',
+  'X___________X',
+  'XXXXXXEXXXXXX'] };
 const fuseOf = m => (40 + m.lv * 20) * (ryo() < 0 ? 2 : 1);   // お布施：レベル1で60文、10で240文、20で440文。徳が マイナスなら倍
 async function tera(name) {
   const gp = goldPanel(8);
@@ -9063,30 +9069,83 @@ async function tera(name) {
     }
   } finally { gp.remove(); }
 }
-/* 町に寺を建てる。how='build'：(x,y)を左上に3×3の寺を建てる／how='door'：戸口のない建物の壁(x,y)に戸口をあける */
-function addTemple(town, x, y, how = 'build') {
-  const R = MAPS[town].rows.map(r => r.split(''));
-  let dx = x, dy = y;
-  if (how === 'build') { for (let i = 0; i < 3; i++) { R[y][x + i] = 'O'; R[y + 1][x + i] = 'O'; R[y + 2][x + i] = i === 1 ? 'L' : 'W'; } dx = x + 1; dy = y + 2; }
-  else {   // 戸口のない建物：壁に戸口をあけ、屋根を寺の屋根に替える
-    R[y][x] = 'L';
-    let a = x, b = x; while ('WL'.includes(R[y][a - 1])) a--; while ('WL'.includes(R[y][b + 1])) b++;
-    for (let yy = y - 1; yy >= 0 && R[yy].slice(a, b + 1).every(c => 'KR'.includes(c)); yy--) for (let xx = a; xx <= b; xx++) R[yy][xx] = 'O';
+/* 2026-12-06 船長「寺はデカく、街（の家）の4倍。道場などもデカく」
+   町の地図の下側に8行を足し、幅8×高さ6（ふつうの家の約4倍）の大きな建物を建てる。
+   足した行より下にあった物（出口の道・入口の位置）は、そのぶん下へずらす */
+const BIG_W = 8, BIG_N = 8;
+function shiftTownY(town, k, n) {
+  const S = STORY[town];
+  for (const w of S.warps || []) if (w.y >= k) w.y += n;
+  for (const o of [...(S.npcs || []), ...(S.objects || [])]) if (o.y >= k) o.y += n;
+  for (const tr of S.triggers || []) { if (tr.y != null && tr.y >= k) tr.y += n; if (tr.area) { if (tr.area[1] >= k) tr.area[1] += n; if (tr.area[3] >= k) tr.area[3] += n; } }
+  for (const [id, T] of Object.entries(STORY)) for (const w of (T && T.warps) || []) if (w.to === town && w.ty >= k) w.ty += n;
+  for (const [id, h] of Object.entries(INN_HOME)) if (h[0] === town && h[2] >= k) h[2] += n;
+}
+function growTown(town, builds) {
+  let R = MAPS[town].rows.map(r => r.split(''));
+  const H = R.length, W = R[0].length;
+  const ground = c => '.,;*P'.includes(c), open = c => ground(c) || c === '=';
+  // 足す位置：下から見て、ひらけた行（地面と道が10マス以上）のすぐ下
+  let k = H - 1; for (let y = H - 2; y >= 1; y--) { if (R[y].filter(open).length >= 10) { k = y + 1; break; } }
+  const src = R[k - 1], below = R[k], paved = src.filter(c => c === 'P').length > src.filter(c => '.,;*'.includes(c)).length;
+  // 足す行の形：出口の道と、下へ流れ出る水はそのまま延ばし、ほかは地面にする。森の帯（3マス以上）の縁は残す
+  const keepT = new Array(W).fill(false);
+  for (const dir of [1, -1]) { let x = dir > 0 ? 0 : W - 1, n = 0; while (x >= 0 && x < W && 'TM'.includes(src[x]) && 'TM'.includes(below[x])) { n++; x += dir; } x = dir > 0 ? 0 : W - 1; for (let i = 0; i < (n >= 4 ? n : 1); i++, x += dir) keepT[x] = true; }
+  const tpl = src.map((c, x) => below[x] === '=' ? '=' : below[x] === '~' ? '~' : (keepT[x] || x === 0 || x === W - 1) ? below[x] : paved ? 'P' : (x % 7 === 3 ? ',' : '.'));
+  const add = []; for (let i = 0; i < BIG_N; i++) add.push(tpl.slice());
+  R.splice(k, 0, ...add);
+  shiftTownY(town, k, BIG_N);
+  const roads = []; for (let x = 0; x < W; x++) if (tpl[x] === '=') roads.push(x);
+  const rc = roads.sort((a, b) => Math.abs(a - W / 2) - Math.abs(b - W / 2))[0];
+  // 置き場所：幅8（狭い町は7）の地面。戸口から出口の道まで横に道を引けること（川は橋で渡る）
+  const used = [];
+  const doorX = (x0, bw) => x0 + Math.floor(bw / 2) - (x0 + bw / 2 <= rc ? 0 : 1);
+  const fits = (x0, bw) => x0 >= 1 && x0 + bw <= W - 1 && tpl.slice(x0, x0 + bw).every(c => ground(c)) && !(x0 <= rc && rc < x0 + bw)
+    && !used.some(([u, uw]) => x0 < u + uw + 1 && u < x0 + bw + 1);
+  const linked = (x0, bw) => { const dx = doorX(x0, bw); for (let xx = Math.min(dx, rc); xx <= Math.max(dx, rc); xx++) if (!open(tpl[xx]) && tpl[xx] !== '~') return false; return true; };
+  for (const b of builds) {
+    let pick = null;
+    for (const bw of [BIG_W, BIG_W - 1]) {
+      const c = []; for (let x0 = 1; x0 + bw <= W - 1; x0++) if (fits(x0, bw) && linked(x0, bw)) c.push(x0);
+      c.sort((a, z) => Math.abs(a + bw / 2 - rc) - Math.abs(z + bw / 2 - rc));
+      if (c.length) { pick = [c[0], bw]; break; }
+    }
+    if (!pick) { console.warn('growTown: no room', town, b.id); continue; }
+    const [x0, bw] = pick; used.push(pick);
+    const dx = doorX(x0, bw), top = k + 1, dy = top + 5;
+    for (let yy = top; yy < dy; yy++) for (let xx = x0; xx < x0 + bw; xx++) R[yy][xx] = b.roof;
+    for (let xx = x0; xx < x0 + bw; xx++) R[dy][xx] = b.wall || 'W';
+    R[dy][dx] = b.door;
+    const ry = dy + 1; for (let xx = Math.min(dx, rc); xx <= Math.max(dx, rc); xx++) R[ry][xx] = R[ry][xx] === '~' ? 'H' : '=';
+    b.place(dx, dy, R);
   }
   MAPS[town] = Object.assign({}, MAPS[town], { rows: R.map(r => r.join('')) });
-  const id = 'tera_' + town, tn = MAPS[town].name.replace(/の(町|港|城下|湊|村)$/, '').replace(/村$/, '');
-  MAPS[id] = Object.assign({}, MAPS.tera, { name: tn + 'の寺' });
-  STORY[id] = { warps: [{ x: 4, y: 6, to: town, tx: dx, ty: dy + 1, dir: 'down' }],
-    npcs: [{ id: 'osho', sprite: 'osho', name: '寺の和尚', x: 4, y: 2, dir: 'down', talk: () => tera('寺の和尚') }],
-    objects: [look(2, 3, ['線香の けむりが 静かに 立ちのぼっている。'])] };
-  STORY[town].warps.push({ x: dx, y: dy, to: id, tx: 4, ty: 5, dir: 'up' });
-  if (typeof CH2_MAPS !== 'undefined' && CH2_MAPS.has(town)) CH2_MAPS.add(id);
 }
-for (const [t, x, y, how] of [
-  ['otsuka', 8, 2], ['hitoyoshi', 7, 2], ['funai', 7, 2], ['moji', 8, 2], ['kumamoto', 8, 8, 'door'], ['hakata', 7, 8], ['karatsu', 8, 2],
-  ['tsushima', 9, 8], ['osumi', 8, 2], ['kagoshima', 17, 6],
-  ['shimo', 12, 10, 'door'], ['suo', 18, 1], ['iwami', 5, 7], ['aki', 6, 6], ['izumo', 7, 7], ['v_inaba', 7, 2],
-]) addTemple(t, x, y, how);
+function bigTemple(town) {
+  return { id: 'tera', roof: 'O', door: 'L', wall: 'u', place: (dx, dy) => {
+    const id = 'tera_' + town, tn = MAPS[town].name.replace(/の(町|港|城下|湊|村)$/, '').replace(/村$/, '');
+    MAPS[id] = Object.assign({}, MAPS.tera, { name: tn + 'の寺' });
+    STORY[id] = { warps: [{ x: 6, y: 8, to: town, tx: dx, ty: dy + 1, dir: 'down' }],
+      npcs: [{ id: 'osho', sprite: 'osho', name: '寺の和尚', x: 6, y: 2, dir: 'down', talk: () => tera('寺の和尚') },
+             { id: 'kozo', sprite: 'child', name: '小坊主', x: 2, y: 6, wander: true, radius: 1, talk: say1('小坊主', '和尚さまは ああ見えて|お布施には きびしいんだ。||命は 大事に しなよ。') }],
+      objects: [look(3, 2, ['線香の けむりが 静かに 立ちのぼっている。']), look(9, 2, ['金色の 仏さまが 静かに 見下ろしている。'])] };
+    STORY[town].warps.push({ x: dx, y: dy, to: id, tx: 6, ty: 7, dir: 'up' });
+    if (typeof CH2_MAPS !== 'undefined' && CH2_MAPS.has(town)) CH2_MAPS.add(id);
+  } };
+}
+// 道場など、町の中の大事な建物も大きな建物へ移す（元の小さな家は戸口をふさいで ただの家に）
+function bigMove(town, room, roof = 'K', door = 'B') {
+  return { id: room, roof, door, place: (dx, dy, R) => {
+    const w = STORY[town].warps.find(w => w.to === room); if (!w) return;
+    if ('DIANB'.includes(R[w.y][w.x])) R[w.y][w.x] = 'W';
+    w.x = dx; w.y = dy;
+    for (const b of STORY[room].warps || []) if (b.to === town) { b.tx = dx; b.ty = dy + 1; }
+  } };
+}
+for (const t of ['otsuka', 'hitoyoshi', 'funai', 'moji', 'kumamoto', 'karatsu', 'osumi', 'shimo', 'suo', 'iwami', 'aki', 'izumo', 'v_inaba']) growTown(t, [bigTemple(t)]);
+growTown('kagoshima', [bigTemple('kagoshima'), bigMove('kagoshima', 'dojo')]);
+growTown('hakata', [bigTemple('hakata'), bigMove('hakata', 'ogin_mise')]);
+growTown('tsushima', [bigTemple('tsushima'), bigMove('tsushima', 'tsu_yakata')]);
 
 /* 試験用の入口（遊ぶ人には関係なし） */
 window.__fight = (ids, o) => fight(ids, o || {});
