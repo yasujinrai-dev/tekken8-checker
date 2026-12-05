@@ -520,6 +520,21 @@ function buildTiles() {
         return v < 0.28 ? 'T' : (w < 0.18 ? 'n' : 't');
       }, 'N');
     });
+    // 2026-12-05 寺の屋根：瓦屋根の棟に金の飾り
+    defTile('tr' + part, (p, r) => {
+      grassBase(p, r);
+      roofShape(p, part, (x, y, top) => {
+        if (top && y === 0) return 'k';
+        if (top && y < 3) return (x % 4 === 1) ? 'y' : 'K';
+        if (top && y === 3) return 'y';
+        if (!top && y === 15) return 'k';
+        if (!top && y === 14) return 'y';
+        const yy = y + (top ? 0 : 16);
+        if (yy % 4 === 3) return 'M';
+        if ((x + ((yy >> 2) & 1) * 2) % 4 === 0) return 'M';
+        return yy % 4 === 0 ? 'l' : 'm';
+      }, 'k');
+    });
     defTile('kw' + part, (p, r) => {
       grassBase(p, r);
       roofShape(p, part, (x, y, top) => {
@@ -557,7 +572,8 @@ function buildTiles() {
   defTile('doorPlain', (p) => door(p, null));
   defTile('doorItem', (p) => door(p, 'G', q => { q.rect(7, 4, 2, 3, 'w'); q.hl(6, 5, 4, 'w'); }));           // 薬（十字）
   defTile('doorWeapon', (p) => door(p, 'R', q => { q.line(5, 7, 10, 3, 'w'); q.set(6, 5, 'y'); }));            // 刀
-  defTile('doorInn', (p) => door(p, 'B', q => { q.ell(7.5, 5, 1.6, 1.6, 'w'); }));                             // 丸
+  defTile('doorInn', (p) => door(p, 'B', q => { q.ell(7.5, 5, 1.6, 1.6, 'w'); }));
+  defTile('doorTera', (p) => door(p, 'k', q => { q.ell(7.5, 5.5, 1.4, 1.4, 'y'); q.set(7, 3, 'y'); q.set(8, 3, 'y'); }));   // 寺：墨の暖簾に金の宝珠                             // 丸
   defTile('doorBig', (p) => { door(p, null); p.rect(3, 2, 10, 14, 'N'); p.rect(4, 3, 4, 12, 'n'); p.rect(8, 3, 4, 12, 'n'); p.vl(8, 3, 12, 'k'); p.set(6, 9, 'y'); p.set(9, 9, 'y'); p.hl(4, 5, 8, 'k'); p.hl(4, 12, 8, 'k'); });
   /* ---- 屋内 ---- */
   defTile('void', (p) => p.fill('k'));
@@ -1026,6 +1042,7 @@ function buildChars() {
   mkChar('woman1', 'bun', 'kimono', { C: '#7aa84a', c: '#55803a', O: '#e98b2e', F: '#f4f0e2' });
   mkChar('woman2', 'long', 'kimono', { X: '#d6463a', C: '#e98b2e', c: '#b8691f', O: '#3d7fd6', F: '#f4f0e2' });
   mkChar('oldman', 'old', 'kimono', { H: '#e2ddd0', C: '#8d8b94', c: '#6a6872', O: '#5b5966', F: '#3a2a1a' });
+  mkChar('osho', 'bald', 'kimono', { C: '#2b2838', c: '#1c1a26', O: '#c9a03a', w: '#c9a03a', F: '#f4f0e2' });   // 2026-12-05 寺の和尚：墨染の衣に金の袈裟
   mkChar('child', 'child', 'kimono', { C: '#d6463a', c: '#96291f', O: '#f3d44c', F: '#3a2a1a' });
   mkChar('merchant', 'mage', 'kimono', { C: '#27386e', c: '#1b2850', O: '#f4f0e2', F: '#f4f0e2' });
   mkChar('doshin', 'mage', 'hakama', { C: '#2b2838', c: '#1c1a26', O: '#c9a03a', w: '#c9a03a', P: '#5b5966', p: '#44424e' });   // 同心：黒い羽織
@@ -2144,7 +2161,16 @@ const ITEMS = {
   yakusou:   { name: '薬草', kind: 'use', price: 8, target: 'ally', eff: { heal: [28, 36] }, desc: 'HPを30ほど回復する' },
   dokukeshi: { name: '毒消し草', kind: 'use', price: 10, target: 'ally', eff: { cure: 'poison' }, desc: '毒を消す' },
   reisui:    { name: '霊水', kind: 'use', price: 60, target: 'ally', eff: { mp: [18, 22] }, desc: '気（MP）を20ほど回復する' },
-  hangontan: { name: '反魂丹', kind: 'use', price: 90, target: 'dead', eff: { revive: 0.5 }, desc: '倒れた仲間を生き返らせる' },
+  // 2026-12-05 船長：反魂丹は店で売らない。終盤にしか手に入らない秘薬（世界樹の葉なみ）。ふだんの蘇生は寺のお布施で
+  hangontan: { name: '反魂丹', kind: 'use', price: 0, sell: 5, target: 'dead', eff: { revive: 1 }, desc: 'めったに手に入らない秘薬。倒れた仲間を生き返らせる' },
+  // 2026-12-05 船長：回復薬を増やす（薬草30／丸薬70／富山の薬150／孔雀液250／麒麟の血 全回復）
+  marugan:   { name: '丸薬', kind: 'use', price: 20, target: 'ally', eff: { heal: [64, 76] }, desc: 'HPを70ほど回復する' },
+  toyama:    { name: '富山の薬', kind: 'use', price: 50, target: 'ally', eff: { heal: [140, 160] }, desc: 'HPを150ほど回復する。中国の店から売っている' },
+  kujaku:    { name: '孔雀液', kind: 'use', price: 0, sell: 5, target: 'ally', eff: { heal: [240, 260] }, desc: '店では手に入らない霊薬。HPを250ほど回復する' },
+  kirin:     { name: '麒麟の血', kind: 'use', price: 0, sell: 5, target: 'ally', eff: { healFull: true }, desc: '北の果ての妖怪が落とすという血。HPをすべて回復する' },
+  // 2026-12-05 船長：「火を嫌う」と聞いた蜘蛛に投げる火。戦闘でだけ使う
+  horoku:    { name: '焙烙玉', kind: 'use', price: 30, target: 'enemy', battle: true, eff: { fire: [20, 26] }, desc: '火薬を詰めた焼き玉。敵ひとりを炎で焼く（戦闘中だけ）' },
+  oohoroku:  { name: '大焙烙', kind: 'use', price: 140, target: 'enemy', battle: true, eff: { fire: [80, 96] }, desc: '火薬をたっぷり詰めた焼き玉。敵ひとりを大きな炎で焼く（戦闘中だけ）' },
   mayoke:    { name: '魔除けの香', kind: 'use', price: 20, target: 'none', field: true, battle: false, eff: { mayoke: 80 }, desc: 'しばらく妖怪を寄せつけない' },
   modorisuzu:{ name: '戻り鈴', kind: 'use', price: 25, target: 'none', field: true, battle: false, eff: { warp: 'otsuka' }, desc: '日向村へ一瞬で戻る（中国では下関へ）' },
   chikara:   { name: '力の丸薬', kind: 'use', price: 0, target: 'ally', battle: false, eff: { stat: ['atk', 3] }, desc: '飲んだ者の力が3上がる' },
@@ -2215,6 +2241,8 @@ const SKILLS = {
   hayate:      { name: '疾風斬り', mp: 4, target: 'enemy', kind: 'phys', mult: 1.7, desc: '敵ひとりに鋭い一撃' },
   murasame:    { name: '村雨', mp: 6, target: 'enemies', kind: 'phys', elem: 'water', mult: 1.05, desc: '刃の露で敵すべてを斬る' },
   teate:       { name: '手当て', mp: 2, target: 'ally', kind: 'heal', pow: [20, 26], field: true, desc: '味方ひとりのHPを少し回復' },
+  sosei:       { name: '蘇生の法', mp: 24, target: 'dead', kind: 'revive', pow: 0.5, rate: 0.6, field: true, desc: '倒れた仲間の魂を呼び戻す。しくじることもある' },
+  reinoinori:  { name: '礼の祈り', mp: 10, target: 'party', kind: 'healall', pow: [40, 52], field: true, desc: '味方すべてのHPを回復' },
   dokunuki:    { name: '毒抜き', mp: 2, target: 'ally', kind: 'cure', field: true, desc: '味方ひとりの毒を消す' },
   kamae:       { name: '守りの構え', mp: 3, target: 'party', kind: 'guard', desc: 'この戦いのあいだ味方の守りを上げる' },
   ginoichigeki:{ name: '義の一撃', mp: 5, target: 'enemy', kind: 'phys', mult: 2.2, acc: 0.85, desc: '渾身の一撃。たまに外れる' },
@@ -2248,6 +2276,11 @@ const MEMBERS = {
     base: { hp: 38, mp: 0, atk: 9, def: 6, agi: 9 }, grow: { hp: 7.8, mp: 0, atk: 2.3, def: 1.6, agi: 1.5 },
     learn: [[1, 'hanatsu']],
     cls: [{ name: '捕手', noMp: true }], clsDef: () => 0 },
+  // 2026-12-05 船長：僧侶は大角。終盤にようやく蘇生の法を覚える（まだ仲間に加わる場面はない）
+  daikaku: { name: '大角', full: '犬村大角', bead: '礼', sprite: 'osho', wt: 'staff', hidden: true,
+    base: { hp: 30, mp: 12, atk: 6, def: 5, agi: 6 }, grow: { hp: 6.6, mp: 3.4, atk: 1.7, def: 1.4, agi: 1.2 },
+    learn: [[1, 'teate'], [5, 'dokunuki'], [16, 'reinoinori'], [38, 'sosei']],
+    cls: [{ name: '僧侶' }], clsDef: () => 0 },
   // 武闘家：わざを持たない肉弾戦。体力と守りが厚く、足は遅い
   kobungo: { name: '小文吾', full: '犬田小文吾', bead: '悌', sprite: 'kobungo', wt: 'fist',
     base: { hp: 46, mp: 0, atk: 10, def: 8, agi: 4 }, grow: { hp: 9.2, mp: 0, atk: 2.5, def: 2.0, agi: 1.0 },
@@ -2271,23 +2304,23 @@ const ENEMIES = {
   sanzoku:    { name: '山賊', spr: 'sanzoku', drops: [[160, 'kazenoha'], [96, 'dorobo'], [40, 'uchigatana'], [30, 'wakizashi'], [30, 'kawado']], hp: 26, atk: 17, def: 6, agi: 6, exp: 8, gold: 14, chest: [6, 'yakusou', 'wakizashi', 10], act: [[4, 'attack'], [1, 'nusumu']] },
   chochin:    { name: '提灯お化け', spr: 'chochin', drops: [[24, 'yomishizuku']], hp: 23, atk: 19, def: 7, agi: 7, exp: 9, gold: 7, weak: ['water'], chest: [9, 'dokukeshi', 'reisui', 6], act: [[3, 'attack'], [1, 'ayashi']] },
   kappa:      { name: '河童', spr: 'kappa', drops: [[96, 'kappako']], hp: 32, atk: 24, def: 9, agi: 8, exp: 12, gold: 10, weak: ['fire'], resist: ['water'], chest: [8, 'yakusou', 'kawado', 10], act: [[3, 'attack'], [1, 'sumo']] },
-  tanuki:     { name: '化け狸', spr: 'tanuki', drops: [[96, 'haramaki']], hp: 36, atk: 21, def: 8, agi: 9, exp: 14, gold: 16, chest: [6, 'yakusou', 'hangontan', 8], act: [[3, 'attack'], [1, 'haratsuzumi']] },
+  tanuki:     { name: '化け狸', spr: 'tanuki', drops: [[96, 'haramaki']], hp: 36, atk: 21, def: 8, agi: 9, exp: 14, gold: 16, chest: [6, 'yakusou', 'marugan', 8], act: [[3, 'attack'], [1, 'haratsuzumi']] },
   kamaitachi: { name: '鎌鼬', spr: 'kamaitachi', drops: [[48, 'kama']], hp: 24, atk: 25, def: 7, agi: 16, exp: 14, gold: 9, chest: [8, 'dokukeshi', 'kashibo', 8], act: [[3, 'attack'], [1, 'renzan']] },
   hitotsume:  { name: '一つ目小僧', spr: 'hitotsume', drops: [[72, 'chisui']], hp: 46, atk: 30, def: 11, agi: 10, exp: 22, gold: 15, chest: [6, 'reisui', 'mamori', 6], act: [[3, 'attack'], [1, 'niramu']] },
-  uramibi:    { name: '怨み火', spr: 'uramibi', drops: [[36, 'yomigaeri']], hp: 30, atk: 30, def: 10, agi: 12, exp: 20, gold: 12, weak: ['water'], resist: ['fire'], chest: [6, 'reisui', 'hangontan', 6], act: [[2, 'attack'], [1, 'onnen']] },
+  uramibi:    { name: '怨み火', spr: 'uramibi', drops: [[128, 'yomigaeri']], hp: 30, atk: 30, def: 10, agi: 12, exp: 20, gold: 12, weak: ['water'], resist: ['fire'], chest: [6, 'reisui', 'marugan', 6], act: [[2, 'attack'], [1, 'onnen']] },
   ogama:      { name: '大蝦蟇', spr: 'ogama', drops: [[128, 'gamagawa'], [72, 'kikoku']], hp: 74, atk: 35, def: 14, agi: 6, exp: 36, gold: 22, chest: [4, 'dokukeshi', 'kusari', 8], act: [[3, 'attack'], [1, 'dokugiri']] },
   kashira:    { name: '山賊の頭', spr: 'kashira', hp: 190, atk: 40, def: 11, agi: 8, exp: 70, gold: 60, boss: true, act: [[4, 'attack'], [1, 'nusumu']] },
-  ronin:      { name: '浪人', spr: 'ronin', drops: [[140, 'kazenoha'], [110, 'kurouchi'], [32, 'uchigatana'], [36, 'kusari']], hp: 50, atk: 35, def: 13, agi: 11, exp: 30, gold: 30, chest: [5, 'hangontan', 'uchigatana', 8], act: [[3, 'attack'], [1, 'iai']] },
+  ronin:      { name: '浪人', spr: 'ronin', drops: [[140, 'kazenoha'], [110, 'kurouchi'], [32, 'uchigatana'], [36, 'kusari']], hp: 50, atk: 35, def: 13, agi: 11, exp: 30, gold: 30, chest: [5, 'marugan', 'uchigatana', 8], act: [[3, 'attack'], [1, 'iai']] },
   tsuchigumo: { name: '土蜘蛛', spr: 'tsuchigumo', hp: 260, atk: 32, def: 16, agi: 12, exp: 150, gold: 120, boss: true, acts: 2, weak: ['fire'], act: [[4, 'attack'], [2, 'dokuga'], [1, 'ito']] },
   samojiro:   { name: '網乾左母二郎', spr: 'samojiro', hp: 220, atk: 29, def: 18, agi: 15, exp: 260, gold: 240, boss: true, acts: 2, act: [[4, 'attack'], [2, 'iaigiri'], [1, 'shibuki']] },
   // 肥後・肥前・豊後（関所の向こう）。絵は今ある妖怪の色を変えた仮の絵（あいもんの原画で差し替える）
-  kitsunebi:  { name: '狐火', spr: 'kitsunebi', drops: [[24, 'yomishizuku']], hp: 40, atk: 35, def: 11, agi: 14, exp: 24, gold: 12, weak: ['water'], resist: ['fire'], chest: [8, 'reisui', 'hangontan', 8], act: [[2, 'attack'], [1, 'onnen']] },
+  kitsunebi:  { name: '狐火', spr: 'kitsunebi', drops: [[24, 'yomishizuku']], hp: 40, atk: 35, def: 11, agi: 14, exp: 24, gold: 12, weak: ['water'], resist: ['fire'], chest: [8, 'reisui', 'marugan', 8], act: [[2, 'attack'], [1, 'onnen']] },
   hyosube:    { name: 'ひょうすべ', spr: 'hyosube', drops: [[96, 'kappako']], hp: 64, atk: 39, def: 13, agi: 10, exp: 32, gold: 18, weak: ['fire'], resist: ['water'], chest: [7, 'yakusou', 'kusari', 10], act: [[3, 'attack'], [1, 'sumo']] },
-  mujina:     { name: '貉', spr: 'mujina', drops: [[96, 'haramaki']], hp: 68, atk: 38, def: 13, agi: 11, exp: 32, gold: 22, chest: [6, 'yakusou', 'hangontan', 8], act: [[3, 'attack'], [1, 'haratsuzumi']] },
+  mujina:     { name: '貉', spr: 'mujina', drops: [[96, 'haramaki']], hp: 68, atk: 38, def: 13, agi: 11, exp: 32, gold: 22, chest: [6, 'yakusou', 'marugan', 8], act: [[3, 'attack'], [1, 'haratsuzumi']] },
   kaizoku:    { name: '海賊', spr: 'kaizoku', drops: [[120, 'kazenoha'], [60, 'tachi']], hp: 72, atk: 42, def: 14, agi: 9, exp: 36, gold: 34, chest: [5, 'yakusou', 'tachi', 12], act: [[4, 'attack'], [1, 'nusumu']] },
   otte:       { name: '追っ手の 侍', spr: 'otte', drops: [[30, 'yakusou']], hp: 30, atk: 20, def: 6, agi: 8, exp: 8, gold: 3, act: [[1, 'attack']] },
-  torikata:   { name: '捕り方', spr: 'torikata', drops: [[60, 'jitte'], [120, 'tetsujitte']], hp: 66, atk: 41, def: 15, agi: 11, exp: 36, gold: 24, chest: [6, 'hangontan', 'okegawa', 12], act: [[3, 'attack'], [1, 'iai']] },
-  oogumo:     { name: '大蜘蛛', spr: 'oogumo', hp: 110, atk: 45, def: 16, agi: 12, exp: 56, gold: 30, weak: ['fire'], chest: [5, 'dokukeshi', 'kongozue', 10], act: [[3, 'attack'], [2, 'dokuga'], [1, 'ito']] },
+  torikata:   { name: '捕り方', spr: 'torikata', drops: [[60, 'jitte'], [120, 'tetsujitte']], hp: 66, atk: 41, def: 15, agi: 11, exp: 36, gold: 24, chest: [6, 'marugan', 'okegawa', 12], act: [[3, 'attack'], [1, 'iai']] },
+  oogumo:     { name: '大蜘蛛', spr: 'oogumo', drops: [[80, 'kujaku']], hp: 110, atk: 45, def: 16, agi: 12, exp: 56, gold: 30, weak: ['fire'], chest: [5, 'dokukeshi', 'kongozue', 10], act: [[3, 'attack'], [2, 'dokuga'], [1, 'ito']] },
   genpachi:   { name: '犬飼現八', spr: 'genpachi', hp: 2400, atk: 38, def: 20, agi: 15, exp: 0, gold: 0, boss: true, act: [[3, 'attack'], [1, 'jittedori'], [1, 'iai']] },
   karo:       { name: '肥後の家老', spr: 'karo', hp: 460, atk: 42, def: 18, agi: 14, exp: 300, gold: 300, boss: true, acts: 2, act: [[3, 'attack'], [2, 'iaigiri'], [1, 'noroi']] },
   nue:        { name: '鵺', spr: 'nue', hp: 760, atk: 42, def: 19, agi: 16, exp: 900, gold: 600, boss: true, acts: 2, weak: ['fire'], act: [[3, 'attack'], [2, 'raiun'], [1, 'dokuga'], [1, 'kyukon'], [1, 'nakigoe']] },
@@ -2348,7 +2381,7 @@ const LEGENDS = {
     's': ['sign', 0], 'j': ['jizo', 0], 'g': ['grave', 0], 'l': ['toro', 0], 't': 'torii', 'h': ['hokora', 0],
     'M': ['mount', 0], 'f': ['pyre', 0],
     'Q': 'mRoad', 'G': ['mGlass', 0], 'X': ['mWall', 0], 'E': ['mDoor', 0], 'Y': ['mLamp', 0], 'U': ['mTree', 0], 'J': ['rift', 0], 'n': ['cSky', 0], 'a': ['cSpire', 0], 'b': ['cShaft', 0], 'c': ['cBody', 0], 'd': ['cBody2', 0], 'q': ['cCrown', 0], 'e': ['cTer0', 0], 'i': ['cTer1', 0], 'k': ['cTer2', 0], 'm': ['cGrove', 0], '4': ['cFar0', 0], '5': ['cFar1', 0], '6': ['cFar2', 0], 'Z': ['CHEST', 0], '1': ['mShopW', 0], '2': ['mShopI', 0], '3': ['mShopN', 0],
-    'R': ['ROOF_th', 0], 'K': ['ROOF_kw', 0], 'W': ['WALL', 0], 'D': 'doorPlain', 'I': 'doorItem', 'A': 'doorWeapon', 'N': 'doorInn', 'B': 'doorBig',
+    'R': ['ROOF_th', 0], 'K': ['ROOF_kw', 0], 'W': ['WALL', 0], 'D': 'doorPlain', 'I': 'doorItem', 'A': 'doorWeapon', 'N': 'doorInn', 'B': 'doorBig', 'L': 'doorTera', 'O': ['ROOF_tr', 0],
     'P': 'jPave', '0': ['jCas', 0], '9': 'jGate',   // 鹿児島の城下（2026-11-29）：石畳と天守
   },
   in: {
@@ -2861,7 +2894,7 @@ function compileMap(id) {
         const top = at(x, y - 1) !== ch, l = at(x - 1, y) !== ch, r = at(x + 1, y) !== ch;
         name = name.slice(5) + (top ? 'T' : 'B') + (l ? 'L' : r ? 'R' : 'M');
       } else if (name === 'WALL') {
-        const isW = c => c && 'WDIANB'.includes(c);
+        const isW = c => c && 'WDIANBL'.includes(c);
         name = !isW(at(x - 1, y)) ? 'wallL' : !isW(at(x + 1, y)) ? 'wallR' : (x % 2 ? 'wallM' : 'wallP');
       } else if (name === 'CWALL') name = (at(x, y + 1) && at(x, y + 1) !== '#') ? 'cwallFace' : 'cwallTop';
       else if (name === 'CHEST') { chestCells.push([x, y]); name = def.chestBase || (def.kind === 'cave' ? 'cfloor' : def.kind === 'in' ? 'wood' : 'grass0'); }
@@ -3319,7 +3352,7 @@ const UI = (() => {
     '霧島山': 'きりしまやま', '黄泉': 'よみ', '血吸': 'ちすい', '鬼哭': 'きこく', '伏姫': 'ふせひめ', '白露': 'しらつゆ', '真打': 'しんうち', '骸丸': 'むくろまる', '日向村': 'ひゅうがむら', '諸県村': 'もろかたむら', '魔の鏡': 'まのかがみ', '炭俵': 'すみだわら', '砂鉄': 'さてつ', '玉鋼': 'たまはがね', '合鍵': 'あいかぎ', '炭焼き': 'すみやき', '焚き火': 'たきび', '稀': 'まれ', '年貢': 'ねんぐ', '大淀川': 'おおよどがわ', '日向': 'ひゅうが', '豊後': 'ぶんご', '肥後': 'ひご', '府内': 'ふない', '人吉': 'ひとよし', '青島': 'あおしま', '大隅': 'おおすみ', '薩摩': 'さつま', '村雨丸': 'むらさめまる', '村雨': 'むらさめ',
     '八犬士': 'はっけんし', '犬士': 'けんし', '土蜘蛛': 'つちぐも', '怨霊': 'おんりょう', '火遁': 'かとん', '長持': 'ながもち', '牢番': 'ろうばん',
     '番屋': 'ばんや', '河童': 'かっぱ', '鎌鼬': 'かまいたち', '大蝦蟇': 'おおがま', '提灯': 'ちょうちん', '唐傘': 'からかさ', '鬼火': 'おにび',
-    '錠前': 'じょうまえ', '反魂丹': 'はんごんたん', '鎖帷子': 'くさりかたびら', '脇差': 'わきざし', '簪': 'かんざし', '印籠': 'いんろう',
+    '錠前': 'じょうまえ', '反魂丹': 'はんごんたん', '焙烙玉': 'ほうろくだま', '大焙烙': 'おおほうろく', '焙烙': 'ほうろく', '孔雀液': 'くじゃくえき', '麒麟': 'きりん', '丸薬': 'がんやく', '富山': 'とやま', '和尚': 'おしょう', '布施': 'ふせ', '蘇生': 'そせい', '犬村大角': 'いぬむらだいかく', '大角': 'だいかく', '鎖帷子': 'くさりかたびら', '脇差': 'わきざし', '簪': 'かんざし', '印籠': 'いんろう',
     '孝の玉': 'こうのたま', '義の玉': 'ぎのたま', '忠の玉': 'ちゅうのたま', '『孝』': '『こう』', '『義』': '『ぎ』', '『忠』': '『ちゅう』',
     '牡丹': 'ぼたん', '痣': 'あざ', '神足': 'じんそく', '全神速': 'ぜんしんそく', '無刀取り': 'むとうどり', '剣豪': 'けんごう', '剣聖': 'けんせい', '棒術': 'ぼうじゅつ',
     '下関': 'しものせき', '示現流': 'じげんりゅう', '蜻蛉': 'とんぼ', '魔人像': 'まじんぞう', '師範代': 'しはんだい', '師範': 'しはん', '門弟': 'もんてい', '高弟': 'こうてい', 'お鈴': 'おすず', '城下': 'じょうか', '大蝦蟇': 'おおがま', '因幡': 'いなば', '鬼子母神': 'きしもじん', '女郎蜘蛛': 'じょろうぐも', 'お駒': 'おこま', '房八': 'ふさはち', '沼藺': 'ぬい', '産婆': 'さんば', '産着': 'うぶぎ', '水子': 'みずこ', '伊右衛門': 'いえもん', '民谷': 'たみや', 'お岩': 'おいわ', '直吉': 'なおきち', '対馬': 'つしま', '唐津': 'からつ', '流刑島': 'るけいじま', '流人': 'るにん', '人吉': 'ひとよし', '抜け荷': 'ぬけに', '身代': 'しんだい', '算盤': 'そろばん', '長船': 'おさふね', '奉行': 'ぶぎょう', '証文': 'しょうもん', '延べ棒': 'のべぼう', '株式会社': 'かぶしきがいしゃ', '里八': 'さとはち', '親兵衛': 'しんべえ', '仁の玉': 'じんのたま', '『仁』': '『じん』', '稲生': 'いのう', '温羅': 'うら', '牛鬼': 'うしおに', '猿神': 'さるがみ', '山ン本五郎左衛門': 'さんもとごろうざえもん', '祠': 'ほこら', '庄屋': 'しょうや', '生贄': 'いけにえ', '輿': 'こし', '長門': 'ながと', '周防': 'すおう', '石見': 'いわみ', '安芸': 'あき', '出雲': 'いずも', '備後': 'びんご', '伯耆': 'ほうき', '美作': 'みまさか', '備前': 'びぜん', '備中': 'びっちゅう', '播磨': 'はりま', '大山': 'だいせん', '鬼封じ': 'おにふうじ', '錫杖': 'しゃくじょう', '野伏せり': 'のぶせり', '山童': 'やまわろ', '大入道': 'おおにゅうどう', '蒼鬼火': 'あおおにび', '具足': 'ぐそく', '渦潮': 'うずしお', '瀬戸内': 'せとうち', '山陽': 'さんよう', '山陰': 'さんいん', '白装束': 'しろしょうぞく', '路銀': 'ろぎん', '曲者': 'くせもの', '拙者': 'せっしゃ', '樫': 'かし', '居合い': 'いあい',
@@ -3663,6 +3696,15 @@ async function partyAct(a) {
   if (a.type === 'item') {
     const it = ITEMS[a.item];
     if (!G.bag[a.item]) { await out(mName(m) + 'は ' + it.name + 'を さがしたが\nもう なかった！', 600); return; }
+    if (it.target === 'enemy') {   // 2026-12-05 焙烙玉：敵に投げつける火
+      const t = retarget(a.target); if (!t) return;
+      removeItem(a.item);
+      await out(mName(m) + 'は ' + it.name + 'を 投げつけた！', 450);
+      SND.sfx('fire'); await fx('fire', t);
+      const mul = elemMul(t.d, 'fire');
+      if (mul > 1) await out(t.name + 'は 炎に ひるんだ！', 450);
+      await damageEnemy(t, Math.round(ri(it.eff.fire[0], it.eff.fire[1]) * mul)); return;
+    }
     await out(mName(m) + 'は ' + it.name + 'を つかった！', 450);
     let tgt = a.target; if (it.target === 'ally' && tgt && tgt.hp <= 0) tgt = null;
     const r = tgt || it.target === 'dead' ? applyItem(a.item, tgt, m) : null;
@@ -3695,6 +3737,13 @@ async function partyAct(a) {
       const t = a.target && a.target.hp > 0 ? a.target : liveP().sort((x, y) => x.hp / stat(x, 'hp') - y.hp / stat(y, 'hp'))[0];
       const v = Math.min(stat(t, 'hp') - t.hp, ri(s.pow[0], s.pow[1])); t.hp += v; SND.sfx('heal'); await fx('heal', t);
       await out(mName(t) + 'の HPが ' + v + ' 回復した！', 600); return;
+    }
+    if (s.kind === 'revive') {
+      const t = a.target; if (!t || t.hp > 0) { await out('しかし なにも おこらなかった。', 500); return; }
+      SND.sfx('shine'); await fx('heal', t);
+      if (rand() < (s.rate || 1)) { t.hp = Math.ceil(stat(t, 'hp') * s.pow); t.poison = false; await out(mName(t) + 'が 生き返った！', 700); }
+      else await out('しかし ' + mName(t) + 'の 魂は|戻って こなかった……'.replace('|', '\n'), 700);
+      return;
     }
     if (s.kind === 'healall') {
       SND.sfx('heal'); await fx('heal');
@@ -4020,6 +4069,7 @@ const BUI = (() => {
         const s = SKILLS[sk[k]];
         if (s.target === 'enemy') { const t = await sub(pickEnemy); if (t) return { type: 'skill', skill: sk[k], target: t }; continue; }
         if (s.target === 'ally') { const t = await sub(pickAlly); if (t) return { type: 'skill', skill: sk[k], target: t }; continue; }
+        if (s.target === 'dead') { const t = await sub(() => pickAlly(true)); if (t) return { type: 'skill', skill: sk[k], target: t }; continue; }
         return { type: 'skill', skill: sk[k] };
       }
       if (c === 2) {
@@ -4029,6 +4079,7 @@ const BUI = (() => {
         const it = ITEMS[ids[k]];
         let t = null;
         if (it.target === 'ally' || it.target === 'dead') { t = await sub(() => pickAlly(it.target === 'dead')); if (!t) continue; }
+        if (it.target === 'enemy') { t = await sub(pickEnemy); if (!t) continue; }
         return { type: 'item', item: ids[k], target: t };
       }
       if (c === 3) return { type: 'guard' };
@@ -4178,10 +4229,10 @@ async function ryoCheck(before) {
   }
 }
 // 武器の使い手：仲間ごとのジョブ名（まだ会っていない仲間も名前を出さずにジョブで示す）
-const JOB = { shino: '剣士', sosuke: '棒術使い', dosetsu: '火遁使い' };
+const JOB = { shino: '剣士', sosuke: '棒術使い', dosetsu: '火遁使い', daikaku: '僧侶' };
 function wieldText(id) {
   const it = ITEMS[id]; if (it.kind !== 'w') return '';
-  const ids = Object.keys(MEMBERS).filter(k => it.who ? it.who.includes(k) : it.wt === MEMBERS[k].wt);
+  const ids = Object.keys(MEMBERS).filter(k => (!MEMBERS[k].hidden || G.party.some(m => m.id === k)) && (it.who ? it.who.includes(k) : it.wt === MEMBERS[k].wt));
   if (!ids.length) return 'そうびできる者が いない';
   return 'そうび：' + ids.map(k => JOB[k] + (G.party.some(m => m.id === k) ? '（' + MEMBERS[k].name + '）' : '')).join('・') + (it.curse && ryo() >= 0 ? '\n呪われていて 今は そうびできない' : '');
 }
@@ -4217,6 +4268,8 @@ function joinParty(id, lv) {
 }
 const alive = () => G.party.filter(m => m.hp > 0);
 function healAll() { for (const m of G.party) { m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); m.poison = false; } }
+/* 2026-12-05 船長：蘇生は簡単ではない。宿や泉では倒れた仲間は生き返らない（寺のお布施か、終盤の秘薬・蘇生の法で） */
+function healLiving() { for (const m of G.party) if (m.hp > 0) { m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); m.poison = false; } }
 /* 道具の効き目（戦闘でも野原でも使う） */
 function applyItem(id, tgt, user) {
   const e = ITEMS[id].eff, nm = tgt ? mName(tgt) : '';
@@ -4234,6 +4287,7 @@ function applyItem(id, tgt, user) {
     u.hp = (B || others) ? 0 : 1; u.poison = false;
     return { text: '黄泉の けむりが ' + mName(u) + 'を つつんだ！\n' + mName(u) + 'は ' + (u.hp ? 'ひざから くずれおちた……' : '倒れた……'), sfx: 'dark' };
   }
+  if (e.healFull) { if (!tgt || tgt.hp <= 0) return null; const v = stat(tgt, 'hp') - tgt.hp; tgt.hp += v; return { text: nm + 'の HPが ' + v + ' 回復した！\n傷が すっかり ふさがった。', sfx: 'drink' }; }
   if (e.heal) { if (!tgt || tgt.hp <= 0) return null; const v = Math.min(stat(tgt, 'hp') - tgt.hp, ri(e.heal[0], e.heal[1])); tgt.hp += v; return { text: nm + 'の HPが ' + v + ' 回復した！', sfx: 'drink' }; }
   if (e.mp) { if (!tgt || tgt.hp <= 0) return null; const v = Math.min(stat(tgt, 'mp') - tgt.mp, ri(e.mp[0], e.mp[1])); tgt.mp += v; return { text: nm + 'の 気が ' + v + ' 回復した！', sfx: 'heal' }; }
   if (e.cure) { if (!tgt || tgt.hp <= 0) return null; if (!tgt.poison) return { text: nm + 'は 毒を うけていない。', fail: true }; tgt.poison = false; return { text: nm + 'の 毒が 消えた！', sfx: 'heal' }; }
@@ -4395,6 +4449,7 @@ async function menuItems(pp) {
     }
     if (it.kind !== 'use') { await equipFlow(id); pp.redraw(); continue; }
     if (it.battle === undefined && it.target === 'none' && !it.field) continue;
+    if (it.target === 'enemy') { await say(it.name + 'は 戦いの 中で 使う 物だ。'); continue; }
     if (it.eff.warp) { if (!G.map.def.enc) { await say('ここでは 使えない。'); continue; } removeItem(id); await say('戻り鈴を 鳴らした。|チリーン……'); await warpHome(); G._warped = true; return; }
     let tgt = null;
     if (it.target === 'ally' || it.target === 'dead') { tgt = await pickMember('だれに？', null, { right: m => 'HP' + m.hp }); if (!tgt) continue; }
@@ -4425,6 +4480,11 @@ async function menuSkills(pp) {
       m.mp -= s.mp; SND.sfx('heal');
       if (s.kind === 'heal') { const v = Math.min(stat(t, 'hp') - t.hp, ri(s.pow[0], s.pow[1])); t.hp += v; pp.redraw(); await say(mName(m) + 'は ' + s.name + 'を となえた！\n' + mName(t) + 'の HPが ' + v + ' 回復した！'); }
       else { t.poison = false; pp.redraw(); await say(mName(m) + 'は ' + s.name + 'を ほどこした！\n' + mName(t) + 'の 毒が 消えた！'); }
+    } else if (s.kind === 'revive') {
+      const t = await pickMember('だれを？', x => x.hp <= 0, { right: x => x.hp > 0 ? 'HP' + x.hp : '倒れている' }); if (!t) continue;
+      m.mp -= s.mp; SND.sfx('shine'); pp.redraw();
+      if (rand() < (s.rate || 1)) { t.hp = Math.ceil(stat(t, 'hp') * s.pow); t.poison = false; pp.redraw(); await say(mName(m) + 'は ' + s.name + 'を となえた！\n' + mName(t) + 'が 生き返った！'); }
+      else await say(mName(m) + 'は ' + s.name + 'を となえた！|しかし ' + mName(t) + 'の 魂は|戻って こなかった……');
     } else if (s.kind === 'healall') {
       m.mp -= s.mp; SND.sfx('heal');
       for (const t of alive()) t.hp = Math.min(stat(t, 'hp'), t.hp + ri(s.pow[0], s.pow[1]));
@@ -4578,7 +4638,7 @@ async function shopSell(gp, o) {
 }
 async function inn(price, o = {}) {
   if (ryo() < 0) { await say('……うちは 満室だよ。|よそを あたっとくれ。|（冷たい 目で 見られている）', { name: o.name }); return; }
-  const n = G.party.length, total = price * n;
+  const n = Math.max(1, alive().length), total = price * n;   // 2026-12-05 倒れた仲間の宿代は取らない（宿では生き返らないため）
   if (o.pic) await Pic.scene(o.pic[0], o.pic[1]);
   const gp = goldPanel(o.pic && Pic.has(o.pic[0]) ? 136 : 8);
   try {
@@ -4588,10 +4648,11 @@ async function inn(price, o = {}) {
     if (G.gold < total) { await say('お代が たりないようですね。', { name: o.name }); return; }
     G.gold -= total; gp.redraw();
     await say('ごゆっくり おやすみなさいませ。', { name: o.name });
-    await fadeTo(1, 500); Pic.hide(); SND.stopBgm(); await SND.jingle('inn'); healAll(); G.lastInn = o.id || G.lastInn; if (flag('kagiOrder')) setFlag('kagiInn'); await sleep(200);
+    await fadeTo(1, 500); Pic.hide(); SND.stopBgm(); await SND.jingle('inn'); healLiving(); G.lastInn = o.id || G.lastInn; if (flag('kagiOrder')) setFlag('kagiInn'); await sleep(200);
     if (o.pic) await Pic.scene(o.pic[0], o.pic[1]);
     await fadeTo(0, 500); SND.bgm(G.map.def.bgm);
     await say('おはようございます。\nゆうべは よく お休みでしたね。|いってらっしゃいませ。', { name: o.name });
+    { const dead = G.party.filter(m => m.hp <= 0); if (dead.length) await say(dead.map(mName).join('さまと ') + 'さまは……|宿では どうにも なりません。||お寺で 和尚さまに|診て もらいなされ。', { name: o.name }); }
     Save.auto();
   } finally { gp.remove(); Pic.hide(); }
 }
@@ -4762,8 +4823,8 @@ function chest(id, x, y, content) {
     // 2026-12-03 船長：宝箱で曲（ジングル）を鳴らさない。文字が出るのと同時に「ポペッ」とだけ鳴らす
     G.opened[id] = true; SND.sfx('popet');
     if (content.gold) { G.gold += content.gold; await say('宝箱を あけた。|' + content.gold + '文 入っていた！'); return; }
-    addItem(content.item);
-    await say('宝箱を あけた。|' + mName(G.party[0]) + 'は ' + itemName(content.item) + 'を 手に入れた！');
+    addItem(content.item, content.n || 1);
+    await say('宝箱を あけた。|' + mName(G.party[0]) + 'は ' + itemName(content.item) + (content.n > 1 ? 'を ' + content.n + 'つ' : 'を') + ' 手に入れた！');
   } };
 }
 function look(x, y, text, o = {}) { return { type: 'look', x, y, block: o.block !== false, cond: o.cond, run: typeof text === 'function' ? text : async () => { for (const p of [].concat(text)) await say(p); } }; }
@@ -5055,7 +5116,7 @@ async function rockEvent() {
 /* ---------------- 店・宿・民家 ---------------- */
 STORY.item_shop = {
   warps: [{ x: 4, y: 5, to: 'otsuka', tx: 4, ty: 10, dir: 'down' }],
-  npcs: [{ id: 'shop', sprite: 'merchant', name: '道具屋', x: 4, y: 1, talk: () => shop(['yakusou', 'dokukeshi', 'mayoke', 'modorisuzu'], { name: '道具屋', pic: ['bg_shop', 'p_dougu'] }) }],
+  npcs: [{ id: 'shop', sprite: 'merchant', name: '道具屋', x: 4, y: 1, talk: () => shop(['yakusou', 'marugan', 'dokukeshi', 'horoku', 'mayoke', 'modorisuzu'], { name: '道具屋', pic: ['bg_shop', 'p_dougu'] }) }],
   objects: [look(1, 1, ['商品の 薬草が ならんでいる。']), look(5, 1, ['樽の中は 毒消し草だ。'])],
 };
 STORY.weapon_shop = {
@@ -5133,7 +5194,7 @@ STORY.teahouse = {
         return;
       }
       return inn(8, { id: 'tea', name: '茶屋のおばば', hello: '峠の 茶屋へ ようこそ。', pic: ['bg_inn', 'p_baba'] }); } },
-    { id: 'peddler', sprite: 'merchant', name: '行商人', x: 7, y: 1, talk: () => shop(['yakusou', 'dokukeshi', 'reisui', 'hangontan', 'uchigatana', 'tetsubo', 'kusari'], { name: '行商人', hello: '旅の 行商人で ござる。|ちと 値は はるが 品は 確かだよ。' }) },
+    { id: 'peddler', sprite: 'merchant', name: '行商人', x: 7, y: 1, talk: () => shop(['yakusou', 'marugan', 'dokukeshi', 'reisui', 'horoku', 'uchigatana', 'tetsubo', 'kusari'], { name: '行商人', hello: '旅の 行商人で ござる。|ちと 値は はるが 品は 確かだよ。' }) },
     { id: 'tabi', sprite: 'traveler', name: '旅人', x: 3, y: 4, wander: true, radius: 2, talk: async () => {
       if (!flag('sosuke')) {
         await say('額蔵？ ああ、ゆうべの あの男か。||浪人の 左母二郎が 若い 娘を|むりやり 連れていく ところに|飛びこんでな。', { name: '旅人' });
@@ -5142,7 +5203,7 @@ STORY.teahouse = {
         await say('ねぐらの 入口？ さあな。|峠を 下りた 東の 村の 者なら|知っとるかも しれん。', { name: '旅人' });
         setFlag('gakuCave'); Save.auto(); return;
       }
-      await say('霧島山の 洞窟の 奥に|大きな 土蜘蛛が いるそうだ。|あいつは 火に 弱いと 聞いたが……', { name: '旅人' });
+      await say('霧島山の 洞窟の 奥に|大きな 土蜘蛛が いるそうだ。|あいつは 火に 弱いと 聞いたが……||村の 道具屋の 焙烙玉でも|投げつけて やれば どうだ。', { name: '旅人' });
     } },
     { id: 'ronin1', sprite: 'bandit', name: '浪人', x: 8, y: 4, dir: 'left', talk: talk('浪人', '網乾左母二郎？ ああ、あいつは|腕は 立つが 性根が くさっておる。|居合いの 斬りこみには 気をつけろ。') },
   ],
@@ -5280,7 +5341,7 @@ STORY.cave1 = {
     { x: 21, y: 15, to: 'cave0', tx: 3, ty: 2, dir: 'down', sfx: 'stairs' },
   ],
   objects: [
-    chest('c_cave1a', 15, 1, { item: 'hangontan' }),
+    chest('c_cave1a', 15, 1, { item: 'horoku', n: 3 }),
     chest('c_cave1b', 3, 15, { item: 'mamori' }),
     look(16, 4, ['旅人の ものらしい 骨が|ころがっている……。'], { block: false }),
     look(8, 7, rockEvent, { cond: () => !flag('rock') }), look(9, 7, rockEvent, { cond: () => !flag('rock') }),
@@ -5291,7 +5352,7 @@ STORY.cave1 = {
 STORY.cave0 = {
   warps: [{ x: 3, y: 1, to: 'cave1', tx: 21, ty: 16, dir: 'down', sfx: 'stairs' }],
   objects: [
-    look(10, 8, async () => { SND.sfx('heal'); healAll(); G.whiteFlash = 0.15; await say('ふしぎな 泉だ。|水を すくって 飲むと 力が わいてきた！|（HPと 気が すべて 回復した）'); }),
+    look(10, 8, async () => { SND.sfx('heal'); healLiving(); G.whiteFlash = 0.15; await say('ふしぎな 泉だ。|水を すくって 飲むと 力が わいてきた！|（HPと 気が すべて 回復した）'); }),
   ],
 };
 STORY.neguro = {
@@ -5339,7 +5400,7 @@ STORY.neguro2 = {
     { x: 1, y: 1, to: 'neguro3', tx: 8, ty: 12, dir: 'up', sfx: 'stairs' },
   ],
   objects: [
-    chest('c_neg2a', 17, 1, { item: 'hangontan' }),
+    chest('c_neg2a', 17, 1, { item: 'marugan', n: 2 }),
     chest('c_neg2b', 1, 6, { item: 'wakizashi' }),
     look(13, 11, ['奪った 米俵が|山と 積まれている。']),
     look(12, 9, ['だれかの 骨だ……|山賊に 逆らった 者だろうか。'], { block: false }),
@@ -5364,13 +5425,13 @@ STORY.cave2 = {
     chest('c_cave2a', 21, 9, { item: 'chikara' }),
     chest('c_cave2b', 9, 2, { item: 'reisui' }),
     { type: 'boss', spr: 'tsuchigumo', x: 12, y: 2, scale: 0.42, block: true, cond: () => !flag('tsuchigumo'), run: tsuchigumoEvent },
-    { type: 'spring', x: 15, y: 2, block: true, cond: () => flag('tsuchigumo'), run: async () => { SND.sfx('heal'); healAll(); G.whiteFlash = 0.15; await say('清らかな 水が わき出している。|すくって 飲むと 力が わいてきた！|（HPと 気が すべて 回復した）'); } },
+    { type: 'spring', x: 15, y: 2, block: true, cond: () => flag('tsuchigumo'), run: async () => { SND.sfx('heal'); healLiving(); G.whiteFlash = 0.15; await say('清らかな 水が わき出している。|すくって 飲むと 力が わいてきた！|（HPと 気が すべて 回復した）'); } },
   ],
   triggers: [
     { area: [8, 2, 16, 6], cond: () => !flag('tsuchigumo') && !flag('saw_tsuchi'), run: async () => {
       setFlag('saw_tsuchi'); SND.sfx('dark');
       await say('シャアアア……'); await say('巨大な 土蜘蛛が 出口を ふさいでいる！');
-      await say('信乃さま、あれを 倒さねば|山頂へは 出られません。||山の 者の 言い伝えでは、|あの蜘蛛は 火を 嫌うとか……', { name: N.sosuke });
+      await say('信乃さま、あれを 倒さねば|山頂へは 出られません。||山の 者の 言い伝えでは、|あの蜘蛛は 火を 嫌うとか……||焙烙玉が あれば、|投げつけて やりましょう。', { name: N.sosuke });
     } },
   ],
 };
@@ -5584,7 +5645,8 @@ async function summitEvent() {
    → 豊後・国東の古寺で家老と鵺を討つ（本物の村雨丸と義の玉）→ 九州の妖気が晴れ、門司の港から海を渡る
    ===================================================================== */
 const INN_HOME = { otsuka: ['inn', 2, 3, 'up'], tea: ['teahouse', 2, 3, 'up'] };
-const T_ITEMS = ['yakusou', 'dokukeshi', 'reisui', 'hangontan', 'mayoke', 'modorisuzu'];
+const T_ITEMS = ['yakusou', 'marugan', 'dokukeshi', 'reisui', 'horoku', 'mayoke', 'modorisuzu'];
+const T2_ITEMS = ['yakusou', 'marugan', 'toyama', 'dokukeshi', 'reisui', 'oohoroku', 'mayoke', 'modorisuzu'];   // 中国の店（富山の薬は中国から）
 const T_ARMS = ['uchigatana', 'tachi', 'kongozue', 'jitte', 'tetsujitte', 'tekko', 'kurotekko', 'kusari', 'okegawa'];   // 一段目：肥後（人吉・熊本）
 /* 店の品の段階（2026-11-30 船長「町や村が増えても店のラインナップが増えん」）：町が進むごとに店の品が一段上がり、敵も一段強くなる。
    一段目 肥後（人吉・熊本）→ 二段目 肥前・筑前（諸富・博多）→ 三段目 豊前・豊後（門司・府内）→ 第二章の中国（T2_ARMS） */
@@ -6313,7 +6375,7 @@ STORY.kodera1 = {
 };
 STORY.kodera2 = {
   warps: [{ x: 1, y: 1, to: 'kodera1', tx: 14, ty: 8, dir: 'down', sfx: 'stairs' }, { x: 3, y: 9, to: 'kodera3', tx: 6, ty: 7, dir: 'up', sfx: 'stairs' }],
-  objects: [chest('c_kod2a', 16, 1, { item: 'reisui' }), chest('c_kod2b', 1, 7, { item: 'hangontan' }), look(3, 3, ['古い 甕だ。|中に 何かの 骨が 入っている……'])],
+  objects: [chest('c_kod2a', 16, 1, { item: 'reisui' }), chest('c_kod2b', 1, 7, { item: 'kujaku' }), look(3, 3, ['古い 甕だ。|中に 何かの 骨が 入っている……'])],
 };
 STORY.kodera3 = {
   warps: [{ x: 6, y: 8, to: 'kodera2', tx: 3, ty: 8, dir: 'up', sfx: 'stairs' }],
@@ -6342,7 +6404,7 @@ async function karoEvent() {
   SND.sfx('shine');
   await say('鵺の 胸もとで『義』の 玉が|鈍く 光っている！');
   await say('わたしの 玉……！|信乃さま、まいりましょう！', { name: N.sosuke });
-  SND.sfx('heal'); healAll(); G.whiteFlash = 0.2;
+  SND.sfx('heal'); healLiving(); G.whiteFlash = 0.2;
   await say('祭壇の 刀から 白い 露が 霧と なって|降りそそぎ、みんなの 傷が いえた！||（あれが 村雨丸……！）');
   await nueBattle();
 }
@@ -6541,14 +6603,14 @@ Object.assign(YOKAI_VAR, {
 });
 // 2026-12-02 船長：中国の雑魚は「中国の武器に替えて しばらくレベルを上げないと辛い」強さに（HP×2.4 力×2.7 守り×2.2、経験×2 お金×1.6）。どれも中国にしか出ない妖怪
 Object.assign(ENEMIES, {
-  aoonibi:    { name: '蒼鬼火', spr: 'aoonibi', drops: [[20, 'yomishizuku']], hp: 139, atk: 119, def: 29, agi: 15, exp: 68, gold: 29, weak: ['water'], resist: ['fire'], chest: [8, 'reisui', 'hangontan', 8], act: [[2, 'attack'], [1, 'onnen']] },
-  oonyudo:    { name: '大入道', spr: 'oonyudo', drops: [[60, 'chisui']], hp: 288, atk: 135, def: 37, agi: 9, exp: 104, gold: 48, chest: [6, 'hangontan', 'mamori', 8], act: [[3, 'attack'], [1, 'niramu']] },
+  aoonibi:    { name: '蒼鬼火', spr: 'aoonibi', drops: [[20, 'yomishizuku']], hp: 139, atk: 119, def: 29, agi: 15, exp: 68, gold: 29, weak: ['water'], resist: ['fire'], chest: [8, 'reisui', 'toyama', 8], act: [[2, 'attack'], [1, 'onnen']] },
+  oonyudo:    { name: '大入道', spr: 'oonyudo', drops: [[96, 'kujaku'], [60, 'chisui']], hp: 288, atk: 135, def: 37, agi: 9, exp: 104, gold: 48, chest: [6, 'toyama', 'mamori', 8], act: [[3, 'attack'], [1, 'niramu']] },
   yamawaro:   { name: '山童', spr: 'yamawaro', drops: [[90, 'kappako']], hp: 230, atk: 130, def: 35, agi: 11, exp: 88, gold: 42, weak: ['fire'], chest: [7, 'yakusou', 'kusari', 10], act: [[3, 'attack'], [1, 'sumo']] },
-  kurodanuki: { name: '黒狸', spr: 'kurodanuki', drops: [[90, 'haramaki']], hp: 240, atk: 124, def: 35, agi: 12, exp: 92, gold: 54, chest: [6, 'yakusou', 'hangontan', 8], act: [[3, 'attack'], [1, 'haratsuzumi']] },
+  kurodanuki: { name: '黒狸', spr: 'kurodanuki', drops: [[90, 'haramaki']], hp: 240, atk: 124, def: 35, agi: 12, exp: 92, gold: 54, chest: [6, 'yakusou', 'toyama', 8], act: [[3, 'attack'], [1, 'haratsuzumi']] },
   shiroitachi:{ name: '白鎌鼬', spr: 'shiroitachi', drops: [[40, 'kama']], hp: 168, atk: 135, def: 31, agi: 22, exp: 88, gold: 35, chest: [8, 'dokukeshi', 'kongozue', 12], act: [[3, 'attack'], [1, 'renzan']] },
-  nobuseri:   { name: '野伏せり', spr: 'nobuseri', drops: [[120, 'kurouchi'], [60, 'tachi'], [30, 'okegawa']], hp: 264, atk: 140, def: 37, agi: 13, exp: 108, gold: 77, chest: [5, 'hangontan', 'tachi', 10], act: [[3, 'attack'], [1, 'iai']] },
+  nobuseri:   { name: '野伏せり', spr: 'nobuseri', drops: [[160, 'kujaku'], [120, 'kurouchi'], [60, 'tachi'], [30, 'okegawa']], hp: 264, atk: 140, def: 37, agi: 13, exp: 108, gold: 77, chest: [5, 'toyama', 'tachi', 10], act: [[3, 'attack'], [1, 'iai']] },
   suigun:     { name: '水軍くずれ', spr: 'suigun', drops: [[110, 'kazenoha'], [60, 'tetsujitte']], hp: 276, atk: 143, def: 37, agi: 11, exp: 108, gold: 80, chest: [5, 'yakusou', 'okegawa', 12], act: [[4, 'attack'], [1, 'nusumu']] },
-  akagumo:    { name: '赤蜘蛛', spr: 'akagumo', hp: 336, atk: 146, def: 40, agi: 14, exp: 132, gold: 58, weak: ['fire'], chest: [5, 'dokukeshi', 'kurotekko', 10], act: [[3, 'attack'], [2, 'dokuga'], [1, 'ito']] },
+  akagumo:    { name: '赤蜘蛛', spr: 'akagumo', drops: [[72, 'kujaku']], hp: 336, atk: 146, def: 40, agi: 14, exp: 132, gold: 58, weak: ['fire'], chest: [5, 'dokukeshi', 'kurotekko', 10], act: [[3, 'attack'], [2, 'dokuga'], [1, 'ito']] },
 });
 Object.assign(ENC, {
   chuW:    { bg: 'field', rate: 11, groups: [[3, ['aoonibi', 'aoonibi']], [3, ['yamawaro']], [2, ['kurodanuki', 'aoonibi']], [2, ['suigun']], [1, ['shiroitachi', 'yamawaro']]] },
@@ -6579,7 +6641,7 @@ function ch2Town(id, port, innName, price, armsHello, houseNpcs, gold) {
   const D = port ? { inn: [4, 3], shop: [14, 3], arms: [4, 9], house: [14, 9] } : { inn: [3, 3], shop: [16, 3], arms: [15, 9], house: [4, 9] };
   const w = (k, to, tx, ty) => ({ x: D[k][0], y: D[k][1], to, tx, ty, dir: 'up' });
   townInn('inn_' + id, innName, [id, D.inn[0], D.inn[1] + 1], price, id);
-  townShop('shop_' + id, '道具屋', [id, D.shop[0], D.shop[1] + 1], T_ITEMS, '道具屋');
+  townShop('shop_' + id, '道具屋', [id, D.shop[0], D.shop[1] + 1], T2_ITEMS, '道具屋');
   townShop('arms_' + id, '鍛冶屋', [id, D.arms[0], D.arms[1] + 1], T_ARMS, '鍛冶屋', armsHello);
   STORY['arms_' + id].npcs[0].talk = () => shop(port ? T2_ARMS : T2_ARMS_S, { name: '鍛冶屋', hello: armsHello });
   townHouse('house_' + id, '民家', [id, D.house[0], D.house[1] + 1], houseNpcs, gold);
@@ -6863,10 +6925,10 @@ function chuVillageRooms(key) {
   }
   if (L.doors.shop) {
     const rid = 'vshop_' + key;
-    townShop(rid, 'よろず屋', back(L.doors.shop), T_ITEMS, 'よろず屋');
+    townShop(rid, 'よろず屋', back(L.doors.shop), T2_ITEMS, 'よろず屋');
     STORY[rid].npcs[0].talk = async () => {
       if (!free()) { await say('こんな ときに 店なんか|開けて られるかい……||（店の 奥で ふるえている）', { name: 'よろず屋' }); return; }
-      await shop(['yakusou', 'dokukeshi', 'reisui', 'hangontan', 'mayoke', 'modorisuzu'], { name: 'よろず屋', hello: 'おかげで 店を 開けられたよ。|なんでも 見て いきな。' });
+      await shop(T2_ITEMS, { name: 'よろず屋', hello: 'おかげで 店を 開けられたよ。|なんでも 見て いきな。' });
     };
     CH2_MAPS.add(rid); warps.push({ x: L.doors.shop[0], y: L.doors.shop[1], to: rid, tx: 4, ty: 4, dir: 'up' });
   }
@@ -7028,7 +7090,7 @@ STORY.onitera1 = {
   npcs: [{ id: 'koma', sprite: 'okoma', name: 'お駒', x: 9, y: 2, dir: 'up', cond: () => flag('komaSaved'), talk: say1('お駒', '……あの 子と、わたしが 奪った|子らの ために、毎日 経を|あげて います。', '因幡の 村の 人が、墓に 花を|供えて くれて いると 聞きました。||……ありがたい ことです。') }],
   warps: [{ x: 8, y: 12, to: 'chugoku', tx: CP.tera[0], ty: CP.tera[1] + 1, dir: 'down', sfx: 'door' }, { x: 14, y: 7, to: 'onitera2', tx: 6, ty: 7, dir: 'up', sfx: 'stairs' }],
   objects: [
-    chest('c_oni1a', 2, 7, { item: 'hangontan' }),
+    chest('c_oni1a', 2, 7, { item: 'kujaku' }),
     look(8, 1, ['四つの 台座が 並んでいる。|どの 台座の 上の 封じの 札も|破られて いる……||ここに 壺が 置かれていたのだ。']),
     look(14, 6, ['奥の院へ 降りる 階段だ。|下から 青白い 光が もれてくる……'], { block: false }),
   ],
@@ -7221,7 +7283,7 @@ Object.assign(EN_SKILLS, {
   jorodoku:    { name: '毒の口づけ', msg: '{e}は {t}に|顔を 寄せた……', kind: 'poison', target: 'one', chance: 0.8, sfx: 'dark' },
 });
 Object.assign(ENEMIES, {
-  kumoko:   { name: '蜘蛛の子', spr: 'kumoko', hp: 154, atk: 124, def: 31, agi: 18, exp: 72, gold: 19, weak: ['fire'], chest: [10, 'dokukeshi', 'hangontan', 8], act: [[3, 'attack'], [1, 'ito']] },
+  kumoko:   { name: '蜘蛛の子', spr: 'kumoko', hp: 154, atk: 124, def: 31, agi: 18, exp: 72, gold: 19, weak: ['fire'], chest: [10, 'dokukeshi', 'toyama', 8], act: [[3, 'attack'], [1, 'ito']] },
   kishimo:  { name: '鬼子母神', spr: 'kishimo', hp: 2400, atk: 71, def: 23, agi: 16, exp: 2600, gold: 0, boss: true, noRyo: true, acts: 2, act: [[3, 'attack'], [2, 'kijonotsume'], [2, 'nakigoe2'], [1, 'noroi']] },
   jorogumo: { name: '女郎蜘蛛', spr: 'jorogumo', hp: 2600, atk: 72, def: 24, agi: 17, exp: 2800, gold: 1200, boss: true, acts: 2, weak: ['fire'], act: [[3, 'attack'], [2, 'yoshibari'], [2, 'jorodoku'], [2, 'dokuga']] },
 });
@@ -7344,7 +7406,7 @@ STORY.v_inahama = {
       if (flag('kishimoDone')) { await say('森から 帰ってきた 子どもは|いなかった。||だが もう さらわれる 子も いねえ。|それだけでも ありがてえ。', { name: '漁師' }); return; }
       await say('房八さんとこの 親兵衛が|ゆうべ さらわれたんだ。||白い 着物の 女が、子どもを|かついで 森へ 走って いった。', { name: '漁師' });
       await say('ところが 妙でな。|親兵衛の 体が ぼうっと 光って、|女が 手を 焼いてる ようだった。', { name: '漁師' });
-      await say('森は 浜から 南東だ。|蜘蛛の 巣だらけで|誰も 近寄らねえよ。', { name: '漁師' });
+      await say('森は 浜から 南東だ。|蜘蛛の 巣だらけで|誰も 近寄らねえよ。||蜘蛛どもは 火を 嫌うって 話だ。|行くなら 焼き玉でも 持ってきな。', { name: '漁師' });
       setFlag('kumoKnown');
     } },
     { id: 'w1', sprite: 'woman1', name: '浜の娘', x: 6, y: 8, wander: true, radius: 2, talk: say1('浜の娘', () => flag('kishimoDone') ? '親兵衛ちゃん、神さまに 連れて|いかれたって 本当？||きっと すごい 子に なって|帰ってくるわ。' : '西の 村の 女の 人が 鬼に|なったって、うちの 婆ちゃんが……||……こわいよ。') },
@@ -7374,8 +7436,8 @@ async function fusaTalk() {
     if (kobunIn()) await say('沼藺、親兵衛は 生きている。|伏姫さまが 守って くださる。||おれの 目で 見た。まちがいない。', { name: N.kobun });
     await say('……そうですか。|あの 子の 手の 牡丹の 痣は、|やはり……', { name: N.nui });
     await say('みなさまに お礼を しなくては。|わずかですが、これを。', { name: N.fusa });
-    setFlag('shinbeHome'); addItem('hangontan', 2); G.gold += 800; SND.sfx('item');
-    await say('反魂丹を 2つと 800文を もらった！');
+    setFlag('shinbeHome'); addItem('kujaku', 2); G.gold += 800; SND.sfx('item');
+    await say('孔雀液を 2つと 800文を もらった！');
     return;
   }
   if (kobunIn() && !flag('nuiMet')) {
@@ -7390,8 +7452,8 @@ async function fusaTalk() {
   await say('浜の 南東の 森へ……|どうか、どうか 親兵衛を！', { name: N.nui });
 }
 townInn('vinn_inahama', '浜の宿', ['v_inahama', 15, 6], 12, 'inahama');
-townShop('vshop_inahama', '浜のよろず屋', ['v_inahama', 4, 12], T_ITEMS, 'よろず屋');
-STORY.vshop_inahama.npcs[0].talk = () => shop(['yakusou', 'dokukeshi', 'reisui', 'hangontan', 'mayoke', 'modorisuzu'], { name: 'よろず屋', hello: '蜘蛛の 森へ 行くなら|毒消しを 忘れるなよ。' });
+townShop('vshop_inahama', '浜のよろず屋', ['v_inahama', 4, 12], T2_ITEMS, 'よろず屋');
+STORY.vshop_inahama.npcs[0].talk = () => shop(T2_ITEMS, { name: 'よろず屋', hello: '蜘蛛の 森へ 行くなら|毒消しと 大焙烙を 忘れるなよ。||あの 森の 蜘蛛は 火を 嫌う。' });
 
 // 蜘蛛の森（外）と巣（洞）
 MAPS.kumomori1 = { name: '蜘蛛の森', kind: 'out', bgm: 'cave', enc: () => 'kumoWood', night: true, rows: [
@@ -7412,7 +7474,7 @@ MAPS.kumomori1 = { name: '蜘蛛の森', kind: 'out', bgm: 'cave', enc: () => 'k
 STORY.kumomori1 = {
   edges: { s: { to: 'chugoku', x: 0, y: 0, dir: 'down' } },
   warps: [{ x: 10, y: 0, to: 'kumomori2', tx: 10, ty: 11, dir: 'up', sfx: 'door' }],
-  objects: [look(12, 11, ['獣の 骨が 白い 糸で|ぐるぐる 巻きにされている……']), chest('c_kumo1', 6, 7, { item: 'hangontan' })],
+  objects: [look(12, 11, ['獣の 骨が 白い 糸で|ぐるぐる 巻きにされている……']), chest('c_kumo1', 6, 7, { item: 'oohoroku', n: 3 })],
   onEnter: async () => { if (!flag('kumoIn')) { setFlag('kumoIn'); await say('木々の あいだに 白い 糸が|幾重にも 張りめぐらされている。||奥から 子どもの 泣き声が|かすかに 聞こえる……'); } },
 };
 MAPS.kumomori2 = { name: '蜘蛛の巣', kind: 'cave', bgm: 'cave', enc: () => 'kumoCave', rows: [
@@ -7530,7 +7592,7 @@ Object.assign(EN_SKILLS, {
   namiuchi: { name: '大波', msg: '{e}は 大波を 呼んだ！', kind: 'magic', elem: 'water', target: 'all', pow: [13, 18], sfx: 'water' },
 });
 Object.assign(ENEMIES, {
-  ruzai:   { name: '流人の亡霊', spr: 'ruzai', hp: 80, atk: 50, def: 15, agi: 14, exp: 50, gold: 20, weak: ['fire'], chest: [8, 'reisui', 'hangontan', 8], act: [[2, 'attack'], [1, 'onnen'], [1, 'noroi']] },
+  ruzai:   { name: '流人の亡霊', spr: 'ruzai', hp: 80, atk: 50, def: 15, agi: 14, exp: 50, gold: 20, weak: ['fire'], chest: [8, 'reisui', 'marugan', 8], act: [[2, 'attack'], [1, 'onnen'], [1, 'noroi']] },
   umibozu: { name: '海坊主', spr: 'umibozu', hp: 150, atk: 54, def: 18, agi: 9, exp: 70, gold: 30, weak: ['fire'], resist: ['water'], chest: [6, 'yakusou', 'kusari', 10], act: [[3, 'attack'], [1, 'namiuchi']] },
   iemonte: { name: '伊右衛門の手下', spr: 'iemonte', hp: 340, atk: 57, def: 18, agi: 13, exp: 220, gold: 120, act: [[3, 'attack'], [1, 'iai']] },
   iemon:   { name: '民谷伊右衛門', spr: 'iemon', hp: 1900, atk: 68, def: 23, agi: 18, exp: 2600, gold: 1500, boss: true, acts: 2, act: [[3, 'attack'], [2, 'iaigiri'], [2, 'dokushu'], [1, 'noroi']] },
@@ -7758,7 +7820,7 @@ STORY.rukei_ro = {
     { id: 'iemon', sprite: 'iemon', name: N.iemon, x: 3, y: 1, dir: 'right', cond: () => !iemonDone() },
     { id: 'ogin', sprite: 'ogin', name: N.ogin, x: 2, y: 1, dir: 'right', cond: () => !iemonDone() },
   ],
-  objects: [chest('c_ruk1', 17, 1, { item: 'hangontan' }), chest('c_ruk2', 1, 9, { gold: 900 })],
+  objects: [chest('c_ruk1', 17, 1, { item: 'kujaku' }), chest('c_ruk2', 1, 9, { gold: 900 })],
   triggers: [{ area: [1, 3, 6, 3], cond: () => !iemonDone(), run: () => iemonEvent() }, { area: [5, 1, 6, 2], cond: () => !iemonDone(), run: () => iemonEvent() }],
 };
 async function iemonEvent() {
@@ -8052,7 +8114,7 @@ Object.assign(EN_SKILLS, {
   nigeru:     { name: '逃げる', msg: '{e}は すばやく 逃げだした！', kind: 'flee', target: 'none' },
 });
 Object.assign(ENEMIES, {
-  kasha:       { name: '火車', spr: 'kasha', drops: [[48, 'hangontan']], hp: 120, atk: 57, def: 17, agi: 13, exp: 60, gold: 36, weak: ['water'], resist: ['fire'], act: [[3, 'attack'], [1, 'kaenguruma']] },
+  kasha:       { name: '火車', spr: 'kasha', drops: [[64, 'kujaku']], hp: 120, atk: 57, def: 17, agi: 13, exp: 60, gold: 36, weak: ['water'], resist: ['fire'], act: [[3, 'attack'], [1, 'kaenguruma']] },
   haibozu:     { name: '灰坊主', spr: 'haibozu', drops: [[40, 'reisui']], hp: 105, atk: 51, def: 19, agi: 8, exp: 54, gold: 30, resist: ['fire'], act: [[3, 'attack'], [1, 'haifubuki']] },
   ochimusha:   { name: '落ち武者の亡霊', spr: 'ochimusha', drops: [[60, 'uchigatana']], hp: 129, atk: 60, def: 21, agi: 9, exp: 66, gold: 39, act: [[3, 'attack'], [1, 'iai'], [1, 'noroi']] },
   dokugaeru:   { name: '毒ガエル', spr: 'dokugaeru', drops: [[32, 'dokukeshi']], hp: 75, atk: 45, def: 13, agi: 11, exp: 45, gold: 24, resist: ['water'], act: [[2, 'attack'], [2, 'dokueki']] },
@@ -8438,7 +8500,7 @@ STORY.majin_do = {
       await say('黒い 石の 像が 祀られている。|鬼とも 仏とも つかぬ 顔で、|じっと こちらを 見ている……');
       setFlag('majinGot'); await getItem('majinzo', '魔人像を 手に入れた！'); Save.auto();
     }),
-    chest('c_majin1', 18, 9, { item: 'hangontan' }),
+    chest('c_majin1', 18, 9, { item: 'kujaku' }),
     chest('c_majin2', 1, 11, { gold: 600 }),
   ],
 };
@@ -8739,9 +8801,9 @@ function testPreset() {
     if (t === 'ch2b') { for (const k of ['k_bingo', 'k_hoki', 'k_mimasaka', 'k_bizen', 'ch2Arrive']) fl[k] = true; }
     const lvB = t === 'ch2b' ? 21 : 17;
     if (t === 'ch2b') return { v: 1, wv: 2, map: 'chugoku', x: CP.tera[0], y: CP.tera[1] + 1, dir: 'up', party: ['shino', 'sosuke', 'genpachi', 'kobungo'].map((id, i) => { const m = mk(id, ['murasame', 'shakujo', 'nagajitte', 'kongotekko'][i], 'tosei'); m.lv = lvB; m.exp = EXP_TABLE[lvB]; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); return m; }), gold: 5000,
-      bag: { yakusou: 10, dokukeshi: 3, reisui: 4, hangontan: 3, modorisuzu: 2, kou: 1, gi: 1, kizuchi: 1 }, flags: fl, opened: {}, steps: 0, playTime: 0, lastInn: 'aki', mayoke: 0 };
+      bag: { yakusou: 10, dokukeshi: 3, reisui: 4, marugan: 6, toyama: 3, modorisuzu: 2, kou: 1, gi: 1, kizuchi: 1 }, flags: fl, opened: {}, steps: 0, playTime: 0, lastInn: 'aki', mayoke: 0 };
     return { v: 1, wv: 2, map: 'shimo', x: 19, y: 5, dir: 'left', party: [sh, mk('sosuke', 'kongozue', 'okegawa'), mk('genpachi', 'tetsujitte', 'okegawa'), mk('kobungo', 'kurotekko', 'okegawa')], gold: 3000,
-      bag: { yakusou: 8, dokukeshi: 3, reisui: 3, hangontan: 2, modorisuzu: 2, kou: 1, gi: 1, dotanuki: 1 }, flags: fl, opened: {}, steps: 0, playTime: 0, lastInn: 'moji', mayoke: 0 };
+      bag: { yakusou: 8, dokukeshi: 3, reisui: 3, marugan: 4, toyama: 2, modorisuzu: 2, kou: 1, gi: 1, dotanuki: 1 }, flags: fl, opened: {}, steps: 0, playTime: 0, lastInn: 'moji', mayoke: 0 };
   }
   if (t === 'ch2c' || t === 'ch2d') {   // 道節が仲間になった後（③因幡は ch2c、④博多は ch2d）
     const mk = (id, w, a) => { const m = newMember(id, 21); m.w = w; m.a = a; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); return m; };
@@ -8750,7 +8812,7 @@ function testPreset() {
     const party = [mk('shino', 'murasame', 'tosei'), mk('sosuke', 'shakujo', 'tosei'), mk('genpachi', 'nagajitte', 'tosei'), mk('dosetsu', 'dosetsuto', 'tosei')];
     const at = t === 'ch2c' ? { map: 'chugoku', x: CP.inaba[0], y: CP.inaba[1] + 1, lastInn: 'izumo' } : { map: 'world', x: WP.fukuoka[0], y: WP.fukuoka[1] + 1, lastInn: 'haka' };
     return { v: 1, wv: 2, ...at, dir: 'up', party, reserve: [mk('kobungo', 'kongotekko', 'tosei')], gold: 4000,
-      bag: { yakusou: 10, dokukeshi: 4, reisui: 4, hangontan: 3, modorisuzu: 2, kou: 1, gi: 1, chu: 1, kizuchi: 1 }, flags: fl, opened: {}, steps: 0, playTime: 0, mayoke: 0 };
+      bag: { yakusou: 10, dokukeshi: 4, reisui: 4, marugan: 6, toyama: 3, modorisuzu: 2, kou: 1, gi: 1, chu: 1, kizuchi: 1 }, flags: fl, opened: {}, steps: 0, playTime: 0, mayoke: 0 };
   }
   if (t === 'higo') {   // 肥後の関所の手前から（2026-11-30 熊本城・現八の流れを試すため）。通行手形を受け取った直後
     const mk = (id, lv, w, a) => { const m = newMember(id, lv); m.w = w; m.a = a; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); return m; };
@@ -8966,6 +9028,66 @@ function boot(hot) {
   }
   STORY.izumo.objects.push(look(10, 3, ['出雲の 大社の 拝殿だ。|太い しめ縄が 張られている。||（信乃たちは 手を 合わせた）']));
 })();
+/* =====================================================================
+   寺（2026-12-05 船長：反魂丹は売らない。倒れた仲間は寺で、かなりのお布施を払って生き返らせる）
+   ===================================================================== */
+MAPS.tera = { name: '寺', kind: 'in', bgm: 'village', rows: [
+  'X##L#L##X',
+  'X:::a:::X',
+  'X:::::::X',
+  'X:z:z:z:X',
+  'X_______X',
+  'X_______X',
+  'XXXXEXXXX'] };
+const fuseOf = m => (40 + m.lv * 20) * (ryo() < 0 ? 2 : 1);   // お布施：レベル1で60文、10で240文、20で440文。徳が マイナスなら倍
+async function tera(name) {
+  const gp = goldPanel(8);
+  try {
+    await say('よう 参られた。|ここは 仏の 慈悲に すがる 所じゃ。', { name });
+    for (;;) {
+      const dead = G.party.filter(m => m.hp <= 0);
+      if (!dead.length) { await say('みな 息災の ようじゃな。||道中 くれぐれも 気を つけなされ。|命は ひとつきりじゃ。', { name }); return; }
+      if (ryo() < 0) await say('……おぬしらからは 血の においが する。||仏の 慈悲は 惜しまぬが、|お布施は 倍 いただこう。', { name });
+      const opts = dead.map(m => mName(m) + '　' + fuseOf(m) + '文').concat(['やめる']);
+      const c = await ask('倒れた 者の 魂を|呼び戻して ほしいのじゃな。||誰の 魂を 呼び戻す？', opts, { name });
+      if (c < 0 || c >= dead.length) { await say('うむ。|気が 変わったら また 来なされ。', { name }); return; }
+      const m = dead[c], fee = fuseOf(m);
+      if (G.gold < fee) { await say(mName(m) + 'の 魂を 呼び戻すには|お布施が ' + fee + '文 要る。||……出直して 参られよ。', { name }); return; }
+      G.gold -= fee; gp.redraw();
+      await say('では、経を あげよう。', { name });
+      SND.sfx('shine'); G.whiteFlash = 0.6; await sleep(500);
+      m.hp = stat(m, 'hp'); m.poison = false;
+      await say(mName(m) + 'が 生き返った！');
+      await say('命を 粗末に なさるな。', { name });
+      Save.auto();
+    }
+  } finally { gp.remove(); }
+}
+/* 町に寺を建てる。how='build'：(x,y)を左上に3×3の寺を建てる／how='door'：戸口のない建物の壁(x,y)に戸口をあける */
+function addTemple(town, x, y, how = 'build') {
+  const R = MAPS[town].rows.map(r => r.split(''));
+  let dx = x, dy = y;
+  if (how === 'build') { for (let i = 0; i < 3; i++) { R[y][x + i] = 'O'; R[y + 1][x + i] = 'O'; R[y + 2][x + i] = i === 1 ? 'L' : 'W'; } dx = x + 1; dy = y + 2; }
+  else {   // 戸口のない建物：壁に戸口をあけ、屋根を寺の屋根に替える
+    R[y][x] = 'L';
+    let a = x, b = x; while ('WL'.includes(R[y][a - 1])) a--; while ('WL'.includes(R[y][b + 1])) b++;
+    for (let yy = y - 1; yy >= 0 && R[yy].slice(a, b + 1).every(c => 'KR'.includes(c)); yy--) for (let xx = a; xx <= b; xx++) R[yy][xx] = 'O';
+  }
+  MAPS[town] = Object.assign({}, MAPS[town], { rows: R.map(r => r.join('')) });
+  const id = 'tera_' + town, tn = MAPS[town].name.replace(/の(町|港|城下|湊|村)$/, '').replace(/村$/, '');
+  MAPS[id] = Object.assign({}, MAPS.tera, { name: tn + 'の寺' });
+  STORY[id] = { warps: [{ x: 4, y: 6, to: town, tx: dx, ty: dy + 1, dir: 'down' }],
+    npcs: [{ id: 'osho', sprite: 'osho', name: '寺の和尚', x: 4, y: 2, dir: 'down', talk: () => tera('寺の和尚') }],
+    objects: [look(2, 3, ['線香の けむりが 静かに 立ちのぼっている。'])] };
+  STORY[town].warps.push({ x: dx, y: dy, to: id, tx: 4, ty: 5, dir: 'up' });
+  if (typeof CH2_MAPS !== 'undefined' && CH2_MAPS.has(town)) CH2_MAPS.add(id);
+}
+for (const [t, x, y, how] of [
+  ['otsuka', 8, 2], ['hitoyoshi', 7, 2], ['funai', 7, 2], ['moji', 8, 2], ['kumamoto', 8, 8, 'door'], ['hakata', 7, 8], ['karatsu', 8, 2],
+  ['tsushima', 9, 8], ['osumi', 8, 2], ['kagoshima', 17, 6],
+  ['shimo', 12, 10, 'door'], ['suo', 18, 1], ['iwami', 5, 7], ['aki', 6, 6], ['izumo', 7, 7], ['v_inaba', 7, 2],
+]) addTemple(t, x, y, how);
+
 /* 試験用の入口（遊ぶ人には関係なし） */
 window.__fight = (ids, o) => fight(ids, o || {});
 window.__rf = zone => randomFight(zone);
@@ -8993,9 +9115,13 @@ function simPolicy(m) {
   if (pois && sk.includes('dokunuki') && m.mp >= 2 && !hurt.length) return { type: 'skill', skill: 'dokunuki', target: pois };
   if (hurt.length) {
     for (const s of ['kounohikari', 'teate']) if (sk.includes(s) && m.mp >= SKILLS[s].mp) return { type: 'skill', skill: s, target: hurt[0] };
-    if (G.bag.yakusou) return { type: 'item', item: 'yakusou', target: hurt[0] };
+    { const lack = stat(hurt[0], 'hp') - hurt[0].hp, ids = ['yakusou', 'marugan', 'toyama', 'kujaku'].filter(k => G.bag[k]);   // 足りない分を埋める いちばん小さい薬
+      const it = ids.find(k => ITEMS[k].eff.heal[0] >= lack * 0.8) || ids[ids.length - 1];
+      if (it) return { type: 'item', item: it, target: hurt[0] }; }
   }
   if (sk.includes('kamae') && !B.kamae && B.boss && m.mp >= 3) return { type: 'skill', skill: 'kamae' };
+  { const fe = liveEn().find(e => (e.d.weak || []).includes('fire')), hk = ['oohoroku', 'horoku'].find(k => G.bag[k]);   // 火を嫌う相手には焼き玉
+    if (fe && hk && B.boss) return { type: 'item', item: hk, target: fe }; }
   if (sk.includes('murasame') && liveEn().length > 1 && m.mp >= 6) return { type: 'skill', skill: 'murasame' };
   if (sk.includes('murasame') && en && (en.d.weak || []).includes('water') && m.mp >= 6) return { type: 'skill', skill: 'murasame' };
   if (sk.includes('enbu') && en && (en.d.weak || []).includes('fire') && m.mp >= 7) return { type: 'skill', skill: 'enbu', target: en };
