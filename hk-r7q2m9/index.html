@@ -2929,7 +2929,8 @@ function passable(x, y) {
 function mkMover(sprite, x, y, dir = 'down') { return { sprite, x, y, fx: x, fy: y, t: 1, dir, phase: rand() * 4, visible: true }; }
 function partySprites() {
   const s = G.party.map(m => MEMBERS[m.id].sprite);
-  if (flag('dog')) s.push('dog');
+  // 2026-12-06 船長：与四郎は九州では一行について歩く。本州へ渡るとき海を怖がり、お銀の店に引き取られる（dogOgin）
+  if ((flag('dog') || flag('opening')) && !flag('dogOgin') && !flag('ch1')) s.push('dog');
   return s;
 }
 function placeParty(x, y, dir) {
@@ -4893,6 +4894,7 @@ STORY.otsuka = {
       else await say('権六さんとこの 額蔵さん、|このところ 見かけないねえ。|力持ちで やさしい 人なのに。||浜路さんまで いなくなって……|権六さんの 家は 大さわぎさ。', { name: '村の娘' });
     } },
     { id: 'child', sprite: 'child', name: '子ども', x: 17, y: 19, wander: true, radius: 3, talk: async () => {
+      if (!partySprites().includes('dog')) { await say('与四郎は 元気？|また 連れて きてね！', { name: '子ども' }); return; }
       await say('与四郎、かわいい！ なでても いい？', { name: '子ども' }); SND.sfx('bark'); await say('与四郎は うれしそうに しっぽを ふった。');
     } },
     { id: 'old', sprite: 'oldman', name: '長老', x: 12, y: 20, dir: 'up', talk: async () => {
@@ -6334,7 +6336,11 @@ STORY.hakata = {
 };
 STORY.ogin_mise = {
   warps: [{ x: 4, y: 5, to: 'hakata', tx: 5, ty: 4, dir: 'down' }],
-  npcs: [{ id: 'banto', sprite: 'merchant', name: '番頭', x: 4, y: 1, talk: say1('番頭', 'へい、お銀の 店で ございます。|あいにく 主の お銀は 留守で……', '対馬へ 商いに 渡ったきり、|ひと月も 戻らないのです。||便りも ぷっつりと 途絶えて……|何事も なければ よいのですが。') }],
+  npcs: [
+    { id: 'yoshiro', sprite: 'dog', name: '与四郎', x: 2, y: 3, wander: true, radius: 1, cond: () => flag('dogOgin') || flag('ch1'), talk: async () => {
+      SND.sfx('bark'); await say('ワン！ ワン！', { name: '与四郎' });
+      await say(flag('oginJoin') ? '与四郎は お銀の 足もとで|すっかり くつろいでいる。' : '与四郎は 信乃の 足に|鼻を すりつけた。||元気に して いるようだ。');
+    } },{ id: 'banto', sprite: 'merchant', name: '番頭', x: 4, y: 1, talk: say1('番頭', 'へい、お銀の 店で ございます。|あいにく 主の お銀は 留守で……', '対馬へ 商いに 渡ったきり、|ひと月も 戻らないのです。||便りも ぷっつりと 途絶えて……|何事も なければ よいのですが。') }],
   objects: [look(1, 1, ['異国の 品が 棚に ならんでいる。|どれも 値札が ついていない。']), look(5, 1, ['帳場の 机だ。|大福帳が ひらいたまま に なっている。'])],
 };
 townInn('inn_haka', '博多の宿', ['hakata', 15, 4], 12, 'haka');
@@ -6475,7 +6481,25 @@ async function shinbeTalk() {
   await say('親兵衛の 小さな 手の ひらに、|かすかに 牡丹の 形の 痣が|浮かんで 見えた……');
   await say('（この 子も……？）');
 }
+async function yoshiroStays() {   // 与四郎は海を怖がって船に乗らない → お銀の店（博多）が引き取る
+  const N1 = { name: '与四郎' }, T = { name: 'お銀の店の手代' };
+  SND.sfx('bark'); await say('クゥーン……', N1);
+  await say('与四郎は 桟橋の 手前で|四つ足を ふんばった。||波の 音に しっぽを 巻いて、|一歩も 動こうと しない。');
+  await say('与四郎……|海が 怖いのか。', { name: N.shino });
+  const tedai = Object.assign(mkMover('merchant', G.pl.x - 1, G.pl.y + 1, 'up'), { id: 'tedai', def: { name: 'お銀の店の手代' } });
+  G.npcs.push(tedai);
+  await say('もし、お侍さま。|博多の お銀の 店の 者で ございます。||荷の 積み出しで|門司に 来て おりました。', T);
+  await say('うちの 主人の お銀は|大の 犬好きで して。||その 子、主人が 戻るまで|店で お預かり いたしましょう。', T);
+  await say('……すまぬ。|頼む。||与四郎、達者でな。|必ず 迎えに 来る。', { name: N.shino });
+  SND.sfx('bark'); await say('ワン！', N1);
+  await say('与四郎は 手代に 連れられ、|何度も ふり返りながら|博多へ 帰って いった。');
+  G.npcs = G.npcs.filter(n => n !== tedai);
+  setFlag('dogOgin');
+  // 後の章で回収（船長の設計）：本州編で「匂いに気づく」ことが鍵になる出来事がある。
+  // 僧侶（大角）が飛空術を覚える頃、与四郎を連れて行って解決する。解決したら与四郎はお銀のもとへ戻る。
+}
 async function chapter1End() {
+  if (!flag('dogOgin')) await yoshiroStays();
   await say('よし、乗りな！|本州まで ひとっ走りだ。', { name: '船頭' });
   await fadeTo(1, 800); SND.stopBgm(); setFlag('ch1');
   G.mode = 'ending';
