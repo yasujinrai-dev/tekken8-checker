@@ -172,7 +172,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-06t';
+const BUILD = '2026-12-06u';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -2916,7 +2916,9 @@ function compileMap(id) {
 }
 const inMap = (x, y) => G.map && x >= 0 && y >= 0 && x < G.map.w && y < G.map.h;
 const tileAt = (x, y) => inMap(x, y) ? G.map.tiles[y][x] : null;
-const objAt = (x, y) => G.map.objects.find(o => o.x === x && o.y === y && (!o.cond || o.cond()));
+// 町の絵に描き足した入口のマスは、元の絵のマスと同じ扱い（2026-12-06 町の絵を2×2マスに）
+const aliasOf = (x, y, fn) => { const a = typeof WARP_ALIAS !== 'undefined' && G.map && (WARP_ALIAS[G.mapId] || {})[x + ',' + y]; return a ? fn(a[0], a[1]) : undefined; };
+const objAt = (x, y) => G.map.objects.find(o => o.x === x && o.y === y && (!o.cond || o.cond())) || aliasOf(x, y, (ax, ay) => G.map.objects.find(o => o.x === ax && o.y === ay && (!o.cond || o.cond())));
 const objAtR = (x, y) => G.map.objects.find(o => o.x === x && o.y === y && o.run && (!o.cond || o.cond())) || objAt(x, y);   // 調べられる物を先に（2026-12-02）
 const npcAt = (x, y) => G.npcs.find(n => n.visible && ((n.x === x && n.y === y) || (n.t < 1 && n.fx === x && n.fy === y)));
 function passable(x, y) {
@@ -3109,7 +3111,7 @@ function tryMove(dir) {
 }
 async function afterStep() {
   const p = G.pl; G.steps++;
-  const w = G.map.warps.find(w => w.x === p.x && w.y === p.y);
+  const w = G.map.warps.find(w => w.x === p.x && w.y === p.y) || aliasOf(p.x, p.y, (ax, ay) => G.map.warps.find(w => w.x === ax && w.y === ay));
   if (w) { G.path = null; await runEvent(async () => { if (w.cond && !(await w.cond())) return; await warp(w.to, w.tx, w.ty, w.dir, { sfx: w.sfx }); }); return; }
   for (const tr of G.map.triggers) {
     const hit = tr.test ? tr.test(p.x, p.y) : tr.area ? (p.x >= tr.area[0] && p.y >= tr.area[1] && p.x <= tr.area[2] && p.y <= tr.area[3]) : (tr.x === p.x && tr.y === p.y);
@@ -9206,7 +9208,7 @@ function teraMonPix() {
 // 地面のマスの上に寺の一部を重ねた絵を、必要なときに作る
 function teraMonTile(c, r, base) {
   const key = 'wtera' + c + '_' + r + '_' + base;
-  if (!TILE[key]) {
+  if (!TILE[key] && TILE[base]) {   // 地図の組み立て前の下調べでは名前だけ返す
     const A = teraMonPix(), pix = new Pix(16, 16);
     for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const v = A.get(c * 16 + x, r * 16 + y); if (v) pix.d[y * 16 + x] = v; }
     const top = pix.toCanvas();
@@ -9263,6 +9265,102 @@ function placeFieldTera(map, town, [tx, ty]) {
     if (c >= 0 && c < 2 && r >= 0 && r < 2) return [teraMonTile(c, r, n), r === 1 ? 1 : 0];
     return t0 ? t0(n, p, x, y) : n; };
 }
+/* 2026-12-06 船長「町のアイコンも、今のアイコンの他に3マスのモニュメントをつけて4マスにして欲しい。
+   それを見てプレイヤーのテンションが上がるから」
+   → 町（K）と村（O）の絵はそのまま残し、そのとなりと上の3マスに町並み・村の景色を描き足して2×2マスにする。
+     下の段の描き足したマスも町の入口（元の絵のマスと同じ所へ入る）。上の段は通れない */
+const TOWN_MON = {};
+function townMonPix(kind) {
+  if (TOWN_MON[kind]) return TOWN_MON[kind];
+  const A = new Pix(32, 32);   // 元の絵が左下（x0〜15, y16〜31）に来る向きで描く。右下に元の絵が来るときは左右反転
+  const roof = (x0, y0, w, h, fill = 't', hi = 'T') => {   // 瓦屋根（切妻を正面から）
+    for (let j = 0; j < h; j++) { const ins = h - 1 - j, a = x0 + ins, b = x0 + w - 1 - ins; for (let x = a; x <= b; x++) A.set(x, y0 + j, (x + j) % 3 ? fill : hi); A.set(a, y0 + j, 'N'); A.set(b, y0 + j, 'N'); }
+    A.hl(x0 + h - 1, y0, w - 2 * (h - 1), 'N'); A.hl(x0, y0 + h - 1, w, 'N');
+  };
+  const wall = (x0, y0, w, h, win = 'K') => { A.rect(x0, y0, w, h, 'w'); A.vl(x0, y0, h, 'k'); A.vl(x0 + w - 1, y0, h, 'k'); A.hl(x0, y0 + h - 1, w, 'k'); for (let x = x0 + 2; x < x0 + w - 2; x += 3) A.set(x, y0 + 1, win); };
+  if (kind === 'town') {
+    // 右下：町の塀の続き（元の絵と同じ石垣）と角の櫓
+    for (let y = 23; y <= 30; y++) for (let x = 16; x < 32; x++) A.set(x, y, y === 30 ? 'E' : (y - 23) % 2 && x % 4 === 0 ? 'E' : 'e');
+    roof(16, 17, 9, 4); wall(17, 21, 7, 2);
+    A.rect(25, 13, 7, 3, 'N'); A.hl(24, 15, 8, 'N'); A.rect(26, 13, 5, 2, 't'); A.hl(27, 12, 3, 'N');   // 角櫓の屋根
+    wall(25, 16, 7, 7); A.rect(27, 18, 3, 2, 'k'); A.set(28, 18, 'K');
+    // 上の段：火の見櫓、二階建ての大店、白壁の蔵、のぼり旗（町に着いた高揚感が出るよう、上のマスいっぱいに建てる）
+    A.vl(3, 2, 14, 'N'); A.vl(8, 2, 14, 'N'); for (let y = 5; y < 16; y += 4) { A.line(3, y, 8, y + 3, 'n'); A.line(8, y, 3, y + 3, 'n'); }
+    A.rect(2, 1, 8, 2, 'N'); A.hl(3, 0, 6, 'N'); A.hl(3, 1, 6, 't'); A.rect(5, 3, 2, 2, 'y'); A.set(5, 4, 'Y');   // 火の見櫓と半鐘
+    roof(9, 1, 15, 5); wall(10, 6, 13, 4);                                                   // 大店の二階
+    roof(8, 9, 17, 3); wall(9, 12, 15, 4); A.rect(13, 12, 7, 4, 'N'); for (let x = 14; x < 19; x += 2) A.vl(x, 12, 4, 'k');   // 一階と暖簾
+    A.rect(14, 12, 5, 1, 'B');
+    roof(24, 0, 8, 3, 'K', 'm'); A.rect(25, 3, 6, 13, 'w'); A.vl(25, 3, 13, 'k'); A.vl(30, 3, 13, 'k'); A.hl(25, 8, 6, 'E'); A.hl(25, 12, 6, 'E'); A.rect(27, 5, 2, 2, 'k');   // 蔵
+    for (const fx of [0, 22]) { A.vl(fx, 4, 12, 'n'); A.rect(fx + 1, 4, 2, 7, 'r'); A.vl(fx + 2, 5, 5, 'R'); A.set(fx + 1, 4, 'w'); }   // のぼり旗
+  } else {
+    // 右下：田んぼとかかし
+    for (let y = 22; y <= 30; y++) for (let x = 17; x < 31; x++) A.set(x, y, y === 22 || y === 30 || x === 17 || x === 30 ? 'N' : (y % 3 === 0 ? 'c' : (x + y) % 2 ? 'G' : 'h'));
+    A.vl(24, 17, 8, 'n'); A.hl(21, 19, 7, 'n'); A.rect(23, 16, 3, 2, 'T'); A.hl(22, 16, 5, 'Y'); A.rect(23, 18, 3, 3, 'r');   // かかし
+    // 上の段：大きな茅葺きの庄屋と、しめ縄の大樹
+    for (let j = 0; j < 10; j++) { const a = 10 - j, b = 13 + j; for (let x = a; x <= b; x++) A.set(x, 3 + j, (x + j) % 2 ? 'T' : 't'); A.set(a, 3 + j, 'N'); A.set(b, 3 + j, 'N'); }
+    A.hl(10, 2, 4, 'N'); A.hl(0, 12, 24, 'N'); A.rect(10, 5, 4, 3, 'N'); A.rect(11, 6, 2, 1, 'k');
+    A.rect(2, 13, 20, 3, 'w'); A.vl(2, 13, 3, 'k'); A.vl(21, 13, 3, 'k'); A.rect(9, 13, 6, 3, 'k'); A.rect(10, 13, 4, 2, 'N');
+    A.ell(27, 6, 5, 6, 'd'); A.ell(27, 6, 4, 5, 'G'); A.ell(26, 4, 2, 2, 'h'); A.rect(26, 11, 3, 5, 'N'); A.vl(27, 11, 5, 'n');
+    A.hl(25, 12, 5, 'w'); A.set(26, 13, 'w'); A.set(28, 13, 'w');                                         // しめ縄
+  }
+  return (TOWN_MON[kind] = A);
+}
+function townMonTile(kind, c, r, flip, base) {
+  const key = 'wtown_' + kind + c + '_' + r + (flip ? 'f' : '') + '_' + base;
+  if (!TILE[key] && TILE[base]) {   // 地図の組み立て前の下調べでは名前だけ返す
+    const A = townMonPix(kind), pix = new Pix(16, 16);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const sx = c * 16 + x, v = A.get(flip ? 31 - sx : sx, r * 16 + y); if (v) pix.d[y * 16 + x] = v; }
+    const top = pix.toCanvas();
+    TILE[key] = TILE[base].map(src => { const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; const g = cv.getContext('2d'); g.drawImage(src, 0, 0); g.drawImage(top, 0, 0); return cv; });
+  }
+  return key;
+}
+const WARP_ALIAS = {};   // 地図 → { "x,y": [元の絵の x, y] }。描き足した入口のマスは元の絵のマスと同じ扱い
+const TOWN_MON_FAIL = [];
+function placeTownMons(map) {
+  const rows = MAPS[map].rows, H = rows.length, W = rows[0].length, L = LEGENDS.world, S = STORY[map];
+  const ch = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? '~' : rows[y][x];
+  const busy = new Set();
+  for (const o of [...(S.warps || []), ...(S.objects || []), ...(S.npcs || [])]) busy.add(o.x + ',' + o.y);
+  for (const m of (typeof MIRRORS !== 'undefined' ? MIRRORS : [])) if (m.map === map) busy.add(m.x + ',' + m.y);
+  const base = (x, y) => { const e = L[ch(x, y)]; let nm = Array.isArray(e) ? e[0] : e; return nm === 'GRASS' ? 'grass0' : nm; };
+  const over = (x, y) => { if (!S.tile) return false; const nm = base(x, y), t = S.tile(nm, 1, x, y); return Array.isArray(t) || t !== nm; };
+  const free = (x, y) => '.,;*as=T'.includes(ch(x, y)) && !busy.has(x + ',' + y) && !over(x, y);   // 道（=）の上にも描ける。道は脇へ付け替える
+  const spots = [];
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if ('KO'.includes(ch(x, y))) spots.push([x, y]);
+  const taken = new Set(), cells = new Map();   // "x,y" → [kind, c, r, flip, ox, oy]
+  for (const [x, y] of spots) {
+    const kind = ch(x, y) === 'K' ? 'town' : 'village';
+    let done = false;
+    const opts = [false, true].map(flip => { const sx = flip ? x - 1 : x + 1; return { flip, sx, add: [[sx, y], [x, y - 1], [sx, y - 1]] }; })
+      .filter(o => o.add.every(([ax, ay]) => free(ax, ay) && !taken.has(ax + ',' + ay)))
+      .sort((a, b) => a.add.filter(([ax, ay]) => ch(ax, ay) === '=').length - b.add.filter(([ax, ay]) => ch(ax, ay) === '=').length);
+    for (const { flip, sx, add } of opts) {   // 元の絵が左下（ふつう）／右下（反転）。道をつぶさない向きを先に
+      // 上の段でつぶれる道は、町の絵の外側の列へ回して入口までつなぐ
+      const ox = flip ? x + 1 : x - 1, osx = flip ? sx - 1 : sx + 1;
+      for (const [cx, side] of [[x, ox], [sx, osx]]) if (ch(cx, y - 1) === '=' && ch(cx, y - 2) === '=') {
+        const put = (px, py) => { if ('.,;*as'.includes(ch(px, py)) && !busy.has(px + ',' + py)) { const r = MAPS[map].rows; r[py] = r[py].slice(0, px) + '=' + r[py].slice(px + 1); } };
+        put(side, y - 2); put(side, y - 1); put(side, y);
+      }
+      for (const [ax, ay] of add) if (ch(ax, ay) === 'T') { const r = MAPS[map].rows; r[ay] = r[ay].slice(0, ax) + '.' + r[ay].slice(ax + 1); }   // 一本木は切って更地に
+      for (const [ax, ay] of add) { taken.add(ax + ',' + ay); const c = flip ? (ax === x ? 1 : 0) : (ax === x ? 0 : 1); cells.set(ax + ',' + ay, [kind, c, ay === y ? 1 : 0, flip, x, y]); }
+      (WARP_ALIAS[map] = WARP_ALIAS[map] || {})[sx + ',' + y] = [x, y];
+      done = true; break;
+    }
+    if (!done) TOWN_MON_FAIL.push([map, x, y]);
+  }
+  const t0 = S.tile;
+  S.tile = (n, p, x, y) => {
+    const m = cells.get(x + ',' + y);
+    if (!m) return t0 ? t0(n, p, x, y) : n;
+    const [kind, c, r, flip, ox, oy] = m;
+    let pass = 0;
+    if (r === 1) { const on = base(ox, oy), e = L[ch(ox, oy)], p0 = Array.isArray(e) ? e[1] : 1, t = t0 ? t0(on, p0, ox, oy) : on; pass = Array.isArray(t) ? t[1] : p0; }   // 入口の段は元の絵と同じく通れる／通れない
+    return [townMonTile(kind, c, r, flip, n), pass];
+  };
+}
+placeTownMons('world');
+placeTownMons('chugoku');
 for (const [town, at] of [['otsuka', WP.village], ['hitoyoshi', WP.town2], ['funai', WP.town], ['moji', WP.moji], ['kumamoto', WP.kumamoto],
   ['karatsu', WP.karatsu], ['osumi', WP.osumi], ['kagoshima', WP.kago], ['hakata', WP.fukuoka]]) placeFieldTera('world', town, at);
 for (const [town, at] of [['shimo', CP.shimo], ['suo', CP.suo], ['iwami', CP.iwami], ['aki', CP.aki], ['izumo', CP.izumo], ['v_inaba', CP.inaba]]) placeFieldTera('chugoku', town, at);
