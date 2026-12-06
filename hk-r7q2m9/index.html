@@ -8865,6 +8865,10 @@ async function continueGame(dd) {
   if (d.flags && !d.flags.samojiroDone && d.bag && d.bag.kou) delete d.bag.kou;   // 孝の玉は左母二郎が持っている   // 玉を取り返す話より前の記録
   if (d.map === 'world' && d.wv !== 2) { d.x = WP.village[0]; d.y = WP.village[1] + 1; d.dir = 'down'; }
   G.mode = 'field'; loadMap(d.map, d.x, d.y, d.dir);
+  { // 2026-12-06 寺を町の外へ移したので、町の形が変わる前の記録は いちばん近い歩ける所に立たせる
+    const ok = (x, y) => inMap(x, y) && G.map.pass[y][x];
+    if (!ok(d.x, d.y)) { let best = null; for (let y = 0; y < G.map.h; y++) for (let x = 0; x < G.map.w; x++) if (ok(x, y)) { const dd = Math.abs(x - d.x) + Math.abs(y - d.y); if (!best || dd < best[0]) best = [dd, x, y]; }
+      if (best) placeParty(best[1], best[2], d.dir); } }
   await fadeTo(0, 400);
 }
 
@@ -9145,18 +9149,6 @@ function growTown(town, builds) {
   }
   MAPS[town] = Object.assign({}, MAPS[town], { rows: R.map(r => r.join('')) });
 }
-function bigTemple(town) {
-  return { id: 'tera', roof: 'O', door: 'L', wall: 'u', place: (dx, dy) => {
-    const id = 'tera_' + town, tn = MAPS[town].name.replace(/の(町|港|城下|湊|村)$/, '').replace(/村$/, '');
-    MAPS[id] = Object.assign({}, MAPS.tera, { name: tn + 'の寺' });
-    STORY[id] = { warps: [{ x: 6, y: 8, to: town, tx: dx, ty: dy + 1, dir: 'down' }],
-      npcs: [{ id: 'osho', sprite: 'osho', name: '寺の和尚', x: 6, y: 2, dir: 'down', talk: () => tera('寺の和尚') },
-             { id: 'kozo', sprite: 'child', name: '小坊主', x: 2, y: 6, wander: true, radius: 1, talk: say1('小坊主', '和尚さまは ああ見えて|お布施には きびしいんだ。||命は 大事に しなよ。') }],
-      objects: [look(3, 2, ['線香の けむりが 静かに 立ちのぼっている。']), look(9, 2, ['金色の 仏さまが 静かに 見下ろしている。'])] };
-    STORY[town].warps.push({ x: dx, y: dy, to: id, tx: 6, ty: 7, dir: 'up' });
-    if (typeof CH2_MAPS !== 'undefined' && CH2_MAPS.has(town)) CH2_MAPS.add(id);
-  } };
-}
 // 道場など、町の中の大事な建物も大きな建物へ移す（元の小さな家は戸口をふさいで ただの家に）
 function bigMove(town, room, roof = 'K', door = 'B') {
   return { id: room, roof, door, place: (dx, dy, R) => {
@@ -9166,10 +9158,114 @@ function bigMove(town, room, roof = 'K', door = 'B') {
     for (const b of STORY[room].warps || []) if (b.to === town) { b.tx = dx; b.ty = dy + 1; }
   } };
 }
-for (const t of ['otsuka', 'hitoyoshi', 'funai', 'moji', 'kumamoto', 'karatsu', 'osumi', 'shimo', 'suo', 'iwami', 'aki', 'izumo', 'v_inaba']) growTown(t, [bigTemple(t)]);
-growTown('kagoshima', [bigTemple('kagoshima'), bigMove('kagoshima', 'dojo')]);
-growTown('hakata', [bigTemple('hakata'), bigMove('hakata', 'ogin_mise')]);
-growTown('tsushima', [bigTemple('tsushima'), bigMove('tsushima', 'tsu_yakata')]);
+/* 2026-12-06 船長「寺が村の中にある。これダメ。寺は村の外に、村のアイコンの4倍の大きさの
+   モニュメントとしてフィールド上にある。城と同じ」
+   → 寺は町の中に建てず、町の絵の近くの野原に 2×2マス（町の絵の4倍）の寺を建てる。
+     下の2マスが山門で、踏むと寺の中へ。寺を出ると山門の前の野原に戻る。
+     対馬は野原が無い（船でしか行けない）ので寺は置かない。道場・お銀の店・対馬の館は町の中の大きな建物のまま */
+growTown('kagoshima', [bigMove('kagoshima', 'dojo')]);
+growTown('hakata', [bigMove('hakata', 'ogin_mise')]);
+growTown('tsushima', [bigMove('tsushima', 'tsu_yakata')]);
+let TERA_MON = null;   // 寺の絵（32×32）。初めて使うときに描く
+function teraMonPix() {
+  if (TERA_MON) return TERA_MON;
+  const A = new Pix(32, 32);
+  const RF = '#3d4556', RF2 = '#2c3240', RFH = '#7d889e', RFE = '#1b1f28', WH = '#efe6d2', PL = '#8e3b26', PLD = '#5e2416',
+    DR = '#6a4426', DRD = '#3f2814', ST = '#a19c92', STD = '#6e6a62', STL = '#c9c4b8', GD = '#f3d44c', GD2 = '#b8931f', BK = '#1d1a20';
+  // 石の基壇と石段
+  A.rect(2, 25, 28, 4, ST); A.hl(2, 25, 28, STL); A.hl(2, 28, 28, STD); A.vl(2, 25, 4, STD); A.vl(29, 25, 4, STD);
+  for (let i = 0; i < 3; i++) { A.rect(10 - i, 29 + i, 12 + i * 2, 1, i % 2 ? STD : ST); }
+  A.hl(10, 28, 12, STL);
+  // 本堂の壁と柱
+  A.rect(5, 17, 22, 8, WH);
+  for (const x of [5, 10, 20, 25]) { A.rect(x, 17, 2, 8, PL); A.vl(x + 1, 17, 8, PLD); }
+  A.hl(5, 17, 22, PLD); A.hl(5, 21, 22, PL);
+  // 正面の扉（格子）
+  A.rect(12, 18, 8, 7, DR);
+  for (let x = 12; x < 20; x += 2) A.vl(x, 18, 7, DRD);
+  for (let y = 19; y < 25; y += 2) A.hl(12, y, 8, DRD);
+  A.vl(15, 18, 7, BK); A.vl(16, 18, 7, DRD);
+  // 軒の影
+  A.hl(3, 16, 26, BK);
+  // 大屋根（反りのある入母屋）
+  for (let y = 5; y <= 15; y++) {
+    const k = (y - 5) / 10, hw = Math.round(7 + k * 8.5) + (y >= 14 ? 1 : 0), a = 16 - hw, b = 15 + hw;
+    for (let x = a; x <= b; x++) A.set(x, y, (x - a) % 3 === 0 ? RF2 : RF);
+    A.set(a, y, RFE); A.set(b, y, RFE);
+  }
+  A.hl(0, 15, 32, RFE); A.hl(1, 14, 30, RFH); A.set(0, 13, RFE); A.set(31, 13, RFE); A.set(0, 14, RFH); A.set(31, 14, RFH);   // 軒先の反り
+  A.hl(6, 10, 20, RFH);                                                                    // 入母屋の段
+  for (let y = 6; y <= 9; y++) { const h = y - 6; A.hl(16 - 2 - h, y, 4 + h * 2, '#5a4632'); }   // 妻の破風
+  A.hl(13, 9, 6, GD2);
+  // 棟と鴟尾、金の宝珠
+  A.rect(8, 4, 16, 2, RFE); A.hl(9, 4, 14, RFH);
+  A.rect(7, 2, 2, 3, RFE); A.set(7, 1, RFE); A.rect(23, 2, 2, 3, RFE); A.set(24, 1, RFE);
+  A.rect(15, 1, 2, 3, GD); A.set(15, 0, GD2); A.set(16, 0, GD); A.set(17, 2, GD2);
+  return (TERA_MON = A);
+}
+// 地面のマスの上に寺の一部を重ねた絵を、必要なときに作る
+function teraMonTile(c, r, base) {
+  const key = 'wtera' + c + '_' + r + '_' + base;
+  if (!TILE[key]) {
+    const A = teraMonPix(), pix = new Pix(16, 16);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const v = A.get(c * 16 + x, r * 16 + y); if (v) pix.d[y * 16 + x] = v; }
+    const top = pix.toCanvas();
+    TILE[key] = TILE[base].map(src => { const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; const g = cv.getContext('2d'); g.drawImage(src, 0, 0); g.drawImage(top, 0, 0); return cv; });
+  }
+  return key;
+}
+const FIELD_TERA = {};   // 町 → { map, x, y（寺の左上）, ex, ey（出たときに立つ所） }
+function placeFieldTera(map, town, [tx, ty]) {
+  const rows = MAPS[map].rows, H = rows.length, W = rows[0].length, L = LEGENDS.world;
+  const ch = (x, y) => (x < 0 || y < 0 || x >= W || y >= H) ? '~' : rows[y][x];
+  const ground = c => '.,;*a'.includes(c);
+  const walk = c => { const e = L[c]; return e !== undefined && !Array.isArray(e); };
+  const S = STORY[map] || {};
+  const busy = new Set();
+  for (const o of [...(S.warps || []), ...(S.objects || []), ...(S.npcs || [])]) busy.add(o.x + ',' + o.y);
+  for (const t of S.triggers || []) { if (t.x != null) busy.add(t.x + ',' + t.y); if (t.area) for (let y = t.area[1]; y <= t.area[3]; y++) for (let x = t.area[0]; x <= t.area[2]; x++) busy.add(x + ',' + y); }
+  for (const m of (typeof MIRRORS !== 'undefined' ? MIRRORS : [])) if (m.map === map) busy.add(m.x + ',' + m.y);
+  for (const f of Object.values(FIELD_TERA)) if (f.map === map) for (let y = f.y - 1; y <= f.y + 2; y++) for (let x = f.x - 1; x <= f.x + 2; x++) busy.add(x + ',' + y);
+  const over = (x, y) => { const c = ch(x, y), e = L[c]; if (e === undefined || !S.tile) return false;   // 城など、地図の上に描き足された物
+    let nm = Array.isArray(e) ? e[0] : e; if (nm === 'GRASS') nm = 'grass0'; const t = S.tile(nm, 1, x, y); return Array.isArray(t) || t !== nm; };
+  const plain = (x, y) => { const c = ch(x, y); if (!ground(c)) return false;   // 城など、地図の上に建っている物と重ねない
+    const e = L[c], nm = Array.isArray(e) ? e[0] : e; if (!S.tile) return true; const t = S.tile(nm === 'GRASS' ? 'grass0' : nm, 1, x, y); return !Array.isArray(t) && (t === nm || t === 'grass0'); };
+  // 町の絵から歩いて行ける所だけ（閉じた関所の向こうには建てない）
+  const dist = new Map(), q = [];
+  for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const x = tx + dx, y = ty + dy; if (walk(ch(x, y))) { dist.set(x + ',' + y, 1); q.push([x, y]); } }
+  while (q.length) { const [x, y] = q.shift(), d = dist.get(x + ',' + y); if (d >= 9) continue;
+    for (const [dx, dy] of [[0, 1], [1, 0], [-1, 0], [0, -1]]) { const nx = x + dx, ny = y + dy, k = nx + ',' + ny; if (!dist.has(k) && walk(ch(nx, ny))) { dist.set(k, d + 1); q.push([nx, ny]); } } }
+  let best = null;
+  for (let y0 = ty - 7; y0 <= ty + 6; y0++) for (let x0 = tx - 7; x0 <= tx + 6; x0++) {
+    let ok = true;
+    for (let y = y0; y < y0 + 2 && ok; y++) for (let x = x0; x < x0 + 2; x++) if (!plain(x, y) || busy.has(x + ',' + y)) { ok = false; break; }
+    if (!ok) continue;
+    for (let y = y0 - 1; y <= y0 + 2 && ok; y++) for (let x = x0 - 1; x <= x0 + 2; x++) { if (busy.has(x + ',' + y) || (x === tx && y === ty) || 'KOXRSCGQJI'.includes(ch(x, y)) || over(x, y)) { ok = false; break; } }
+    if (!ok) continue;
+    const exits = [[x0, y0 + 2], [x0 + 1, y0 + 2]].filter(([x, y]) => walk(ch(x, y)) && !over(x, y) && dist.has(x + ',' + y));
+    if (!exits.length) continue;
+    const d = Math.min(...exits.map(([x, y]) => dist.get(x + ',' + y)));
+    const score = Math.abs(d - 4) * 2 + (y0 + 1 < ty ? 0 : 1) + Math.abs(x0 + 0.5 - tx) * 0.1;   // 町から3〜5歩、町より上（奥）に建つのがよい
+    if (!best || score < best.score) best = { score, x: x0, y: y0, ex: exits[0][0], ey: exits[0][1] };
+  }
+  if (!best) { console.warn('fieldTera: no room', town); return; }
+  const id = 'tera_' + town, tn = MAPS[town].name.replace(/の(町|港|城下|湊|村)$/, '').replace(/村$/, '');
+  FIELD_TERA[town] = { map, x: best.x, y: best.y, ex: best.ex, ey: best.ey };
+  MAPS[id] = Object.assign({}, MAPS.tera, { name: tn + 'の寺' });
+  STORY[id] = { warps: [{ x: 6, y: 8, to: map, tx: best.ex, ty: best.ey, dir: 'down', sfx: 'step' }],
+    npcs: [{ id: 'osho', sprite: 'osho', name: '寺の和尚', x: 6, y: 2, dir: 'down', talk: () => tera('寺の和尚') },
+           { id: 'kozo', sprite: 'child', name: '小坊主', x: 2, y: 6, wander: true, radius: 1, talk: say1('小坊主', '和尚さまは ああ見えて|お布施には きびしいんだ。||命は 大事に しなよ。') }],
+    objects: [look(3, 2, ['線香の けむりが 静かに 立ちのぼっている。']), look(9, 2, ['金色の 仏さまが 静かに 見下ろしている。'])] };
+  for (const dx of [0, 1]) S.warps.push({ x: best.x + dx, y: best.y + 1, to: id, tx: 6, ty: 7, dir: 'up', sfx: 'door' });
+  if (map === 'chugoku') CH2_MAPS.add(id);
+  const t0 = S.tile;
+  S.tile = (n, p, x, y) => { const c = x - best.x, r = y - best.y;
+    if (c >= 0 && c < 2 && r >= 0 && r < 2) return [teraMonTile(c, r, n), r === 1 ? 1 : 0];
+    return t0 ? t0(n, p, x, y) : n; };
+}
+for (const [town, at] of [['otsuka', WP.village], ['hitoyoshi', WP.town2], ['funai', WP.town], ['moji', WP.moji], ['kumamoto', WP.kumamoto],
+  ['karatsu', WP.karatsu], ['osumi', WP.osumi], ['kagoshima', WP.kago], ['hakata', WP.fukuoka]]) placeFieldTera('world', town, at);
+for (const [town, at] of [['shimo', CP.shimo], ['suo', CP.suo], ['iwami', CP.iwami], ['aki', CP.aki], ['izumo', CP.izumo], ['v_inaba', CP.inaba]]) placeFieldTera('chugoku', town, at);
 
 /* 試験用の入口（遊ぶ人には関係なし） */
 window.__fight = (ids, o) => fight(ids, o || {});
