@@ -172,7 +172,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-06u';
+const BUILD = '2026-12-06v';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -9265,6 +9265,116 @@ function placeFieldTera(map, town, [tx, ty]) {
     if (c >= 0 && c < 2 && r >= 0 && r < 2) return [teraMonTile(c, r, n), r === 1 ? 1 : 0];
     return t0 ? t0(n, p, x, y) : n; };
 }
+/* =====================================================================
+   2026-12-06 船長「アイコンで洞窟や街に序列をつける。山賊の住処は1マスでいいが、左母二郎のいる洞窟は
+   4マスのおどろおどろしい山にする。従ってダンジョンももう少し複雑にし、強い敵も出す（そのフィールドまでの
+   色違いの上位クラス）。その代わり回復薬や少し強い武器を置く。次の村では強い武器を上位・中位・下位と置き、
+   その下位を宝箱に設置。大体そのルールで行こう」
+   → 霧島山の洞窟に「中の段」を足して3階に。中の段は枝分かれした迷路で、行き止まりに宝箱。
+     次の町・人吉の鍛冶屋は 刀：打刀（下）太刀（中）同田貫（上）、棒：鉄棒（下）金剛杖（中）鉄の六角棒（上）。
+     下位の打刀と鉄棒は中の段の宝箱に入れる
+   ===================================================================== */
+Object.assign(YOKAI_VAR, {   // 日向の野の妖怪の上位（色違い）
+  inbi:        ['onibi', 250, 1.2, 0.85],
+  kurokasa:    ['karakasa', 200, 0.7, 0.7],
+  chichochin:  ['chochin', 330, 1.4, 0.8],
+  furudanuki:  ['tanuki', 30, 0.6, 0.75],
+  kurokamaitachi: ['kamaitachi', 0, 0.2, 0.55],
+});
+Object.assign(ENEMIES, {
+  inbi:        { name: '陰火', spr: 'inbi', hp: 40, atk: 35, def: 12, agi: 14, exp: 30, gold: 14, chest: [7, 'yakusou', 'marugan', 5], act: [[2, 'attack'], [1, 'hinoko']] },
+  kurokasa:    { name: '蒼傘小僧', spr: 'kurokasa', hp: 50, atk: 33, def: 13, agi: 9, exp: 30, gold: 18, chest: [7, 'yakusou', 'marugan', 5], act: [[3, 'attack'], [1, 'nameru']] },
+  chichochin:  { name: '血提灯', spr: 'chichochin', hp: 54, atk: 36, def: 12, agi: 10, exp: 34, gold: 18, chest: [6, 'marugan', 'mamori', 6], act: [[3, 'attack'], [1, 'ayashi']] },
+  furudanuki:  { name: '古狸', spr: 'furudanuki', hp: 78, atk: 38, def: 15, agi: 10, exp: 44, gold: 32, chest: [6, 'marugan', 'reisui', 6], act: [[3, 'attack'], [1, 'haratsuzumi']] },
+  kurokamaitachi: { name: '黒鎌鼬', spr: 'kurokamaitachi', drops: [[40, 'kama']], hp: 46, atk: 40, def: 12, agi: 21, exp: 42, gold: 22, chest: [6, 'marugan', 'mamori', 6], act: [[3, 'attack'], [1, 'renzan']] },
+});
+ENC.cave15 = { bg: 'cave', rate: 8, groups: [[3, ['kurokasa']], [3, ['inbi', 'inbi']], [3, ['chichochin', 'inbi']], [2, ['furudanuki']], [2, ['kurokamaitachi']], [2, ['hitotsume', 'chichochin']], [1, ['kurokamaitachi', 'kurokasa']], [1, ['furudanuki', 'inbi', 'inbi']]] };
+ENC.cave2.groups.push([2, ['furudanuki']], [2, ['kurokamaitachi', 'inbi']], [1, ['chichochin', 'chichochin']]);
+MAPS.cave15 = { name: '霧島山 洞窟・中', kind: 'cave', bgm: 'cave', enc: () => 'cave15', rows: [
+  '##############################',
+  '##....######......######..U.##',
+  '##.Z..######......######....##',
+  '##....######..##..######....##',
+  '###..#######..##..#######..###',
+  '###..#######..##.....####..###',
+  '###..........###.....####..###',
+  '###..........###..b..####..###',
+  '######..##########..#####..###',
+  '######..##########..........##',
+  '##......#######......#####..##',
+  '##.Z....#######......#####..##',
+  '##......###.......o..####..###',
+  '######..###..#####..#####..###',
+  '######..###..#####..##.....Z##',
+  '##..........######..##......##',
+  '##..o.......######..##..######',
+  '##..####..########..##..######',
+  '##..####..........b.....#..Z##',
+  '##..######..............#...##',
+  '##.D######..####..####......##',
+  '##..######..####..####..o...##',
+  '##############################'] };
+STORY.cave15 = {
+  warps: [
+    { x: 3, y: 20, to: 'cave1', tx: 5, ty: 2, dir: 'right', sfx: 'stairs' },
+    { x: 26, y: 1, to: 'cave2', tx: 4, ty: 17, dir: 'right', sfx: 'stairs' },
+  ],
+  objects: [
+    chest('c_cave15a', 3, 2, { item: 'uchigatana' }),
+    chest('c_cave15b', 27, 14, { item: 'tetsubo' }),
+    chest('c_cave15c', 3, 11, { item: 'marugan', n: 3 }),
+    chest('c_cave15d', 27, 18, { item: 'yakusou', n: 4 }),
+    look(18, 7, ['山へ 登った 者の 骨だ……|刀が 折れて いる。'], { block: false }),
+    look(18, 18, ['妖怪に 食われた 獣の 骨だ。'], { block: false }),
+    look(18, 12, ['古い 瓶だ。|中は 空っぽだ。']), look(4, 16, ['古い 瓶だ。']), look(24, 21, ['古い 瓶だ。']),
+  ],
+  onEnter: async () => { if (!flag('cave15In')) { setFlag('cave15In'); await say('ここから 先は 道が 入り組んで いる……||妖気が 一段と 濃い。'); } },
+};
+{ const w1 = STORY.cave1.warps.find(w => w.to === 'cave2'); if (w1) Object.assign(w1, { to: 'cave15', tx: 3, ty: 19, dir: 'down' }); }
+{ const w2 = STORY.cave2.warps.find(w => w.to === 'cave1'); if (w2) Object.assign(w2, { to: 'cave15', tx: 26, ty: 2, dir: 'down' }); }
+// 人吉の鍛冶屋：上・中・下の三段（下は霧島山の宝箱にも置いた）
+STORY.arms_hito.npcs[0].talk = () => shop(['uchigatana', 'tachi', 'dotanuki', 'tetsubo', 'kongozue', 'rokkakubo', 'jitte', 'tetsujitte', 'tekko', 'kurotekko', 'kusari', 'okegawa'],
+  { name: '鍛冶屋', hello: '肥後の 鍛冶は 九州一だ。|ゆっくり 見て いきな。' });
+
+/* 霧島山の洞窟の入口を、2×2マスの おどろおどろしい山にする（場所を知るまでは口が開いていない） */
+const CAVE_MON = {};
+function caveMonPix(open) {
+  const key = open ? 'o' : 'c'; if (CAVE_MON[key]) return CAVE_MON[key];
+  const A = new Pix(32, 32);
+  const R0 = '#2a2433', R1 = '#3b3346', R2 = '#55496a', RH = '#7b6c92', RED = '#8e1f2a', RED2 = '#c2343c', MIST = '#5c4a78', BK = '#0e0b12';
+  const peak = (cx, top, hw) => { for (let y = top; y < 32; y++) { const w = Math.round((y - top) * hw), a = cx - w, b = cx + w; for (let x = a; x <= b; x++) A.set(x, y, (x * 7 + y * 3) % 11 === 0 ? R0 : (x < cx ? R2 : R1)); A.set(a, y, R0); A.set(b, y, R0); } A.set(cx, top, RH); };
+  peak(7, 5, 1.0); peak(25, 2, 0.85); peak(16, 0, 0.9); peak(3, 14, 1.2); peak(29, 12, 1.2);                      // 三つの尖った峰
+  for (const [x0, y0, len] of [[15, 2, 9], [9, 9, 7], [23, 6, 8], [27, 14, 6]]) for (let i = 0; i < len; i++) A.set(x0 + (i % 3 === 1 ? 1 : 0), y0 + i, i % 2 ? RED : RED2);   // 血のような筋
+  for (const [tx, ty] of [[4, 18], [29, 20]]) { A.vl(tx, ty, 7, BK); A.set(tx - 1, ty + 1, BK); A.set(tx + 1, ty + 2, BK); A.set(tx - 2, ty, BK); A.set(tx + 2, ty + 1, BK); }   // 枯れ木
+  if (open) {   // 髑髏のような洞窟の口と、奥で光る赤い目
+    A.ell(23, 26, 6, 6, BK); A.rect(17, 26, 13, 6, BK); A.ell(23, 26, 7, 7, null);
+    for (let y = 19; y < 32; y++) for (let x = 16; x < 31; x++) { const dx = (x - 23) / 6.5, dy = (y - 26) / 6.5; if (dx * dx + dy * dy < 1 || (y >= 26 && x > 16 && x < 30)) A.set(x, y, BK); }
+    A.rect(19, 24, 2, 2, RED2); A.rect(26, 24, 2, 2, RED2); A.set(19, 24, '#ff6a6a'); A.set(26, 24, '#ff6a6a');
+    for (let x = 18; x < 29; x += 2) A.set(x, 30, '#3a3044');   // 牙のような石
+  }
+  for (let x = 0; x < 32; x++) { if ((x + 1) % 4) A.set(x, 31, MIST); if (x % 3 === 0) A.set(x, 30, MIST); }   // 足もとの紫の瘴気
+  return (CAVE_MON[key] = A);
+}
+function caveMonTile(c, r, open) {
+  const key = 'wcave' + c + '_' + r + (open ? 'o' : 'c');
+  if (!TILE[key] && TILE.grass0) {
+    const A = caveMonPix(open), pix = new Pix(16, 16);
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 16; x++) { const v = A.get(c * 16 + x, r * 16 + y); if (v) pix.d[y * 16 + x] = v; }
+    const top = pix.toCanvas();
+    TILE[key] = TILE.grass0.map(src => { const cv = document.createElement('canvas'); cv.width = src.width; cv.height = src.height; const g = cv.getContext('2d'); g.drawImage(src, 0, 0); g.drawImage(top, 0, 0); return cv; });
+  }
+  return key;
+}
+{ // 入口のマスは右下。左と上の三マスは岩山の上に重ねる
+  const ox = WP.cave[0], oy = WP.cave[1], t0 = STORY.world.tile;
+  STORY.world.tile = (n, p, x, y) => {
+    const c = x - (ox - 1), r = y - (oy - 1);
+    if (c < 0 || c > 1 || r < 0 || r > 1) return t0(n, p, x, y);
+    const open = flag('caveKnown') || flag('caveIn');
+    if (c === 1 && r === 1) { const t = t0(n, p, x, y); return [caveMonTile(1, 1, open), Array.isArray(t) ? t[1] : 1]; }
+    return [caveMonTile(c, r, open), 0];
+  };
+}
 /* 2026-12-06 船長「町のアイコンも、今のアイコンの他に3マスのモニュメントをつけて4マスにして欲しい。
    それを見てプレイヤーのテンションが上がるから」
    → 町（K）と村（O）の絵はそのまま残し、そのとなりと上の3マスに町並み・村の景色を描き足して2×2マスにする。
@@ -9327,7 +9437,11 @@ function placeTownMons(map) {
   const over = (x, y) => { if (!S.tile) return false; const nm = base(x, y), t = S.tile(nm, 1, x, y); return Array.isArray(t) || t !== nm; };
   const free = (x, y) => '.,;*as=T'.includes(ch(x, y)) && !busy.has(x + ',' + y) && !over(x, y);   // 道（=）の上にも描ける。道は脇へ付け替える
   const spots = [];
-  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if ('KO'.includes(ch(x, y))) spots.push([x, y]);
+  // 2026-12-06 船長「4マスは新しい武器を売っている町・村だけ。諸県村のような買い物もできないイベント村は1マス」
+  const hasArms = id => ((STORY[id] && STORY[id].warps) || []).some(w => MAPS[w.to] && /鍛冶|武器/.test(MAPS[w.to].name || ''));
+  const townAt = (x, y) => { const w = (S.warps || []).find(w => w.x === x && w.y === y && MAPS[w.to] && MAPS[w.to].kind === 'out'); if (w) return w.to;
+    return map === 'world' && WP.tsushima && WP.tsushima[0] === x && WP.tsushima[1] === y ? 'tsushima' : null; };
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if ('KO'.includes(ch(x, y))) { const t = townAt(x, y); if (t && hasArms(t)) spots.push([x, y]); }
   const taken = new Set(), cells = new Map();   // "x,y" → [kind, c, r, flip, ox, oy]
   for (const [x, y] of spots) {
     const kind = ch(x, y) === 'K' ? 'town' : 'village';
