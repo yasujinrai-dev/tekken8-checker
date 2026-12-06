@@ -172,7 +172,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-07f';
+const BUILD = '2026-12-07h';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -5320,9 +5320,27 @@ async function reishiEvent() {
   await say('（熊本の 城下、小文吾の 家へ 届けよう）');
   Save.auto();
 }
+/* 2026-12-07 船長「アイコンと向き合って話さないので訳がわからん」：
+   話し相手が画面にいない会話を作らない。追いついてくる仲間は姿を出し、歩いてきて信乃と向き合ってから話す */
+async function arriveNpcs(list) {
+  const out = [], used = new Set();
+  for (const [k, d] of [['up', 0], ['right', 1], ['left', 2], ['down', 3]]) {
+    if (out.length >= list.length) break;
+    const [dx, dy] = DIRS[k], x1 = G.pl.x + dx, y1 = G.pl.y + dy, x2 = x1 + dx, y2 = y1 + dy;
+    if (!passable(x1, y1) || npcAt(x1, y1) || !passable(x2, y2) || npcAt(x2, y2)) continue;
+    const it = list[out.length], mv = Object.assign(mkMover(it.sprite, x2, y2, OPP[k]), { def: { name: it.name }, id: 'arrive' + out.length, hx: x1, hy: y1, wt: 99 });
+    G.npcs.push(mv); out.push([mv, k]);
+  }
+  await Promise.all(out.map(([mv, k]) => walkNpc(mv, [OPP[k]], 0.15)));
+  for (const [mv, k] of out) mv.dir = OPP[k];
+  if (out.length) G.pl.dir = out[0][1];
+  return out.map(o => o[0]);
+}
+const leaveNpcs = mvs => { G.npcs = G.npcs.filter(n => !mvs.includes(n)); };
 /* 現八が妖の森で追いつき、仲間になる（2026-11-30 船長：古那屋で現八と小文吾が一度に来て消化不良） */
 async function genForestJoin() {
   await say('（茂みの 奥から|足音が 近づいて くる……）');
+  const gms = await arriveNpcs([{ sprite: 'genpachi', name: N.gen }]);
   await say('見事な 腕だ、信乃どの。||森の 主を 二人で 片づけるとはな。', { name: N.gen });
   await say('現八どの！|宿を 出たと 聞いたが……');
   await say('川原で おぬしに 担がれながら、|おぬしの 肩の 痣を 見た。', { name: N.gen });
@@ -5332,6 +5350,7 @@ async function genForestJoin() {
   await say('宿を 出てから、家老の 屋敷に|忍びこんだ。あやつ、村雨丸を 抱えて|夜の うちに 城を 出ておった。||行き先までは つかめなんだが……|豊後の 方角だ。', { name: N.gen });
   await say('おぬしらが 妖の森へ 向かったと|聞いて、追ってきたのよ。||命の 借りは 返す。|この 現八、おぬしの 濡れ衣を|晴らすまで 共に 行こう。', { name: N.gen });
   joinParty('genpachi', 1); setFlag('genJoin');
+  leaveNpcs(gms);
   refreshFollowers();
   SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);
   await say('犬飼現八が 仲間に くわわった！');
@@ -5967,7 +5986,20 @@ STORY.kumamoto = {
 };
 townInn('inn_kuma', '熊本の宿', ['kumamoto', 3, 9], 12, 'kuma', [
   { id: 'genz', sprite: 'genpachi', name: N.gen, x: 6, y: 1, dir: 'down', lying: true, cond: () => flag('genInn') && !flag('genGone'), talk: async () => { await say('現八は 深く 眠っている……'); } },
+  { id: 'soswait', sprite: 'sosuke', name: N.sosuke, x: 8, y: 4, dir: 'left', cond: () => flag('genInn') && !!G.flags.stash, talk: () => sosukeRejoin() },
 ]);
+async function sosukeRejoin() {   // 城の前で別れた荘助と、熊本の宿で再会する
+  await say('信乃さま！ ご無事で……！||この 宿で 待って おりました。|城で 何が あったのです？', { name: N.sosuke });
+  await say('村雨丸を すり替えられた。|謀反人に されて しまったよ。||……必ず 取り返す。');
+  await say('わたしも お供 いたします。|どこまでも。', { name: N.sosuke });
+  G.npcs = G.npcs.filter(n => n.id !== 'soswait');
+  for (const m of G.flags.stash || []) if (!G.party.some(x => x.id === m.id)) G.party.splice(1, 0, m);
+  delete G.flags.stash; refreshFollowers();
+  SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);
+  await say('荘助が 仲間に 戻った！');
+  await swapFakeSword();
+  Save.auto();
+}
 /* すり替えられた偽の村雨丸（攻撃2）を持ったままにしない（2026-12-02 デバッガ省：持ち替えに気づかず全滅しがち） */
 async function swapFakeSword() {
   const sh = G.party.find(m => m.id === 'shino'); if (!sh || sh.w !== 'nisemura') return;
@@ -5984,14 +6016,9 @@ STORY.inn_kuma.onEnter = async () => {
     await say('まあ！ 二人とも ずぶ濡れじゃ ないか。|そっちの お侍は 気を 失ってるね。||奥で 寝かせて おやり。', { name: '宿の女将' });
     G.party = G.party.filter(m => !m.tmp); refreshFollowers();
     { const n = STORY.inn_kuma.npcs.find(d => d.id === 'genz'); G.npcs.push(Object.assign(mkMover(n.sprite, n.x, n.y, n.dir), { def: n, id: n.id, hx: n.x, hy: n.y, wt: 1 })); }
-    if (G.flags.stash) {
-      SND.sfx('door');
-      await say('信乃さま！ ご無事で……！||この 宿で 待って おりました。|城で 何が あったのです？', { name: N.sosuke });
-      for (const m of G.flags.stash) if (!G.party.some(x => x.id === m.id)) G.party.splice(1, 0, m);
-      delete G.flags.stash; refreshFollowers();
-      await say('村雨丸を すり替えられた。|謀反人に されて しまったよ。||……必ず 取り返す。');
-      await say('荘助が 仲間に 戻った！');
-      await swapFakeSword();
+    if (G.flags.stash) {   // 2026-12-07 船長：荘助は宿の中に立っていて、話しかけると会話が始まる
+      const n = STORY.inn_kuma.npcs.find(d => d.id === 'soswait'); G.npcs.push(Object.assign(mkMover(n.sprite, n.x, n.y, n.dir), { def: n, id: n.id, hx: n.x, hy: n.y, wt: 99 }));
+      await say('（奥に いるのは……荘助だ！）');
     } else await say('（村雨丸は すり替えられた。|取り返さねば……）');
     Save.auto();
     return;
@@ -7146,9 +7173,10 @@ async function samojiro2Event() {
   await say('ぐっ……ま、まだだ……|まだ 終わらんぞ……！', { name: N.samo });
   await walkNpc('samo', ['down', 'down'], 0.3);
   SND.sfx('door');
+  {   // 2026-12-07：声だけ先に出さず、姿を出してから叫ばせる
+  const s = npc('samo'); const d = Object.assign(mkMover('dosetsu', 8, 6, 'left'), { id: 'dosetsu', def: {}, hx: 8, hy: 6, wt: 1 }); G.npcs.push(d); }
   await say('待て、網乾 左母二郎！', { name: '白装束の男' });
   await say('階段から 白装束の 男が|駆け上がってきた！');
-  { const s = npc('samo'); const d = Object.assign(mkMover('dosetsu', 8, 6, 'left'), { id: 'dosetsu', def: {}, hx: 8, hy: 6, wt: 1 }); G.npcs.push(d); }
   await say('き、きさまは……|あの 行者……！', { name: N.samo });
   await say('わが 玉、わが 忠義、|もはや 許さん！', { name: '白装束の男' });
   SND.sfx('crit'); G.whiteFlash = 0.5; G.shake = 0.5;
@@ -7228,12 +7256,14 @@ async function reunion(place) {
   if (flag('kaisha') || !(G.reserve && G.reserve.length)) return;
   SND.sfx('step');
   for (const m of G.reserve) { m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); }
-  const names = G.reserve.map(mName).join('と ');
+  const names = G.reserve.map(mName).join('と '), lead = mName(G.reserve[0]);   // 入れかえで控えが空になっても話し手の名が要る
   await say('おーい！');
+  const mvs = await arriveNpcs(G.reserve.map(m => ({ sprite: MEMBERS[m.id].sprite, name: mName(m) })));
   await say(names + 'が 追いついてきた！');
   await say('噂を たどって きた。|' + place + 'とは、ずいぶん|物騒な ところへ 来たな。', { name: mName(G.reserve[0]) });
   if ((await ask('仲間を 入れかえますか？', ['入れかえる', 'このまま'])) === 0) await swapMembers();
-  await say('では また 先で 待つ。|しくじるなよ。', { name: mName(G.reserve[0]) });
+  if ((G.reserve || []).length) await say('では また 先で 待つ。|しくじるなよ。', { name: lead });
+  leaveNpcs(mvs);
 }
 // 5人目以降：編成画面で連れていく4人を選び直す。外れた仲間は、会社があれば本社へ、無ければ先に行く（2026-12-02 船長：大げさな選択画面で4人を選び直させる）
 async function partyForm() {
