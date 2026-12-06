@@ -172,7 +172,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-07e';
+const BUILD = '2026-12-07f';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -6173,7 +6173,7 @@ STORY.kawara = {
 };
 STORY.horyukaku = {
   tile: n => n.startsWith('kw') ? [n, 1] : n,
-  npcs: [{ id: 'gen', sprite: 'genpachi', name: '？？？', x: 6, y: 1, dir: 'down', cond: () => !flag('genFight') }],
+  npcs: [{ id: 'gen', sprite: 'genpachi', name: '？？？', x: 6, y: 1, dir: 'down', cond: () => !flag('genFight'), talk: async () => { await say('神妙に 縄に つけ！', { name: N.gen }); await genDuel(); } }],   // 一騎打ちの途中で止まった記録の救済
   onEnter: async () => { if (!flag('genFight')) await horyuEnter(); },
 };
 async function horyuEnter() {
@@ -6192,7 +6192,7 @@ async function genDuel() {
       SND.sfx('hurt'); await out('足もとの 瓦が 音を 立てて 崩れた！', 800);
       for (const e of B.en) e.left = true;
     } });
-  if (r !== 'win') return;
+  if (r !== 'win' && r !== 'talked') return;   // 瓦が崩れて引き分け＝敵が去る形で終わるので 'talked' も勝ち扱い（2026-12-07 船長「屋根の上から話が進まん」）
   setFlag('genFight');
   await say('信乃と 現八は 組みあったまま|屋根の 端から 転がり落ち――');
   SND.sfx('water'); G.whiteFlash = 0.4;
