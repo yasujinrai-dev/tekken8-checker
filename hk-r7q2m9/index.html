@@ -2241,6 +2241,7 @@ const ITEMS = {
   rashin:    { name: '水軍の羅針盤', kind: 'key', desc: '昔の水軍が使った羅針盤。霧の海でも行く手を指す' },
 };
 const SKILLS = {
+  ridatsu:     { name: 'りだつ', mp: 0, target: 'none', kind: 'escape', desc: '一行を連れて 必ず 戦いから 抜け出す（ボス戦では使えない）' },   // 2026-12-08 船長：荘助の特技
   kounohikari: { name: '孝の光', mp: 3, target: 'ally', kind: 'heal', pow: [30, 38], field: true, desc: '味方ひとりのHPを回復' },
   hayate:      { name: '疾風斬り', mp: 4, target: 'enemy', kind: 'phys', mult: 1.7, desc: '敵ひとりに鋭い一撃' },
   murasame:    { name: '村雨', mp: 6, target: 'enemies', kind: 'phys', elem: 'water', mult: 1.05, desc: '刃の露で敵すべてを斬る' },
@@ -2268,7 +2269,7 @@ const MEMBERS = {
   sosuke:  { name: '荘助', full: '犬川荘助', bead: '義', sprite: 'sosuke', wt: 'staff',
     base: { hp: 28, mp: 5, atk: 6, def: 6, agi: 12 }, grow: { hp: 6.3, mp: 1.9, atk: 1.6, def: 1.6, agi: 2.0 },
     swift: true,   // 2026-12-08 船長「荘助のスピードを実感しやすく」：素早さは全員で一番、体力と攻撃力は一番低い。敵の攻撃をよくかわし、自分の攻撃は空振りしない
-    learn: [],     // 肉弾戦：わざは持たない
+    learn: [[1, 'ridatsu']],     // 肉弾戦：攻めの技は持たない。りだつ（必ず逃げる）だけ持つ
     cls: [{ name: '下男', noMp: true }, { name: '義の棒術使い', bonus: { hp: 8, atk: 1, def: 3 }, learn: ['kamae'] }],
     clsDef: () => flag('giBack') ? 1 : 0 },
   dosetsu: { name: '道節', full: '犬山道節', bead: '忠', sprite: 'dosetsu', wt: 'dsword',
@@ -3624,7 +3625,8 @@ async function battle(ids, opt = {}) {
     // 先制攻撃・不意打ち（2026-12-04）：道中の戦いだけ。味方の一番速い者と敵の平均の素早さで決まる（荘助がいると不意打ちを食らいにくく、仕掛けやすい）
     if (opt.mixGood && !B.sim && !opt.boss) {
       const pmax = Math.max(...liveP().map(m => stat(m, 'agi'))), ea = B.en.reduce((s, e) => s + e.d.agi, 0) / B.en.length;
-      const r = rand(), pre = clamp(0.06 + (pmax - ea) * 0.006, 0.03, 0.25), amb = clamp(0.06 + (ea - pmax) * 0.006, 0.03, 0.2);
+      const sw = liveP().some(isSwift);   // 2026-12-08 船長：荘助がいると先制しやすく、不意打ちされにくい
+      const r = rand(), pre = clamp(0.06 + (pmax - ea) * 0.006 + (sw ? 0.1 : 0), 0.03, sw ? 0.4 : 0.25), amb = clamp(0.06 + (ea - pmax) * 0.006, 0.03, 0.2) * (sw ? 0.5 : 1);
       if (r < pre) { B.first = 'party'; await out('敵は まだ こちらに 気づいていない！', 800); }
       else if (r < pre + amb) { B.first = 'enemy'; SND.sfx('hurt'); await out('不意を つかれた！\n敵が いきなり おそいかかってきた！', 900); }
     }
@@ -3646,13 +3648,18 @@ async function battleLoop() {
       if (m.sleep > 0) { cmds[i] = { who: m, type: 'sleep' }; i++; continue; }
       const c = B.sim ? B.policy(m) : DEBUG.autoBattle ? simPolicy(m) : await BUI.command(m, i);
       if (c === 'back') { do { i--; } while (i > 0 && actors[i].sleep > 0); i = Math.max(0, i); continue; }
-      if (c.type === 'run') { cmds.length = 0; cmds.push({ who: m, type: 'run' }); break; }
+      if (c.type === 'run') { cmds.length = 0; cmds.push({ who: m, type: 'run', sure: c.sure }); break; }
       cmds[i] = { who: m, ...c }; i++;
     }
     if (!B.sim) BUI.hideCmd();
     // にげる
     if (cmds[0] && cmds[0].type === 'run') {
       if (!B.sim) BUI.clear();
+      if (cmds[0].sure) {   // りだつ：ボス戦以外は必ず逃げきる
+        await out(mName(cmds[0].who) + 'の りだつ！', 400);
+        if (B.boss) await out('しかし ここは 抜け出せない！', 800);
+        else { SND.sfx('run'); await fx('run'); await out(mName(cmds[0].who) + 'の 合図で、一行は|風のように 姿を 消した！'.replace('|', '\n'), 700); return 'run'; }
+      } else {
       await out(mName(B.party[0]) + 'たちは にげだした！', 500);
       if (B.boss) { await out('しかし 逃げられない！', 800); }
       else {
@@ -3660,6 +3667,7 @@ async function battleLoop() {
         const p = clamp(0.5 + (pa - ea) * 0.03 + B.runFails * 0.15, 0.2, 0.95);
         if (rand() < p) { SND.sfx('run'); await fx('run'); return 'run'; }
         B.runFails++; await out('しかし まわりこまれてしまった！', 800);
+      }
       }
       cmds.length = 0;
     }
@@ -3699,6 +3707,13 @@ async function murasameDew(m, v) {
   const h = Math.min(stat(m, 'hp') - m.hp, Math.ceil(v / 4)); if (h <= 0) return;
   m.hp += h; await out('刃の 露が 散り、' + mName(m) + 'の HPが ' + h + ' 戻った！', 450);
 }
+const SWIFT_GAP = 20;   // 荘助の二回行動に要る素早さの差
+async function strike(m, target) {
+  const w = m.w && ITEMS[m.w], el = { elem: w && w.elem };
+  if (w && w.sweep) { await out('棒が 旋風を 巻いた！', 300); for (const e of liveEn().filter(e => !e.left)) await hitEnemy(m, e, w.sweep, el); return; }   // 全体攻撃
+  if (w && w.twice) { await hitEnemy(m, target, w.twice, el); if (liveEn().length) { await out('すかさず もう一撃！', 250); await hitEnemy(m, target, w.twice, el); } return; }   // 二回攻撃
+  const v = await hitEnemy(m, target, 1, el); await murasameDew(m, v);
+}
 async function hitEnemy(m, t, mult, opt = {}) {
   t = retarget(t); if (!t) return;
   const crit = !opt.noCrit && rand() < 1 / 24;
@@ -3731,10 +3746,11 @@ async function partyAct(a) {
     return;
   }
   if (m.sleep > 0) { await out(mName(m) + 'は 動けない！', 500); return; }
-  if (a.type === 'attack') { if (!B.sim) BUI.bubble(memberLine(m, a.target), 'p', m); await out(mName(m) + 'の こうげき！', 350); const w = m.w && ITEMS[m.w], el = { elem: w && w.elem };
-    if (w && w.sweep) { await out('棒が 旋風を 巻いた！', 300); for (const e of liveEn().filter(e => !e.left)) await hitEnemy(m, e, w.sweep, el); return; }   // 全体攻撃
-    if (w && w.twice) { await hitEnemy(m, a.target, w.twice, el); if (liveEn().length) { await out('すかさず もう一撃！', 250); await hitEnemy(m, a.target, w.twice, el); } return; }   // 二回攻撃
-    const v = await hitEnemy(m, a.target, 1, el); await murasameDew(m, v); return; }
+  if (a.type === 'attack') { if (!B.sim) BUI.bubble(memberLine(m, a.target), 'p', m); await out(mName(m) + 'の こうげき！', 350); await strike(m, a.target);
+    // 2026-12-08 船長：荘助は敵より素早さが20以上上回ると、もう一度攻撃する
+    const t2 = retarget(a.target);
+    if (isSwift(m) && t2 && m.hp > 0 && stat(m, 'agi') - t2.d.agi >= SWIFT_GAP) { await out('目にも 止まらぬ 二の太刀！', 300); await strike(m, t2); }
+    return; }
   if (a.type === 'guard') { await out(mName(m) + 'は 身を まもっている。', 500); return; }
   if (a.type === 'talk') {
     const t = retarget(a.target); if (!t) return;
@@ -4120,6 +4136,7 @@ const BUI = (() => {
         const k = await sub(() => UI.choose(sk.map(s => ({ label: SKILLS[s].name, right: SKILLS[s].mp, dis: m.mp < SKILLS[s].mp || (SKILLS[s].once && B.once.has(m.id + s)) })), { x: 104, b: 4, w: 132, rows: 4, title: mName(m) + '　気 ' + m.mp, empty: 'わざを もたない', cls: 'bcmd' }));
         if (k < 0) continue;
         const s = SKILLS[sk[k]];
+        if (s.kind === 'escape') return { type: 'run', sure: true };   // りだつ
         if (s.target === 'enemy') { const t = await sub(pickEnemy); if (t) return { type: 'skill', skill: sk[k], target: t }; continue; }
         if (s.target === 'ally') { const t = await sub(pickAlly); if (t) return { type: 'skill', skill: sk[k], target: t }; continue; }
         if (s.target === 'dead') { const t = await sub(() => pickAlly(true)); if (t) return { type: 'skill', skill: sk[k], target: t }; continue; }
@@ -5769,9 +5786,9 @@ const T_ARMS = ['uchigatana', 'tachi', 'kongozue', 'nirenbo', 'jitte', 'tetsujit
    一段目 肥後（人吉・熊本）→ 二段目 肥前・筑前（諸富・博多）→ 三段目 豊前・豊後（門司・府内）→ 第二章の中国（T2_ARMS） */
 Object.assign(ITEMS, {
   dotanuki:    { name: '同田貫', kind: 'w', wt: 'sword', atk: 28, price: 720, desc: '肥後の 刀工が 打った 頑丈な 刀' },
-  nirenbo:     { name: '二連棍', kind: 'w', wt: 'staff', atk: 17, twice: 0.7, price: 520, desc: '二度 打つ 棒。一撃は 軽いが 必ず 二度 当てる' },
-  senpukon:    { name: '旋風棍', kind: 'w', wt: 'staff', atk: 22, sweep: 0.6, price: 760, desc: '振り回して 敵 全員を 打つ 棒' },
-  shippuzue:   { name: '疾風杖', kind: 'w', wt: 'staff', atk: 12, agiAtk: 0.4, price: 900, desc: '使い手が 速いほど 威力が 上がる 杖' },
+  nirenbo:     { name: '二連棍', kind: 'w', wt: 'staff', atk: 20, twice: 0.8, price: 560, desc: '二度 打つ 棒。一撃は 軽いが 必ず 二度 当てる' },
+  senpukon:    { name: '旋風棍', kind: 'w', wt: 'staff', atk: 26, sweep: 0.7, price: 820, desc: '振り回して 敵 全員を 打つ 棒' },
+  shippuzue:   { name: '疾風杖', kind: 'w', wt: 'staff', atk: 16, agiAtk: 0.5, price: 960, desc: '使い手が 速いほど 威力が 上がる 杖' },
   rokkakubo:   { name: '鉄の六角棒', kind: 'w', wt: 'staff', atk: 26, price: 690, desc: '角を 立てて 鉄を 巻いた 棒' },
   kagijitte:   { name: '鉤十手', kind: 'w', wt: 'jitte', atk: 26, price: 680, desc: '鉤を 大きくした 十手。刀を からめ取る' },
   haganetekko: { name: '鋼の手甲', kind: 'w', wt: 'fist', atk: 28, price: 740, desc: '鋼の 板を 打った 手甲' },
