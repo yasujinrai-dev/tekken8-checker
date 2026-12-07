@@ -2253,9 +2253,9 @@ const SKILLS = {
   ginoichigeki:{ name: '義の一撃', mp: 5, target: 'enemy', kind: 'phys', mult: 2.2, acc: 0.85, desc: '渾身の一撃。たまに外れる' },
   katon:       { name: '火遁の術', mp: 5, target: 'enemies', kind: 'magic', elem: 'fire', pow: [22, 30], desc: '炎で敵すべてを焼く' },
   enbu:        { name: '炎舞', mp: 7, target: 'enemy', kind: 'magic', elem: 'fire', pow: [52, 64], desc: '敵ひとりを大きな炎で包む' },
-  shunsoku:    { name: '瞬足', mp: 0, target: 'self', kind: 'agiup', desc: 'この戦いのあいだ自分の素早さを上げる' },   // 2026-12-08 船長：信乃の神足を荘助の技に移して改名
+  shunsoku:    { name: '瞬足', mp: 3, target: 'self', kind: 'agiup', desc: 'この戦いのあいだ自分の素早さを上げる' },   // 2026-12-08 船長：信乃の神足を荘助の技に移して改名
   jinsoku:     { name: '神足', mp: 6, target: 'party', kind: 'agiupall', desc: 'この戦いのあいだ味方全員の素早さを上げる' },   // 2026-12-08 船長：荘助がクラスを上げて覚える全体の素早さ上げ（FFのヘイスガ）
-  shuchu:      { name: '集中', mp: 2, target: 'self', kind: 'focus', desc: '次のターンだけ力が倍になる' },
+  shuchu:      { name: '集中', mp: 0, target: 'self', kind: 'focus', desc: '次のターンだけ力が倍になる' },
   hanatsu:     { name: '放つ', mp: 0, target: 'none', kind: 'release', desc: '捕らえた妖怪を放ち、この戦いのあいだ味方にする' },
   chunoinori:  { name: '忠の祈り', mp: 8, target: 'party', kind: 'healall', pow: [26, 34], field: true, desc: '味方すべてのHPを回復' },
 };
@@ -2271,7 +2271,7 @@ const MEMBERS = {
     base: { hp: 28, mp: 5, atk: 6, def: 6, agi: 12 }, grow: { hp: 6.3, mp: 1.9, atk: 1.6, def: 1.6, agi: 2.0 },
     swift: true,   // 2026-12-08 船長「荘助のスピードを実感しやすく」：素早さは全員で一番、体力と攻撃力は一番低い。敵の攻撃をよくかわし、自分の攻撃は空振りしない
     learn: [[1, 'ridatsu'], [1, 'shunsoku']],     // 肉弾戦：攻めの技は持たない。りだつ（必ず逃げる）と瞬足（自分の素早さ上げ）
-    cls: [{ name: '下男', noMp: true }, { name: '義の棒術使い', bonus: { hp: 8, atk: 1, def: 3 }, learn: ['kamae', 'jinsoku'] }],
+    cls: [{ name: '下男' }, { name: '義の棒術使い', bonus: { hp: 8, atk: 1, def: 3 }, learn: ['kamae', 'jinsoku'] }],
     clsDef: () => flag('giBack') ? 1 : 0 },
   dosetsu: { name: '道節', full: '犬山道節', bead: '忠', sprite: 'dosetsu', wt: 'dsword',
     base: { hp: 40, mp: 14, atk: 9, def: 6, agi: 8 }, grow: { hp: 7.6, mp: 3.2, atk: 2.2, def: 1.5, agi: 1.35 },
