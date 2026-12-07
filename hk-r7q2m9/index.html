@@ -2250,10 +2250,10 @@ const SKILLS = {
   kounohikari: { name: '孝の光', mp: 3, target: 'ally', kind: 'heal', pow: [30, 38], field: true, desc: '味方ひとりのHPを回復' },
   hayate:      { name: '疾風斬り', mp: 4, target: 'enemy', kind: 'phys', mult: 1.7, desc: '敵ひとりに鋭い一撃' },
   murasame:    { name: '村雨', mp: 6, target: 'enemies', kind: 'phys', elem: 'water', mult: 1.05, desc: '刃の露で敵すべてを斬る' },
-  /* 2026-12-08 船長：僧侶と忍者に共通の回復の術「介抱」。回復量は丸薬・富山の薬・孔雀液・宿屋と同じ */
+  /* 2026-12-08 船長：僧侶と忍者に共通の回復の術「介抱」。回復量は丸薬・富山の薬・麒麟の血・宿屋と同じ */
   kaiho:       { name: '介抱', mp: 3, target: 'ally', kind: 'heal', verb: '！', pow: [64, 76], field: true, desc: '味方ひとりのHPを70ほど回復（丸薬と同じ）' },
   daikaiho:    { name: '大介抱', mp: 6, target: 'ally', kind: 'heal', verb: '！', pow: [140, 160], field: true, desc: '味方ひとりのHPを150ほど回復（富山の薬と同じ）' },
-  zenkaiho:    { name: '全介抱', mp: 10, target: 'ally', kind: 'heal', verb: '！', pow: [240, 260], field: true, desc: '味方ひとりのHPを250ほど回復（孔雀液と同じ）' },
+  zenkaiho:    { name: '全介抱', mp: 14, target: 'ally', kind: 'heal', verb: '！', pow: [9999, 9999], field: true, desc: '味方ひとりのHPをすべて回復（麒麟の血と同じ）' },
   zentaikaiho: { name: '全体介抱', mp: 28, target: 'party', kind: 'healall', verb: '！', pow: [9999, 9999], field: true, desc: '味方すべてのHPを全回復（宿屋と同じ）' },
   teate:       { name: '手当て', mp: 2, target: 'ally', kind: 'heal', pow: [20, 26], field: true, desc: '味方ひとりのHPを少し回復' },
   sosei:       { name: '蘇生の法', mp: 24, target: 'dead', kind: 'revive', pow: 0.5, rate: 0.6, field: true, desc: '倒れた仲間の魂を呼び戻す。しくじることもある' },
