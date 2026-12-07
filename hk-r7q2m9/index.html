@@ -9476,7 +9476,7 @@ STORY.cave15 = {
 // 2026-12-07 船長：最初に 人吉へ 寄った時は 在庫切れで 閉めている。熊本へ 行ってから 人吉へ 下ると 開いている
 { const kEnter = STORY.kumamoto.onEnter; STORY.kumamoto.onEnter = async () => { setFlag('kumaVisited'); if (kEnter) await kEnter(); }; }
 STORY.arms_hito.npcs[0].talk = async () => {
-  if (!flag('kumaVisited') && !flag('surikae') && !flag('ryuka')) { await say('すまねえ、今 ちょいと 店を|閉めてるんだ。||在庫を 切らしちまってな。|品が 入るまで 待っててくんな。', { name: '鍛冶屋' }); return; }
+  if (!flag('kumaVisited') && !flag('surikae') && !flag('ryuka')) { await say('すまねえ、今 ちょいと 店を|閉めてるんだ。||あいにく 品を 切らしちまってな。|品が 入るまで 待っててくんな。', { name: '鍛冶屋' }); return; }
   if (!flag('hitoArmsOpen')) { setFlag('hitoArmsOpen'); await say('おう、待たせたな！|やっと 品が 入ったぜ。', { name: '鍛冶屋' }); }
   return shop(['uchigatana', 'tachi', 'dotanuki', 'tetsubo', 'kongozue', 'rokkakubo', 'jitte', 'tetsujitte', 'tekko', 'kurotekko', 'kusari', 'okegawa'],
     { name: '鍛冶屋', hello: '肥後の 鍛冶は 九州一だ。|ゆっくり 見て いきな。' });
