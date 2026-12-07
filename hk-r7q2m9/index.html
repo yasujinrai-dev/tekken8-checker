@@ -2707,7 +2707,8 @@ const WP = {
   pine: [146, 86], sign: [149, 96], castle: [153, 96],            // 浜の一本松・青島の立て札・青島
   temple: [118, 85], shrine: [122, 116],
   warnW: [116, 107], warnS: [124, 108], warnF: [125, 84],          // 強い妖怪の立て看板（薩摩・大隅・妖の森の手前）                          // 妖の森の荒れ寺・大隅の沼の祠
-  gate2: [98, 96], town2: [98, 91],                             // 肥後の関所・人吉の町
+  gate2: [98, 96], town2: [98, 91], gate3: [136, 55],   // gate3：豊前と豊後のさかいの関所（2026-12-07）
+                              // 肥後の関所・人吉の町
   kago: [92, 110], moro: [131, 106], neguro: [143, 103],                               // 鹿児島の城下・諸県村（霧島山のふもと）                                                // 鹿児島の城下
   kumamoto: [90, 72], fukuoka: [96, 46], moji: [118, 37], karatsu: [70, 44], funai: [140, 62],
   tsushima: [69, 18], busan: [50, 10], jeju: [18, 76],
@@ -2772,6 +2773,15 @@ function buildWorldRows() {
     if (!onLand(x, y) || get(x, y) === 'M') continue;
     const k = kuni(x, y);
     if (k === 'g' || k === 'h') for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const n = kuni(x + dx, y + dy); if (n === 'y' || n === 'o' || n === 's') { set(x, y, 'M'); break; } }
+  }
+  // 肥後と豊後のさかいも山なみ（阿蘇・九重の外輪山）。2026-12-07 船長：熊本から府内へ平地を歩いて抜けられ、豊後の関所が意味をなさなかった。
+  // 豊後へ入る道は、日向の関所と、北の豊前の関所（門司からの街道。WP.gate3）の二つだけにする。どちらも諸富に流れ着いたら開く
+  for (let y = 0; y < WORLD_H; y++) for (let x = 0; x < WORLD_W; x++) {
+    if (!onLand(x, y)) continue;
+    const k = kuni(x, y);
+    if (k !== 'g' && k !== 'h' && k !== 'b') continue;
+    const wall = n => k === 'g' ? (n === 'h' || n === 'b') : n === 'g';
+    for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0], [0, 2], [0, -2], [1, 1], [1, -1], [-1, 1], [-1, -1]]) if (wall(kuni(x + dx, y + dy))) { set(x, y, 'M'); break; }
   }
   // 九州山地の厚み（日向の西）
   for (let y = 78; y <= 100; y++) for (let x = 108; x <= 115; x++) if (onLand(x, y) && hash2(x, y, 41) < 0.55 + (113 - x) * 0.12) set(x, y, 'M');
@@ -2841,13 +2851,13 @@ function buildWorldRows() {
   for (let y = 0; y < WORLD_H; y++) for (let x = 0; x < WORLD_W; x++) if (ASHY(x, y) && '.,;*'.includes(g[y][x])) g[y][x] = 'a';
   // 目印
   const mark = (k, c) => set(WP[k][0], WP[k][1], c);
-  mark('village', 'O'); mark('doso', 'J'); mark('tea', 'Q'); mark('cave', 'C'); mark('gate', 'G'); mark('town', 'K'); mark('gate2', 'G'); mark('town2', 'K');
+  mark('village', 'O'); mark('doso', 'J'); mark('tea', 'Q'); mark('cave', 'C'); mark('gate', 'G'); mark('town', 'K'); mark('gate2', 'G'); mark('gate3', 'G'); mark('town2', 'K');
   mark('temple', 'R'); mark('shrine', 'S'); mark('pine', 'P'); mark('sign', 'I'); mark('warnW', 'I'); mark('warnS', 'I'); mark('warnF', 'I'); mark('warnHz', 'I'); mark('warnBz', 'I'); mark('castle', 'X'); mark('kago', 'K'); mark('moro', 'O'); mark('neguro', 'C');
   for (const k of ['kumamoto', 'fukuoka', 'moji', 'karatsu', 'morodomi', 'tsushima', 'busan', 'jeju']) { const [x, y] = WP[k]; blob(x, y, 2, 2, '.', 3, ['~']); set(x, y, 'K'); set(x, y + 1, get(x, y + 1) === '~' ? '.' : get(x, y + 1)); }
   { const [x, y] = WP.kodera; blob(x, y, 1.6, 1.6, '.', 4, ['~']); set(x, y, 'R'); set(x, y + 1, '.'); }
   for (const [x, y] of [[135, 82], [137, 82], [134, 82], [138, 82]]) set(x, y, 'T');
   // 関所の両わきは山（すり抜け防止）
-  for (const [gx, gy] of [WP.gate, WP.gate2]) for (let dx = -3; dx <= 3; dx++) for (let dy = -1; dy <= 1; dy++) if (dx || dy) set(gx + dx, gy + dy, dx ? 'M' : '=');
+  for (const [gx, gy] of [WP.gate, WP.gate2, WP.gate3]) for (let dx = -3; dx <= 3; dx++) for (let dy = -1; dy <= 1; dy++) if (dx || dy) set(gx + dx, gy + dy, dx ? 'M' : '=');
   for (let y = 115; y <= 117; y++) for (let x = 120; x <= 124; x++) if (get(x, y) !== 'S') set(x, y, 's');
   return g.map(r => r.join(''));
 }
@@ -5315,6 +5325,7 @@ STORY.world = {
   ],
   objects: [
     look(...WP.gate, ['豊後へ 通じる 関所だ。|門の すき間から 山の 向こうの|府内の 町の 屋根が 見える。||「妖怪 さわぎで 豊後の 関は 閉じておる。|手形が あろうと 通せぬ！」'], { cond: () => !gateBungoOpen() }),
+    look(...WP.gate3, ['豊後へ 通じる 北の 関所だ。|門の すき間から 山の 向こうの|府内の 町の 屋根が 見える。||「妖怪 さわぎで 豊後の 関は 閉じておる。|手形が あろうと 通せぬ！」'], { cond: () => !gateBungoOpen() }),
     look(...WP.gate2, async () => {
       if (flag('surikae')) await say('関所の 柱に 手配書が 貼られている。||『謀反人 犬塚信乃』……||（ここは 通れない）');
       else await say('肥後へ 通じる 関所だ。|門の 向こうには 人吉の 町が ある。||「この先は 肥後の 国。|手形なき者は 一歩も 通さぬ！」');
