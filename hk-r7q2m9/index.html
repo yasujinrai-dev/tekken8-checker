@@ -2864,6 +2864,8 @@ function buildWorldRows() {
 MAPS.world = { name: '九州', kind: 'world', bgm: 'field', rows: buildWorldRows(),
   enc: (x, y, t) => {
     const k = kuni(x, y);
+    // 2026-12-07 船長：熊本から北（筑前・博多・豊前）は敵が強い。小文吾の「北の豊後回りは妖怪が手ごわい」を地図で裏づける
+    if ((k === 'c' || k === 'b') && t !== 'forest' && typeof ENC.kita !== 'undefined') return 'kita';
     if (k === 'h' || k === 'z' || k === 'c') return t === 'forest' ? 'wood2' : k === 'h' ? 'higo' : 'hizen';   // 肥後・肥前・筑前
     if (k === 'g' || k === 'b') return t === 'forest' ? 'wood2' : 'bungo';                                   // 豊後・豊前
     if (k !== 'y' && k !== 'o' && k !== 's') return null;         // 海の向こう（今は行けない）
@@ -5761,6 +5763,13 @@ Object.assign(YOKAI_VAR, { umibozu: ['kappa', 200, 0.9, 0.8], aobozu: ['hitotsum
 ENC.hizen.groups.push([2, ['umibozu']], [1, ['umibozu', 'kaizoku']]);
 ENC.bungo.groups = [[3, ['aobozu']], [3, ['ookamaitachi', 'kitsunebi']], [2, ['aobozu', 'mujina']], [2, ['ookamaitachi', 'ookamaitachi']], [1, ['oogumo']], [1, ['aobozu', 'uramibi', 'uramibi']]];
 ENC.kodera.groups.push([2, ['aobozu', 'oogumo']], [2, ['ookamaitachi', 'kitsunebi']]);
+/* 北の街道（筑前・博多・豊前）：豊後より一段強い新しい妖怪（2026-12-07 船長）。絵は色違いの仮絵 */
+Object.assign(ENEMIES, {
+  kurobozu: { name: '黒坊主', spr: 'kurobozu', drops: [[72, 'chisui']], hp: 130, atk: 56, def: 20, agi: 12, exp: 64, gold: 38, chest: [6, 'reisui', 'domaru', 12], act: [[3, 'attack'], [1, 'niramu']] },
+  onigama:  { name: '鬼蝦蟇', spr: 'onigama', drops: [[128, 'gamagawa'], [72, 'kikoku']], hp: 150, atk: 54, def: 22, agi: 7, exp: 68, gold: 40, chest: [5, 'dokukeshi', 'tetsuzume', 12], act: [[3, 'attack'], [1, 'dokugiri']] },
+});
+Object.assign(YOKAI_VAR, { kurobozu: ['hitotsume', 0, 0.35, 0.55], onigama: ['ogama', 340, 1.5, 0.85] });
+ENC.kita = { bg: 'field', rate: 11, groups: [[3, ['kurobozu']], [3, ['onigama']], [2, ['kurobozu', 'ookamaitachi']], [2, ['onigama', 'aobozu']], [1, ['kurobozu', 'kurobozu']]] };
 /* 町の中の建物：宿・道具屋・鍛冶屋・民家は同じ間取りを使い回す */
 /* 2026-12-07 船長「宿屋のグラフィックがあったりなかったりは変」：日向村と鹿児島以外の宿にも一枚絵を出す（専用の絵がない宿は日向村の女将の絵） */
 function townInn(id, name, back, price, innId, npcs = []) {
@@ -8260,7 +8269,7 @@ Object.assign(ENEMIES, {
   nekomata: { name: '猫又', spr: 'nekomata', good: true, hp: 900, atk: 180, def: 48, agi: 20, exp: 500, gold: 250, capMax: 0.0001,
     talk: 'にゃあ……|人の 言葉を 話すのは|久しぶりじゃ。|寺の 和尚に よろしくな。', gift: [50, 20], act: [[3, 'attack'], [1, 'renzan']] },
 });
-const GOOD_ZONES = { azuki: ['near', 'far', 'wood', 'river', 'yami', 'numa', 'satsu', 'satsuRoad'], zashiki: ['higo', 'hizen', 'bungo', 'wood2'], nekomata: ['chuW', 'chuM', 'chuE', 'chuWood', 'kumoWood'] };
+const GOOD_ZONES = { azuki: ['near', 'far', 'wood', 'river', 'yami', 'numa', 'satsu', 'satsuRoad'], zashiki: ['higo', 'hizen', 'bungo', 'wood2', 'kita'], nekomata: ['chuW', 'chuM', 'chuE', 'chuWood', 'kumoWood'] };
 for (const id in GOOD_ZONES) for (const z of GOOD_ZONES[id]) if (ENC[z]) ENC[z].groups.push([0.5, [id]]);
 Object.assign(ITEMS, {
   chitegami: { name: '血の手紙', kind: 'key', desc: 'お鈴が 殿さまに あてた 手紙。血で 汚れている' },
