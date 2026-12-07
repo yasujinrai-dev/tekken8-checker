@@ -5388,20 +5388,20 @@ const leaveNpcs = mvs => { G.npcs = G.npcs.filter(n => !mvs.includes(n)); };
 async function genForestJoin() {
   await say('（茂みの 奥から|足音が 近づいて くる……）');
   const gms = await arriveNpcs([{ sprite: 'genpachi', name: N.gen }]);
-  await say('見事な 腕だ、信乃どの。||森の 主を 二人で 片づけるとはな。', { name: N.gen });
+  await say('見事な 腕だ、信乃どの。', { name: N.gen });
   await say('現八どの！|宿を 出たと 聞いたが……');
   await say('川原で おぬしに 担がれながら、|おぬしの 肩の 痣を 見た。', { name: N.gen });
   SND.sfx('shine'); G.whiteFlash = 0.3;
-  await say('現八の 頬に、牡丹の 形の 痣が|浮かび 上がった！||信乃の 肩の 痣と|呼びあうように 光っている……');
-  await say('わしも 同じよ。『信』の 玉を|生まれた 夜に 奪われた。||同じ 痣の 者に 縄を かけようとは……|面目 ない。', { name: N.gen });
-  await say('宿を 出てから、家老の 屋敷に|忍びこんだ。あやつ、村雨丸を 抱えて|夜の うちに 城を 出ておった。||行き先までは つかめなんだが……|豊後の 方角だ。', { name: N.gen });
-  await say('おぬしらが 妖の森へ 向かったと|聞いて、追ってきたのよ。||命の 借りは 返す。|この 現八、おぬしの 濡れ衣を|晴らすまで 共に 行こう。', { name: N.gen });
+  await say('現八の 頬に 牡丹の 痣が 浮かび、|信乃の 痣と 光りあう！');
+  await say('わしも 同じよ。『信』の 玉を|生まれた 夜に 奪われた。|縄を かけようとは 面目 ない。', { name: N.gen });
+  await say('家老は 村雨丸を 抱えて|夜の うちに 城を 出た。|行き先は 豊後の 方角だ。', { name: N.gen });
+  await say('命の 借りは 返す。|濡れ衣を 晴らすまで 共に 行こう。', { name: N.gen });
   joinParty('genpachi', 1); setFlag('genJoin');
   leaveNpcs(gms);
   refreshFollowers();
   SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);
   await say('犬飼現八が 仲間に くわわった！');
-  await say('（現八は 戦いの あとで 倒した 妖怪に|捕り縄を かけ、一匹だけ 連れ歩く。||わざ「放つ」を 使うと、捕らえた 妖怪が|その 戦いの あいだ 味方として 戦う）');
+  await say('（現八は 倒した 妖怪を 一匹 捕らえて|連れ歩く。わざ「放つ」で その 戦いの|あいだ 味方に できる）');
 }
 /* ---------------- 霧島山 洞窟 ---------------- */
 STORY.cave1 = {
@@ -5960,9 +5960,8 @@ MAPS.kodera3 = { name: '国東の古寺・奥の院', kind: 'in', bgm: 'cave', r
 /* ---------------- 肥後の殿の使い（日向村・信乃の家） ---------------- */
 async function higoEnvoy() {
   const E = { name: '肥後の使者' };
-  await say('犬塚信乃どので ござるな。|拙者は 肥後の 殿の 使いで ござる。', E);
-  await say('左母二郎を 討ち、名刀 村雨丸を|取り戻されたと 聞き及んだ。||名刀に 目の ない わが 殿が、|ぜひとも 一目 見たいと 仰せだ。', E);
-  await say('熊本の 城まで お越し 願いたい。|これは 殿 じきじきの 通行手形。|肥後の 関所は これで 通れる。', E);
+  await say('肥後の 殿の 使いで ござる。|殿が 名刀 村雨丸を ぜひ|一目 見たいと 仰せだ。', E);
+  await say('熊本の 城まで お越し 願いたい。|これは 肥後の 関所の 通行手形。', E);
   await getItem('tegata', '通行手形を 受けとった！');
   setFlag('tegata');
   await say('関所は 霧島山の 西、|薩摩路を 北へ 折れた 先に ござる。|では 熊本にて お待ち 申す。', E);
@@ -6036,8 +6035,8 @@ townInn('inn_kuma', '熊本の宿', ['kumamoto', 3, 9], 12, 'kuma', [
   { id: 'soswait', sprite: 'sosuke', name: N.sosuke, x: 8, y: 4, dir: 'left', cond: () => flag('genInn') && !!G.flags.stash, talk: () => sosukeRejoin() },
 ]);
 async function sosukeRejoin() {   // 城の前で別れた荘助と、熊本の宿で再会する
-  await say('信乃さま！ ご無事で……！||この 宿で 待って おりました。|城で 何が あったのです？', { name: N.sosuke });
-  await say('村雨丸を すり替えられた。|謀反人に されて しまったよ。||……必ず 取り返す。');
+  await say('信乃さま！ ご無事で……！|城で 何が あったのです？', { name: N.sosuke });
+  await say('村雨丸を すり替えられ、|謀反人に されて しまった。');
   await say('わたしも お供 いたします。|どこまでも。', { name: N.sosuke });
   G.npcs = G.npcs.filter(n => n.id !== 'soswait');
   for (const m of G.flags.stash || []) if (!G.party.some(x => x.id === m.id)) G.party.splice(1, 0, m);
@@ -6060,7 +6059,7 @@ async function swapFakeSword() {
 STORY.inn_kuma.onEnter = async () => {
   if (flag('genCarry') && !flag('genInn')) {   // 現八を担いで宿へ（2026-11-30 船長：小文吾はここに出さない）
     setFlag('genInn');
-    await say('まあ！ 二人とも ずぶ濡れじゃ ないか。|そっちの お侍は 気を 失ってるね。||奥で 寝かせて おやり。', { name: '宿の女将' });
+    await say('まあ！ 二人とも ずぶ濡れじゃ ないか。|奥で 寝かせて おやり。', { name: '宿の女将' });
     G.party = G.party.filter(m => !m.tmp); refreshFollowers();
     { const n = STORY.inn_kuma.npcs.find(d => d.id === 'genz'); G.npcs.push(Object.assign(mkMover(n.sprite, n.x, n.y, n.dir), { def: n, id: n.id, hx: n.x, hy: n.y, wt: 1 })); }
     if (G.flags.stash) {   // 2026-12-07 船長：荘助は宿の中に立っていて、話しかけると会話が始まる
@@ -6072,7 +6071,7 @@ STORY.inn_kuma.onEnter = async () => {
   }
   if (flag('genInn') && flag('gateTurned') && !flag('genGone')) {
     setFlag('genGone'); G.npcs = G.npcs.filter(n => n.id !== 'genz');
-    await say('あんた！ あの お侍さん、|あんたが 出かけてる 間に|目を さまして 出ていったよ。||あんたを 探すって 言ってたけど、|わけは 言わなかったねえ。', { name: '宿の女将' });
+    await say('あの お侍さん、目を さまして|あんたを 探すって 出ていったよ。', { name: '宿の女将' });
   }
 };
 
@@ -6111,9 +6110,9 @@ async function castleEnter() {
     await say('命拾いと 思って 失せぬか！', { name: '門番' });
     return false;
   }
-  await say('犬塚信乃どので ござるな。|殿が お待ちかねだ。||ただし 御殿へ 上がれるのは|信乃どの お一人。お連れの 方は|城下にて お待ち くだされ。', { name: '門番' });
+  await say('殿が お待ちだ。|御殿へは 信乃どの お一人で。|お連れは 城下で お待ちを。', { name: '門番' });
   if (G.party.length > 1) {
-    await say('信乃さま、わたしは 城下で|お待ちして おります。||……どうか お気を つけて。', { name: N.sosuke });
+    await say('城下で お待ちして おります。|どうか お気を つけて。', { name: N.sosuke });
     G.flags.stash = G.party.slice(1); G.party = G.party.slice(0, 1); refreshFollowers();
   }
   return true;
@@ -6134,10 +6133,8 @@ STORY.kumamoto_genkan = {
   triggers: [
     { area: [5, 5, 7, 6], cond: () => !flag('genSeen') && !flag('surikae') && !flag('nueDone'), run: async () => {
       setFlag('genSeen');
-      await say('（左手に 格子の はまった 牢が ある。|中から 男が こちらを 見ている……）');
-      await say('……ほう。おぬしが 左母二郎を|討った 剣士か。', { name: '牢の 男' });
-      await say('捕手が なぜ 牢に？');
-      await say('ふん。嗅いでは ならぬ 所を|嗅いだ だけよ。||わしは 犬飼現八。|……御殿では 気を つけられよ。', { name: '牢の 男' });
+      await say('（左手の 牢から 男が|こちらを 見ている……）');
+      await say('おぬしが 左母二郎を 討った 剣士か。|わしは 捕手の 犬飼現八。|……御殿では 気を つけられよ。', { name: '牢の 男' });
     } },
     { area: [5, 4, 7, 4], cond: () => !flag('swordGiven') && !flag('nueDone'), run: () => karoAsk() },
   ],
@@ -6145,10 +6142,10 @@ STORY.kumamoto_genkan = {
 };
 /* 刀を預けるかどうかを、プレイヤーに選ばせる。渡さないと先へは通さない */
 async function karoAsk() {
-  await say('お待ちを、犬塚信乃どの。||殿の 御前に 刀を 帯びたまま|上がるは ご法度。|その 刀、しばし 預かり 申す。', { name: N.karo });
+  await say('お待ちを。殿の 御前に 刀を|帯びて 上がるは ご法度。|しばし 預かり 申す。', { name: N.karo });
   const c = await UI.choose(['渡す', '渡さない'], { x: 160, y: 120, w: 72 });
   if (c !== 0) {
-    await say('……それは 困りまする。||しきたりを 破る 者を、|殿の 御前へ 通すわけには|まいりませぬ。', { name: N.karo });
+    await say('しきたりを 破る 者は|御前へ 通せませぬ。', { name: N.karo });
     if (G.pl.y <= 4) { G.pl.y = 5; G.pl.fy = 5; G.pl.dir = 'up'; }
     return;
   }
@@ -6156,7 +6153,7 @@ async function karoAsk() {
   const sh = G.party.find(m => m.id === 'shino');
   if (sh && sh.w === 'murasame') sh.w = null;
   setFlag('swordGiven');
-  await say('たしかに。||拙者が 先に 御前へ お運び|いたす。信乃どのも 奥へ どうぞ。', { name: N.karo });
+  await say('たしかに。|信乃どのも 奥へ どうぞ。', { name: N.karo });
   await walkNpc('karo', ['up']);
   SND.sfx('door');
   G.npcs = G.npcs.filter(n => n.id !== 'karo');
@@ -6173,15 +6170,13 @@ STORY.kumamoto_jo = {
   onEnter: async () => { if (!flag('surikae')) await castleScene(); },
 };
 async function castleScene() {
-  await say('よう まいった、犬塚信乃。|そちが 左母二郎を 討った 剣士か。', { name: N.tono });
-  await say('殿、信乃どのより お預かりした|名刀 村雨丸に ござる。', { name: N.karo });
-  await say('（家老は 袱紗に 包んだ 刀を|恭しく 殿に 差し出した……）');
+  await say('よう まいった、犬塚信乃。', { name: N.tono });
+  await say('お預かりした 名刀 村雨丸に ござる。', { name: N.karo });
   await say('おお、待ちかねたぞ。|どれ、抜いて みせよう。', { name: N.tono });
   SND.stopBgm(); SND.sfx('hit'); G.shake = 0.4;
   await say('殿が 刀を 抜くと……|刃は 赤茶けた 錆に おおわれ、|露の 一滴も 宿って いない！');
   await say('な、なんじゃ これは！|錆びた なまくらでは ないか！', { name: N.tono });
-  await say('（そんな はずは ない……！|村雨丸は たしかに 預けた……）');
-  await say('殿！ これは 謀反の 企みに|相違 ござらぬ！||偽の 名刀で 殿を たばかり、|御殿に 入りこむ 算段で あろう！', { name: N.karo });
+  await say('殿！ 偽の 名刀で 殿を たばかる|謀反に 相違 ござらぬ！', { name: N.karo });
   await say('おのれ、わしを たばかったか！|者ども、その 者を 引っとらえい！', { name: N.tono });
   const sh = G.party.find(m => m.id === 'shino');
   if (sh) sh.w = 'nisemura';
@@ -6345,21 +6340,18 @@ async function kobungoTalk() {
   if (G.bag.reishi) return giveReishi();
   if (!flag('surikae')) { await say('親父が 寝こんで しまってな。|おれが 看病 しとるんだ。', { name: N.kobun }); return; }
   if (!flag('kobungoMet')) {   // おつかいの始まり
-    await say('……あんた、城の 謀反人か？|心配 するな、役人に 売りは せん。', { name: N.kobun });
-    await say('おれは 犬田小文吾。||親父の 文五兵衛が 夜中に、|家老さまの 駕籠が 城を 出るのを|見た。||その 次の 日から、熱で|寝こんで しまってな。', { name: N.kobun });
-    await say('（家老の 駕籠……！|親父どのの 話が 聞ければ、|村雨丸の 行方が 分かるかもしれない）');
-    await say('日向の 妖の森の 奥に 生える|赤い 霊芝が あれば 治るかも しれん。||……取ってきては くれんか。|行く 気が あるなら、道を 教える。', { name: N.kobun });
+    await say('……城の 謀反人か？ 売りは せん。|おれは 犬田小文吾。||親父は 家老の 駕籠を 見た 翌日から|熱で 寝こんで しまってな。', { name: N.kobun });
+    await say('日向の 妖の森の 赤い 霊芝が|あれば 治るかも しれん。|取ってきては くれんか。道は 教える。', { name: N.kobun });
     setFlag('ryuka'); setFlag('kobungoMet'); Save.auto();
     return;
   }
   // 道の話は二度目に聞かせる（2026-12-02 デバッガ省：一度に 7つも 話を 流さない）
   if (!flag('kobungoRoute')) {
     setFlag('kobungoRoute');
-    await say('あんたら 肥後では 謀反人だ。|南の 関所は もう 通れまい。||豊後の 関所なら 近ごろ 開いた。|戻り鈴で 日向へ 帰り、|帰りは 豊後回りで 来ると いい。', { name: N.kobun });
-    await say('それと その なまくらでは 戦えまい。|城下の 鍛冶屋で 刀を 買い直すと いい。', { name: N.kobun });
+    await say('南の 関所は もう 通れまい。|戻り鈴で 日向へ 帰り、|帰りは 豊後の 関所を 回って こい。||その なまくらは 城下の 鍛冶屋で|買い直すと いい。', { name: N.kobun });
     return;
   }
-  await say('妖の森は 日向の 西、山すその|深い 森だ。黒い 土に 気を つけろ。||霊芝は 森の いちばん 奥、|光る 苔の そばに 生えると いう。', { name: N.kobun });
+  await say('妖の森は 日向の 西の 深い 森。|霊芝は いちばん 奥、|光る 苔の そばだ。', { name: N.kobun });
 }
 async function bunbeTalk() {
   if (flag('kobungo') && !flag('koderaOpen')) return bunbeKodera();
@@ -6371,14 +6363,12 @@ async function giveReishi() {
   await say('それは……妖の森の 霊芝！|恩に 着るぞ！', { name: N.kobun });
   removeItem('reishi');
   await fadeTo(1, 400); await sleep(DEBUG.fast ? 0 : 300); await fadeTo(0, 400);
-  await say('小文吾は 霊芝を 煎じて|文五兵衛に 飲ませた……');
-  await say('……おお、体が 軽い。|小文吾、わしは もう 大丈夫じゃ。', { name: N.bunbe });
+  await say('……おお、体が 軽い。', { name: N.bunbe });
   setFlag('bunbeOk');
   SND.sfx('shine'); G.whiteFlash = 0.3;
-  await say('そのとき、小文吾の 腕に|牡丹の 形の 痣が 浮かび 上がった！||信乃たちの 痣と|呼びあうように 光っている……');
-  await say('この 痣……おれにも ある！|生まれた 夜に にぎっていた 玉は|妖怪に 奪われたと 聞かされたが……', { name: N.kobun });
+  await say('小文吾の 腕に 牡丹の 痣が 浮かび、|信乃たちの 痣と 光りあう！');
   await say('おぬしも 同じ 星の 下に|生まれた 者か。', { name: N.gen });
-  await say('親父も この とおりだ。|おれも 行くぞ。同じ 痣の|はしくれとして、拳を ふるわせて くれ！', { name: N.kobun });
+  await say('おれも 行くぞ。同じ 痣の|はしくれとして、拳を ふるわせて くれ！', { name: N.kobun });
   joinParty('kobungo', Math.max(1, G.party[0].lv)); setFlag('kobungo');
   G.npcs = G.npcs.filter(n => n.id !== 'kobun');
   SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);
@@ -6387,11 +6377,10 @@ async function giveReishi() {
 }
 /* 文五兵衛の話は、仲間が加わったあと プレイヤーが一度動いてから（戸口へ向かうか、話しかけたとき）。2026-12-02 デバッガ省 */
 async function bunbeKodera() {
-  await say('寝こむ 前の 晩、泊めてやった|行商人が 話して おった ことじゃが……', { name: N.bunbe });
-  await say('肥後の 家老さまが、立派な 刀を|抱えて 豊後の 国東の 古寺へ|入っていくのを 見たと。||あの 古寺には 鵺と いう|化け物が 棲みついて おる そうじゃ。', { name: N.bunbe });
-  await say('豊後……やはり そうか！|家老と 化け物……|その 刀こそ 本物の 村雨丸だ！', { name: N.gen });
-  await say('鵺……黒い 雲を 呼ぶ 化け物。|左母二郎は 黒い 雲に 乗った|化け物に 玉を 奪われたと……！', { name: N.sosuke });
-  await say('国東の 古寺は 豊後の 府内から|東へ 行った 半島の 森の 中じゃ。', { name: N.bunbe });
+  await say('泊めた 行商人の 話じゃが、|家老さまが 立派な 刀を 抱えて|豊後 国東の 古寺へ 入ったと。||古寺には 鵺と いう 化け物が|棲みついて おる そうじゃ。', { name: N.bunbe });
+  await say('家老と 化け物……|その 刀こそ 本物の 村雨丸だ！', { name: N.gen });
+  await say('左母二郎も 黒い 雲に 乗った|化け物に 玉を 奪われたと……！', { name: N.sosuke });
+  await say('国東の 古寺は 府内から|東の 半島の 森の 中じゃ。', { name: N.bunbe });
   setFlag('koderaOpen');
   Save.auto();
 }
