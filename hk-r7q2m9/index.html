@@ -2266,7 +2266,8 @@ const MEMBERS = {
           { name: '孝の剣豪', bonus: { hp: 6, atk: 2, def: 2 } }, { name: '孝の剣聖', bonus: { hp: 8, atk: 2, agi: 3 } }],
     clsDef: () => flag('samojiroDone') ? 1 : 0 },
   sosuke:  { name: '荘助', full: '犬川荘助', bead: '義', sprite: 'sosuke', wt: 'staff',
-    base: { hp: 36, mp: 5, atk: 7, def: 7, agi: 5 }, grow: { hp: 8.2, mp: 1.9, atk: 2.2, def: 1.9, agi: 1.15 },
+    base: { hp: 28, mp: 5, atk: 6, def: 6, agi: 12 }, grow: { hp: 6.3, mp: 1.9, atk: 1.6, def: 1.6, agi: 2.0 },
+    swift: true,   // 2026-12-08 船長「荘助のスピードを実感しやすく」：素早さは全員で一番、体力と攻撃力は一番低い。敵の攻撃をよくかわし、自分の攻撃は空振りしない
     learn: [],     // 肉弾戦：わざは持たない
     cls: [{ name: '下男', noMp: true }, { name: '義の棒術使い', bonus: { hp: 8, atk: 1, def: 3 }, learn: ['kamae'] }],
     clsDef: () => flag('giBack') ? 1 : 0 },
@@ -3558,6 +3559,16 @@ function physDamage(atk, def, mult = 1) {
 const pDef = m => m.fam ? m.d.def : Math.round(stat(m, 'def') * (B.kamae ? 1.4 : 1));
 const bAgi = m => Math.round(stat(m, 'agi') * (B && B.agiUp.has(m) ? 1.5 : 1));
 const bAtk = m => stat(m, 'atk') * (B && B.focus.get(m) === B.round ? 2 : 1);   // 集中：次のターンだけ力が倍
+/* 敵の物理攻撃をかわす率（2026-12-08）：ふつうは 1/28。荘助（swift）は素早さの差で 15〜40% */
+const isSwift = m => !!(MEMBERS[m.id] && MEMBERS[m.id].swift);
+function dodgeRate(t, e) { return isSwift(t) ? clamp(0.15 + (stat(t, 'agi') - e.d.agi) * 0.008, 0.15, 0.4) : 1 / 28; }
+async function tryDodge(t, e) {
+  if (rand() >= dodgeRate(t, e)) return false;
+  SND.sfx('miss');
+  if (isSwift(t)) { if (!B.sim) BUI.bubble(pick(['遅い！', 'こっちだ！', 'ほいっ！']), 'p', t); await out('ミス！ ' + mName(t) + 'は 残像を 残して かわした！', 550); }
+  else await out('ミス！ ' + mName(t) + 'は すばやく かわした！', 550);
+  return true;
+}
 
 /* -------- 戦闘の台詞（2026-11-29）：行動した者の頭上に吹き出しで一瞬だけ出す。メッセージ送りの時間は増やさない -------- */
 const LINES_COMMON = ['いくぞ！', 'どうだ！', 'おーりゃ！', '成仏いたせ！'];
@@ -3653,7 +3664,7 @@ async function battleLoop() {
       cmds.length = 0;
     }
     // 敵の行動
-    const acts = cmds.filter(Boolean).map(c => ({ ...c, side: 'p', spd: bAgi(c.who) * (0.6 + rand() * 0.6) }));
+    const acts = cmds.filter(Boolean).map(c => ({ ...c, side: 'p', spd: bAgi(c.who) * (isSwift(c.who) ? 1.1 + rand() * 0.2 : 0.6 + rand() * 0.6) }));   // 荘助はぶれが小さく、ほぼ先手
     if (!(B.round === 1 && B.first === 'party')) for (const e of liveEn()) for (let k = 0; k < (e.d.acts || 1); k++) acts.push({ who: e, side: 'e', spd: e.d.agi * (0.6 + rand() * 0.6) - k * 4 });
     if (B.fam && B.fam.hp > 0) acts.push({ who: B.fam, side: 'f', spd: B.fam.d.agi * (0.6 + rand() * 0.6) });
     for (const a of acts) if (a.type === 'guard') B.guard.add(a.who);
@@ -3691,7 +3702,7 @@ async function murasameDew(m, v) {
 async function hitEnemy(m, t, mult, opt = {}) {
   t = retarget(t); if (!t) return;
   const crit = !opt.noCrit && rand() < 1 / 24;
-  const miss = !crit && rand() < (opt.acc ? 1 - opt.acc : 1 / 30);
+  const miss = !crit && !isSwift(m) && rand() < (opt.acc ? 1 - opt.acc : 1 / 30);   // 荘助は空振りしない
   if (miss) { SND.sfx('miss'); await out('ミス！ ' + t.name + 'は ひらりと かわした！', 600); return; }
   let v = crit ? Math.round(bAtk(m) * mult * (0.9 + rand() * 0.2) * 0.72) : physDamage(bAtk(m), t.d.def, mult);
   v = Math.round(v * elemMul(t.d, opt.elem));
@@ -3720,7 +3731,10 @@ async function partyAct(a) {
     return;
   }
   if (m.sleep > 0) { await out(mName(m) + 'は 動けない！', 500); return; }
-  if (a.type === 'attack') { if (!B.sim) BUI.bubble(memberLine(m, a.target), 'p', m); await out(mName(m) + 'の こうげき！', 350); const v = await hitEnemy(m, a.target, 1, { elem: m.w && ITEMS[m.w].elem }); await murasameDew(m, v); return; }
+  if (a.type === 'attack') { if (!B.sim) BUI.bubble(memberLine(m, a.target), 'p', m); await out(mName(m) + 'の こうげき！', 350); const w = m.w && ITEMS[m.w], el = { elem: w && w.elem };
+    if (w && w.sweep) { await out('棒が 旋風を 巻いた！', 300); for (const e of liveEn().filter(e => !e.left)) await hitEnemy(m, e, w.sweep, el); return; }   // 全体攻撃
+    if (w && w.twice) { await hitEnemy(m, a.target, w.twice, el); if (liveEn().length) { await out('すかさず もう一撃！', 250); await hitEnemy(m, a.target, w.twice, el); } return; }   // 二回攻撃
+    const v = await hitEnemy(m, a.target, 1, el); await murasameDew(m, v); return; }
   if (a.type === 'guard') { await out(mName(m) + 'は 身を まもっている。', 500); return; }
   if (a.type === 'talk') {
     const t = retarget(a.target); if (!t) return;
@@ -3877,7 +3891,7 @@ async function enemyAct(e) {
   if (act === 'attack') {
     const t = enemyTarget(); if (!t) return;
     await out(e.name + 'の こうげき！', 350);
-    if (rand() < 1 / 28) { SND.sfx('miss'); await out('ミス！ ' + mName(t) + 'は すばやく かわした！', 550); return; }
+    if (await tryDodge(t, e)) return;
     await hurtMember(t, physDamage(e.atk, pDef(t)));
     return;
   }
@@ -3887,8 +3901,8 @@ async function enemyAct(e) {
   await out(s.msg.replace('{e}', e.name).replace('{t}', mName(t1)), 500);
   if (s.sfx && s.kind !== 'phys' && s.kind !== 'multi') SND.sfx(s.sfx);
   const targets = s.target === 'all' ? liveP() : [t1];
-  if (s.kind === 'phys') { if (s.sfx) SND.sfx(s.sfx); const v = physDamage(e.atk, pDef(t1), s.mult); await hurtMember(t1, v); if (s.poison && t1.hp > 0 && rand() < s.poison && !t1.poison) { t1.poison = true; SND.sfx('poison'); await out(mName(t1) + 'は 毒に おかされた！', 500); } return; }
-  if (s.kind === 'multi') { for (let k = 0; k < s.hits && t1.hp > 0; k++) await hurtMember(t1, physDamage(e.atk, pDef(t1), s.mult)); return; }
+  if (s.kind === 'phys') { if (await tryDodge(t1, e)) return; if (s.sfx) SND.sfx(s.sfx); const v = physDamage(e.atk, pDef(t1), s.mult); await hurtMember(t1, v); if (s.poison && t1.hp > 0 && rand() < s.poison && !t1.poison) { t1.poison = true; SND.sfx('poison'); await out(mName(t1) + 'は 毒に おかされた！', 500); } return; }
+  if (s.kind === 'multi') { for (let k = 0; k < s.hits && t1.hp > 0; k++) { if (await tryDodge(t1, e)) continue; await hurtMember(t1, physDamage(e.atk, pDef(t1), s.mult)); } return; }
   if (s.kind === 'magic') { await fx(s.elem === 'water' ? 'pwater' : 'pfire'); for (const t of targets) await hurtMember(t, Math.round(ri(s.pow[0], s.pow[1]) * e.mul)); return; }
   if (s.kind === 'drain') { const v = Math.min(t1.hp, ri(s.pow[0], s.pow[1])); await hurtMember(t1, v); e.hp = Math.min(e.max, e.hp + v); await out(e.name + 'の 傷が いえていく……', 500); return; }
   if (s.kind === 'sleep') {
@@ -4201,7 +4215,7 @@ function setCls(m, n) {
 function stat(m, k) {
   if (k === 'mp') { const c = MEMBERS[m.id].cls; if (c && c[Math.min(clsOf(m), c.length - 1)].noMp) return 0; }   // 技を持たないうちは気が無い
   let v = baseStat(m, k) + (m.bonus[k] || 0) + clsBonus(m, k);
-  if (k === 'atk' && m.w) v += ITEMS[m.w].atk || 0;
+  if (k === 'atk' && m.w) v += (ITEMS[m.w].atk || 0) + (ITEMS[m.w].agiAtk ? Math.floor((baseStat(m, 'agi') + (m.bonus.agi || 0) + clsBonus(m, 'agi')) * ITEMS[m.w].agiAtk) : 0);   // 素早さで威力が上がる棒
   if (k === 'def' && m.a) v += ITEMS[m.a].def || 0;
   if (k === 'hp' && m.hpFloor) v = Math.max(v, m.hpFloor);   // 加入時の体力の下限（レベルが追いつけば自然に消える）
   return v;
@@ -5750,11 +5764,14 @@ async function summitEvent() {
 const INN_HOME = { otsuka: ['inn', 2, 3, 'up'], tea: ['teahouse', 2, 3, 'up'] };
 const T_ITEMS = ['yakusou', 'marugan', 'dokukeshi', 'reisui', 'horoku', 'mayoke', 'modorisuzu'];
 const T2_ITEMS = ['yakusou', 'marugan', 'toyama', 'dokukeshi', 'reisui', 'oohoroku', 'mayoke', 'modorisuzu'];   // 中国の店（富山の薬は中国から）
-const T_ARMS = ['uchigatana', 'tachi', 'kongozue', 'jitte', 'tetsujitte', 'tekko', 'kurotekko', 'kusari', 'okegawa'];   // 一段目：肥後（人吉・熊本）
+const T_ARMS = ['uchigatana', 'tachi', 'kongozue', 'nirenbo', 'jitte', 'tetsujitte', 'tekko', 'kurotekko', 'kusari', 'okegawa'];   // 一段目：肥後（人吉・熊本）
 /* 店の品の段階（2026-11-30 船長「町や村が増えても店のラインナップが増えん」）：町が進むごとに店の品が一段上がり、敵も一段強くなる。
    一段目 肥後（人吉・熊本）→ 二段目 肥前・筑前（諸富・博多）→ 三段目 豊前・豊後（門司・府内）→ 第二章の中国（T2_ARMS） */
 Object.assign(ITEMS, {
   dotanuki:    { name: '同田貫', kind: 'w', wt: 'sword', atk: 28, price: 720, desc: '肥後の 刀工が 打った 頑丈な 刀' },
+  nirenbo:     { name: '二連棍', kind: 'w', wt: 'staff', atk: 17, twice: 0.7, price: 520, desc: '二度 打つ 棒。一撃は 軽いが 必ず 二度 当てる' },
+  senpukon:    { name: '旋風棍', kind: 'w', wt: 'staff', atk: 22, sweep: 0.6, price: 760, desc: '振り回して 敵 全員を 打つ 棒' },
+  shippuzue:   { name: '疾風杖', kind: 'w', wt: 'staff', atk: 12, agiAtk: 0.4, price: 900, desc: '使い手が 速いほど 威力が 上がる 杖' },
   rokkakubo:   { name: '鉄の六角棒', kind: 'w', wt: 'staff', atk: 26, price: 690, desc: '角を 立てて 鉄を 巻いた 棒' },
   kagijitte:   { name: '鉤十手', kind: 'w', wt: 'jitte', atk: 26, price: 680, desc: '鉤を 大きくした 十手。刀を からめ取る' },
   haganetekko: { name: '鋼の手甲', kind: 'w', wt: 'fist', atk: 28, price: 740, desc: '鋼の 板を 打った 手甲' },
@@ -5765,8 +5782,8 @@ Object.assign(ITEMS, {
   tetsuzume:   { name: '鉄爪の手甲', kind: 'w', wt: 'fist', atk: 31, price: 900, desc: '拳に 鉄の 爪を つけた 手甲' },
   domaru:      { name: '鉄の胴丸', kind: 'a', def: 20, price: 950, desc: '鉄の 小札を 綴じた 胴丸' },
 });
-const T_ARMS2 = ['tachi', 'kongozue', 'tetsujitte', 'kurotekko', 'dotanuki', 'rokkakubo', 'kagijitte', 'haganetekko', 'okegawa', 'nanbando'];   // 二段目：肥前・筑前（諸富・博多）
-const T_ARMS3 = ['dotanuki', 'rokkakubo', 'kagijitte', 'haganetekko', 'yukihira', 'hakkakubo', 'kitaejitte', 'tetsuzume', 'nanbando', 'domaru'];   // 三段目：豊前・豊後（門司・府内）
+const T_ARMS2 = ['tachi', 'kongozue', 'tetsujitte', 'kurotekko', 'dotanuki', 'rokkakubo', 'senpukon', 'kagijitte', 'haganetekko', 'okegawa', 'nanbando'];   // 二段目：肥前・筑前（諸富・博多）
+const T_ARMS3 = ['dotanuki', 'rokkakubo', 'kagijitte', 'haganetekko', 'yukihira', 'hakkakubo', 'shippuzue', 'kitaejitte', 'tetsuzume', 'nanbando', 'domaru'];   // 三段目：豊前・豊後（門司・府内）
 /* 敵も段階ごとに一段強く。【禁忌】既存の妖怪の値は変えず、強い新しい妖怪を足す。絵は既存の妖怪の色違い（亜種は色違いでよい） */
 Object.assign(ENEMIES, {
   umibozu:      { name: '海坊主', spr: 'umibozu', drops: [[96, 'kappako']], hp: 88, atk: 45, def: 15, agi: 9, exp: 42, gold: 26, weak: ['fire'], resist: ['water'], chest: [6, 'yakusou', 'nanbando', 14], act: [[3, 'attack'], [1, 'sumo']] },
@@ -6795,7 +6812,7 @@ Object.assign(ITEMS, {
   kongotekko:{ name: '金剛の手甲', kind: 'w', wt: 'fist', atk: 33, price: 990, desc: '鋼を重ねた 手甲' },
   tosei:     { name: '当世具足', kind: 'a', def: 22, price: 1100, desc: '鉄の板を つなぎ合わせた 新しい具足' },
 });
-const T2_ARMS = ['tachi', 'nodachi', 'kongozue', 'shakujo', 'tetsujitte', 'nagajitte', 'kurotekko', 'kongotekko', 'okegawa', 'tosei'];
+const T2_ARMS = ['tachi', 'nodachi', 'kongozue', 'shakujo', 'senpukon', 'shippuzue', 'tetsujitte', 'nagajitte', 'kurotekko', 'kongotekko', 'okegawa', 'tosei'];
 const T2_ARMS_S = ['tachi', 'kongozue', 'tetsujitte', 'kurotekko', 'okegawa', 'tosei'];
 /* 町の地図は九州の町と同じ間取りを使い回す */
 MAPS.shimo = { name: '下関の港', kind: 'out', bgm: 'village', rows: ROWS_PORT };
