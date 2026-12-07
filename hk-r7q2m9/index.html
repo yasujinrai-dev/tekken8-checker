@@ -5749,10 +5749,11 @@ ENC.hizen.groups.push([2, ['umibozu']], [1, ['umibozu', 'kaizoku']]);
 ENC.bungo.groups = [[3, ['aobozu']], [3, ['ookamaitachi', 'kitsunebi']], [2, ['aobozu', 'mujina']], [2, ['ookamaitachi', 'ookamaitachi']], [1, ['oogumo']], [1, ['aobozu', 'uramibi', 'uramibi']]];
 ENC.kodera.groups.push([2, ['aobozu', 'oogumo']], [2, ['ookamaitachi', 'kitsunebi']]);
 /* 町の中の建物：宿・道具屋・鍛冶屋・民家は同じ間取りを使い回す */
+/* 2026-12-07 船長「宿屋のグラフィックがあったりなかったりは変」：日向村と鹿児島以外の宿にも一枚絵を出す（専用の絵がない宿は日向村の女将の絵） */
 function townInn(id, name, back, price, innId, npcs = []) {
   MAPS[id] = { name, kind: 'in', bgm: 'village', rows: MAPS.inn.rows };
   STORY[id] = { warps: [{ x: 5, y: 6, to: back[0], tx: back[1], ty: back[2], dir: 'down' }],
-    npcs: [{ id: 'okami', sprite: 'woman2', name: '宿の女将', x: 2, y: 1, talk: () => inn(price, { id: innId, name: '宿の女将' }) }, ...npcs],
+    npcs: [{ id: 'okami', sprite: 'woman2', name: '宿の女将', x: 2, y: 1, talk: () => inn(price, { id: innId, name: '宿の女将', pic: ['bg_inn', 'p_okami'] }) }, ...npcs],
     objects: [look(6, 3, ['いろりで 鍋が ぐつぐつ 煮えている。'])] };
   INN_HOME[innId] = [id, 2, 3, 'up'];
 }
@@ -6331,7 +6332,7 @@ townHouse('house_moro', '民家', ['morodomi', 14, 10], [{ id: 'baa', sprite: 'k
 STORY.konaya = {
   warps: [{ x: 5, y: 6, to: 'morodomi', tx: 4, ty: 4, dir: 'down' }],
   npcs: [
-    { id: 'okami', sprite: 'woman2', name: '古那屋の女中', x: 2, y: 1, talk: () => inn(10, { id: 'moro', name: '古那屋の女中', hello: '古那屋へ ようこそ。' }) },
+    { id: 'okami', sprite: 'woman2', name: '古那屋の女中', x: 2, y: 1, talk: () => inn(10, { id: 'moro', name: '古那屋の女中', hello: '古那屋へ ようこそ。', pic: ['bg_inn', 'p_okami'] }) },
   ],
   objects: [look(6, 3, ['いろりで 鍋が ぐつぐつ 煮えている。'])],
 };
@@ -7471,7 +7472,7 @@ STORY.koma_house = {
 townInn('vinn_inaba', '因幡の宿', ['v_inaba', 4, 4], 12, 'inaba');
 STORY.vinn_inaba.npcs[0].talk = async () => {
   if (!komaDone()) { await say('……泊まるのは かまわんよ。|だが 夜は 戸を 開けるんじゃ ないよ。', { name: '宿の女将' }); }
-  await inn(12, { id: 'inaba', name: '宿の女将' });
+  await inn(12, { id: 'inaba', name: '宿の女将', pic: ['bg_inn', 'p_okami'] });
 };
 townHouse('vhouse_inaba', '民家', ['v_inaba', 16, 4], [{ id: 'oji', sprite: 'oldman', name: 'じいさま', x: 3, y: 2, wander: true, radius: 1,
   talk: say1('じいさま', () => komaDone() ? 'お駒の 墓に 花を 供えたのは|村の 女房たちじゃ。||遅すぎたがの……' : '人の 口に 戸は 立てられん。|じゃが 人の 心には|戸を 立てて しまうもんじゃ。') }], 120);
