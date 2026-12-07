@@ -4632,6 +4632,8 @@ async function testGold() {
 /* -------- 店 -------- */
 async function shop(list, o = {}) {
   if (ryo() < 0) { await say('……あんたに 売る物は ないよ。|（目を そらされた）', { name: o.name }); return; }
+  // 2026-12-07 船長：一枚絵があったりなかったりは変。専用の絵がない店は日向村の道具屋・鍛冶屋の絵を出す（行商人は外なので出さない）
+  if (!o.pic) { if (/鍛冶/.test(o.name || '')) o = Object.assign({}, o, { pic: ['bg_shop', 'p_smith'] }); else if (/道具屋|よろず屋/.test(o.name || '')) o = Object.assign({}, o, { pic: ['bg_shop', 'p_dougu'] }); }
   if (o.pic) await Pic.scene(o.pic[0], o.pic[1]);
   const gp = goldPanel(o.pic && Pic.has(o.pic[0]) ? 136 : 8);
   try {
