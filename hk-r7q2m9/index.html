@@ -3728,6 +3728,7 @@ async function partyAct(a) {
     await out(mName(m) + 'は ' + t.name + 'に 話しかけた。', 500);
     if (!t.good) { await out(t.name + 'は 聞く耳を もたない！', 600); return; }
     for (const line of (t.d.talk || pick(GOOD_TALK)).split('|')) await out(line, 700);
+    await out(goodHint(t.d), 2600);   // 2026-12-07 船長の決まり：善玉妖怪と話すと必ずヒントをくれる
     if (t.d.gift) { const [g, k] = t.d.gift; G.gold += g; G.flags.ryo = ryo() + k; SND.sfx('buy'); await out(t.name + 'から ' + g + '文 もらった！\n（一行の 徳が ' + k + ' 上がった）', 800); }
     t.left = true; await fx('edie', t); await out(t.name + 'は 頭を さげて 去っていった。', 600); return;
   }
@@ -8291,7 +8292,7 @@ Object.assign(ENEMIES, {
   dokugaeru:   { name: '毒ガエル', spr: 'dokugaeru', drops: [[32, 'dokukeshi']], hp: 75, atk: 45, def: 13, agi: 11, exp: 45, gold: 24, resist: ['water'], act: [[2, 'attack'], [2, 'dokueki']] },
   jigenkuzure: { name: '示現流くずれ', spr: 'jigenkuzure', drops: [[20, 'satsumato'], [40, 'uchigatana']], hp: 135, atk: 69, def: 18, agi: 10, exp: 72, gold: 45, act: [[3, 'attack'], [2, 'kesagiri']] },
   azuki:       { name: '小豆洗い', spr: 'azuki', good: true, hp: 300, atk: 66, def: 24, agi: 13, exp: 100, gold: 60, capMax: 0.0001,
-    talk: 'シャキ シャキ……|おや、お侍さん。|宿屋の おばあちゃんに|ザルを 貸したよ。', gift: [12, 20], act: [[3, 'attack'], [1, 'niramu']] },
+    talk: 'シャキ シャキ……|おや、お侍さん。', hint: () => azukiHint(), gift: [12, 20], act: [[3, 'attack'], [1, 'niramu']] },
   koganemushi: { name: 'コガネムシ', spr: 'koganemushi', hp: 10, atk: 20, def: 40, agi: 30, exp: 60, gold: 400, capMax: 0.0001, act: [[1, 'attack'], [1, 'nigeru']] },
 });
 // 絵は文豪（Gemini）の原画から切り抜いたもの（2026-11-29）。既存の妖怪と同じく、色数を30前後にしぼり、輪郭のいちばん外側を濃い色の線でふちどる（デバッガ省の検閲で直した）
@@ -8317,10 +8318,51 @@ Object.assign(ENC, {
    九州の関所の内側＝小豆洗い、熊本の関所の先＝座敷わらし、中国地方＝猫又。洞窟には出さない */
 Object.assign(ENEMIES, {
   zashiki:  { name: '座敷わらし', spr: 'zashiki', good: true, hp: 380, atk: 70, def: 26, agi: 18, exp: 160, gold: 110, capMax: 0.0001,
-    talk: 'くすくす……|お侍さんたち、|いい 顔を してるね。|これ、あげる。', gift: [22, 20], act: [[3, 'attack'], [1, 'ayashi']] },
+    talk: 'くすくす……|お侍さんたち、|いい 顔を してるね。', hint: () => zashikiHint(), gift: [22, 20], act: [[3, 'attack'], [1, 'ayashi']] },
   nekomata: { name: '猫又', spr: 'nekomata', good: true, hp: 900, atk: 180, def: 48, agi: 20, exp: 500, gold: 250, capMax: 0.0001,
-    talk: 'にゃあ……|人の 言葉を 話すのは|久しぶりじゃ。|寺の 和尚に よろしくな。', gift: [50, 20], act: [[3, 'attack'], [1, 'renzan']] },
+    talk: 'にゃあ……|人の 言葉を 話すのは|久しぶりじゃ。', hint: () => nekomataHint(), gift: [50, 20], act: [[3, 'attack'], [1, 'renzan']] },
 });
+/* 善玉妖怪のヒント（2026-12-07 船長「善玉妖怪と話すと常にヒントを与えるというルールにしてくれ。これを忘れるな」）
+   新しい善玉を足すときも、必ず hint を持たせる。持たせ忘れたときは相談の目的を噂として言わせる */
+function goodHint(d) {
+  if (d.hint) return d.hint();
+  const g = goalNow().split('||')[0].replace(/\|/g, '');
+  return '人の子らが こう 話して おったぞ……\n' + g;
+}
+function azukiHint() {   // 九州の関所の内側
+  const f = flag, b = G.bag;
+  if (f('kobungoMet') && !b.reishi && !f('bunbeOk')) return '赤い 霊芝は 妖の森の\nいちばん 奥、光る 苔の そばだよ。';
+  if (f('tegata')) return f('majinOk') && !f('majinGot') ? '鹿児島の お城の 裏の 洞窟に\n黒い 石の 像が あるよ。' : '肥後の 関所の 向こうに\n大きな お城が あるよ。';
+  if (f('samojiroDone')) return '日向村の 信乃さんの 家に\nお客さんが 来てるよ。';
+  if (f('sosuke')) return f('tsuchigumo') ? '山の 頂への 大岩は\n二人なら 動かせるよ。' : '洞窟の 大蜘蛛は\n火が 大きらいなんだって。';
+  if (f('smithAsk') && !b.satetsu) return '峠の 茶屋の おばあちゃんに\nザルを 貸したよ。';
+  if (f('cellTalk')) return f('neguroKnown') ? '山賊の 頭の 小屋は\n諸県村の 東、海ぞいの 森の 奥だよ。' : '諸県村の 村長さんが\n山賊の 頭の ことを 知ってるよ。';
+  if (f('caveKnown')) return '霧島山の 南の ふもと、\n岩山の かげに 洞窟が あるよ。';
+  if (f('gakuCave')) return '峠を 下りた 東の 諸県村で\n霧島山の 話を 聞いたよ。';
+  if (f('askBanya')) return '峠の 茶屋の おばあちゃん、\n走っていく 若い衆を 見たって。';
+  if (f('askGaku')) return '番屋の 牢番さんが\n額蔵さんを 最後に 見たんだって。';
+  return '牡丹の 痣の 剣士の ことは\n日向村の 長老が 知ってるよ。';
+}
+function nekomataHint() {   // 中国地方
+  const f = flag;
+  if (f('kumoKnown') && !f('kishimoDone')) return '蜘蛛の森の 蜘蛛どもは\n火を 嫌うぞ。大焙烙を 持っていけ。';
+  const names = { bingo: '備後', hoki: '伯耆', mimasaka: '美作', bizen: '備前' };
+  const left = KONTON.filter(k => !f('k_' + k)).map(k => names[k] || k);
+  if (left.length) return '黒い 霧の 村は あと ' + left.length + 'つ。\n' + left.join('・') + 'の 村じゃ。';
+  if (!f('samo2Done')) return '備中の 鬼封じの寺に\n悪い 男が 隠れて おる。';
+  if (!hasMember('dosetsu')) return '火を 使う 行者が\n安芸の 港で 待って おるぞ。';
+  return '寺の 和尚に よろしくな。\n四国へは 安芸の 港から 渡れる。';
+}
+/* 座敷わらしのヒント（2026-12-07 船長）：話の段階に合わせて一つだけ教える */
+function zashikiHint() {
+  if (!flag('surikae')) return '熊本の お殿さまは\n名刀に 目が ないんだって。';
+  if (!flag('kobungoMet')) return '熊本の 城下の 南西に、\n病気の おじいさんが いるよ。';
+  if (!flag('bunbeOk')) return '赤い 霊芝は 妖の森の\nいちばん 奥、光る 苔の そばだよ。';
+  if (!flag('koderaOpen')) return '小文吾の お父さん、\n夜中に 何か 見たんだって。';
+  if (!flag('nueDone')) return '鵺はね、火が\n大きらいなんだって。';
+  if (flag('suigunHint') && !flag('rashinGot')) return '諸富の 沖の 沈んだ 船、\n大潮の 夜なら 歩いて 行けるよ。';
+  return '博多の お銀さんの お店、\n主が ずっと 留守なんだって。';
+}
 const GOOD_ZONES = { azuki: ['near', 'far', 'wood', 'river', 'yami', 'numa', 'satsu', 'satsuRoad'], zashiki: ['higo', 'hizen', 'bungo', 'wood2', 'kita', 'hakata'], nekomata: ['chuW', 'chuM', 'chuE', 'chuWood', 'kumoWood'] };
 for (const id in GOOD_ZONES) for (const z of GOOD_ZONES[id]) if (ENC[z]) ENC[z].groups.push([0.5, [id]]);
 Object.assign(ITEMS, {
