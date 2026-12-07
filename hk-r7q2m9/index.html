@@ -2255,7 +2255,7 @@ const SKILLS = {
   enbu:        { name: '炎舞', mp: 7, target: 'enemy', kind: 'magic', elem: 'fire', pow: [52, 64], desc: '敵ひとりを大きな炎で包む' },
   shunsoku:    { name: '瞬足', mp: 3, target: 'self', kind: 'agiup', desc: 'この戦いのあいだ自分の素早さを上げる' },   // 2026-12-08 船長：信乃の神足を荘助の技に移して改名
   jinsoku:     { name: '神足', mp: 6, target: 'party', kind: 'agiupall', desc: 'この戦いのあいだ味方全員の素早さを上げる' },   // 2026-12-08 船長：荘助がクラスを上げて覚える全体の素早さ上げ（FFのヘイスガ）
-  shuchu:      { name: '集中', mp: 0, target: 'self', kind: 'focus', desc: '次のターンだけ力が倍になる' },
+  shuchu:      { name: '集中', mp: 2, target: 'self', kind: 'focus', desc: '身を守りながら 力をため、次のターンだけ力が倍になる' },   // 2026-12-08 船長：ためている間は防御の効果。1ターンに2つの意味を持つので気を使う
   hanatsu:     { name: '放つ', mp: 0, target: 'none', kind: 'release', desc: '捕らえた妖怪を放ち、この戦いのあいだ味方にする' },
   chunoinori:  { name: '忠の祈り', mp: 8, target: 'party', kind: 'healall', pow: [26, 34], field: true, desc: '味方すべてのHPを回復' },
 };
@@ -3680,7 +3680,7 @@ async function battleLoop() {
     const acts = cmds.filter(Boolean).map(c => ({ ...c, side: 'p', spd: bAgi(c.who) * (isSwift(c.who) ? 1.1 + rand() * 0.2 : 0.6 + rand() * 0.6) }));   // 荘助はぶれが小さく、ほぼ先手
     if (!(B.round === 1 && B.first === 'party')) for (const e of liveEn()) for (let k = 0; k < (e.d.acts || 1); k++) acts.push({ who: e, side: 'e', spd: e.d.agi * (0.6 + rand() * 0.6) - k * 4 });
     if (B.fam && B.fam.hp > 0) acts.push({ who: B.fam, side: 'f', spd: B.fam.d.agi * (0.6 + rand() * 0.6) });
-    for (const a of acts) if (a.type === 'guard') B.guard.add(a.who);
+    for (const a of acts) if (a.type === 'guard' || (a.type === 'skill' && SKILLS[a.skill].kind === 'focus' && a.who.mp >= SKILLS[a.skill].mp)) B.guard.add(a.who);   // 集中している間は身を守る
     acts.sort((a, b) => b.spd - a.spd);
     for (const a of acts) {
       if (a.who.hp <= 0) continue;
@@ -3827,7 +3827,7 @@ async function partyAct(a) {
     if (s.kind === 'cure') { const t = a.target; if (t && t.poison) { t.poison = false; SND.sfx('heal'); await out(mName(t) + 'の 毒が 消えた！', 600); } else await out('しかし なにも おこらなかった。', 500); return; }
     if (s.kind === 'agiupall') { SND.sfx('buff'); for (const x of liveP()) B.agiUp.add(x); await out('みんなの 足が 風のように 速まった！', 600); return; }
     if (s.kind === 'agiup') { SND.sfx('buff'); if (B.agiUp.has(m)) await out('しかし すでに 足が 速まっている。', 500); else { B.agiUp.add(m); await out(mName(m) + 'の 素早さが 上がった！', 600); } return; }
-    if (s.kind === 'focus') { SND.sfx('buff'); B.focus.set(m, B.round + 1); await out(mName(m) + 'は 気を しずめ、|次の 一撃に 力を ためた！'.replace('|', '\n'), 650); return; }
+    if (s.kind === 'focus') { SND.sfx('buff'); B.focus.set(m, B.round + 1); await out(mName(m) + 'は 身を 固めて 気を しずめ、|次の 一撃に 力を ためた！'.replace('|', '\n'), 650); return; }
     if (s.kind === 'guard') { SND.sfx('buff'); if (B.kamae) await out('しかし すでに 構えている。', 500); else { B.kamae = true; await out('みんなの 守りが 上がった！', 600); } return; }
     if (s.kind === 'release') {
       if (B.fam && B.fam.hp > 0) { await out('しかし すでに ' + B.fam.name + 'が 戦っている。', 600); return; }
