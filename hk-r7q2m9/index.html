@@ -2708,9 +2708,10 @@ const WP = {
   temple: [118, 85], shrine: [122, 116],
   warnW: [116, 107], warnS: [124, 108], warnF: [125, 84],          // 強い妖怪の立て看板（薩摩・大隅・妖の森の手前）                          // 妖の森の荒れ寺・大隅の沼の祠
   gate2: [98, 96], town2: [98, 91], gate3: [136, 55],   // gate3：豊前と豊後のさかいの関所（2026-12-07）
+  gateH: [91, 44],   // 博多の関所（2026-12-07 船長：博多は街道の途中ではなく北に置き、関所で閉じる）
                               // 肥後の関所・人吉の町
   kago: [92, 110], moro: [131, 106], neguro: [143, 103],                               // 鹿児島の城下・諸県村（霧島山のふもと）                                                // 鹿児島の城下
-  kumamoto: [90, 72], fukuoka: [96, 46], moji: [118, 37], karatsu: [70, 44], funai: [140, 62],
+  kumamoto: [90, 72], fukuoka: [91, 39], moji: [118, 37], karatsu: [70, 44], funai: [140, 62],
   tsushima: [69, 18], busan: [50, 10], jeju: [18, 76],
   morodomi: [70, 63], kodera: [147, 57],
   warnHz: [79, 62], warnBz: [108, 45],                          // 段階の境目の立て札（肥後→肥前、筑前→豊前）                         // 肥前・諸富の湊（古那屋）・豊後・国東の古寺
@@ -2718,6 +2719,7 @@ const WP = {
 /* 関所：肥後は殿の手形で開く（謀反人にされてから鵺を討つまでは閉じる）。豊後は川を流れて諸富に着いてから開く */
 const gateHigoOpen = () => flag('tegata') && (!flag('surikae') || flag('nueDone'));
 const gateBungoOpen = () => flag('ryuka');
+const gateHakataOpen = () => !flag('surikae') || flag('nueDone');   // 謀反人に されている 間だけ 閉じる（2026-12-07 船長）
 const OPEN_TOWNS = ['town2', 'kumamoto', 'morodomi', 'fukuoka', 'town', 'moji'];
 /* 魔の鏡の置き場所と飛び先 */
 // has: その場所にも鏡がある（戻れる）。has のない所へ飛ばされたら歩くか戻り鈴で帰る
@@ -2843,21 +2845,25 @@ function buildWorldRows() {
   road(93, 85, 91, 85); road(91, 85, 91, 93); road(91, 93, 87, 93);                                    // 人吉 → 九十九折りの峡谷 → 八代
   road(87, 93, 87, 78); road(87, 78, 90, 78); road(90, 78, 90, 73);                                    // 八代 → 海沿いに熊本
   road(90, 71, 90, 63); road(90, 63, 71, 63);                                // 熊本 → 諸富
-  road(70, 62, 70, 52); road(70, 52, 96, 52); road(96, 52, 96, 47);         // 諸富 → 博多
-  road(97, 46, 118, 46); road(118, 46, 118, 38);                             // 博多 → 門司
+  // 2026-12-07 船長：博多は熊本から豊後へ行く街道の途中に置かず、北の湾ぞいに離して関所で閉じる
+  for (let y = 36; y <= 43; y++) { set(83, y, '~'); for (let x = 84; x <= 95; x++) set(x, y, '.'); set(96, y, 'M'); }
+  road(70, 62, 70, 52); road(70, 52, 96, 52); road(96, 52, 96, 46);         // 諸富 → 北の街道
+  road(96, 46, 118, 46); road(118, 46, 118, 38);                             // 北の街道 → 門司
+  road(95, 46, 91, 46); road(91, 46, 91, 40);                                // 北の街道 → 博多の関所 → 博多
+  for (let x = 84; x <= 97; x++) set(x, 44, 'M');                            // 博多の湾の南の山（関所の外から回りこめない）
   road(118, 47, 118, 53); road(118, 53, 136, 53); road(136, 53, 136, 71);   // 門司 → 府内
   road(137, 57, 146, 57);                                                    // 府内路 → 国東の古寺
   // 強い妖怪が出る土地は地面を黒い土に（草地だけ塗りかえる）
   for (let y = 0; y < WORLD_H; y++) for (let x = 0; x < WORLD_W; x++) if (ASHY(x, y) && '.,;*'.includes(g[y][x])) g[y][x] = 'a';
   // 目印
   const mark = (k, c) => set(WP[k][0], WP[k][1], c);
-  mark('village', 'O'); mark('doso', 'J'); mark('tea', 'Q'); mark('cave', 'C'); mark('gate', 'G'); mark('town', 'K'); mark('gate2', 'G'); mark('gate3', 'G'); mark('town2', 'K');
+  mark('village', 'O'); mark('doso', 'J'); mark('tea', 'Q'); mark('cave', 'C'); mark('gate', 'G'); mark('town', 'K'); mark('gate2', 'G'); mark('gate3', 'G'); mark('gateH', 'G'); mark('town2', 'K');
   mark('temple', 'R'); mark('shrine', 'S'); mark('pine', 'P'); mark('sign', 'I'); mark('warnW', 'I'); mark('warnS', 'I'); mark('warnF', 'I'); mark('warnHz', 'I'); mark('warnBz', 'I'); mark('castle', 'X'); mark('kago', 'K'); mark('moro', 'O'); mark('neguro', 'C');
   for (const k of ['kumamoto', 'fukuoka', 'moji', 'karatsu', 'morodomi', 'tsushima', 'busan', 'jeju']) { const [x, y] = WP[k]; blob(x, y, 2, 2, '.', 3, ['~']); set(x, y, 'K'); set(x, y + 1, get(x, y + 1) === '~' ? '.' : get(x, y + 1)); }
   { const [x, y] = WP.kodera; blob(x, y, 1.6, 1.6, '.', 4, ['~']); set(x, y, 'R'); set(x, y + 1, '.'); }
   for (const [x, y] of [[135, 82], [137, 82], [134, 82], [138, 82]]) set(x, y, 'T');
   // 関所の両わきは山（すり抜け防止）
-  for (const [gx, gy] of [WP.gate, WP.gate2, WP.gate3]) for (let dx = -3; dx <= 3; dx++) for (let dy = -1; dy <= 1; dy++) if (dx || dy) set(gx + dx, gy + dy, dx ? 'M' : '=');
+  for (const [gx, gy] of [WP.gate, WP.gate2, WP.gate3, WP.gateH]) for (let dx = -3; dx <= 3; dx++) for (let dy = -1; dy <= 1; dy++) if (dx || dy) set(gx + dx, gy + dy, dx ? 'M' : '=');
   for (let y = 115; y <= 117; y++) for (let x = 120; x <= 124; x++) if (get(x, y) !== 'S') set(x, y, 's');
   return g.map(r => r.join(''));
 }
@@ -2865,6 +2871,7 @@ MAPS.world = { name: '九州', kind: 'world', bgm: 'field', rows: buildWorldRows
   enc: (x, y, t) => {
     const k = kuni(x, y);
     // 2026-12-07 船長：熊本から北（筑前・博多・豊前）は敵が強い。小文吾の「北の豊後回りは妖怪が手ごわい」を地図で裏づける
+    if (x >= 84 && x <= 95 && y >= 36 && y <= 43 && typeof ENC.hakata !== 'undefined') return 'hakata';   // 博多の湾（2026-12-07 北へ移した）
     if (k === 'c' && y <= 50 && t !== 'forest' && typeof ENC.hakata !== 'undefined') return 'hakata';   // 博多のまわり：描き起こしの妖怪
     if ((k === 'c' || k === 'b') && t !== 'forest' && typeof ENC.kita !== 'undefined') return 'kita';
     if (k === 'h' || k === 'z' || k === 'c') return t === 'forest' ? 'wood2' : k === 'h' ? 'higo' : 'hizen';   // 肥後・肥前・筑前
@@ -5285,7 +5292,7 @@ STORY.world = {
   // 洞窟と山賊のねぐらの入口は、話を聞くまで岩山・森にしか見えない
   tile: (n, p, x, y) => {
     if (n === 'fCave' && x === WP.cave[0] && y === WP.cave[1] && !flag('caveKnown') && !flag('caveIn')) return ['mount', 0];
-    if (n === 'fGate') { const open = x === WP.gate2[0] && y === WP.gate2[1] ? gateHigoOpen() : gateBungoOpen(); return open ? ['fGate', 1] : n; }
+    if (n === 'fGate') { const open = x === WP.gate2[0] && y === WP.gate2[1] ? gateHigoOpen() : x === WP.gateH[0] && y === WP.gateH[1] ? gateHakataOpen() : gateBungoOpen(); return open ? ['fGate', 1] : n; }
     if (n === 'fTown' && OPEN_TOWNS.some(k => WP[k][0] === x && WP[k][1] === y)) return ['fTown', 1];
     if (n === 'fTemple' && x === WP.kodera[0] && y === WP.kodera[1]) return ['fTemple', 1];
     return n;
@@ -5329,6 +5336,10 @@ STORY.world = {
   objects: [
     look(...WP.gate, ['豊後へ 通じる 関所だ。|門の すき間から 山の 向こうの|府内の 町の 屋根が 見える。||「妖怪 さわぎで 豊後の 関は 閉じておる。|手形が あろうと 通せぬ！」'], { cond: () => !gateBungoOpen() }),
     look(...WP.gate3, ['豊後へ 通じる 北の 関所だ。|門の すき間から 山の 向こうの|府内の 町の 屋根が 見える。||「妖怪 さわぎで 豊後の 関は 閉じておる。|手形が あろうと 通せぬ！」'], { cond: () => !gateBungoOpen() }),
+    look(...WP.gateH, async () => {
+      await say('博多へ 通じる 関所だ。|門の すき間から 湾ぞいの|博多の 町の 屋根が 見える。');
+      await say('関所の 柱に 手配書が 貼られている。||『謀反人 犬塚信乃』……||（ここは 通れない）');
+    }, { cond: () => !gateHakataOpen() }),
     look(...WP.gate2, async () => {
       if (flag('surikae')) await say('関所の 柱に 手配書が 貼られている。||『謀反人 犬塚信乃』……||（ここは 通れない）');
       else await say('肥後へ 通じる 関所だ。|門の 向こうには 人吉の 町が ある。||「この先は 肥後の 国。|手形なき者は 一歩も 通さぬ！」');
@@ -5776,6 +5787,8 @@ Object.assign(ENEMIES, {
   funayurei: { name: '船幽霊', spr: 'funayurei', drops: [[96, 'reisui']], hp: 120, atk: 55, def: 16, agi: 14, exp: 62, gold: 36, weak: ['fire'], resist: ['water'], chest: [6, 'reisui', 'yukihira', 14], act: [[3, 'attack'], [1, 'niramu']] },
   isonna:    { name: '磯女', spr: 'isonna', drops: [[96, 'chisui']], hp: 136, atk: 58, def: 18, agi: 13, exp: 66, gold: 40, weak: ['fire'], resist: ['water'], chest: [6, 'yakusou', 'domaru', 14], act: [[3, 'attack'], [1, 'niramu']] },
 });
+/* 門司で待ち伏せる家老の刺客（2026-12-07） */
+Object.assign(ENEMIES, { shikaku: { name: '家老の 刺客', spr: 'ronin', drops: [[40, 'kurouchi']], hp: 150, atk: 52, def: 17, agi: 13, exp: 70, gold: 45, act: [[1, 'attack']] } });
 ENC.hakata = { bg: 'field', rate: 11, groups: [[3, ['funayurei']], [3, ['isonna']], [2, ['funayurei', 'funayurei']], [2, ['isonna', 'kitsunebi']], [1, ['funayurei', 'isonna']]] };
 ENC.kita = { bg: 'field', rate: 11, groups: [[3, ['kurobozu']], [3, ['onigama']], [2, ['kurobozu', 'ookamaitachi']], [2, ['onigama', 'aobozu']], [1, ['kurobozu', 'kurobozu']]] };
 /* 町の中の建物：宿・道具屋・鍛冶屋・民家は同じ間取りを使い回す */
@@ -6055,7 +6068,7 @@ STORY.kumamoto = {
     // 2026-12-07 船長：北の道は妖怪が強いという助言は、小文吾ではなく町の人に言わせる
     { id: 'tabi', sprite: 'man1', name: '旅の商人', x: 9, y: 20, wander: true, radius: 2, talk: async () => {
       if (flag('kobungoMet') && !G.bag.reishi && !flag('bunbeOk')) await say('日向の 方へ 行くのかい？||北の 豊前から 豊後を 抜けても|行けるには 行けるが、あっちの|妖怪は ずっと 手ごわいよ。||戻り鈴で 日向へ 飛んだ 方が|ずっと 楽さね。', { name: '旅の商人' });
-      else await say('博多や 門司へ 行くなら|気を つけな。||熊本から 北の 街道は|妖怪が 手ごわいよ。', { name: '旅の商人' });
+      else await say('門司へ 行くなら|気を つけな。||熊本から 北の 街道は|妖怪が 手ごわいよ。', { name: '旅の商人' });
     } },
     { id: 'tori', sprite: 'man1', name: '捕り方', x: 6, y: 5, wander: true, radius: 2, talk: say1('捕り方', () => flag('nueDone')
       ? '現八どのの 濡れ衣も 晴れた。|あの人は 捕手の 鑑だよ。'
@@ -6329,7 +6342,7 @@ STORY.morodomi = {
   npcs: [
     { id: 'fisher', sprite: 'man2', name: '漁師', x: 17, y: 5, dir: 'right', talk: fisherTalk },
     { id: 'm1', sprite: 'man1', name: '湊の男', x: 9, y: 7, wander: true, radius: 3, talk: async () => {
-      if (flag('koderaOpen') && !flag('nueDone')) await say('国東の 古寺へ 行くなら、|筑前の 博多から 門司へ 出て、|豊前を 南へ 下るんだ。', { name: '湊の男' });
+      if (flag('koderaOpen') && !flag('nueDone')) await say('国東の 古寺へ 行くなら、|北の 街道を 東へ 門司へ 出て、|豊前を 南へ 下るんだ。', { name: '湊の男' });
       else await say('古那屋は 昔、文五兵衛さんって 人が|やってた 旅籠でね。息子の 小文吾は|湊 一の 力持ちだった。||今は 親子で 熊本の 城下に|移ったって 聞いたよ。', { name: '湊の男' });
     } },
     { id: 'kid', sprite: 'child', name: '子ども', x: 6, y: 11, wander: true, radius: 2, talk: say1('子ども', '浜には むつごろうが いっぱい いるよ！|ぴょんぴょん はねるんだ。') },
@@ -6566,7 +6579,31 @@ STORY.moji = {
     { id: 'm1', sprite: 'man1', name: '港の男', x: 6, y: 11, wander: true, radius: 2, talk: say1('港の男', () => flag('nueDone') ? '海の 妖気が 晴れたぞ！|船頭が 張りきって おる。' : '豊後の 古寺に 棲む 化け物が|海まで 妖気を 吐いて おるとか。') },
   ],
   objects: [look(10, 6, ['井戸だ。'])],
+  // 2026-12-07：古寺へ向かう途中、門司で家老の刺客が待ち伏せる（もとは博多に置いたが、博多は関所の向こうへ移した）
+  onEnter: async () => {
+    if (!flag('koderaOpen') || flag('karoDone') || flag('mojiAmbush')) return;
+    SND.sfx('dark');
+    await say('町に 入った とたん、|物陰から 侍たちが 飛び出してきた！');
+    await say('犬塚信乃だな。||ご家老の 命により、|古寺へは 行かせぬ！', { name: '家老の 刺客' });
+    const r = await fight(['shikaku', 'shikaku', 'shikaku'], { boss: true, bg: 'field', intro: '家老の 刺客が おそいかかってきた！', winText: '家老の 刺客を うちやぶった！' });
+    if (r !== 'win') return;
+    setFlag('mojiAmbush');
+    await say('くっ……||ご家老は 九州じゅうの 大焙烙を|買い占めて おられる。||鵺さまに 火は 近づけさせぬ……', { name: '家老の 刺客' });
+    await say('刺客は 這うように 逃げていった。');
+    await say('大焙烙を 買い占めた……？|鵺は 火を 嫌うのか。', { name: N.gen });
+    Save.auto();
+  },
 };
+/* 門司に荷の積み出しに来ている、博多のお銀の店の手代。待ち伏せのあと隠しておいた大焙烙を出す（2026-12-07） */
+STORY.moji.npcs.push({ id: 'tedai', sprite: 'merchant', name: '手代', x: 17, y: 7, dir: 'left', cond: () => !flag('nueDone'), talk: async () => {
+  if (!flag('mojiAmbush') || flag('mojiHoroku')) { await say('博多の お銀の 店の 手代で ございます。||荷の 積み出しに 来たのですが、|海の 妖気で 船が 出ず……', { name: '手代' }); return; }
+  await say('肥後の ご家老の 使いが、|うちの 大焙烙を 買い占めて|いきました。', { name: '手代' });
+  await say('……ですが 主の お銀は|用心深い 人でして。||荷の 奥に 少しだけ|残して ございます。', { name: '手代' });
+  await say('お銀なら、困っている お武家さまに|惜しまず 出すでしょう。|どうぞ お持ちください。', { name: '手代' });
+  setFlag('mojiHoroku'); addItem('oohoroku', 2);
+  await getItem('oohoroku', '大焙烙を 3つ 受け取った！');
+  Save.auto();
+} });
 townInn('inn_moji', '門司の宿', ['moji', 4, 4], 12, 'moji');
 townShop('shop_moji', '道具屋', ['moji', 14, 4], T_ITEMS, '道具屋');
 townShop('arms_moji', '鍛冶屋', ['moji', 4, 10], T_ARMS3, '鍛冶屋');
@@ -8135,8 +8172,8 @@ async function ch2EndBoat() {
     if (!flag('kaisha')) return true;
     setupHonsha(); await warp('honsha', ...honshaExitIn(), 'up'); return false;
   };
-  const banto0 = STORY.ogin_mise.npcs[0].talk;
-  STORY.ogin_mise.npcs[0].talk = async () => {
+  const bantoN = STORY.ogin_mise.npcs.find(n => n.id === 'banto'), banto0 = bantoN.talk;   // 2026-12-07：npcs[0] は与四郎だった
+  bantoN.talk = async () => {
     if (!oginOpen()) return banto0();
     await say('お、お武家さま！|お待ちして おりました！', { name: '番頭' });
     await say('主の お銀が、対馬で 抜け荷の|疑いを かけられ、牢に|入れられたと 知らせが……', { name: '番頭' });
@@ -8945,6 +8982,12 @@ function testPreset() {
     const at = t === 'ch2c' ? { map: 'chugoku', x: CP.inaba[0], y: CP.inaba[1] + 1, lastInn: 'izumo' } : { map: 'world', x: WP.fukuoka[0], y: WP.fukuoka[1] + 1, lastInn: 'haka' };
     return { v: 1, wv: 2, ...at, dir: 'up', party, reserve: [mk('kobungo', 'kongotekko', 'tosei')], gold: 4000,
       bag: { yakusou: 10, dokukeshi: 4, reisui: 4, marugan: 6, toyama: 3, modorisuzu: 2, kou: 1, gi: 1, chu: 1, kizuchi: 1 }, flags: fl, opened: {}, steps: 0, playTime: 0, mayoke: 0 };
+  }
+  if (t === 'moji') {   // 古寺へ向かう途中、門司の手前から（2026-12-07 門司の待ち伏せを試すため）
+    const mk = (id, w, a) => { const m = newMember(id, 15); m.w = w; m.a = a; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); return m; };
+    const fl = {}; for (const k of ['dog', 'opening', 'askGaku', 'askBanya', 'gakuCave', 'caveKnown', 'caveIn', 'sosuke', 'samojiroDone', 'tegata', 'surikae', 'genFight', 'genJoin', 'ryuka', 'kobungoMet', 'bunbeOk', 'kobungo', 'kobunDone', 'koderaOpen']) fl[k] = true;
+    return { v: 1, wv: 2, map: 'world', x: WP.moji[0], y: WP.moji[1] + 1, dir: 'up', party: [mk('shino', 'tachi', 'okegawa'), mk('sosuke', 'kongozue', 'okegawa'), mk('genpachi', 'tetsujitte', 'okegawa'), mk('kobungo', 'kurotekko', 'okegawa')], gold: 1500,
+      bag: { yakusou: 8, dokukeshi: 3, reisui: 3, marugan: 4, modorisuzu: 2, kou: 1 }, flags: fl, opened: {}, steps: 0, playTime: 0, lastInn: 'kuma', mayoke: 0 };
   }
   if (t === 'higo') {   // 肥後の関所の手前から（2026-11-30 熊本城・現八の流れを試すため）。通行手形を受け取った直後
     const mk = (id, lv, w, a) => { const m = newMember(id, lv); m.w = w; m.a = a; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); return m; };
