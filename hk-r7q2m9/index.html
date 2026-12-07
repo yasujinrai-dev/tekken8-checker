@@ -2241,7 +2241,7 @@ const ITEMS = {
   rashin:    { name: '水軍の羅針盤', kind: 'key', desc: '昔の水軍が使った羅針盤。霧の海でも行く手を指す' },
 };
 const SKILLS = {
-  ridatsu:     { name: 'りだつ', mp: 0, target: 'none', kind: 'escape', desc: '一行を連れて 必ず 戦いから 抜け出す（ボス戦では使えない）' },   // 2026-12-08 船長：荘助の特技
+  ridatsu:     { name: 'りだつ', mp: 0, target: 'none', kind: 'escape', desc: '一行を連れて 必ず 戦いから 抜け出す' },   // 2026-12-08 船長：荘助の特技。隠し要素：ボス戦でも抜け出せる（徳が下がる）
   kounohikari: { name: '孝の光', mp: 3, target: 'ally', kind: 'heal', pow: [30, 38], field: true, desc: '味方ひとりのHPを回復' },
   hayate:      { name: '疾風斬り', mp: 4, target: 'enemy', kind: 'phys', mult: 1.7, desc: '敵ひとりに鋭い一撃' },
   murasame:    { name: '村雨', mp: 6, target: 'enemies', kind: 'phys', elem: 'water', mult: 1.05, desc: '刃の露で敵すべてを斬る' },
@@ -3657,8 +3657,12 @@ async function battleLoop() {
       if (!B.sim) BUI.clear();
       if (cmds[0].sure) {   // りだつ：ボス戦以外は必ず逃げきる
         await out(mName(cmds[0].who) + 'の りだつ！', 400);
-        if (B.boss) await out('しかし ここは 抜け出せない！', 800);
-        else { SND.sfx('run'); await fx('run'); await out(mName(cmds[0].who) + 'の 合図で、一行は|風のように 姿を 消した！'.replace('|', '\n'), 700); return 'run'; }
+        if (B.boss && (B.opt.rescue || !B.opt.fleeKey)) await out('しかし ここは 抜け出せない！', 800);
+        else {
+          SND.sfx('run'); await fx('run'); await out(mName(cmds[0].who) + 'の 合図で、一行は|風のように 姿を 消した！'.replace('|', '\n'), 700);
+          if (B.boss && !B.sim) { G.flags[B.opt.fleeKey] = 1; G.flags.ryo = ryo() - FLEE_TOKU; await out('……敵に 背を 向けた。\n（一行の 徳が ' + FLEE_TOKU + ' 下がった）', 900); }   // 隠し要素：ボスからも抜け出せる
+          return 'run';
+        }
       } else {
       await out(mName(B.party[0]) + 'たちは にげだした！', 500);
       if (B.boss) { await out('しかし 逃げられない！', 800); }
@@ -4948,7 +4952,23 @@ async function randomFight(zone) {
   let ids = wpick(z.groups); if (solo && !z.full) ids = ids.slice(0, zone.startsWith('cave') ? 2 : 1);
   return fight(ids, { bg: z.bg, solo, mixGood: true });
 }
+/* りだつの隠し要素（2026-12-08 船長）：ボス戦でも抜け出せるが徳が下がる。次に同じボスに会うと腰抜けと罵られ、
+   「はい」で戦い、「いいえ」で見逃してもらう代わりにまた徳が下がる。筋書きのある引き分け戦（rescue）だけは抜け出せない */
+const FLEE_TOKU = 100;
 async function fight(ids, opt = {}) {
+  if (opt.boss && !opt.rescue && !opt.sim) {
+    opt.fleeKey = 'fled_' + ids.join('_');
+    if (flag(opt.fleeKey)) {
+      const bid = [...ids].reverse().find(i => ENEMIES[i] && ENEMIES[i].boss) || ids[ids.length - 1], nm = { name: ENEMIES[bid].name };
+      const c = await ask('なんだ？ 腰抜けの くせに。||一度 恵んで やった 命を|粗末に する 気か？', ['はい', 'いいえ'], nm);
+      if (c === 0) await say('愚か者め。', nm);
+      else {
+        await say('ふふ、賢い 奴め。||だが お前の ように 勇 無き 者に|その 玉も 輝くまい。', nm);
+        G.flags.ryo = ryo() - FLEE_TOKU; SND.sfx('hurt'); await say('（一行の 徳が ' + FLEE_TOKU + ' 下がった）');
+        return 'run';
+      }
+    }
+  }
   for (;;) {
     const r = await battle(ids, opt);
     if (r !== 'lose') return r;
