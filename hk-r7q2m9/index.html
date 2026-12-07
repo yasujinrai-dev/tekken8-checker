@@ -4933,6 +4933,7 @@ async function fight(ids, opt = {}) {
 }
 async function gameOver() {
   healAll(); G.gold = Math.floor(G.gold / 2);
+  if (G.lastInn === 'haka' && !gateHakataOpen()) G.lastInn = 'kuma';   // 博多の関所が閉じている間に博多の宿で目覚めると湾から出られないので、熊本の宿へ（2026-12-07）
   const home = INN_HOME[G.lastInn] || INN_HOME.otsuka;
   G.mode = 'field'; loadMap(...home);
   await fadeTo(0, 600);
@@ -6445,7 +6446,7 @@ STORY.hakata = {
   npcs: [
     { id: 'm1', sprite: 'merchant', name: '商人', x: 8, y: 7, wander: true, radius: 3, talk: say1('商人', 'お銀さんの 店は 博多 一の 大店さ。|唐物でも 南蛮物でも、|頼めば 何でも そろえて くれる。', 'ところが 近ごろ、お銀さん|本人の 顔を とんと 見ないね。') },
     { id: 'w1', sprite: 'woman1', name: '町の女', x: 16, y: 11, wander: true, radius: 2, talk: say1('町の女', () => flag('nueDone') ? '空の 色が 明るく なった 気が するよ。|妖気が 晴れたって 本当かね。' : '門司の 港は 妖気が 濃くて|このところ 船が 出ないんだって。') },
-    { id: 'tr', sprite: 'traveler', name: '旅の男', x: 12, y: 4, wander: true, radius: 2, talk: say1('旅の男', '門司へは 東の 街道を まっすぐ。|豊後の 府内へは 門司から|南へ 下る 道が ある。') },
+    { id: 'tr', sprite: 'traveler', name: '旅の男', x: 12, y: 4, wander: true, radius: 2, talk: say1('旅の男', '門司へは 南の 関所を 出て、|東の 街道を まっすぐ。||豊後の 府内へは 門司から|南へ 下る 道が ある。') },
   ],
   objects: [look(13, 6, ['井戸だ。'])],
 };
