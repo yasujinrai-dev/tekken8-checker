@@ -2193,6 +2193,11 @@ const ITEMS = {
   // 妖怪の落とし物（店では売っていない。売値はどれも5文）
   kazenoha:  { name: '風の刃', kind: 'w', wt: 'sword', atk: 24, price: 0, sell: 5, desc: '風をまとう薄刃の刀。山賊がどこかで奪った業物' },
   kurouchi:  { name: '黒打ちの刀', kind: 'w', wt: 'sword', atk: 21, price: 0, sell: 5, desc: '浪人が手放さなかった黒鉄の刀' },
+  /* 2026-12-08 船長「荘助はやはり忍者」：忍びの武器は店で売らず、敵が落とす（売値は5文） */
+  kunai:     { name: '苦無', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 10, agiAtk: 0.4, price: 0, sell: 5, desc: '忍びの小刀。使い手が速いほど 鋭く 刺さる' },
+  shuriken:  { name: '手裏剣', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 20, sweep: 0.75, price: 0, sell: 5, desc: '一度に 何枚も 放ち、敵 全員を 打つ' },
+  ninjato:   { name: '忍刀', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 30, twice: 0.85, price: 0, sell: 5, desc: '反りの浅い忍びの刀。目にも止まらず 二度 斬る' },
+  fuma:      { name: '風魔手裏剣', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 38, sweep: 0.8, price: 0, sell: 5, desc: '大きな 四枚刃の 手裏剣。敵 全員を 薙ぐ' },
   kama:      { name: 'かま', kind: 'w', wt: 'sickle', who: ['sosuke'], atk: 13, price: 0, sell: 5, desc: '鎌鼬の前足のような鋭い鎌。荘助が使える' },
   // 呪われた武器（良心が曇った者だけ装備できる。代償はない）
   chisui:    { name: '妖刀 血吸', kind: 'w', wt: 'sword', atk: 36, curse: true, price: 0, sell: 5, desc: '血を吸うたびに 刃が赤く光る妖刀' },
@@ -2271,7 +2276,7 @@ const MEMBERS = {
     base: { hp: 28, mp: 5, atk: 6, def: 6, agi: 12 }, grow: { hp: 6.3, mp: 1.9, atk: 1.6, def: 1.6, agi: 2.0 },
     swift: true,   // 2026-12-08 船長「荘助のスピードを実感しやすく」：素早さは全員で一番、体力と攻撃力は一番低い。敵の攻撃をよくかわし、自分の攻撃は空振りしない
     learn: [[1, 'ridatsu'], [1, 'shunsoku']],     // 肉弾戦：攻めの技は持たない。りだつ（必ず逃げる）と瞬足（自分の素早さ上げ）
-    cls: [{ name: '下男' }, { name: '義の棒術使い', bonus: { hp: 8, atk: 1, def: 3 }, learn: ['kamae', 'jinsoku'] }],
+    cls: [{ name: '下男' }, { name: '義の忍び', bonus: { hp: 8, atk: 1, def: 3 }, learn: ['kamae', 'jinsoku'] }],
     clsDef: () => flag('giBack') ? 1 : 0 },
   dosetsu: { name: '道節', full: '犬山道節', bead: '忠', sprite: 'dosetsu', wt: 'dsword',
     base: { hp: 40, mp: 14, atk: 9, def: 6, agi: 8 }, grow: { hp: 7.6, mp: 3.2, atk: 2.2, def: 1.5, agi: 1.35 },
@@ -2312,7 +2317,7 @@ const ENEMIES = {
   chochin:    { name: '提灯お化け', spr: 'chochin', drops: [[24, 'yomishizuku']], hp: 23, atk: 19, def: 7, agi: 7, exp: 9, gold: 7, weak: ['water'], chest: [9, 'dokukeshi', 'reisui', 6], act: [[3, 'attack'], [1, 'ayashi']] },
   kappa:      { name: '河童', spr: 'kappa', drops: [[96, 'kappako']], hp: 32, atk: 24, def: 9, agi: 8, exp: 12, gold: 10, weak: ['fire'], resist: ['water'], chest: [8, 'yakusou', 'kawado', 10], act: [[3, 'attack'], [1, 'sumo']] },
   tanuki:     { name: '化け狸', spr: 'tanuki', drops: [[96, 'haramaki']], hp: 36, atk: 21, def: 8, agi: 9, exp: 14, gold: 16, chest: [6, 'yakusou', 'marugan', 8], act: [[3, 'attack'], [1, 'haratsuzumi']] },
-  kamaitachi: { name: '鎌鼬', spr: 'kamaitachi', drops: [[48, 'kama']], hp: 24, atk: 25, def: 7, agi: 16, exp: 14, gold: 9, chest: [8, 'dokukeshi', 'kashibo', 8], act: [[3, 'attack'], [1, 'renzan']] },
+  kamaitachi: { name: '鎌鼬', spr: 'kamaitachi', drops: [[48, 'kama'], [60, 'kunai']], hp: 24, atk: 25, def: 7, agi: 16, exp: 14, gold: 9, chest: [8, 'dokukeshi', 'kashibo', 8], act: [[3, 'attack'], [1, 'renzan']] },
   hitotsume:  { name: '一つ目小僧', spr: 'hitotsume', drops: [[72, 'chisui']], hp: 46, atk: 30, def: 11, agi: 10, exp: 22, gold: 15, chest: [6, 'reisui', 'mamori', 6], act: [[3, 'attack'], [1, 'niramu']] },
   uramibi:    { name: '怨み火', spr: 'uramibi', drops: [[128, 'yomigaeri']], hp: 30, atk: 30, def: 10, agi: 12, exp: 20, gold: 12, weak: ['water'], resist: ['fire'], chest: [6, 'reisui', 'marugan', 6], act: [[2, 'attack'], [1, 'onnen']] },
   ogama:      { name: '大蝦蟇', spr: 'ogama', drops: [[128, 'gamagawa'], [72, 'kikoku']], hp: 74, atk: 35, def: 14, agi: 6, exp: 36, gold: 22, chest: [4, 'dokukeshi', 'kusari', 8], act: [[3, 'attack'], [1, 'dokugiri']] },
@@ -3395,7 +3400,7 @@ const UI = (() => {
     '番屋': 'ばんや', '河童': 'かっぱ', '鎌鼬': 'かまいたち', '大蝦蟇': 'おおがま', '提灯': 'ちょうちん', '唐傘': 'からかさ', '鬼火': 'おにび',
     '錠前': 'じょうまえ', '反魂丹': 'はんごんたん', '焙烙玉': 'ほうろくだま', '大焙烙': 'おおほうろく', '焙烙': 'ほうろく', '孔雀液': 'くじゃくえき', '麒麟': 'きりん', '丸薬': 'がんやく', '富山': 'とやま', '和尚': 'おしょう', '布施': 'ふせ', '蘇生': 'そせい', '犬村大角': 'いぬむらだいかく', '大角': 'だいかく', '鎖帷子': 'くさりかたびら', '脇差': 'わきざし', '簪': 'かんざし', '印籠': 'いんろう',
     '孝の玉': 'こうのたま', '義の玉': 'ぎのたま', '忠の玉': 'ちゅうのたま', '『孝』': '『こう』', '『義』': '『ぎ』', '『忠』': '『ちゅう』',
-    '牡丹': 'ぼたん', '痣': 'あざ', '神足': 'じんそく', '全神速': 'ぜんしんそく', '無刀取り': 'むとうどり', '剣豪': 'けんごう', '剣聖': 'けんせい', '棒術': 'ぼうじゅつ',
+    '牡丹': 'ぼたん', '痣': 'あざ', '神足': 'じんそく', '全神速': 'ぜんしんそく', '無刀取り': 'むとうどり', '剣豪': 'けんごう', '剣聖': 'けんせい', '棒術': 'ぼうじゅつ', '苦無': 'くない', '手裏剣': 'しゅりけん', '忍刀': 'にんとう', '風魔': 'ふうま', '瞬足': 'しゅんそく', '忍び': 'しのび',
     '下関': 'しものせき', '示現流': 'じげんりゅう', '蜻蛉': 'とんぼ', '魔人像': 'まじんぞう', '師範代': 'しはんだい', '師範': 'しはん', '門弟': 'もんてい', '高弟': 'こうてい', 'お鈴': 'おすず', '城下': 'じょうか', '大蝦蟇': 'おおがま', '因幡': 'いなば', '鬼子母神': 'きしもじん', '女郎蜘蛛': 'じょろうぐも', 'お駒': 'おこま', '房八': 'ふさはち', '沼藺': 'ぬい', '産婆': 'さんば', '産着': 'うぶぎ', '水子': 'みずこ', '伊右衛門': 'いえもん', '民谷': 'たみや', 'お岩': 'おいわ', '直吉': 'なおきち', '対馬': 'つしま', '唐津': 'からつ', '流刑島': 'るけいじま', '流人': 'るにん', '人吉': 'ひとよし', '抜け荷': 'ぬけに', '身代': 'しんだい', '算盤': 'そろばん', '長船': 'おさふね', '奉行': 'ぶぎょう', '証文': 'しょうもん', '延べ棒': 'のべぼう', '株式会社': 'かぶしきがいしゃ', '里八': 'さとはち', '親兵衛': 'しんべえ', '仁の玉': 'じんのたま', '『仁』': '『じん』', '稲生': 'いのう', '温羅': 'うら', '牛鬼': 'うしおに', '猿神': 'さるがみ', '山ン本五郎左衛門': 'さんもとごろうざえもん', '祠': 'ほこら', '庄屋': 'しょうや', '生贄': 'いけにえ', '輿': 'こし', '長門': 'ながと', '周防': 'すおう', '石見': 'いわみ', '安芸': 'あき', '出雲': 'いずも', '備後': 'びんご', '伯耆': 'ほうき', '美作': 'みまさか', '備前': 'びぜん', '備中': 'びっちゅう', '播磨': 'はりま', '大山': 'だいせん', '鬼封じ': 'おにふうじ', '錫杖': 'しゃくじょう', '野伏せり': 'のぶせり', '山童': 'やまわろ', '大入道': 'おおにゅうどう', '蒼鬼火': 'あおおにび', '具足': 'ぐそく', '渦潮': 'うずしお', '瀬戸内': 'せとうち', '山陽': 'さんよう', '山陰': 'さんいん', '白装束': 'しろしょうぞく', '路銀': 'ろぎん', '曲者': 'くせもの', '拙者': 'せっしゃ', '樫': 'かし', '居合い': 'いあい',
     // 2026-12-02 デバッガ省：肥後〜豊後で出る名前・読みにくい言葉
     '現八': 'げんぱち', '犬飼': 'いぬかい', '小文吾': 'こぶんご', '犬田': 'いぬた', '文五兵衛': 'ぶんごべえ', '古那屋': 'こなや', '芳流閣': 'ほうりゅうかく',
@@ -3715,7 +3720,7 @@ async function murasameDew(m, v) {
 const SWIFT_GAP = 20;   // 荘助の二回行動に要る素早さの差
 async function strike(m, target) {
   const w = m.w && ITEMS[m.w], el = { elem: w && w.elem };
-  if (w && w.sweep) { await out('棒が 旋風を 巻いた！', 300); for (const e of liveEn().filter(e => !e.left)) await hitEnemy(m, e, w.sweep, el); return; }   // 全体攻撃
+  if (w && w.sweep) { await out(w.wt === 'ninja' ? w.name + 'を 放った！' : '棒が 旋風を 巻いた！', 300); for (const e of liveEn().filter(e => !e.left)) await hitEnemy(m, e, w.sweep, el); return; }   // 全体攻撃
   if (w && w.twice) { await hitEnemy(m, target, w.twice, el); if (liveEn().length) { await out('すかさず もう一撃！', 250); await hitEnemy(m, target, w.twice, el); } return; }   // 二回攻撃
   const v = await hitEnemy(m, target, 1, el); await murasameDew(m, v);
 }
@@ -4305,7 +4310,7 @@ async function ryoCheck(before) {
   }
 }
 // 武器の使い手：仲間ごとのジョブ名（まだ会っていない仲間も名前を出さずにジョブで示す）
-const JOB = { shino: '剣士', sosuke: '棒術使い', dosetsu: '火遁使い', daikaku: '僧侶' };
+const JOB = { shino: '剣士', sosuke: '忍者', dosetsu: '火遁使い', daikaku: '僧侶' };
 function wieldText(id) {
   const it = ITEMS[id]; if (it.kind !== 'w') return '';
   const ids = Object.keys(MEMBERS).filter(k => (!MEMBERS[k].hidden || G.party.some(m => m.id === k)) && (it.who ? it.who.includes(k) : it.wt === MEMBERS[k].wt));
@@ -5847,9 +5852,9 @@ Object.assign(ENEMIES, {
 });
 /* 門司で待ち伏せる家老の刺客（2026-12-07） */
 Object.assign(YOKAI_IMG, {"shikaku": [80, 80, "data:image/webp;base64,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"]});   // 絵師（Bing）に描かせた（2026-12-07）
-Object.assign(ENEMIES, { shikaku: { name: '家老の 刺客', spr: 'shikaku', drops: [[40, 'kurouchi']], hp: 150, atk: 52, def: 17, agi: 13, exp: 70, gold: 45, act: [[1, 'attack']] } });
+Object.assign(ENEMIES, { shikaku: { name: '家老の 刺客', spr: 'shikaku', drops: [[10, 'kunai'], [16, 'shuriken'], [30, 'ninjato']], hp: 150, atk: 52, def: 17, agi: 13, exp: 70, gold: 45, act: [[1, 'attack']] } });
 ENC.hakata = { bg: 'field', rate: 11, groups: [[3, ['funayurei']], [3, ['isonna']], [2, ['funayurei', 'funayurei']], [2, ['isonna', 'kitsunebi']], [1, ['funayurei', 'isonna']]] };
-ENC.kita = { bg: 'field', rate: 11, groups: [[3, ['kurobozu']], [3, ['onigama']], [2, ['kurobozu', 'ookamaitachi']], [2, ['onigama', 'aobozu']], [1, ['kurobozu', 'kurobozu']]] };
+ENC.kita = { bg: 'field', rate: 11, groups: [[3, ['kurobozu']], [3, ['onigama']], [2, ['kurobozu', 'ookamaitachi']], [2, ['onigama', 'aobozu']], [1, ['kurobozu', 'kurobozu']], [2, ['shikaku', 'shikaku']]] };   // 刺客は北の街道にも出る（忍びの武器を落とす）
 /* 町の中の建物：宿・道具屋・鍛冶屋・民家は同じ間取りを使い回す */
 /* 2026-12-07 船長「宿屋のグラフィックがあったりなかったりは変」：日向村と鹿児島以外の宿にも一枚絵を出す（専用の絵がない宿は日向村の女将の絵） */
 function townInn(id, name, back, price, innId, npcs = []) {
@@ -6832,7 +6837,7 @@ Object.assign(ENEMIES, {
   oonyudo:    { name: '大入道', spr: 'oonyudo', drops: [[96, 'kujaku'], [60, 'chisui']], hp: 288, atk: 135, def: 37, agi: 9, exp: 104, gold: 48, chest: [6, 'toyama', 'mamori', 8], act: [[3, 'attack'], [1, 'niramu']] },
   yamawaro:   { name: '山童', spr: 'yamawaro', drops: [[90, 'kappako']], hp: 230, atk: 130, def: 35, agi: 11, exp: 88, gold: 42, weak: ['fire'], chest: [7, 'yakusou', 'kusari', 10], act: [[3, 'attack'], [1, 'sumo']] },
   kurodanuki: { name: '黒狸', spr: 'kurodanuki', drops: [[90, 'haramaki']], hp: 240, atk: 124, def: 35, agi: 12, exp: 92, gold: 54, chest: [6, 'yakusou', 'toyama', 8], act: [[3, 'attack'], [1, 'haratsuzumi']] },
-  shiroitachi:{ name: '白鎌鼬', spr: 'shiroitachi', drops: [[40, 'kama']], hp: 168, atk: 135, def: 31, agi: 22, exp: 88, gold: 35, chest: [8, 'dokukeshi', 'kongozue', 12], act: [[3, 'attack'], [1, 'renzan']] },
+  shiroitachi:{ name: '白鎌鼬', spr: 'shiroitachi', drops: [[40, 'kama'], [50, 'fuma']], hp: 168, atk: 135, def: 31, agi: 22, exp: 88, gold: 35, chest: [8, 'dokukeshi', 'kongozue', 12], act: [[3, 'attack'], [1, 'renzan']] },
   nobuseri:   { name: '野伏せり', spr: 'nobuseri', drops: [[160, 'kujaku'], [120, 'kurouchi'], [60, 'tachi'], [30, 'okegawa']], hp: 264, atk: 140, def: 37, agi: 13, exp: 108, gold: 77, chest: [5, 'toyama', 'tachi', 10], act: [[3, 'attack'], [1, 'iai']] },
   suigun:     { name: '水軍くずれ', spr: 'suigun', drops: [[110, 'kazenoha'], [60, 'tetsujitte']], hp: 276, atk: 143, def: 37, agi: 11, exp: 108, gold: 80, chest: [5, 'yakusou', 'okegawa', 12], act: [[4, 'attack'], [1, 'nusumu']] },
   akagumo:    { name: '赤蜘蛛', spr: 'akagumo', drops: [[72, 'kujaku']], hp: 336, atk: 146, def: 40, agi: 14, exp: 132, gold: 58, weak: ['fire'], chest: [5, 'dokukeshi', 'kurotekko', 10], act: [[3, 'attack'], [2, 'dokuga'], [1, 'ito']] },
