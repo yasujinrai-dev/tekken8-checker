@@ -9472,12 +9472,15 @@ STORY.cave15 = {
 };
 { const w1 = STORY.cave1.warps.find(w => w.to === 'cave2'); if (w1) Object.assign(w1, { to: 'cave15', tx: 3, ty: 19, dir: 'down' }); }
 { const w2 = STORY.cave2.warps.find(w => w.to === 'cave1'); if (w2) Object.assign(w2, { to: 'cave15', tx: 26, ty: 2, dir: 'down' }); }
-// 熊本の鍛冶屋（2026-12-07 船長：熊本の品が 人吉より 弱かった）：人吉の 上の段に、十手と 手甲の 一段 上を 足す
-STORY.arms_kuma.npcs[0].talk = () => shop(['tachi', 'dotanuki', 'kongozue', 'rokkakubo', 'tetsujitte', 'kagijitte', 'kurotekko', 'haganetekko', 'okegawa'],
-  { name: '鍛冶屋', hello: '城下 一の 鍛冶屋だ。|腕の いい 刀工の 品が そろってるぜ。' });
 // 人吉の鍛冶屋：上・中・下の三段（下は霧島山の宝箱にも置いた）
-STORY.arms_hito.npcs[0].talk = () => shop(['uchigatana', 'tachi', 'dotanuki', 'tetsubo', 'kongozue', 'rokkakubo', 'jitte', 'tetsujitte', 'tekko', 'kurotekko', 'kusari', 'okegawa'],
-  { name: '鍛冶屋', hello: '肥後の 鍛冶は 九州一だ。|ゆっくり 見て いきな。' });
+// 2026-12-07 船長：最初に 人吉へ 寄った時は 在庫切れで 閉めている。熊本へ 行ってから 人吉へ 下ると 開いている
+{ const kEnter = STORY.kumamoto.onEnter; STORY.kumamoto.onEnter = async () => { setFlag('kumaVisited'); if (kEnter) await kEnter(); }; }
+STORY.arms_hito.npcs[0].talk = async () => {
+  if (!flag('kumaVisited') && !flag('surikae') && !flag('ryuka')) { await say('すまねえ、今 ちょいと 店を|閉めてるんだ。||在庫を 切らしちまってな。|品が 入るまで 待っててくんな。', { name: '鍛冶屋' }); return; }
+  if (!flag('hitoArmsOpen')) { setFlag('hitoArmsOpen'); await say('おう、待たせたな！|やっと 品が 入ったぜ。', { name: '鍛冶屋' }); }
+  return shop(['uchigatana', 'tachi', 'dotanuki', 'tetsubo', 'kongozue', 'rokkakubo', 'jitte', 'tetsujitte', 'tekko', 'kurotekko', 'kusari', 'okegawa'],
+    { name: '鍛冶屋', hello: '肥後の 鍛冶は 九州一だ。|ゆっくり 見て いきな。' });
+};
 
 /* 霧島山の洞窟の入口を、2×2マスの おどろおどろしい山にする（場所を知るまでは口が開いていない） */
 const CAVE_MON = {};
