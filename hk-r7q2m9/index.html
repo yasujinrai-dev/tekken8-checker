@@ -2274,6 +2274,14 @@ const SKILLS = {
   hyakurendo:  { name: '百連弩', mp: 13, target: 'enemies', kind: 'phys', mult: 1.7, zako: true, sfx: 'hit', fx: 'spell', desc: '百の 矢を 敵すべてに 浴びせる。大将には 効きが 半分' },
   oozutsu:     { name: '大筒', mp: 18, target: 'enemies', kind: 'magic', elem: 'fire', pow: [104, 122], zako: true, verb: 'を 撃った！', desc: '大筒で 敵すべてを 吹き飛ばす。大将には 効きが 半分' },
   senju:       { name: '千手からくり', mp: 24, target: 'enemies', kind: 'phys', mult: 2.4, zako: true, sfx: 'hit', fx: 'spell', verb: 'を 放った！', desc: '千の 腕の からくりが 敵すべてを 薙ぎはらう。大将には 効きが 半分' },
+  /* 2026-12-08 船長：親兵衛は魔法使い。同じレベルなら荘助の忍術より強い */
+  raigeki:     { name: '雷撃', mp: 3, target: 'enemy', kind: 'magic', elem: 'thunder', pow: [26, 32], desc: '雷を 落として 敵ひとりを 撃つ' },
+  kaen:        { name: '火炎', mp: 5, target: 'enemies', kind: 'magic', elem: 'fire', pow: [26, 34], desc: '炎で 敵すべてを 焼く' },
+  tsurara:     { name: '氷柱', mp: 7, target: 'enemy', kind: 'magic', elem: 'water', pow: [66, 80], desc: '氷の 柱で 敵ひとりを 貫く' },
+  daikaen:     { name: '大火炎', mp: 10, target: 'enemies', kind: 'magic', elem: 'fire', pow: [52, 66], desc: '大きな 炎で 敵すべてを 焼く' },
+  gouka:       { name: '業火', mp: 14, target: 'enemy', kind: 'magic', elem: 'fire', pow: [120, 140], desc: '地獄の 炎で 敵ひとりを 焼きつくす' },
+  raijin:      { name: '雷神', mp: 18, target: 'enemies', kind: 'magic', elem: 'thunder', pow: [82, 98], desc: '雷の 雨で 敵すべてを 撃つ' },
+  guren:       { name: '紅蓮', mp: 24, target: 'enemies', kind: 'magic', elem: 'fire', pow: [124, 144], desc: '紅蓮の 炎で 敵すべてを 焼きつくす' },
   /* 2026-12-08 船長：大角は僧侶。回復と補助が主で、攻めの術は少しだけ */
   hama:        { name: '破魔の法', mp: 4, target: 'enemy', kind: 'magic', elem: 'holy', pow: [30, 38], desc: '清めの 光で 敵ひとりを 打つ' },
   daihama:     { name: '大破魔', mp: 12, target: 'enemies', kind: 'magic', elem: 'holy', pow: [50, 62], desc: '清めの 光で 敵すべてを 打つ' },
@@ -2329,6 +2337,11 @@ const MEMBERS = {
     base: { hp: 30, mp: 10, atk: 7, def: 5, agi: 10 }, grow: { hp: 6.6, mp: 2.8, atk: 1.9, def: 1.4, agi: 1.6 },
     learn: [[1, 'rendo'], [5, 'hiyaguruma'], [9, 'karakuri'], [14, 'jiraika'], [20, 'hyakurendo'], [26, 'oozutsu'], [32, 'senju']],
     cls: [{ name: 'からくり使い' }], clsDef: () => 0 },
+  // 2026-12-08 船長：親兵衛は魔法使い（基本は攻めの術、回復も少し）。伏姫のもとから戻って、因幡の浜で加わる
+  shinbe:  { name: '親兵衛', full: '犬江親兵衛', bead: '仁', sprite: 'shinbe', wt: 'staff',
+    base: { hp: 24, mp: 16, atk: 5, def: 4, agi: 8 }, grow: { hp: 5.8, mp: 4.2, atk: 1.4, def: 1.2, agi: 1.4 },
+    learn: [[1, 'raigeki'], [1, 'kaiho'], [4, 'kaen'], [8, 'tsurara'], [12, 'daikaen'], [18, 'gouka'], [24, 'raijin'], [30, 'guren']],
+    cls: [{ name: '仁の魔法使い' }], clsDef: () => 0 },
 };
 // 2026-11-29：仲間はレベル1で加わるので、レベル1〜5の区間だけ少し軽くする（6から上はそのまま）
 const EXP_TABLE = [0, 0, 12, 40, 85, 150, 310, 590, 870, 1260, 1750, 2310, 2940, 3710, 4620, 5740, 7000, 8540, 10360, 12460, 14840];
@@ -3898,6 +3911,10 @@ async function partyAct(a) {
 async function famAct(f) {
   if (f.hp <= 0) return;
   if (f.sleep > 0) { f.sleep--; await out(f.name + 'は 動けない。', 400); return; }
+  if (f.d.good) {   // 2026-12-08 船長：放った善玉妖怪は 傷ついた 人を 介抱する
+    const h = liveP().filter(x => x.hp < stat(x, 'hp') * 0.6).sort((a, b) => a.hp / stat(a, 'hp') - b.hp / stat(b, 'hp'))[0];
+    if (h) { const v = Math.min(stat(h, 'hp') - h.hp, ri(64, 76)); h.hp += v; SND.sfx('heal'); await fx('heal', h); await out(f.name + 'の 介抱！\n' + mName(h) + 'の HPが ' + v + ' 回復した！', 600); return; }
+  }
   const act = wpick(f.d.act), t = pick(liveEn()); if (!t) return;
   if (act === 'attack') { await out(f.name + 'の こうげき！', 350); SND.sfx('hit'); await damageEnemy(t, physDamage(f.atk, t.d.def)); return; }
   const s = EN_SKILLS[act];
@@ -3917,14 +3934,14 @@ async function famAct(f) {
 /* 現八の捕縛：手元が空のときだけ、倒した妖怪を一匹捕らえることがある（大将は捕らえられない） */
 const enemyLv = d => d.lv || Math.max(1, Math.round(Math.sqrt(d.exp) * 1.2));
 function captureChance(g, d) {
-  const lv = enemyLv(d), cap = d.capMax || (lv >= 7 ? 0.13 : lv >= 4 ? 0.3 : 0.5);
+  const lv = enemyLv(d), cap = (!d.good && d.capMax) || (lv >= 7 ? 0.13 : lv >= 4 ? 0.3 : 0.5);
   return clamp(0.06 + 0.04 * (g.lv - lv), 0.02, cap);
 }
 async function tryCapture(dead) {
   const g = B.party.find(m => m.id === 'genpachi' && m.hp > 0);
   const slot = G.party.length < 4 && !hasYokai();   // 2026-12-08 船長：4人目の枠が空いていれば仲間にもできる
   if (!g || (G.flags.hoyo && !slot) || B.boss || B.sim) return;
-  const c = dead.filter(e => !e.d.boss && !e.good);
+  const c = dead.filter(e => !e.d.boss && e.id !== 'koganemushi');   // 2026-12-08 船長：善玉妖怪も捕らえられる
   for (const e of c.sort(() => rand() - 0.5)) {
     if (rand() >= captureChance(g, e.d)) continue;
     G.flags.hoyo = e.id;
@@ -4373,7 +4390,7 @@ async function ryoCheck(before) {
   }
 }
 // 武器の使い手：仲間ごとのジョブ名（まだ会っていない仲間も名前を出さずにジョブで示す）
-const JOB = { shino: '剣士', sosuke: '忍者', dosetsu: '火遁剣士', daikaku: '僧侶', keno: 'からくり使い' };   // 2026-12-08 船長：大角は僧侶（基本は回復と補助、攻撃も少し）
+const JOB = { shino: '剣士', sosuke: '忍者', dosetsu: '火遁剣士', daikaku: '僧侶', keno: 'からくり使い', shinbe: '魔法使い' };   // 2026-12-08 船長：大角は僧侶（基本は回復と補助、攻撃も少し）
 function wieldText(id) {
   const it = ITEMS[id]; if (it.kind !== 'w') return '';
   const ids = Object.keys(MEMBERS).filter(k => (!MEMBERS[k].hidden || G.party.some(m => m.id === k)) && (it.who ? it.who.includes(k) : it.wt === MEMBERS[k].wt));
@@ -7115,10 +7132,12 @@ JOB.ogin = '女商人';
    武器は悪徳武器（呪いの武器）だけ、回復の道具は悪徳系（黄泉の雫）だけが効く。
    同じ種類の妖怪がいる戦いで「はなす」と、話がついて戦いが終わる（経験値・お金はなし） */
 const ykD = () => ENEMIES[G.flags.ykId] || ENEMIES.kamaitachi;
-MEMBERS.yokai = {
+MEMBERS.yokai = {   // 2026-12-08 船長：善玉妖怪は 人を 癒す 介抱の術などが 使える
   get name() { return ykD().name; }, get full() { return ykD().name; }, bead: '', sprite: 'yokai_member', wt: 'yokai', yokai: true,
-  get base() { const d = ykD(); return { hp: d.hp, mp: 0, atk: d.atk, def: d.def, agi: d.agi }; },
-  grow: { hp: 0, mp: 0, atk: 0, def: 0, agi: 0 }, learn: [], cls: [{ name: '妖怪', noMp: true }], clsDef: () => 0 };
+  get base() { const d = ykD(); return { hp: d.hp, mp: d.good ? 40 : 0, atk: d.atk, def: d.def, agi: d.agi }; },
+  grow: { hp: 0, mp: 0, atk: 0, def: 0, agi: 0 },
+  get learn() { return ykD().good ? [[1, 'kaiho'], [1, 'daikaiho'], [1, 'dokunuki']] : []; },
+  get cls() { return [ykD().good ? { name: '善玉の妖怪' } : { name: '妖怪', noMp: true }]; }, clsDef: () => 0 };
 JOB.yokai = '妖怪';
 function addYokai(id) { G.flags.ykId = id; const m = newMember('yokai', clamp(enemyLv(ENEMIES[id]), 1, MAX_LV)); G.party.push(m); if (G.pl) refreshFollowers(); return m; }
 async function dropDeadYokai() {
@@ -7725,6 +7744,7 @@ STORY.v_inahama = {
   edges: { s: { to: 'chugoku', x: 0, y: 0, dir: 'down' } },
   warps: [{ x: 3, y: 5, to: 'shinbe_house', tx: 3, ty: 4, dir: 'up' }, { x: 15, y: 5, to: 'vinn_inahama', tx: 5, ty: 5, dir: 'up' }, { x: 4, y: 11, to: 'vshop_inahama', tx: 4, ty: 4, dir: 'up' }],
   npcs: [
+    { id: 'shinbe_ret', sprite: 'shinbe', name: N.shinbe, x: 3, y: 7, dir: 'up', cond: () => flag('shinbeHome') && !flag('shinbeJoin'), talk: () => shinbeReturn() },
     { id: 'ryoshi', sprite: 'man2', name: '漁師', x: 12, y: 2, dir: 'down', talk: async () => {
       if (flag('kishimoDone')) { await say('森から 帰ってきた 子どもは|いなかった。||だが もう さらわれる 子も いねえ。|それだけでも ありがてえ。', { name: '漁師' }); return; }
       await say('房八さんとこの 親兵衛が|ゆうべ さらわれたんだ。||白い 着物の 女が、子どもを|かついで 森へ 走って いった。', { name: '漁師' });
@@ -7747,7 +7767,29 @@ STORY.shinbe_house = {
   ],
   objects: [look(5, 1, ['たんすの 上に、小さな 木の 刀が|置いてある。']), chest('c_shinbe', 5, 3, { item: 'reisui' })],
 };
+/* 2026-12-08 船長：親兵衛は伏姫のもとから戻り、魔法使いとして加わる（両親に知らせたあと、家を出ると浜に立っている） */
+async function shinbeReturn() {
+  const N2 = { name: N.shinbe };
+  SND.sfx('shine'); G.whiteFlash = 0.3;
+  await say('白い 光の 中から、|少年が 歩み出て きた。');
+  await say(kobunIn() ? '叔父上！ みなさん！|おいら、親兵衛だよ！' : 'みなさん！|おいら、親兵衛だよ！', N2);
+  if (kobunIn()) await say('親兵衛……！？|ついこの間まで あんなに|小さかった お前が……', { name: N.kobun });
+  await say('伏姫さまの もとでは、|一日が ここの 一年 なんだって。||おいら、伏姫さまから|術を 授かって きたんだ。', N2);
+  await say('親兵衛の 手の 牡丹の 痣が|あたたかく 光った。');
+  await say('もう 守られる だけの|子どもじゃ ない。||おいらも 一緒に 戦う！', N2);
+  joinParty('shinbe', 1); setFlag('shinbeJoin');
+  G.npcs = G.npcs.filter(n => n.id !== 'shinbe_ret'); refreshFollowers();
+  SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);
+  await say('犬江親兵衛が 仲間に くわわった！');
+  await say('（親兵衛は 魔法使い。攻めの 術が 得意で、|介抱の 術も 使える）');
+  await benchPick();
+  Save.auto();
+}
 async function fusaTalk() {
+  if (flag('shinbeJoin')) {
+    await say('親兵衛が あんなに 大きく なって……|どうか あの 子を よろしく お願いします。', { name: N.nui });
+    return;
+  }
   if (flag('shinbeHome')) {
     await say('親兵衛は 伏姫さまの もとで|守られて いるのですね。', { name: N.nui });
     await say('いつか 帰って くる 日を、|この 家で 待ちます。', { name: N.fusa });
