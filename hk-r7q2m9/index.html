@@ -5440,7 +5440,7 @@ STORY.teahouse = {
         return;
       }
       return inn(8, { id: 'tea', name: '茶屋のおばば', hello: '峠の 茶屋へ ようこそ。', pic: ['bg_inn', 'p_baba'] }); } },
-    { id: 'peddler', sprite: 'merchant', name: '行商人', x: 7, y: 1, talk: () => shop(['yakusou', 'marugan', 'dokukeshi', 'reisui', 'horoku', 'uchigatana', 'tetsubo', 'kusari'], { name: '行商人', hello: '旅の 行商人で ござる。|ちと 値は はるが 品は 確かだよ。' }) },
+    { id: 'peddler', sprite: 'merchant', name: '行商人', x: 7, y: 1, talk: () => shop(['yakusou', 'marugan', 'dokukeshi', 'reisui', 'uchigatana', 'tetsubo', 'kusari'], { name: '行商人', hello: '旅の 行商人で ござる。|ちと 値は はるが 品は 確かだよ。' }) },
     { id: 'tabi', sprite: 'traveler', name: '旅人', x: 3, y: 4, wander: true, radius: 2, talk: async () => {
       if (!flag('sosuke')) {
         await say('額蔵？ ああ、ゆうべの あの男か。||浪人の 左母二郎が 若い 娘を|むりやり 連れていく ところに|飛びこんでな。', { name: '旅人' });
