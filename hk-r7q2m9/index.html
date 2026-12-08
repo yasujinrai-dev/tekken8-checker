@@ -2266,6 +2266,17 @@ const SKILLS = {
   shunsoku:    { name: '瞬足', mp: 3, target: 'self', kind: 'agiup', desc: 'この戦いのあいだ自分の素早さを上げる' },   // 2026-12-08 船長：信乃の神足を荘助の技に移して改名
   jinsoku:     { name: '神足', mp: 6, target: 'party', kind: 'agiupall', desc: 'この戦いのあいだ味方全員の素早さを上げる' },   // 2026-12-08 船長：荘助がクラスを上げて覚える全体の素早さ上げ（FFのヘイスガ）
   shuchu:      { name: '集中', mp: 2, target: 'self', kind: 'focus', desc: '身を守りながら 力をため、次のターンだけ力が倍になる' },   // 2026-12-08 船長：ためている間は防御の効果。1ターンに2つの意味を持つので気を使う
+  /* 2026-12-08 船長：道節は魔法使い。荘助の忍術より強い攻めの術を覚える */
+  raiton:      { name: '雷遁の術', mp: 9, target: 'enemy', kind: 'magic', elem: 'thunder', pow: [70, 86], desc: '雷を 落として 敵ひとりを 撃つ' },
+  daikaton:    { name: '大火遁', mp: 10, target: 'enemies', kind: 'magic', elem: 'fire', pow: [52, 66], desc: '大きな 炎で 敵すべてを 焼く' },
+  gouka:       { name: '業火', mp: 14, target: 'enemy', kind: 'magic', elem: 'fire', pow: [120, 140], desc: '地獄の 炎で 敵ひとりを 焼きつくす' },
+  raijin:      { name: '雷神', mp: 18, target: 'enemies', kind: 'magic', elem: 'thunder', pow: [82, 98], desc: '雷の 雨で 敵すべてを 撃つ' },
+  guren:       { name: '紅蓮', mp: 24, target: 'enemies', kind: 'magic', elem: 'fire', pow: [124, 144], desc: '紅蓮の 炎で 敵すべてを 焼きつくす' },
+  /* 2026-12-08 船長：大角は僧侶。回復と補助が主で、攻めの術は少しだけ */
+  hama:        { name: '破魔の法', mp: 4, target: 'enemy', kind: 'magic', elem: 'holy', pow: [30, 38], desc: '清めの 光で 敵ひとりを 打つ' },
+  daihama:     { name: '大破魔', mp: 12, target: 'enemies', kind: 'magic', elem: 'holy', pow: [50, 62], desc: '清めの 光で 敵すべてを 打つ' },
+  mamorinokyo: { name: '守りの経', mp: 4, target: 'party', kind: 'guard', verb: 'を となえた！', desc: 'この戦いのあいだ 味方の守りを 上げる' },
+  shizume:     { name: '鎮めの経', mp: 5, target: 'enemy', kind: 'bind', verb: 'を となえた！', chance: 0.6, turns: 2, desc: '敵ひとりを しばらく 動けなくする。大将には 効かない' },
   /* 2026-12-08 船長：荘助の忍術（術と技は合わせて15）。火遁の術は道節と共通 */
   suiton:      { name: '水遁の術', mp: 5, target: 'enemies', kind: 'magic', elem: 'water', pow: [24, 32], desc: '水の 渦で 敵すべてを 打つ' },
   doton:       { name: '土遁の術', mp: 8, target: 'enemy', kind: 'magic', elem: 'earth', pow: [56, 68], desc: '岩を 落として 敵ひとりを 押しつぶす' },
@@ -2292,8 +2303,8 @@ const MEMBERS = {
     clsDef: () => flag('giBack') ? 1 : 0 },
   dosetsu: { name: '道節', full: '犬山道節', bead: '忠', sprite: 'dosetsu', wt: 'dsword',
     base: { hp: 40, mp: 14, atk: 9, def: 6, agi: 8 }, grow: { hp: 7.6, mp: 3.2, atk: 2.2, def: 1.5, agi: 1.35 },
-    learn: [[1, 'katon'], [1, 'enbu'], [1, 'chunoinori']],
-    cls: [{ name: '行者' }, { name: '忠の火遁使い', bonus: { mp: 4, atk: 1, def: 1 } }],
+    learn: [[1, 'katon'], [1, 'enbu'], [1, 'chunoinori'], [1, 'kaiho'], [8, 'raiton'], [12, 'daikaton'], [18, 'gouka'], [24, 'raijin'], [30, 'guren']],   // 魔法使い：攻めの術が主。回復は介抱と忠の祈り
+    cls: [{ name: '行者' }, { name: '忠の魔法使い', bonus: { mp: 4, atk: 1, def: 1 } }],
     clsDef: () => 1 },
   // 捕手：戦いのあとで妖怪を一匹だけ捕らえ、「放つ」で味方として戦わせる（玉は妖怪に奪われている）
   genpachi:{ name: '現八', full: '犬飼現八', bead: '信', sprite: 'genpachi', wt: 'jitte',
@@ -2303,7 +2314,7 @@ const MEMBERS = {
   // 2026-12-05 船長：僧侶は大角。終盤にようやく蘇生の法を覚える（まだ仲間に加わる場面はない）
   daikaku: { name: '大角', full: '犬村大角', bead: '礼', sprite: 'osho', wt: 'staff', hidden: true,
     base: { hp: 30, mp: 12, atk: 6, def: 5, agi: 6 }, grow: { hp: 6.6, mp: 3.4, atk: 1.7, def: 1.4, agi: 1.2 },
-    learn: [[1, 'kaiho'], [5, 'dokunuki'], [9, 'daikaiho'], [16, 'reinoinori'], [19, 'zenkaiho'], [30, 'zentaikaiho'], [38, 'sosei']],   // 2026-12-08：手当てを介抱系に置き換え（僧侶は忍者より早く覚える）
+    learn: [[1, 'kaiho'], [3, 'hama'], [5, 'dokunuki'], [7, 'mamorinokyo'], [9, 'daikaiho'], [12, 'shizume'], [16, 'reinoinori'], [19, 'zenkaiho'], [22, 'daihama'], [30, 'zentaikaiho'], [38, 'sosei']],   // 僧侶：回復と補助が主。攻めは破魔の法だけ   // 2026-12-08：手当てを介抱系に置き換え（僧侶は忍者より早く覚える）
     cls: [{ name: '僧侶' }], clsDef: () => 0 },
   // 武闘家：わざを持たない肉弾戦。体力と守りが厚く、足は遅い
   kobungo: { name: '小文吾', full: '犬田小文吾', bead: '悌', sprite: 'kobungo', wt: 'fist',
@@ -3854,7 +3865,7 @@ async function partyAct(a) {
     if (s.kind === 'cure') { const t = a.target; if (t && t.poison) { t.poison = false; SND.sfx('heal'); await out(mName(t) + 'の 毒が 消えた！', 600); } else await out('しかし なにも おこらなかった。', 500); return; }
     if (s.kind === 'bind') {
       const t = retarget(a.target); if (!t) return; SND.sfx('dark');
-      if (!t.d.boss && rand() < s.chance) { t.sleep = s.turns; await out(t.name + 'は 金縛りに あって 動けない！', 600); }
+      if (!t.d.boss && rand() < s.chance) { t.sleep = s.turns; await out(t.name + (a.skill === 'shizume' ? 'は 経に 鎮められ 動けない！' : 'は 金縛りに あって 動けない！'), 600); }
       else await out(t.name + 'には 効かなかった！', 500);
       return;
     }
@@ -4354,7 +4365,7 @@ async function ryoCheck(before) {
   }
 }
 // 武器の使い手：仲間ごとのジョブ名（まだ会っていない仲間も名前を出さずにジョブで示す）
-const JOB = { shino: '剣士', sosuke: '忍者', dosetsu: '火遁使い', daikaku: '僧侶' };
+const JOB = { shino: '剣士', sosuke: '忍者', dosetsu: '魔法使い', daikaku: '僧侶' };   // 2026-12-08 船長：道節は魔法使い（基本は攻撃、回復も少し）。大角は僧侶（基本は回復と補助、攻撃も少し）
 function wieldText(id) {
   const it = ITEMS[id]; if (it.kind !== 'w') return '';
   const ids = Object.keys(MEMBERS).filter(k => (!MEMBERS[k].hidden || G.party.some(m => m.id === k)) && (it.who ? it.who.includes(k) : it.wt === MEMBERS[k].wt));
@@ -8364,7 +8375,7 @@ async function ch2EndBoat() {
    - 殿は「わしが治める限り薩摩は安泰」と豪語するだけ。沼に隔てられた大隅村の惨状は城まで届いていない。
    - 裏の洞窟の魔人像は後の章のおつかいの品。majinQuest（後の章で立てる）が立つまで、お鈴は手紙を渡さない
      （おつかいを意識する前に品が手に入ると、おつかいの意味がなくなるため）。
-   - 道場：道節が示現流の弟子3人と一人ずつ立ち合うと「示現流の火遁使い」になり、蜻蛉（一戦闘に一度だけ）を覚える。
+   - 道場：道節が示現流の弟子3人と一人ずつ立ち合うと「示現流の魔法使い」になり、蜻蛉（一戦闘に一度だけ）を覚える。
    ===================================================================== */
 Object.assign(WP, { osumi: [117, 117], majin: [88, 113] });
 OPEN_TOWNS.push('kago');
@@ -8391,7 +8402,7 @@ const KUMA_WCASTLE = { x: WP.kumamoto[0] - 3, y: WP.kumamoto[1] - 3 };
 Object.assign(SKILLS, {
   tonbo: { name: '蜻蛉', mp: 6, target: 'enemy', kind: 'phys', mult: 3.2, acc: 0.9, once: true, desc: '一の太刀に すべてを 懸ける。一つの 戦いに 一度だけ' },
 });
-MEMBERS.dosetsu.cls.push({ name: '示現流の火遁使い', bonus: { hp: 10, atk: 4, agi: 1 }, learn: ['tonbo'] });
+MEMBERS.dosetsu.cls.push({ name: '示現流の魔法使い', bonus: { hp: 10, atk: 4, agi: 1 }, learn: ['tonbo'] });
 { const d0 = MEMBERS.dosetsu.clsDef; MEMBERS.dosetsu.clsDef = () => flag('jigen') ? 2 : d0(); }
 Object.assign(YOKAI_VAR, {
   jigen1: ['ronin', 200, 0.5, 1.05], jigen2: ['ronin', 120, 0.55, 0.95], jigen3: ['ronin', 340, 0.6, 0.85],
