@@ -2337,11 +2337,15 @@ const MEMBERS = {
     base: { hp: 30, mp: 10, atk: 7, def: 5, agi: 10 }, grow: { hp: 6.6, mp: 2.8, atk: 1.9, def: 1.4, agi: 1.6 },
     learn: [[1, 'rendo'], [5, 'hiyaguruma'], [9, 'karakuri'], [14, 'jiraika'], [20, 'hyakurendo'], [26, 'oozutsu'], [32, 'senju']],
     cls: [{ name: 'からくり使い' }], clsDef: () => 0 },
-  // 2026-12-08 船長：親兵衛は魔法使い（基本は攻めの術、回復も少し）。伏姫のもとから戻って、因幡の浜で加わる
+  // 2026-12-08 船長：親兵衛は魔法使い（基本は攻めの術、回復も少し）。加入は2回：
+  //   ① 第一章の門司で、子どもの「見習い魔法使い」として加わる（小文吾が因幡の家へ送り届ける）
+  //   ② 因幡で鬼子母神にさらわれて抜け、伏姫のもとから少年の「仁の魔法使い」として戻る（強い術を覚える）
   shinbe:  { name: '親兵衛', full: '犬江親兵衛', bead: '仁', sprite: 'shinbe', wt: 'staff',
     base: { hp: 24, mp: 16, atk: 5, def: 4, agi: 8 }, grow: { hp: 5.8, mp: 4.2, atk: 1.4, def: 1.2, agi: 1.4 },
-    learn: [[1, 'raigeki'], [1, 'kaiho'], [4, 'kaen'], [8, 'tsurara'], [12, 'daikaen'], [18, 'gouka'], [24, 'raijin'], [30, 'guren']],
-    cls: [{ name: '仁の魔法使い' }], clsDef: () => 0 },
+    get learn() { return flag('shinbeJoin')
+      ? [[1, 'raigeki'], [1, 'kaiho'], [1, 'kaen'], [8, 'tsurara'], [12, 'daikaen'], [18, 'gouka'], [24, 'raijin'], [30, 'guren']]
+      : [[1, 'raigeki'], [1, 'kaiho'], [6, 'kaen']]; },
+    cls: [{ name: '見習い魔法使い' }, { name: '仁の魔法使い', bonus: { hp: 12, mp: 10, atk: 1, def: 2 } }], clsDef: () => flag('shinbeJoin') ? 1 : 0 },
 };
 // 2026-11-29：仲間はレベル1で加わるので、レベル1〜5の区間だけ少し軽くする（6から上はそのまま）
 const EXP_TABLE = [0, 0, 12, 40, 85, 150, 310, 590, 870, 1260, 1750, 2310, 2940, 3710, 4620, 5740, 7000, 8540, 10360, 12460, 14840];
@@ -6721,7 +6725,7 @@ STORY.moji = {
       if (c !== 0) { await say('支度が できたら 声を かけな。', { name: '船頭' }); return; }
       await chapter1End();
     } },
-    { id: 'shinbe', sprite: 'shinbe', name: '子ども', x: 10, y: 7, wander: true, radius: 2, talk: shinbeTalk },
+    { id: 'shinbe', sprite: 'shinbe', name: '子ども', x: 10, y: 7, wander: true, radius: 2, cond: () => !flag('shinbeKid'), talk: shinbeTalk },
     { id: 'm1', sprite: 'man1', name: '港の男', x: 6, y: 11, wander: true, radius: 2, talk: say1('港の男', () => flag('nueDone') ? '海の 妖気が 晴れたぞ！|船頭が 張りきって おる。' : '豊後の 古寺に 棲む 化け物が|海まで 妖気を 吐いて おるとか。') },
   ],
   objects: [look(10, 6, ['井戸だ。'])],
@@ -6753,7 +6757,7 @@ STORY.moji.npcs.push({ id: 'tedai', sprite: 'merchant', name: '手代', x: 17, y
 townInn('inn_moji', '門司の宿', ['moji', 4, 4], 12, 'moji');
 townShop('shop_moji', '道具屋', ['moji', 14, 4], T_ITEMS, '道具屋');
 townShop('arms_moji', '鍛冶屋', ['moji', 4, 10], T_ARMS3, '鍛冶屋');
-townHouse('house_moji', '民家', ['moji', 14, 10], [{ id: 'oba', sprite: 'woman1', name: '女', x: 3, y: 2, wander: true, radius: 1, talk: say1('女', 'うちに 甥っ子の 親兵衛が|遊びに 来てるんだけどね、|わんぱくで 手を 焼くよ。') }], 100);
+townHouse('house_moji', '民家', ['moji', 14, 10], [{ id: 'oba', sprite: 'woman1', name: '女', x: 3, y: 2, wander: true, radius: 1, talk: say1('女', () => flag('shinbeKid') ? '親兵衛は 兄さんに 連れられて|因幡へ 帰って いったよ。||静かに なって 寂しいねえ。' : 'うちに 甥っ子の 親兵衛が|遊びに 来てるんだけどね、|わんぱくで 手を 焼くよ。') }], 100);
 async function shinbeTalk() {
   if (!G.party.some(m => m.id === 'kobungo')) { await say('おいら 親兵衛！|叔父上が 迎えに 来るのを|待ってるんだ！', { name: '子ども' }); return; }
   if (flag('shinbeMet')) { await say('叔父上、また 遊んでね！', { name: N.shinbe }); return; }
@@ -6764,6 +6768,15 @@ async function shinbeTalk() {
   SND.sfx('shine'); G.whiteFlash = 0.15;
   await say('親兵衛の 小さな 手の ひらに、|かすかに 牡丹の 形の 痣が|浮かんで 見えた……');
   await say('（この 子も……？）');
+  await say('沼藺が 心配して おるだろう。|因幡の 家まで、おれが 送って やろう。', { name: N.kobun });
+  await say('やった！ 叔父上と 旅だ！||おいら、ちょっとだけ 術が|使えるんだよ！ 見てて！', { name: N.shinbe });
+  joinParty('shinbe', 1); setFlag('shinbeKid');
+  G.npcs = G.npcs.filter(n => n.id !== 'shinbe'); refreshFollowers();
+  SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);
+  await say('親兵衛が 仲間に くわわった！');
+  await say('（親兵衛は 見習いの 魔法使い。|雷撃と 介抱が 使える。||因幡の 家まで 送り届けよう）');
+  await benchPick();
+  Save.auto();
 }
 async function yoshiroStays() {   // 与四郎は海を怖がって船に乗らない → お銀の店（博多）が引き取る
   const N1 = { name: '与四郎' }, T = { name: 'お銀の店の手代' };
@@ -7756,8 +7769,27 @@ STORY.v_inahama = {
     { id: 'tr', sprite: 'traveler', name: '旅の男', x: 14, y: 10, wander: true, radius: 2, talk: say1('旅の男', '西の 因幡の 村は|よそ者に 冷たいぞ。||あそこの 者が 口を ひらくのは、|同じ 目に あった 者だけ だろうな。') },
   ],
   objects: [look(10, 8, ['井戸だ。']), look(8, 1, ['船着き場だ。|小舟が 何艘も つないである。||沖は 荒れて いて、遠くへは|出られそうに ない。'])],
-  onEnter: async () => { if (!flag('inahamaIn')) { setFlag('inahamaIn'); await say('潮の 香りの する 漁村だ。|家々の 戸口に、魔除けの|札が 何枚も 貼られている……'); } },
+  onEnter: async () => {
+    if (!flag('inahamaIn')) { setFlag('inahamaIn'); await say('潮の 香りの する 漁村だ。|家々の 戸口に、魔除けの|札が 何枚も 貼られている……'); }
+    if (flag('shinbeKid') && !flag('shinbeTaken') && !flag('kishimoDone')) await shinbeTaken();
+  },
 };
+/* 2026-12-08 船長：一行が連れてきた親兵衛が、因幡の浜で鬼子母神にさらわれる（仲間から抜ける） */
+async function shinbeTaken() {
+  const all = [...G.party, ...(G.reserve || [])], m = all.find(x => x.id === 'shinbe');
+  await say('ここが 因幡の 浜！|おいらの 家は もうすぐ だよ！', { name: N.shinbe });
+  SND.stopBgm(); SND.sfx('dark'); G.flash = 0.4;
+  await say('その時、白い 着物の 女が|風のように 駆け寄り、|親兵衛を 抱えあげた！');
+  await say('叔父上ーっ！', { name: N.shinbe });
+  await say('ふふ……よい 子じゃ。|わらわの 子に して やろう。', { name: '白い着物の女' });
+  await say('女は 親兵衛を かついで、|浜の 南東の 森へ 消えた……');
+  if (m) { if (m.w) addItem(m.w); if (m.a) addItem(m.a); m.w = null; m.a = null; G.flags.shinbeHold = m; G.party = G.party.filter(x => x !== m); if (G.reserve) G.reserve = G.reserve.filter(x => x !== m); refreshFollowers(); }
+  setFlag('shinbeTaken'); setFlag('kumoKnown');
+  await say('親兵衛が 一行から 引き離された！||（親兵衛の 装備は 道具袋に 戻った）');
+  if (kobunIn()) await say('親兵衛ーっ！！|……くそっ、森か！|必ず 取り戻す！', { name: N.kobun });
+  SND.bgm(G.map.def.bgm);
+  Save.auto();
+}
 MAPS.shinbe_house = { name: '房八の家', kind: 'in', bgm: 'village', rows: MAPS.house1.rows };
 STORY.shinbe_house = {
   warps: [{ x: 3, y: 5, to: 'v_inahama', tx: 3, ty: 6, dir: 'down' }],
@@ -7777,11 +7809,13 @@ async function shinbeReturn() {
   await say('伏姫さまの もとでは、|一日が ここの 一年 なんだって。||おいら、伏姫さまから|術を 授かって きたんだ。', N2);
   await say('親兵衛の 手の 牡丹の 痣が|あたたかく 光った。');
   await say('もう 守られる だけの|子どもじゃ ない。||おいらも 一緒に 戦う！', N2);
-  joinParty('shinbe', 1); setFlag('shinbeJoin');
+  setFlag('shinbeJoin');
+  if (G.flags.shinbeHold) { const m = G.flags.shinbeHold; G.flags.shinbeHold = null; G.party.push(m); m.w = 'rokushaku'; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); m.poison = false; }   // 見習いの時のレベルのまま戻る
+  else joinParty('shinbe', 1);
   G.npcs = G.npcs.filter(n => n.id !== 'shinbe_ret'); refreshFollowers();
   SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);
-  await say('犬江親兵衛が 仲間に くわわった！');
-  await say('（親兵衛は 魔法使い。攻めの 術が 得意で、|介抱の 術も 使える）');
+  await say(flag('shinbeKid') ? '犬江親兵衛が ふたたび 仲間に くわわった！' : '犬江親兵衛が 仲間に くわわった！');
+  await say('親兵衛は 「仁の魔法使い」に なった！|（火炎・氷柱・業火などの 強い 術を|覚えて いく）');
   await benchPick();
   Save.auto();
 }
@@ -7803,6 +7837,13 @@ async function fusaTalk() {
     await say('みなさまに お礼を しなくては。|わずかですが、これを。', { name: N.fusa });
     setFlag('shinbeHome'); addItem('kujaku', 2); G.gold += 800; SND.sfx('item');
     await say('孔雀液を 2つと 800文を もらった！');
+    return;
+  }
+  if (kobunIn() && !flag('nuiMet') && flag('shinbeTaken')) {
+    setFlag('nuiMet');
+    await say('……兄さん！？|小文吾兄さん！||親兵衛は？ 叔母さんの 家に|行ったきり なのよ。', { name: N.nui });
+    await say('……すまぬ、沼藺。|浜まで 連れて きたが、|白い 着物の 女に さらわれた。', { name: N.kobun });
+    await say('おれが ついて いながら……|兄が 必ず 連れ戻す。', { name: N.kobun });
     return;
   }
   if (kobunIn() && !flag('nuiMet')) {
