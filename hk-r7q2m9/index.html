@@ -4820,9 +4820,10 @@ async function menuReset() {
   await new Promise(() => {});
 }
 async function menuSettings() {
+  let last = 0;   // 2026-12-08 船長「テスト設定しようとしたら音が切れた」：戻った時にカーソルが「音」に戻り、Aで音が切れていた。前に選んだ所を覚える
   for (;;) {
-    const i = await UI.choose([{ label: '音', right: G.settings.sound ? 'あり' : 'なし' }, { label: '文字の速さ', right: G.settings.fastMsg ? 'はやい' : 'ふつう' }, { label: 'パッドの ボタン設定' }, ...(TEST_START ? [{ label: 'テスト' }] : [])], { x: 80, y: 40, w: 152, title: '設定' });
-    if (i < 0) return;
+    const i = await UI.choose([{ label: '音', right: G.settings.sound ? 'あり' : 'なし' }, { label: '文字の速さ', right: G.settings.fastMsg ? 'はやい' : 'ふつう' }, { label: 'パッドの ボタン設定' }, ...(TEST_START ? [{ label: 'テスト' }] : [])], { x: 80, y: 40, w: 152, title: '設定' , start: last });
+    if (i < 0) return; last = i;
     if (i === 0) { G.settings.sound = !G.settings.sound; SND.setOn(G.settings.sound); if (G.settings.sound) { SND.unlock(); SND.bgm(G.map.def.bgm); } }
     if (i === 1) G.settings.fastMsg = !G.settings.fastMsg;
     if (i === 2) { if (Pad.relearn()) return; }
