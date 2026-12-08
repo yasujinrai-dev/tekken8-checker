@@ -2272,6 +2272,14 @@ const SKILLS = {
   gouka:       { name: '業火', mp: 14, target: 'enemy', kind: 'magic', elem: 'fire', pow: [120, 140], desc: '地獄の 炎で 敵ひとりを 焼きつくす' },
   raijin:      { name: '雷神', mp: 18, target: 'enemies', kind: 'magic', elem: 'thunder', pow: [82, 98], desc: '雷の 雨で 敵すべてを 撃つ' },
   guren:       { name: '紅蓮', mp: 24, target: 'enemies', kind: 'magic', elem: 'fire', pow: [124, 144], desc: '紅蓮の 炎で 敵すべてを 焼きつくす' },
+  /* 2026-12-08 船長：毛野は からくり使い。雑魚を まとめて 片づける全体攻撃が得意（大将には 効きが 半分） */
+  rendo:       { name: '連弩', mp: 3, target: 'enemies', kind: 'phys', mult: 0.8, zako: true, sfx: 'hit', fx: 'spell', desc: 'からくりの 弩で 敵すべてに 矢を 浴びせる。大将には 効きが 半分' },
+  hiyaguruma:  { name: '火矢車', mp: 5, target: 'enemies', kind: 'magic', elem: 'fire', pow: [28, 36], zako: true, verb: 'を 回した！', desc: '火矢を 回して 敵すべてを 焼く。大将には 効きが 半分' },
+  karakuri:    { name: 'からくり人形', mp: 7, target: 'enemies', kind: 'phys', mult: 1.2, zako: true, sfx: 'hit', fx: 'spell', verb: 'を 放った！', desc: '刃の 人形が 敵すべてを 斬りつける。大将には 効きが 半分' },
+  jiraika:     { name: '地雷火', mp: 10, target: 'enemies', kind: 'magic', elem: 'fire', pow: [60, 74], zako: true, verb: 'を 仕掛けた！', desc: '足もとを 爆ぜさせ 敵すべてを 焼く。大将には 効きが 半分' },
+  hyakurendo:  { name: '百連弩', mp: 13, target: 'enemies', kind: 'phys', mult: 1.7, zako: true, sfx: 'hit', fx: 'spell', desc: '百の 矢を 敵すべてに 浴びせる。大将には 効きが 半分' },
+  oozutsu:     { name: '大筒', mp: 18, target: 'enemies', kind: 'magic', elem: 'fire', pow: [104, 122], zako: true, verb: 'を 撃った！', desc: '大筒で 敵すべてを 吹き飛ばす。大将には 効きが 半分' },
+  senju:       { name: '千手からくり', mp: 24, target: 'enemies', kind: 'phys', mult: 2.4, zako: true, sfx: 'hit', fx: 'spell', verb: 'を 放った！', desc: '千の 腕の からくりが 敵すべてを 薙ぎはらう。大将には 効きが 半分' },
   /* 2026-12-08 船長：大角は僧侶。回復と補助が主で、攻めの術は少しだけ */
   hama:        { name: '破魔の法', mp: 4, target: 'enemy', kind: 'magic', elem: 'holy', pow: [30, 38], desc: '清めの 光で 敵ひとりを 打つ' },
   daihama:     { name: '大破魔', mp: 12, target: 'enemies', kind: 'magic', elem: 'holy', pow: [50, 62], desc: '清めの 光で 敵すべてを 打つ' },
@@ -2302,7 +2310,7 @@ const MEMBERS = {
     cls: [{ name: '下男' }, { name: '義の忍び', bonus: { hp: 8, atk: 1, def: 3 }, learn: ['kamae', 'jinsoku'] }],
     clsDef: () => flag('giBack') ? 1 : 0 },
   dosetsu: { name: '道節', full: '犬山道節', bead: '忠', sprite: 'dosetsu', wt: 'dsword',
-    base: { hp: 40, mp: 14, atk: 9, def: 6, agi: 8 }, grow: { hp: 7.6, mp: 3.2, atk: 2.2, def: 1.5, agi: 1.35 },
+    base: { hp: 34, mp: 16, atk: 7, def: 5, agi: 8 }, grow: { hp: 6.8, mp: 4.0, atk: 1.8, def: 1.4, agi: 1.35 },   // 2026-12-08 船長：魔法使いらしく体力と力を下げ、気を上げた（示現流の道場はLv16でほぼ勝てる）
     learn: [[1, 'katon'], [1, 'enbu'], [1, 'chunoinori'], [1, 'kaiho'], [8, 'raiton'], [12, 'daikaton'], [18, 'gouka'], [24, 'raijin'], [30, 'guren']],   // 魔法使い：攻めの術が主。回復は介抱と忠の祈り
     cls: [{ name: '行者' }, { name: '忠の魔法使い', bonus: { mp: 4, atk: 1, def: 1 } }],
     clsDef: () => 1 },
@@ -2321,6 +2329,11 @@ const MEMBERS = {
     base: { hp: 46, mp: 0, atk: 10, def: 8, agi: 4 }, grow: { hp: 9.2, mp: 0, atk: 2.5, def: 2.0, agi: 1.0 },
     learn: [],
     cls: [{ name: '武闘家', noMp: true }], clsDef: () => 0 },
+  // 2026-12-08 船長：毛野は からくり使い。雑魚を まとめて 片づける全体攻撃が得意（まだ仲間に加わる場面と絵はない）
+  keno:    { name: '毛野', full: '犬坂毛野', bead: '智', sprite: 'keno', wt: 'sword', hidden: true,
+    base: { hp: 30, mp: 10, atk: 7, def: 5, agi: 10 }, grow: { hp: 6.6, mp: 2.8, atk: 1.9, def: 1.4, agi: 1.6 },
+    learn: [[1, 'rendo'], [5, 'hiyaguruma'], [9, 'karakuri'], [14, 'jiraika'], [20, 'hyakurendo'], [26, 'oozutsu'], [32, 'senju']],
+    cls: [{ name: 'からくり使い' }], clsDef: () => 0 },
 };
 // 2026-11-29：仲間はレベル1で加わるので、レベル1〜5の区間だけ少し軽くする（6から上はそのまま）
 const EXP_TABLE = [0, 0, 12, 40, 85, 150, 310, 590, 870, 1260, 1750, 2310, 2940, 3710, 4620, 5740, 7000, 8540, 10360, 12460, 14840];
@@ -3835,14 +3848,14 @@ async function partyAct(a) {
     await out(s.kind === 'release' ? mName(m) + 'は 捕り縄を ほどいた！' : mName(m) + 'は ' + s.name + verb, 450);
     if (s.kind === 'phys' && s.target === 'enemy') { await hitEnemy(m, a.target, s.mult, { acc: s.acc, elem: s.elem }); return; }
     if (s.kind === 'phys' && s.target === 'enemies') {
-      SND.sfx('water'); await fx('water');
-      for (const t of liveEn()) { const v = Math.round(physDamage(bAtk(m), t.d.def, s.mult) * elemMul(t.d, s.elem)); await damageEnemy(t, v); }
+      SND.sfx(s.sfx || 'water'); await fx(s.fx || 'water');
+      for (const t of liveEn()) { const v = Math.round(physDamage(bAtk(m), t.d.def, s.mult) * elemMul(t.d, s.elem) * (s.zako && t.d.boss ? 0.5 : 1)); await damageEnemy(t, v); }
       return;
     }
     if (s.kind === 'magic') {
       SND.sfx(s.elem === 'fire' ? 'fire' : s.elem === 'water' ? 'water' : 'spell'); await fx(s.elem === 'fire' || s.elem === 'water' ? s.elem : 'spell', s.target === 'enemy' ? retarget(a.target) : null);
       const ts = s.target === 'enemies' ? liveEn() : [retarget(a.target)].filter(Boolean);
-      for (const t of ts) await damageEnemy(t, Math.round(ri(s.pow[0], s.pow[1]) * elemMul(t.d, s.elem)));
+      for (const t of ts) await damageEnemy(t, Math.round(ri(s.pow[0], s.pow[1]) * elemMul(t.d, s.elem) * (s.zako && t.d.boss ? 0.5 : 1)));   // からくり：大将には効きが半分
       return;
     }
     if (s.kind === 'heal') {
@@ -4365,7 +4378,7 @@ async function ryoCheck(before) {
   }
 }
 // 武器の使い手：仲間ごとのジョブ名（まだ会っていない仲間も名前を出さずにジョブで示す）
-const JOB = { shino: '剣士', sosuke: '忍者', dosetsu: '魔法使い', daikaku: '僧侶' };   // 2026-12-08 船長：道節は魔法使い（基本は攻撃、回復も少し）。大角は僧侶（基本は回復と補助、攻撃も少し）
+const JOB = { shino: '剣士', sosuke: '忍者', dosetsu: '魔法使い', daikaku: '僧侶', keno: 'からくり使い' };   // 2026-12-08 船長：道節は魔法使い（基本は攻撃、回復も少し）。大角は僧侶（基本は回復と補助、攻撃も少し）
 function wieldText(id) {
   const it = ITEMS[id]; if (it.kind !== 'w') return '';
   const ids = Object.keys(MEMBERS).filter(k => (!MEMBERS[k].hidden || G.party.some(m => m.id === k)) && (it.who ? it.who.includes(k) : it.wt === MEMBERS[k].wt));
