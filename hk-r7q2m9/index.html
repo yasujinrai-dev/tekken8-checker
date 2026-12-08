@@ -177,7 +177,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-09b';
+const BUILD = '2026-12-09c';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -4097,6 +4097,7 @@ async function victory() {
   // リーチバー：経験値がバーに注がれ、満たされたらレベルアップ。余りはまた0から注がれる
   const r0 = ms.map(m => ({ m, lv: m.lv, f: expFrac(m) }));
   const ups = ms.map(m => gainExp(m, exp));
+  const learnedAll = [];   // 2026-12-09 船長「術を覚えたは戦闘終了時に言ってくれんと」：覚えた技は戦いの最後にまとめて窓で見せる
   if (exp > 0 && !B.sim) {
     BUI.log(expMsg);
     const panel = BUI.reachPanel(ms);
@@ -4117,7 +4118,7 @@ async function victory() {
         await SND.jingle('levelup');
         await BUI.waitA();
         lp.remove();
-        await learnWins(m, u.learned);   // 2026-12-09 窓とファンファーレで見せる
+        for (const k of u.learned) learnedAll.push([m, k]);
         BUI.clear(); BUI.status(); BUI.log(expMsg); panel.style.display = '';
         s.lv = u.lv; show(s, 0, false);
       }
@@ -4149,6 +4150,7 @@ async function victory() {
     break drop;
   }
   if (vj) { await vj; BUI.setSkipHook(null); if (cut && !DEBUG.fast) await sleep(800); }
+  for (const [m, k] of learnedAll) await learnWin(m, k);
   return 'win';
 }
 async function defeat() {
