@@ -942,6 +942,13 @@ const DOG = {
   up: ['................', '................', '................', '....kk....kk....', '...kttk..kttk...', '...ktwwkkwwtk...', '...kwwwwwwwwk...', '...kwwwwwwwwk...', '...kwwwwwwwwk...', '....kwwttwwk....', '....kwwttwwk....', '...kwwwktkwwk...', '...kwwkwwkwwk...', '...kwwk..kwwk...', '....kk....kk....', '................'],
   side: ['................', '................', '................', '................', '..kk.........k..', '.kttkk......ktk.', 'kwewwwk.....kwk.', 'kkwwwwwkkkkkwwk.', '.kkkwwwwwwwwwwk.', '...kwwwwttwwwwk.', '...kwwwwwwwwwk..', '...kwwkkkkkwwk..', '...kwk.....kwk..', '...kwk.....kwk..', '...kk......kk...', '................'],
 };
+/* 2026-12-08 船長：倒れた仲間は、野原で ガイコツの 姿に なって ついてくる */
+const SKULL = ['................', '.....kkkkkk.....', '....kwwwwwwk....', '...kwwwwwwwWk...', '...kwkkwwkkWk...', '...kwkkwwkkWk...', '...kwwwkkwwWk...', '....kwwwwwWk....', '.....kwkwkk.....', '......kWk.......', '...kwkwWwkwk....', '....kkwWwkk.....', '...kwkwWwkwk....', '.....kwWwk......', '....kwk.kwk.....', '....kk...kk.....'];
+function mkSkull() {
+  const mk = (hop) => { const p = new Pix(16, 16); p.strs(SKULL, null, 0, hop ? -1 : 0); return p.toCanvas(); };
+  const f = [mk(0), mk(1), mk(0), mk(1)];
+  CHAR.gaikotsu = { down: f, up: f, left: f, right: f };
+}
 function mkDog() {
   const mk = (face, hop, flip) => { const p = new Pix(16, 16); p.strs(DOG[face], null, 0, hop ? -1 : 0, flip); return p.toCanvas(); };
   CHAR.dog = { down: [mk('down', 0), mk('down', 1), mk('down', 0), mk('down', 1)], up: [mk('up', 0), mk('up', 1), mk('up', 0), mk('up', 1)], left: [mk('side', 0), mk('side', 1), mk('side', 0), mk('side', 1)], right: [mk('side', 0, true), mk('side', 1, true), mk('side', 0, true), mk('side', 1, true)] };
@@ -1060,7 +1067,7 @@ function buildChars() {
   mkChar('karo', 'mage', 'hakama', { H: '#4a4258', C: '#3a3a52', c: '#27273a', O: '#96291f', w: '#96291f', P: '#2b2838', p: '#1c1a26' });
   mkChar('shinbe', 'child', 'kimono', { C: '#3d6fd0', c: '#2a4f9c', O: '#f3d44c', F: '#3a2a1a' });
   if (typeof buildChars2 === 'function') buildChars2();   // 第二章③④の人物
-  mkDog();
+  mkDog(); mkSkull();
   // 別次元の住人（あいもんに描かせた原画を24×24に落とし、目元を手直し。2026-11-26）
   const JIGEN = {"robe1":{"p":["#bdbbb8","#040404","#4268a6","#795636","#fafafa","#c79561","#6994d9","#2e3138","#fccc87","#777776","#bed6fa","#b17a42","#ffe14a"],"r":[".......bbbb.....",".....bbeekkb....","....beeeeekkb...","...beeeeeekkkb..","...beeeeekkkkb..","..beeeeeeegkkb..","..beeeeebeegkkb.",".beeeebbbbbegkb.",".beeebmbbmbbeeb.",".bbbbbffffbbbeb.","bllbcgfffflggb..","blldgggbbbggb...",".blkkkgbabgkkb..","..bgkegebkgeeb..",".biigegecegkeeb.",".biigkeffegkeeb.","..bbkgebcbekkeb.","..bgkcehgbkkkgeb","..bgeekgghkkbeb.","..bbbbbbbbbb.b..","....bbbb.bbbb..."]},"robe2":{"p":["#9e9b9b","#050403","#7e542b","#f6c356","#cccbc9","#6c3b81","#b1763d","#3b283b","#db9f4a","#fcdb7a","#5b3d60","#a04da8","#fff6a0"],"r":[".....bbbb.....","....bllffbb...","...bllllffb...","..blllllfffb..","..blllllfffb..",".bllljjjjfffb.",".bljjbbbbbjjfb",".bjbbbbbbbbjkb","bjjbmbbbbmbjib","bdbbbccccbbbib",".biibggggbkib.","..biidbbddbb..",".bllbdjidbffb.",".blffddddflfb.","bldiibbbddffb.","bdbiibiibddffb","bdbbbbbbbbdffb","bbbdibkkhdbdfb",".bibihkkkdddb.",".bbbbbbbbbibb.","...bbbbbbbb..."]},"robe3":{"p":["#eeeef0","#040403","#ad733d","#e9b373","#3e5846","#afafaf","#6a8a6c","#82562d","#fccc89","#273329","#bf8449","#cdcdce","#ffe14a"],"r":["......bbbb.....","....bbgggeb....","...bgggggeeb...","...bgggggeeeb..","..bggggggeeeb..","..bgggbbbbgeeb.","..bggbbbbbbgeb.",".bggbmbbbmbbgeb",".bgbbiiiiibbgfb",".bbbaaaaaaabbfb","bccllaaaaabllb.","bcbbllaaalllb..",".bceeblaaljjb..",".bkjeelaaleeeb.",".biieebbbleeeb.",".bidellchleeeeb","..bbelbjbblblfb","..bbelbebbfelbb","..belbeeeelebb.","..bblbbbbbbfb..","..bbbbb.bbbb..."]},"robot":{"p":["#dbdadf","#050404","#ed4337","#878590","#fbd043","#b32b25","#f0796a","#ebb81e","#463c3f","#fde081","#b6b4bd","#9d504c"],"r":["........bb........",".......bcb........","........bb........","......bbaabb......",".....bakkkkkb.....","....bakkkkkkkb....","...bbkjhddeekbb...","...bkkehddeekbb...","...bbkaaaaakkbb...",".bbcbbbbbbbbbbcb..",".bccbkkkkkkkkkcfb.",".bkkbkcccccfkbkb..",".bibdkcccccckbblb.","bkadbdccccccdbaab.","bccfbbbccccbbbfcfb","bccfadkkkkkkbaccfb","bbkbagbbbbbbgakkb.",".bkbagbb..bgcbbkb.","..b.bccb..bccb.b..","...bcccb.bfgccb...","...bbbbb.bbbbbb..."]},"dragon":{"p":["#ececeb","#040403","#bf8c31","#3c6a3c","#74ac65","#f8cf66","#253922","#5b9154","#e4a936","#585440","#a5aa9a","#fcdd86","#ffffff"],"r":[".....bb....bb.....",".....blb...bb.....",".....blbbbblb.....","....bbleeeelbb....","....beeeeeeeeb....","....bemmeemmeb....","....bembeembeb....","....beeebbeeeb....","..bbaeeeeeeeb.bb..",".bihaabeeeeb.beib.","bfiihabgccgbbdiifb","bffifbedlldebiiffb","bbfffehlllleefffbb","..bbeeelllleeebb..","...beeeliiiheeb...","...beelllllleeb.bb","...bebhillihlb.beb","....beefllfeebbedb","....beebccbhehebb.","....behebbeeebb...","...bbbbb..bbbb...."]},"yeti":{"p":["#d1ceed","#030303","#64739f","#32374b","#9ea1c6","#bbbada","#848bb8","#8a898e","#5f5e66","#47557e","#17181d","#f6f3fd","#ff5a4a"],"r":["......bbbbbb.......",".....bllllllbb.....","....blllllllllb....","...blllllllllab....","....bllljljlllab...","..bbllbcccccblab...","...bllcmcccmclaab..","..blllcccccccllab..","..blllcbbbbbcllab..",".blllllllllllllaab.","..blllllllllllllb..",".blllglllllllgllfb.",".bllallllllllgallb.","bllaabellllggaalllb","bllaaalagggallalllb","bljjblllaallllbjjfb","bcccbllaaballlbccb.",".bcbllafb.bflllbcb.","..bblljeb.bfjllbb..","...bgcjjb.bcccb....","...bbbbb..bbbbbb..."]}};
   // 横向きの歩き2コマ（あいもんに左向きで描かせた原画を21ドットの高さに落とした。2026-11-26）。右向きは反転
@@ -1733,9 +1740,12 @@ const SND = (() => {
     { w: 0.25, v: 0.14, vib: true, seq: '| e5:4 d5:4 bb4:4 a4:4 | f4:4 e4:4 d4:8 | a3:16 |' },
     { w: 'tri', v: 0.2, seq: '| a2:16 | bb2:16 | a2:16 |' },
   ]);
-  def('join', 120, false, [
-    { w: 0.25, v: 0.15, seq: '| d5:2 r:2 d5:2 e5:2 g5:4 a5:4 | b5:4 a5:2 b5:2 d6:8 |' },
-    { w: 'tri', v: 0.2, seq: '| g2:8 d3:8 | g2:8 g3:8 |' },
+  // 2026-12-08 船長：仲間が加わった時の曲は アップテンポに（駆け上がる頭と、太鼓の締め）
+  def('join', 180, false, [
+    { w: 0.25, v: 0.15, seq: '| d5:1 e5:1 f#5:1 g5:1 a5:2 a5:2 d6:2 r:2 a5:2 d6:2 | b5:2 a5:2 g5:2 a5:2 f#5:2 d5:2 e5:4 | g5:2 g5:1 g5:1 b5:2 g5:2 a5:2 a5:1 a5:1 c#6:2 a5:2 | d6:4 a5:2 f#5:2 d6:8 |' },
+    { w: 0.5, v: 0.06, seq: '| f#4:4 a4:4 f#4:4 a4:4 | g4:4 d4:4 a4:4 c#5:4 | b4:4 d5:4 c#5:4 e5:4 | f#5:4 e5:4 f#5:8 |' },
+    { w: 'tri', v: 0.2, seq: '| d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 | g2:2 g3:2 g2:2 g3:2 a2:2 a3:2 a2:2 a3:2 | g2:2 g3:2 g2:2 g3:2 a2:2 a3:2 a2:2 a3:2 | d3:4 a2:2 f#2:2 d2:8 |' },
+    { w: 'drum', v: 0.16, seq: '| k:2 h:2 s:2 h:2 k:2 k:2 s:2 h:2 | k:2 h:2 s:2 h:2 k:2 k:2 s:2 s:1 s:1 | k:2 h:2 s:2 h:2 k:2 k:2 s:2 h:2 | k:2 s:1 s:1 s:2 s:1 s:1 k:8 |' },
   ]);
 
   /* ---------------- 作り直した曲（耳になじむ進行のループ） ---------------- */
@@ -3017,7 +3027,7 @@ function passable(x, y) {
 /* ---------------- 動くもの（主人公・仲間・村人） ---------------- */
 function mkMover(sprite, x, y, dir = 'down') { return { sprite, x, y, fx: x, fy: y, t: 1, dir, phase: rand() * 4, visible: true }; }
 function partySprites() {
-  const s = G.party.map(m => MEMBERS[m.id].sprite);
+  const s = G.party.map(m => m.hp <= 0 ? 'gaikotsu' : MEMBERS[m.id].sprite);   // 倒れた仲間はガイコツ
   // 2026-12-06 船長：与四郎は九州では一行について歩く。本州へ渡るとき海を怖がり、お銀の店に引き取られる（dogOgin）
   if ((flag('dog') || flag('opening')) && !flag('dogOgin') && !flag('ch1')) s.push('dog');
   return s;
@@ -3388,6 +3398,7 @@ function renderField() {
     }
     else if (o.type === 'boss' && ESPR[o.spr]) { const im = ESPR[o.spr], sc = o.scale || 0.5, bw = im.width * sc, bh = im.height * sc; cx.drawImage(im, Math.round(ox + 8 - bw / 2), Math.round(oy + 16 - bh + Math.sin(G.time * 3) * 1), Math.round(bw), Math.round(bh)); }
   }
+  if (G.pl && G.party) { const sp = partySprites(), key = sp.join(); if (key !== G._folKey) { G._folKey = key; refreshFollowers(); } }   // 倒れた・生き返った・入れ替えた
   const all = [...G.npcs, ...G.fol.slice().reverse(), G.pl].filter(m => m && m.visible);
   all.sort((a, b) => (a.fy + (a.y - a.fy) * a.t) - (b.fy + (b.y - b.fy) * b.t));
   for (const m of all) drawSprite(m, camX, camY);
@@ -5588,7 +5599,7 @@ STORY.cave1 = {
     { x: 21, y: 15, to: 'cave0', tx: 3, ty: 2, dir: 'down', sfx: 'stairs' },
   ],
   objects: [
-    chest('c_cave1a', 15, 1, { item: 'horoku', n: 3 }),
+    chest('c_cave1a', 15, 1, { item: 'marugan', n: 3 }),   // 2026-12-08 船長：焙烙玉は話を聞いて店で買う流れ。左母二郎を倒すまで宝箱からは出さない
     chest('c_cave1b', 3, 15, { item: 'mamori' }),
     look(16, 4, ['旅人の ものらしい 骨が|ころがっている……。'], { block: false }),
     look(8, 7, rockEvent, { cond: () => !flag('rock') }), look(9, 7, rockEvent, { cond: () => !flag('rock') }),
