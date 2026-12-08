@@ -2321,7 +2321,7 @@ const MEMBERS = {
   sosuke:  { name: '荘助', full: '犬川荘助', bead: '義', sprite: 'sosuke', wt: 'staff',
     base: { hp: 28, mp: 5, atk: 6, def: 6, agi: 12 }, grow: { hp: 6.3, mp: 1.9, atk: 1.6, def: 1.6, agi: 2.0 },
     swift: true,   // 2026-12-08 船長「荘助のスピードを実感しやすく」：素早さは全員で一番、体力と攻撃力は一番低い。敵の攻撃をよくかわし、自分の攻撃は空振りしない
-    learn: [[1, 'ridatsu'], [1, 'shunsoku'], [1, 'kaiho'], [4, 'kakyu'], [7, 'kanashibari'], [10, 'suiryu'], [12, 'daikaiho'], [14, 'bunshin'], [18, 'doton'], [21, 'kirigakure'], [24, 'zenkaiho'], [28, 'fuuton'], [36, 'zentaikaiho']],     // 忍者：りだつ・瞬足・介抱と忍術（2026-12-08 船長：火遁や水遁など忍者らしい術。クラスの2つと合わせて15）
+    learn: [[1, 'kaiho'], [3, 'ridatsu'], [5, 'shunsoku'], [8, 'kakyu'], [11, 'kanashibari'], [14, 'suiryu'], [16, 'daikaiho'], [19, 'bunshin'], [22, 'doton'], [25, 'kirigakure'], [28, 'zenkaiho'], [32, 'fuuton'], [38, 'zentaikaiho']],   // 2026-12-08 船長：低いレベルで覚えすぎ → 間を空けた     // 忍者：りだつ・瞬足・介抱と忍術（2026-12-08 船長：火遁や水遁など忍者らしい術。クラスの2つと合わせて15）
     cls: [{ name: '下男' }, { name: '義の忍び', bonus: { hp: 8, atk: 1, def: 3 }, learn: ['kamae', 'jinsoku'] }],
     clsDef: () => flag('giBack') ? 1 : 0 },
   dosetsu: { name: '道節', full: '犬山道節', bead: '忠', sprite: 'dosetsu', wt: 'dsword',
