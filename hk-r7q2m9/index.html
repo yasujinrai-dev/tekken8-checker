@@ -172,7 +172,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-08a';
+const BUILD = '2026-12-09a';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -2792,7 +2792,7 @@ const WP = {
 };
 /* 関所：肥後は殿の手形で開く（謀反人にされてから鵺を討つまでは閉じる）。豊後は川を流れて諸富に着いてから開く */
 const gateHigoOpen = () => flag('tegata') && (!flag('surikae') || flag('nueDone'));
-const gateBungoOpen = () => flag('ryuka');
+const gateBungoOpen = () => flag('ryuka') || flag('genFight');   // 2026-12-09 船長「小文吾の話を聞かずに戻り鈴で日向に戻ると詰む？」：詰んでいた。肥後の関所が閉じる（芳流閣から落ちる）時点で豊後の関所を開け、日向から豊後回りで熊本へ戻れるようにする
 const gateHakataOpen = () => !flag('surikae') || flag('nueDone');   // 謀反人に されている 間だけ 閉じる（2026-12-07 船長）
 const OPEN_TOWNS = ['town2', 'kumamoto', 'morodomi', 'fukuoka', 'town', 'moji'];
 /* 魔の鏡の置き場所と飛び先 */
