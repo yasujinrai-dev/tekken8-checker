@@ -9535,7 +9535,7 @@ async function tera(name, town) {
     if (ryo() < 0) await say('……おぬしらからは 血の においが する。||仏の 慈悲は 惜しまぬが、|お布施は 倍 いただこう。', { name });
     for (;;) {
       const F = { doku: teraFee(town, 10), noroi: teraFee(town, 100), sosei: teraFee(town, 200) };
-      const k = await ask('何を 望まれる？', ['毒を 清める　' + F.doku + '文', '呪いを 解く　' + F.noroi + '文', '魂を 呼び戻す　' + F.sosei + '文', 'やめる'], { name });
+      const k = await ask('何を 望まれる？', [{ label: '毒消し', right: F.doku + '文' }, { label: '解呪', right: F.noroi + '文' }, { label: '蘇生', right: F.sosei + '文' }, { label: 'やめる' }], { name, cx: 120, cw: 112 });   // 2026-12-08 船長の画面で文字が枠からはみ出していた
       if (k < 0 || k > 2) { await say('道中 くれぐれも 気を つけなされ。|命は ひとつきりじゃ。', { name }); return; }
       const want = [m => m.hp > 0 && m.poison, cursedOf, m => m.hp <= 0][k], fee = [F.doku, F.noroi, F.sosei][k];
       const list = G.party.filter(want);
