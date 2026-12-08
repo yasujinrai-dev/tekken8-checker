@@ -4681,6 +4681,7 @@ async function equipMember(m, preset) {
       if (i < 0) return; sl = i === 0 ? 'w' : 'a';
     }
     const kind = sl, key = kind === 'w' ? 'atk' : 'def';
+    if (kind === 'w' && cursedOf(m)) { SND.sfx('cancel'); await say(itemName(m.w) + 'は 呪われていて|手から はなれない！||（寺で お布施を 払えば 呪いを 解いて もらえる）'); if (preset) return; continue; }   // 2026-12-08 船長：解呪は寺で
     const opts = bagList(id => ITEMS[id].kind === kind && canEquip(m, id));
     const cur = m[kind];
     const preview = id => { const old = m[kind]; m[kind] = id; const v = stat(m, key); m[kind] = old; return v; };
@@ -9510,26 +9511,34 @@ MAPS.tera = { name: '寺', kind: 'in', bgm: 'village', rows: [   // 2026-12-06 �
   'X___________X',
   'X___________X',
   'XXXXXXEXXXXXX'] };
-const fuseOf = m => (40 + m.lv * 20) * (ryo() < 0 ? 2 : 1);   // お布施：レベル1で60文、10で240文、20で440文。徳が マイナスなら倍
-async function tera(name) {
+/* 2026-12-08 船長：寺は 毒・解呪・蘇生を 行う（有料。お布施を 求められる）。
+   日向は 毒10文・解呪100文・蘇生200文。先の 寺ほど 高く なる（下の 倍率）。徳が マイナスなら さらに倍 */
+const TERA_RATE = { otsuka: 1, osumi: 1.5, kagoshima: 2, hitoyoshi: 2.5, kumamoto: 3, karatsu: 3.5, hakata: 4, funai: 4.5, moji: 5,
+  shimo: 6, suo: 7, iwami: 8, aki: 8, izumo: 9, v_inaba: 10 };
+const teraFee = (town, base) => Math.round(base * (TERA_RATE[town] || 1) / 10) * 10 * (ryo() < 0 ? 2 : 1);
+const cursedOf = m => m.w && ITEMS[m.w].curse && !isYokai(m);
+async function tera(name, town) {
   const gp = goldPanel(8);
   try {
     await say('よう 参られた。|ここは 仏の 慈悲に すがる 所じゃ。', { name });
+    if (ryo() < 0) await say('……おぬしらからは 血の においが する。||仏の 慈悲は 惜しまぬが、|お布施は 倍 いただこう。', { name });
     for (;;) {
-      const dead = G.party.filter(m => m.hp <= 0);
-      if (!dead.length) { await say('みな 息災の ようじゃな。||道中 くれぐれも 気を つけなされ。|命は ひとつきりじゃ。', { name }); return; }
-      if (ryo() < 0) await say('……おぬしらからは 血の においが する。||仏の 慈悲は 惜しまぬが、|お布施は 倍 いただこう。', { name });
-      const opts = dead.map(m => mName(m) + '　' + fuseOf(m) + '文').concat(['やめる']);
-      const c = await ask('倒れた 者の 魂を|呼び戻して ほしいのじゃな。||誰の 魂を 呼び戻す？', opts, { name });
-      if (c < 0 || c >= dead.length) { await say('うむ。|気が 変わったら また 来なされ。', { name }); return; }
-      const m = dead[c], fee = fuseOf(m);
-      if (G.gold < fee) { await say(mName(m) + 'の 魂を 呼び戻すには|お布施が ' + fee + '文 要る。||……出直して 参られよ。', { name }); return; }
+      const F = { doku: teraFee(town, 10), noroi: teraFee(town, 100), sosei: teraFee(town, 200) };
+      const k = await ask('何を 望まれる？', ['毒を 清める　' + F.doku + '文', '呪いを 解く　' + F.noroi + '文', '魂を 呼び戻す　' + F.sosei + '文', 'やめる'], { name });
+      if (k < 0 || k > 2) { await say('道中 くれぐれも 気を つけなされ。|命は ひとつきりじゃ。', { name }); return; }
+      const want = [m => m.hp > 0 && m.poison, cursedOf, m => m.hp <= 0][k], fee = [F.doku, F.noroi, F.sosei][k];
+      const list = G.party.filter(want);
+      if (!list.length) { await say(['毒に おかされた 者は おらぬようじゃ。', '呪いを 受けた 者は おらぬようじゃ。', 'みな 息災の ようじゃな。'][k], { name }); continue; }
+      const c = list.length === 1 ? 0 : await UI.choose(list.map(m => mName(m)).concat(['やめる']), { x: 120, y: 60, w: 110, cancel: true, title: 'だれを？' });
+      if (c < 0 || c >= list.length) continue;
+      const m = list[c];
+      if (G.gold < fee) { await say('お布施が ' + fee + '文 要る。||……出直して 参られよ。', { name }); continue; }
       G.gold -= fee; gp.redraw();
-      await say('では、経を あげよう。', { name });
+      await say(['では、毒を 清めよう。', 'では、呪いを 祓おう。', 'では、経を あげよう。'][k], { name });
       SND.sfx('shine'); G.whiteFlash = 0.6; await sleep(500);
-      m.hp = stat(m, 'hp'); m.poison = false;
-      await say(mName(m) + 'が 生き返った！');
-      await say('命を 粗末に なさるな。', { name });
+      if (k === 0) { m.poison = false; await say(mName(m) + 'の 毒が 消えた！'); }
+      if (k === 1) { const w = m.w; m.w = null; addItem(w); await say(mName(m) + 'の 呪いが 解けた！||' + itemName(w) + 'が 手から はなれた。'); }
+      if (k === 2) { m.hp = stat(m, 'hp'); m.poison = false; await say(mName(m) + 'が 生き返った！'); await say('命を 粗末に なさるな。', { name }); }
       Save.auto();
     }
   } finally { gp.remove(); }
@@ -9727,7 +9736,7 @@ function placeFieldTera(map, town, [tx, ty]) {
   FIELD_TERA[town] = { map, x: best.x, y: best.y, ex: best.ex, ey: best.ey };
   MAPS[id] = Object.assign({}, MAPS.tera, { name: tn + 'の寺' });
   STORY[id] = { warps: [{ x: 6, y: 8, to: map, tx: best.ex, ty: best.ey, dir: 'down', sfx: 'step' }],
-    npcs: [{ id: 'osho', sprite: 'osho', name: '寺の和尚', x: 6, y: 2, dir: 'down', talk: () => tera('寺の和尚') },
+    npcs: [{ id: 'osho', sprite: 'osho', name: '寺の和尚', x: 6, y: 2, dir: 'down', talk: () => tera('寺の和尚', town) },
            { id: 'kozo', sprite: 'child', name: '小坊主', x: 2, y: 6, wander: true, radius: 1, talk: say1('小坊主', '和尚さまは ああ見えて|お布施には きびしいんだ。||命は 大事に しなよ。') }],
     objects: [look(3, 2, ['線香の けむりが 静かに 立ちのぼっている。']), look(9, 2, ['金色の 仏さまが 静かに 見下ろしている。'])] };
   for (let dx = 0; dx < TW; dx++) S.warps.push({ x: best.x + dx, y: best.y + TH - 1, to: id, tx: 6, ty: 7, dir: 'up', sfx: 'door' });
