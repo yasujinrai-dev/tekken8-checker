@@ -125,6 +125,11 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 .btn:focus-visible,.pill:focus-visible{box-shadow:0 0 0 3px var(--kin)}
 @media (prefers-reduced-motion:reduce){.opt.sel::before,.msg .more,.title .hint{animation:none}}
 .lvup{padding:4rem 7rem;z-index:30;font-size:9.5rem;line-height:12.5rem}
+.learnw{left:34rem;right:34rem;top:62rem;z-index:40;background:#0c0b19;text-align:center;padding:6rem 8rem 7rem}
+.learnw .lh{color:var(--kin);font-size:8rem;line-height:11rem;border-bottom:1rem solid rgba(236,227,207,.22);margin-bottom:4rem}
+.learnw .lw{text-align:left}.learnw .lw.r{text-align:right}
+.learnw .ln{color:#f3d44c;font-size:14rem;line-height:20rem;margin:2rem 0}
+.learnw .ld{color:#c9c1ad;font-size:8rem;line-height:11rem;margin-top:4rem;border-top:1rem solid rgba(236,227,207,.22);padding-top:3rem}
 .namein{padding:6rem 7rem;font-size:10rem}
 .namein .nt{text-align:center;color:#f3d44c;font-size:9rem}
 .namein .nb{text-align:center;font-size:15rem;letter-spacing:5rem;margin:5rem 0 6rem}
@@ -172,7 +177,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-09a';
+const BUILD = '2026-12-09b';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -1741,11 +1746,12 @@ const SND = (() => {
     { w: 'tri', v: 0.2, seq: '| a2:16 | bb2:16 | a2:16 |' },
   ]);
   // 2026-12-08 船長：仲間が加わった時の曲は アップテンポに（駆け上がる頭と、太鼓の締め）
+  // 2026-12-09 船長「仲間が出来た時のファンファーレがメロディ数が多くて長い」：4小節→2小節、旋律は7音だけに
   def('join', 180, false, [
-    { w: 0.25, v: 0.15, seq: '| d5:1 e5:1 f#5:1 g5:1 a5:2 a5:2 d6:2 r:2 a5:2 d6:2 | b5:2 a5:2 g5:2 a5:2 f#5:2 d5:2 e5:4 | g5:2 g5:1 g5:1 b5:2 g5:2 a5:2 a5:1 a5:1 c#6:2 a5:2 | d6:4 a5:2 f#5:2 d6:8 |' },
-    { w: 0.5, v: 0.06, seq: '| f#4:4 a4:4 f#4:4 a4:4 | g4:4 d4:4 a4:4 c#5:4 | b4:4 d5:4 c#5:4 e5:4 | f#5:4 e5:4 f#5:8 |' },
-    { w: 'tri', v: 0.2, seq: '| d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 | g2:2 g3:2 g2:2 g3:2 a2:2 a3:2 a2:2 a3:2 | g2:2 g3:2 g2:2 g3:2 a2:2 a3:2 a2:2 a3:2 | d3:4 a2:2 f#2:2 d2:8 |' },
-    { w: 'drum', v: 0.16, seq: '| k:2 h:2 s:2 h:2 k:2 k:2 s:2 h:2 | k:2 h:2 s:2 h:2 k:2 k:2 s:2 s:1 s:1 | k:2 h:2 s:2 h:2 k:2 k:2 s:2 h:2 | k:2 s:1 s:1 s:2 s:1 s:1 k:8 |' },
+    { w: 0.25, v: 0.16, seq: '| a4:2 d5:2 f#5:2 a5:10 | f#5:4 a5:4 d6:8 |' },
+    { w: 0.5, v: 0.06, seq: '| f#4:6 a4:10 | a4:8 f#5:8 |' },
+    { w: 'tri', v: 0.2, seq: '| d3:6 d3:10 | a2:8 d3:8 |' },
+    { w: 'drum', v: 0.16, seq: '| k:2 s:2 s:2 k:10 | k:4 s:4 k:8 |' },
   ]);
 
   /* ---------------- 作り直した曲（耳になじむ進行のループ） ---------------- */
@@ -2113,6 +2119,7 @@ const SND = (() => {
     if (!ctx || !on) return;
     const t = ctx.currentTime + 0.005, d = sfxBus;
     switch (name) {
+      case 'learn': [784, 988, 1175].forEach((f, i) => tone(d, 0.25, f, t + i * 0.075, 0.07, 0.13)); tone(d, 0.25, 1568, t + 0.225, 0.42, 0.14, { vib: true }); tone(d, 'tri', 392, t + 0.225, 0.42, 0.12); break;   // 2026-12-09 技を覚えた時：タタタ・ターン
       case 'cursor': tone(d, 0.5, 1320, t, 0.035, 0.12, { s: 0.5 }); break;
       case 'ok': tone(d, 0.25, 988, t, 0.05, 0.14); tone(d, 0.25, 1319, t + 0.05, 0.08, 0.14); break;
       case 'cancel': tone(d, 0.25, 660, t, 0.05, 0.12); tone(d, 0.25, 440, t + 0.05, 0.07, 0.12); break;
@@ -4110,7 +4117,7 @@ async function victory() {
         await SND.jingle('levelup');
         await BUI.waitA();
         lp.remove();
-        for (const k of u.learned) { SND.sfx('shine'); await out(learnLine(m, k), 300); await BUI.waitA(); }   // Aを押すまで出しておく
+        await learnWins(m, u.learned);   // 2026-12-09 窓とファンファーレで見せる
         BUI.clear(); BUI.status(); BUI.log(expMsg); panel.style.display = '';
         s.lv = u.lv; show(s, 0, false);
       }
@@ -4438,6 +4445,16 @@ function gainExp(m, n) {
 const JUTSU_KIND = new Set(['magic', 'heal', 'healall', 'cure', 'uncurse', 'revive', 'bind']);
 const skillLabel = id => { const s = SKILLS[id]; return /(術|法|経)$/.test(s.name) || !JUTSU_KIND.has(s.kind) ? s.name : s.name + 'の術'; };
 const learnLine = (m, id) => mName(m) + 'は ' + skillLabel(id) + 'を 覚えた！';
+/* 2026-12-09 船長「新しい技を覚えた時はズラズラ書くんじゃなくて新しくウインドウを出す。簡単なファンファーレも」 */
+async function learnWin(m, id) {
+  const e = UI.el('div', 'w learnw');
+  const sk = SKILLS[id];
+  e.innerHTML = '<div class="lh">新しい ' + (JUTSU_KIND.has(sk.kind) ? '術' : '技') + '</div><div class="lw">' + UI.ruby(mName(m)) + 'は</div><div class="ln">' + UI.ruby(skillLabel(id)) + '</div><div class="lw r">を 覚えた！</div>' + (sk.desc ? '<div class="ld">' + UI.ruby(sk.desc) + '</div>' : '');
+  SND.sfx('learn');
+  const t0 = performance.now();
+  await new Promise(res => { const w = { el: e, catchTaps: true, onKey: k => { if ((k === 'a' || k === 'b') && (DEBUG.auto || performance.now() - t0 > 400)) { UI.remove(w); res(); } } }; UI.push(w); if (DEBUG.auto || DEBUG.fast) { UI.remove(w); res(); } });
+}
+async function learnWins(m, ids) { for (const id of ids) await learnWin(m, id); }
 function levelUpText(m, u) {
   const L = [mName(m) + 'は レベル' + u.lv + 'に あがった！'];
   const nm = { atk: '力', def: '守り', agi: '素早さ', hp: '最大HP', mp: '最大気' };
@@ -5923,9 +5940,8 @@ async function regainBead(id, item, text, line, who) {
   const sk0 = skillsOf(m);
   m.cls = 0; setCls(m, n);
   SND.stopBgm(); await SND.jingle('item');
-  let t = mName(m) + 'は 「' + c[n].name + '」に なった！';
-  for (const s of skillsOf(m).filter(s => !sk0.includes(s))) t += '|' + learnLine(m, s);
-  await say(t);
+  await say(mName(m) + 'は 「' + c[n].name + '」に なった！');
+  await learnWins(m, skillsOf(m).filter(s => !sk0.includes(s)));
 }
 async function summitEvent() {
   await walkParty(['up']);
@@ -9002,9 +9018,8 @@ async function dojoTalk() {
   const sk0 = skillsOf(d);
   setFlag('jigen'); setCls(d, 2);
   SND.stopBgm(); await SND.jingle('item'); SND.bgm(G.map.def.bgm);
-  let t = '道節は 「' + MEMBERS.dosetsu.cls[2].name + '」に なった！';
-  for (const s of skillsOf(d).filter(s => !sk0.includes(s))) t += '|' + learnLine(d, s);
-  await say(t);
+  await say('道節は 「' + MEMBERS.dosetsu.cls[2].name + '」に なった！');
+  await learnWins(d, skillsOf(d).filter(s => !sk0.includes(s)));
   await say('蜻蛉は 一つの 戦いに 一度きり。|外せば 次は ない。|そう 心得て 振るのだ。', S);
   d.hp = stat(d, 'hp'); d.mp = stat(d, 'mp');
   Save.auto();
