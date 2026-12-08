@@ -2296,6 +2296,7 @@ const SKILLS = {
   /* 2026-12-08 船長：大角は僧侶。回復と補助が主で、攻めの術は少しだけ */
   hama:        { name: '破魔の法', mp: 4, target: 'enemy', kind: 'magic', elem: 'holy', pow: [30, 38], desc: '清めの 光で 敵ひとりを 打つ' },
   daihama:     { name: '大破魔', mp: 12, target: 'enemies', kind: 'magic', elem: 'holy', pow: [50, 62], desc: '清めの 光で 敵すべてを 打つ' },
+  meteor:      { name: 'メテオ', mp: 99, target: 'enemies', kind: 'meteor', desc: '天から 星を 降らせ 敵すべてに 9999の ダメージ。唱えるのに 時間が かかり、大将の 前では 唱えきれない' },   // 2026-12-08 船長：レベル99ボーナス
   kaiju:       { name: '解呪の法', mp: 6, target: 'ally', kind: 'uncurse', verb: 'を となえた！', field: true, desc: '味方ひとりの 呪いを 解く' },   // 2026-12-08 船長：僧侶の解呪
   mamorinokyo: { name: '守りの経', mp: 4, target: 'party', kind: 'guard', verb: 'を となえた！', desc: 'この戦いのあいだ 味方の守りを 上げる' },
   shizume:     { name: '鎮めの経', mp: 5, target: 'enemy', kind: 'bind', verb: 'を となえた！', chance: 0.6, turns: 2, desc: '敵ひとりを しばらく 動けなくする。大将には 効かない' },
@@ -2321,7 +2322,7 @@ const MEMBERS = {
   sosuke:  { name: '荘助', full: '犬川荘助', bead: '義', sprite: 'sosuke', wt: 'staff',
     base: { hp: 28, mp: 5, atk: 6, def: 6, agi: 12 }, grow: { hp: 6.3, mp: 1.9, atk: 1.6, def: 1.6, agi: 2.0 },
     swift: true,   // 2026-12-08 船長「荘助のスピードを実感しやすく」：素早さは全員で一番、体力と攻撃力は一番低い。敵の攻撃をよくかわし、自分の攻撃は空振りしない
-    learn: [[5, 'kaiho'], [10, 'ridatsu'], [15, 'shunsoku'], [20, 'kakyu'], [25, 'kanashibari'], [30, 'suiryu'], [35, 'daikaiho'], [40, 'bunshin'], [45, 'doton'], [50, 'kirigakure'], [55, 'zenkaiho'], [60, 'fuuton'], [65, 'zentaikaiho']],   // 2026-12-08 船長：5の倍数ごとに1つ。Lv20の火球で ようやく焙烙玉が いらなくなる（レベルは99まで）     // 忍者：りだつ・瞬足・介抱と忍術（2026-12-08 船長：火遁や水遁など忍者らしい術。クラスの2つと合わせて15）
+    learn: [[5, 'kaiho'], [10, 'ridatsu'], [15, 'shunsoku'], [20, 'kakyu'], [25, 'kanashibari'], [30, 'suiryu'], [35, 'daikaiho'], [40, 'bunshin'], [45, 'doton'], [50, 'kirigakure'], [55, 'zenkaiho'], [60, 'fuuton'], [65, 'zentaikaiho'], [99, 'meteor']],   // 2026-12-08 船長：5の倍数ごとに1つ。Lv20の火球で ようやく焙烙玉が いらなくなる（レベルは99まで）     // 忍者：りだつ・瞬足・介抱と忍術（2026-12-08 船長：火遁や水遁など忍者らしい術。クラスの2つと合わせて15）
     cls: [{ name: '下男' }, { name: '義の忍び', bonus: { hp: 8, atk: 1, def: 3 }, learn: ['kamae', 'jinsoku'] }],
     clsDef: () => flag('giBack') ? 1 : 0 },
   dosetsu: { name: '道節', full: '犬山道節', bead: '忠', sprite: 'dosetsu', wt: 'dsword',
@@ -3770,6 +3771,14 @@ async function battleLoop() {
     }
     // ターンの終わり
     if (!B.sim) BUI.clear();
+    if (B.meteor) {   // メテオ：ターンの最後に 星が 降る（全体に 9999）
+      const m = B.meteor; B.meteor = null;
+      if (m.hp > 0 && !m.sleep && !m.curse) {
+        SND.sfx('fire'); G.whiteFlash = 0.8; await out('天から 無数の 星が 降りそそいだ！', 800); await fx('fire');
+        for (const t of liveEn()) await damageEnemy(t, 9999);
+        if (!evilLeft()) { if (!B.sim) BUI.clear(); return B.en.some(e => e.hp <= 0 && !e.left) ? await victory() : await quietEnd(); }
+      } else await out(mName(m) + 'の 呪文は 消えて しまった……', 500);
+    }
     for (const m of liveP()) {
       if (m.poison) { const v = Math.max(2, Math.floor(stat(m, 'hp') / 20)); m.hp = Math.max(0, m.hp - v); await out(mName(m) + 'は 毒で ' + v + 'の ダメージ！', 500); if (m.hp <= 0) await out(mName(m) + 'は 倒れた……', 600); }
     }
@@ -3875,6 +3884,16 @@ async function partyAct(a) {
     if (s.once && B.once.has(m.id + a.skill)) { await out(s.name + 'は この 戦いで|もう 使った！'.replace('|', '\n'), 600); return; }
     if (s.once) B.once.add(m.id + a.skill);
     m.mp -= s.mp;
+    if (s.kind === 'meteor') {   // 2026-12-08 船長：Lv99の荘助のメテオ。唱えて、ターンの最後に降る。大将の前では 殴られて 唱えきれない
+      await out(mName(m) + 'は 呪文を 唱えている……', 700);
+      if (B.boss) {
+        const bo = liveEn().find(e => e.d.boss) || liveEn()[0];
+        m.mp += s.mp; SND.sfx('hit');
+        if (bo) { await out(bo.name + 'の 一撃が ' + mName(m) + 'を 打った！', 500); await hurtMember(m, physDamage(bo.atk, pDef(m))); }
+        await out('詠唱が 途切れて しまった！', 600); return;
+      }
+      B.meteor = m; return;
+    }
     const verb = s.verb ? s.verb : s.kind === 'magic' ? 'を となえた！' : s.kind === 'heal' || s.kind === 'healall' ? 'を ささげた！' : s.kind === 'guard' ? 'を とった！' : s.kind === 'agiup' || s.kind === 'agiupall' || s.kind === 'focus' || s.kind === 'bind' || s.kind === 'evade' || s.kind === 'evadeall' ? '！' : s.kind === 'cure' ? 'を ほどこした！' : 'を はなった！';
     await out(s.kind === 'release' ? mName(m) + 'は 捕り縄を ほどいた！' : mName(m) + 'は ' + s.name + verb, 450);
     if (s.kind === 'phys' && s.target === 'enemy') { await hitEnemy(m, a.target, s.mult, { acc: s.acc, elem: s.elem }); return; }
