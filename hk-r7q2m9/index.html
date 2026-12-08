@@ -3783,6 +3783,11 @@ async function partyAct(a) {
     const t = retarget(a.target); if (!t) return;
     if (B.opt.onTalk) { const r = await B.opt.onTalk(t, m); if (r === 'end') { B.talked = true; return; } if (r === false) return; }   // 特別な敵（鬼子母神）
     await out(mName(m) + 'は ' + t.name + 'に 話しかけた。', 500);
+    if (isYokai(m) && !B.boss && liveEn().some(e => e.id === G.flags.ykId)) {   // 2026-12-08 船長：同じ種類どうしなら話がつく
+      await out('妖怪どうし、なにやら 話が ついたようだ。', 700);
+      for (const e of liveEn()) { e.left = true; if (!B.sim) await fx('edie', e); }
+      await out('妖怪たちは 去っていった。', 600); return;
+    }
     if (!t.good) { await out(t.name + 'は 聞く耳を もたない！', 600); return; }
     for (const line of (t.d.talk || pick(GOOD_TALK)).split('|')) await out(line, 700);
     await out(goodHint(t.d), 2600);   // 2026-12-07 船長の決まり：善玉妖怪と話すと必ずヒントをくれる
@@ -3898,13 +3903,25 @@ function captureChance(g, d) {
 }
 async function tryCapture(dead) {
   const g = B.party.find(m => m.id === 'genpachi' && m.hp > 0);
-  if (!g || G.flags.hoyo || B.boss || B.sim) return;
+  const slot = G.party.length < 4 && !hasYokai();   // 2026-12-08 船長：4人目の枠が空いていれば仲間にもできる
+  if (!g || (G.flags.hoyo && !slot) || B.boss || B.sim) return;
   const c = dead.filter(e => !e.d.boss && !e.good);
   for (const e of c.sort(() => rand() - 0.5)) {
     if (rand() >= captureChance(g, e.d)) continue;
     G.flags.hoyo = e.id;
     if (!B.sim) SND.sfx('chest');
     await out('現八は 倒れた ' + e.d.name + 'に\nすばやく 捕り縄を かけた！', 900);
+    if (slot) {
+      await out(e.d.name + 'を 仲間に しますか？', 300);
+      const k = await UI.choose(['はい', 'いいえ'], { x: 168, b: 66, w: 64, cancel: false });
+      if (k === 0) {
+        addYokai(e.id); SND.stopBgm(); await SND.jingle('join');
+        await out(e.d.name + 'が 仲間に くわわった！\n（倒れると 去ってしまう。武器は 呪いの 武器だけ、\n薬は 黄泉の 雫だけが 効く）', 1400);
+        return;
+      }
+      if (G.flags.hoyo) { await out(e.d.name + 'の 縄を ほどいて 放して やった。', 700); return; }
+    }
+    G.flags.hoyo = e.id;
     await out(e.d.name + 'を 捕らえた！\n（現八の わざ「放つ」で 戦わせられる）', 900);
     return;
   }
@@ -3988,7 +4005,7 @@ async function victory() {
   let cut = false;
   if (vj) { const t0 = performance.now(); BUI.setSkipHook(() => { if (!cut && performance.now() - t0 >= 1000) { cut = true; SND.cutJingle(); } }); }
   if (dead.length) await out(B.opt.winText || winLine(dead), 600);
-  const ms = liveP();
+  const ms = liveP().filter(m => !isYokai(m));   // 妖怪の仲間はレベルが上がらない
   const expMsg = (ms.length > 1 ? 'それぞれ ' : '') + '経験値を ' + exp + ' かくとく！';
   // リーチバー：経験値がバーに注がれ、満たされたらレベルアップ。余りはまた0から注がれる
   const r0 = ms.map(m => ({ m, lv: m.lv, f: expFrac(m) }));
@@ -4255,6 +4272,8 @@ function newMember(id, lv = 1) {
   return m;
 }
 const mName = m => m.fam ? m.name : MEMBERS[m.id].name;   // fam：現八が放った妖怪
+const isYokai = m => !!(m && !m.fam && MEMBERS[m.id] && MEMBERS[m.id].yokai);   // 2026-12-08 仲間になった妖怪
+const hasYokai = () => G.party.some(isYokai);
 function baseStat(m, k, lv = m.lv) { const d = MEMBERS[m.id]; return Math.floor(d.base[k] + d.grow[k] * (lv - 1)); }
 /* クラス：玉を取り返すと上がる。上がるたびに少しだけ強くなる */
 const clsOf = m => m.cls != null ? m.cls : (MEMBERS[m.id].clsDef ? MEMBERS[m.id].clsDef() : 0);
@@ -4279,7 +4298,7 @@ function skillsOf(m) {
   if (c) for (let i = 1; i <= clsOf(m) && i < c.length; i++) for (const id of c[i].learn || []) if (!s.includes(id)) s.push(id);
   return s;
 }
-function canEquip(m, id) { const it = ITEMS[id]; if (it.curse && ryo() >= 0) return false; if (it.kind === 'a') return true; if (it.kind === 'w') return it.who ? it.who.includes(m.id) : it.wt === MEMBERS[m.id].wt; return false; }
+function canEquip(m, id) { const it = ITEMS[id]; if (isYokai(m)) return it.kind === 'w' && !!it.curse; if (it.curse && ryo() >= 0) return false; if (it.kind === 'a') return true; if (it.kind === 'w') return it.who ? it.who.includes(m.id) : it.wt === MEMBERS[m.id].wt; return false; }
 /* 経験値を足し、上がったレベルの知らせを返す */
 function gainExp(m, n) {
   const out = []; m.exp += n;
@@ -4331,7 +4350,7 @@ async function ryoCheck(before) {
   if (before >= 0 && now < 0) { SND.sfx('dark'); await say('……犬士たちの 玉が|にごった色に 曇っていく。'); }
   if (before < 0 && now >= 0) {
     SND.sfx('heal'); await say('玉の 曇りが 晴れていく……');
-    for (const m of G.party) if (m.w && ITEMS[m.w].curse) { addItem(m.w); await say(mName(m) + 'の 手から|' + itemName(m.w) + 'が はなれた。'); m.w = null; }
+    for (const m of G.party) if (m.w && ITEMS[m.w].curse && !isYokai(m)) { addItem(m.w); await say(mName(m) + 'の 手から|' + itemName(m.w) + 'が はなれた。'); m.w = null; }
   }
 }
 // 武器の使い手：仲間ごとのジョブ名（まだ会っていない仲間も名前を出さずにジョブで示す）
@@ -4379,9 +4398,10 @@ function healLiving() { for (const m of G.party) if (m.hp > 0) { m.hp = stat(m, 
 /* 道具の効き目（戦闘でも野原でも使う） */
 function applyItem(id, tgt, user) {
   const e = ITEMS[id].eff, nm = tgt ? mName(tgt) : '';
+  if (isYokai(tgt) && (e.heal || e.healFull || e.mp || e.cure || e.revive)) return { text: nm + 'は 人の 薬を 受けつけない！', fail: true };
   if (e.yomi) {
     if (!tgt || tgt.hp <= 0) return null;
-    if (ryo() < 0) { const v = Math.min(stat(tgt, 'hp') - tgt.hp, ri(e.yomi[0], e.yomi[1])); tgt.hp += v; return { text: nm + 'の HPが ' + v + ' 回復した！', sfx: 'drink' }; }
+    if (ryo() < 0 || isYokai(tgt)) { const v = Math.min(stat(tgt, 'hp') - tgt.hp, ri(e.yomi[0], e.yomi[1])); tgt.hp += v; return { text: nm + 'の HPが ' + v + ' 回復した！', sfx: 'drink' }; }
     const v = Math.min(tgt.hp - 1, ri(14, 20)); tgt.hp -= v; return { text: '黒い 雫が 体を 焼いた！\n' + nm + 'は ' + v + 'の ダメージを うけた！', sfx: 'hurt' };
   }
   if (e.yomirev) {
@@ -5003,8 +5023,9 @@ async function fight(ids, opt = {}) {
   }
   for (;;) {
     const r = await battle(ids, opt);
-    if (r !== 'lose') return r;
+    if (r !== 'lose') { if (!opt.sim) await dropDeadYokai(); return r; }
     SND.stopBgm(); UI.clearAll();
+    { const y = G.party.find(x => isYokai(x) && x.hp <= 0); if (y) { G.party.splice(G.party.indexOf(y), 1); if (y.w) addItem(y.w); delete G.flags.ykId; if (G.pl) refreshFollowers(); } }   // 全滅しても、倒れた妖怪は外れる
     await fadeTo(1, 600); G.mode = 'gameover';
     await SND.jingle('gameover');
     if (opt.boss) {
@@ -7070,6 +7091,23 @@ MEMBERS.ogin = { name: 'お銀', full: 'お銀', bead: '', sprite: 'ogin', wt: '
   learn: [[1, 'zeninage'], [1, 'kizukai'], [24, 'senryo']],
   cls: [{ name: '女商人' }], clsDef: () => 0 };
 JOB.ogin = '女商人';
+/* 2026-12-08 船長：捕らえた妖怪は、4人目の枠が空いていれば仲間にできる（1匹まで）。
+   レベルは上がらない（捕らえた時の強さのまま）。倒れたらそのまま外れる。
+   武器は悪徳武器（呪いの武器）だけ、回復の道具は悪徳系（黄泉の雫）だけが効く。
+   同じ種類の妖怪がいる戦いで「はなす」と、話がついて戦いが終わる（経験値・お金はなし） */
+const ykD = () => ENEMIES[G.flags.ykId] || ENEMIES.kamaitachi;
+MEMBERS.yokai = {
+  get name() { return ykD().name; }, get full() { return ykD().name; }, bead: '', sprite: 'yokai_member', wt: 'yokai', yokai: true,
+  get base() { const d = ykD(); return { hp: d.hp, mp: 0, atk: d.atk, def: d.def, agi: d.agi }; },
+  grow: { hp: 0, mp: 0, atk: 0, def: 0, agi: 0 }, learn: [], cls: [{ name: '妖怪', noMp: true }], clsDef: () => 0 };
+JOB.yokai = '妖怪';
+function addYokai(id) { G.flags.ykId = id; const m = newMember('yokai', clamp(enemyLv(ENEMIES[id]), 1, MAX_LV)); G.party.push(m); if (G.pl) refreshFollowers(); return m; }
+async function dropDeadYokai() {
+  const m = G.party.find(x => isYokai(x) && x.hp <= 0); if (!m) return;
+  const nm = mName(m);
+  G.party.splice(G.party.indexOf(m), 1); if (m.w) addItem(m.w); delete G.flags.ykId; if (G.pl) refreshFollowers();
+  await say(nm + 'は 倒れ、|煙の ように 消えていった……' + (m.w ? '||（' + itemName(m.w) + 'は 道具袋に もどった）' : ''));
+}
 Object.assign(ITEMS, {
   tetsusoroban: { name: '鉄の算盤', kind: 'w', wt: 'soroban', atk: 27, price: 900, desc: '玉まで 鉄で できた 重い 算盤' },
   kinsoroban:   { name: '金の算盤', kind: 'w', wt: 'soroban', atk: 36, price: 1900, desc: '金の 玉の 算盤。商売繁盛' },
@@ -7411,7 +7449,13 @@ async function dosetsuAkiJoin() {
   Save.auto();
 }
 // 仲間が5人以上になったら、連れていく4人を選ぶ（外れた仲間は先に行く）
+async function yokaiMakeRoom() {   // 2026-12-08 仲間が増えて5人になったら、妖怪が先に去る
+  const y = G.party.find(isYokai); if (!y || G.party.length <= 4) return;
+  const nm = mName(y); G.party.splice(G.party.indexOf(y), 1); if (y.w) addItem(y.w); delete G.flags.ykId; if (G.pl) refreshFollowers();
+  await say(nm + 'は 人が 増えたのを 見て、|山へ 帰っていった。');
+}
 async function benchPick() {
+  await yokaiMakeRoom();
   while (G.party.length > 4) {
     await say('連れて 行けるのは 4人までだ。|ひと足 先に 行く 仲間を|えらんでください。');
     const c = await UI.choose(G.party.map(m => ({ label: mName(m), right: 'Lv' + m.lv })), { x: 60, y: 50, w: 140, cancel: false, start: G.party.length - 1 });
@@ -7445,6 +7489,7 @@ async function swapMembers(o = {}) {
     if (k < 0 || k >= G.party.length) continue;
     const outM = G.party[k];
     if (outM.id === 'shino') { await say('信乃は 外せない。'); continue; }
+    if (isYokai(outM)) { const nm = mName(outM); G.party[k] = inM; G.reserve.splice(c, 1); if (outM.w) addItem(outM.w); delete G.flags.ykId; refreshFollowers(); await say(nm + 'は 山へ 帰っていった。|' + mName(inM) + 'が 一行に くわわった！'); continue; }   // 妖怪は控えに回らない
     G.party[k] = inM; G.reserve[c] = outM; refreshFollowers();
     await say(mName(inM) + 'と ' + mName(outM) + 'が|入れかわった。');
   }
@@ -7519,6 +7564,7 @@ async function partyForm() {
   }
 }
 async function benchPick2() {
+  await yokaiMakeRoom();
   if (G.party.length <= 4) return;
   await say('連れて 行けるのは 4人までだ。|旅の 編成を 決めよう。');
   await partyForm();
