@@ -2189,6 +2189,7 @@ const ITEMS = {
   modorisuzu:{ name: '戻り鈴', kind: 'use', price: 25, target: 'none', field: true, battle: false, eff: { warp: 'otsuka' }, desc: '日向村へ一瞬で戻る（中国では下関へ）' },
   chikara:   { name: '力の丸薬', kind: 'use', price: 0, target: 'ally', battle: false, eff: { stat: ['atk', 3] }, desc: '飲んだ者の力が3上がる' },
   yomishizuku:{ name: '黄泉の雫', kind: 'use', price: 0, sell: 5, target: 'ally', eff: { yomi: [44, 56] }, desc: '黄泉からしたたる黒い雫。徳ある者には毒' },
+  gofu:      { name: '護符', kind: 'use', price: 0, sell: 5, target: 'ally', eff: { uncurse: true }, desc: '寺の 護符。呪いを 解く。店では 手に入らない' },   // 2026-12-08 船長：拾いアイテム
   yomigaeri: { name: '黄泉がえりの香', kind: 'use', price: 0, sell: 5, target: 'dead', eff: { yomirev: 0.5 }, desc: '倒れた者を呼び戻す香。徳ある者が焚くと…' },
   mamori:    { name: '守りの丸薬', kind: 'use', price: 0, target: 'ally', battle: false, eff: { stat: ['def', 3] }, desc: '飲んだ者の守りが3上がる' },
   // 武器
@@ -2295,6 +2296,7 @@ const SKILLS = {
   /* 2026-12-08 船長：大角は僧侶。回復と補助が主で、攻めの術は少しだけ */
   hama:        { name: '破魔の法', mp: 4, target: 'enemy', kind: 'magic', elem: 'holy', pow: [30, 38], desc: '清めの 光で 敵ひとりを 打つ' },
   daihama:     { name: '大破魔', mp: 12, target: 'enemies', kind: 'magic', elem: 'holy', pow: [50, 62], desc: '清めの 光で 敵すべてを 打つ' },
+  kaiju:       { name: '解呪の法', mp: 6, target: 'ally', kind: 'uncurse', verb: 'を となえた！', field: true, desc: '味方ひとりの 呪いを 解く' },   // 2026-12-08 船長：僧侶の解呪
   mamorinokyo: { name: '守りの経', mp: 4, target: 'party', kind: 'guard', verb: 'を となえた！', desc: 'この戦いのあいだ 味方の守りを 上げる' },
   shizume:     { name: '鎮めの経', mp: 5, target: 'enemy', kind: 'bind', verb: 'を となえた！', chance: 0.6, turns: 2, desc: '敵ひとりを しばらく 動けなくする。大将には 効かない' },
   /* 2026-12-08 船長：荘助の忍術（術と技は合わせて15）。火遁は道節の看板なので、荘助は火球と水竜 */
@@ -2335,7 +2337,7 @@ const MEMBERS = {
   // 2026-12-05 船長：僧侶は大角。終盤にようやく蘇生の法を覚える（まだ仲間に加わる場面はない）
   daikaku: { name: '大角', full: '犬村大角', bead: '礼', sprite: 'osho', wt: 'staff', hidden: true,
     base: { hp: 30, mp: 12, atk: 6, def: 5, agi: 6 }, grow: { hp: 6.6, mp: 3.4, atk: 1.7, def: 1.4, agi: 1.2 },
-    learn: [[1, 'kaiho'], [3, 'hama'], [5, 'dokunuki'], [7, 'mamorinokyo'], [9, 'daikaiho'], [12, 'shizume'], [16, 'reinoinori'], [19, 'zenkaiho'], [22, 'daihama'], [30, 'zentaikaiho'], [38, 'sosei']],   // 僧侶：回復と補助が主。攻めは破魔の法だけ   // 2026-12-08：手当てを介抱系に置き換え（僧侶は忍者より早く覚える）
+    learn: [[1, 'kaiho'], [3, 'hama'], [5, 'dokunuki'], [7, 'mamorinokyo'], [9, 'daikaiho'], [12, 'shizume'], [14, 'kaiju'], [16, 'reinoinori'], [19, 'zenkaiho'], [22, 'daihama'], [30, 'zentaikaiho'], [38, 'sosei']],   // 僧侶：回復と補助が主。攻めは破魔の法だけ   // 2026-12-08：手当てを介抱系に置き換え（僧侶は忍者より早く覚える）
     cls: [{ name: '僧侶' }], clsDef: () => 0 },
   // 武闘家：わざを持たない肉弾戦。体力と守りが厚く、足は遅い
   kobungo: { name: '小文吾', full: '犬田小文吾', bead: '悌', sprite: 'kobungo', wt: 'fist',
@@ -3460,7 +3462,7 @@ const UI = (() => {
     '霧島山': 'きりしまやま', '黄泉': 'よみ', '血吸': 'ちすい', '鬼哭': 'きこく', '伏姫': 'ふせひめ', '白露': 'しらつゆ', '真打': 'しんうち', '骸丸': 'むくろまる', '日向村': 'ひゅうがむら', '諸県村': 'もろかたむら', '魔の鏡': 'まのかがみ', '炭俵': 'すみだわら', '砂鉄': 'さてつ', '玉鋼': 'たまはがね', '合鍵': 'あいかぎ', '炭焼き': 'すみやき', '焚き火': 'たきび', '稀': 'まれ', '年貢': 'ねんぐ', '大淀川': 'おおよどがわ', '日向': 'ひゅうが', '豊後': 'ぶんご', '肥後': 'ひご', '府内': 'ふない', '人吉': 'ひとよし', '青島': 'あおしま', '大隅': 'おおすみ', '薩摩': 'さつま', '村雨丸': 'むらさめまる', '村雨': 'むらさめ',
     '八犬士': 'はっけんし', '犬士': 'けんし', '土蜘蛛': 'つちぐも', '怨霊': 'おんりょう', '火遁': 'かとん', '長持': 'ながもち', '牢番': 'ろうばん',
     '番屋': 'ばんや', '河童': 'かっぱ', '鎌鼬': 'かまいたち', '大蝦蟇': 'おおがま', '提灯': 'ちょうちん', '唐傘': 'からかさ', '鬼火': 'おにび',
-    '錠前': 'じょうまえ', '反魂丹': 'はんごんたん', '焙烙玉': 'ほうろくだま', '大焙烙': 'おおほうろく', '焙烙': 'ほうろく', '全体介抱': 'ぜんたいかいほう', '全介抱': 'ぜんかいほう', '大介抱': 'だいかいほう', '介抱': 'かいほう', '孔雀液': 'くじゃくえき', '麒麟': 'きりん', '丸薬': 'がんやく', '富山': 'とやま', '和尚': 'おしょう', '布施': 'ふせ', '蘇生': 'そせい', '犬村大角': 'いぬむらだいかく', '大角': 'だいかく', '鎖帷子': 'くさりかたびら', '脇差': 'わきざし', '簪': 'かんざし', '印籠': 'いんろう',
+    '錠前': 'じょうまえ', '護符': 'ごふ', '解呪': 'かいじゅ', '祟り': 'たたり', '反魂丹': 'はんごんたん', '焙烙玉': 'ほうろくだま', '大焙烙': 'おおほうろく', '焙烙': 'ほうろく', '全体介抱': 'ぜんたいかいほう', '全介抱': 'ぜんかいほう', '大介抱': 'だいかいほう', '介抱': 'かいほう', '孔雀液': 'くじゃくえき', '麒麟': 'きりん', '丸薬': 'がんやく', '富山': 'とやま', '和尚': 'おしょう', '布施': 'ふせ', '蘇生': 'そせい', '犬村大角': 'いぬむらだいかく', '大角': 'だいかく', '鎖帷子': 'くさりかたびら', '脇差': 'わきざし', '簪': 'かんざし', '印籠': 'いんろう',
     '孝の玉': 'こうのたま', '義の玉': 'ぎのたま', '忠の玉': 'ちゅうのたま', '『孝』': '『こう』', '『義』': '『ぎ』', '『忠』': '『ちゅう』',
     '牡丹': 'ぼたん', '痣': 'あざ', '神足': 'じんそく', '全神速': 'ぜんしんそく', '無刀取り': 'むとうどり', '剣豪': 'けんごう', '剣聖': 'けんせい', '棒術': 'ぼうじゅつ', '苦無': 'くない', '手裏剣': 'しゅりけん', '忍刀': 'にんとう', '風魔': 'ふうま', '瞬足': 'しゅんそく', '忍び': 'しのび',
     '下関': 'しものせき', '示現流': 'じげんりゅう', '蜻蛉': 'とんぼ', '魔人像': 'まじんぞう', '師範代': 'しはんだい', '師範': 'しはん', '門弟': 'もんてい', '高弟': 'こうてい', 'お鈴': 'おすず', '城下': 'じょうか', '大蝦蟇': 'おおがま', '因幡': 'いなば', '鬼子母神': 'きしもじん', '女郎蜘蛛': 'じょろうぐも', 'お駒': 'おこま', '房八': 'ふさはち', '沼藺': 'ぬい', '産婆': 'さんば', '産着': 'うぶぎ', '水子': 'みずこ', '伊右衛門': 'いえもん', '民谷': 'たみや', 'お岩': 'おいわ', '直吉': 'なおきち', '対馬': 'つしま', '唐津': 'からつ', '流刑島': 'るけいじま', '流人': 'るにん', '人吉': 'ひとよし', '抜け荷': 'ぬけに', '身代': 'しんだい', '算盤': 'そろばん', '長船': 'おさふね', '奉行': 'ぶぎょう', '証文': 'しょうもん', '延べ棒': 'のべぼう', '株式会社': 'かぶしきがいしゃ', '里八': 'さとはち', '親兵衛': 'しんべえ', '仁の玉': 'じんのたま', '『仁』': '『じん』', '稲生': 'いのう', '温羅': 'うら', '牛鬼': 'うしおに', '猿神': 'さるがみ', '山ン本五郎左衛門': 'さんもとごろうざえもん', '祠': 'ほこら', '庄屋': 'しょうや', '生贄': 'いけにえ', '輿': 'こし', '長門': 'ながと', '周防': 'すおう', '石見': 'いわみ', '安芸': 'あき', '出雲': 'いずも', '備後': 'びんご', '伯耆': 'ほうき', '美作': 'みまさか', '備前': 'びぜん', '備中': 'びっちゅう', '播磨': 'はりま', '大山': 'だいせん', '鬼封じ': 'おにふうじ', '錫杖': 'しゃくじょう', '野伏せり': 'のぶせり', '山童': 'やまわろ', '大入道': 'おおにゅうどう', '蒼鬼火': 'あおおにび', '具足': 'ぐそく', '渦潮': 'うずしお', '瀬戸内': 'せとうち', '山陽': 'さんよう', '山陰': 'さんいん', '白装束': 'しろしょうぞく', '路銀': 'ろぎん', '曲者': 'くせもの', '拙者': 'せっしゃ', '樫': 'かし', '居合い': 'いあい',
@@ -3902,6 +3904,7 @@ async function partyAct(a) {
       for (const t of liveP()) t.hp = Math.min(stat(t, 'hp'), t.hp + ri(s.pow[0], s.pow[1]));
       await out('みんなの 傷が いえていく。', 600); return;
     }
+    if (s.kind === 'uncurse') { const t = a.target; if (t && t.curse) { t.curse = false; SND.sfx('shine'); await out(mName(t) + 'の 呪いが 解けた！', 600); } else await out('しかし なにも おこらなかった。', 500); return; }
     if (s.kind === 'cure') { const t = a.target; if (t && t.poison) { t.poison = false; SND.sfx('heal'); await out(mName(t) + 'の 毒が 消えた！', 600); } else await out('しかし なにも おこらなかった。', 500); return; }
     if (s.kind === 'bind') {
       const t = retarget(a.target); if (!t) return; SND.sfx('dark');
@@ -4456,6 +4459,7 @@ function healLiving() { for (const m of G.party) if (m.hp > 0) { m.hp = stat(m, 
 /* 道具の効き目（戦闘でも野原でも使う） */
 function applyItem(id, tgt, user) {
   const e = ITEMS[id].eff, nm = tgt ? mName(tgt) : '';
+  if (e.uncurse) { if (!tgt || tgt.hp <= 0) return null; if (!tgt.curse) return { text: nm + 'は 呪われていない。', fail: true }; tgt.curse = false; return { text: '護符が 白く 光った！\n' + nm + 'の 呪いが 解けた！', sfx: 'heal' }; }
   if (isYokai(tgt) && (e.heal || e.healFull || e.mp || e.cure || e.revive)) return { text: nm + 'は 人の 薬を 受けつけない！', fail: true };
   if (e.yomi) {
     if (!tgt || tgt.hp <= 0) return null;
@@ -4658,11 +4662,12 @@ async function menuSkills(pp) {
     const s = SKILLS[sk[i]];
     if (m.hp <= 0) { await say(mName(m) + 'は 倒れている。'); continue; }
     if (m.mp < s.mp) { await say('気が たりない！'); continue; }
-    if (s.kind === 'heal' || s.kind === 'cure') {
-      const t = await pickMember('だれに？', null, { right: x => 'HP' + x.hp }); if (!t) continue;
+    if (s.kind === 'heal' || s.kind === 'cure' || s.kind === 'uncurse') {
+      const t = await pickMember('だれに？', null, { right: x => s.kind === 'uncurse' ? (x.curse ? '呪' : '－') : 'HP' + x.hp }); if (!t) continue;
       if (t.hp <= 0) { await say(mName(t) + 'は 倒れている。'); continue; }
       m.mp -= s.mp; SND.sfx('heal');
       if (s.kind === 'heal') { const v = Math.min(stat(t, 'hp') - t.hp, ri(s.pow[0], s.pow[1])); t.hp += v; pp.redraw(); await say(mName(m) + 'は ' + s.name + (s.verb || 'を となえた！') + '\n' + mName(t) + 'の HPが ' + v + ' 回復した！'); }
+      else if (s.kind === 'uncurse') { const had = t.curse; t.curse = false; pp.redraw(); await say(mName(m) + 'は ' + s.name + 'を となえた！\n' + (had ? mName(t) + 'の 呪いが 解けた！' : 'しかし なにも おこらなかった。')); }
       else { t.poison = false; pp.redraw(); await say(mName(m) + 'は ' + s.name + 'を ほどこした！\n' + mName(t) + 'の 毒が 消えた！'); }
     } else if (s.kind === 'revive') {
       const t = await pickMember('だれを？', x => x.hp <= 0, { right: x => x.hp > 0 ? 'HP' + x.hp : '倒れている' }); if (!t) continue;
@@ -6946,8 +6951,8 @@ Object.assign(YOKAI_VAR, {
 });
 // 2026-12-02 船長：中国の雑魚は「中国の武器に替えて しばらくレベルを上げないと辛い」強さに（HP×2.4 力×2.7 守り×2.2、経験×2 お金×1.6）。どれも中国にしか出ない妖怪
 Object.assign(ENEMIES, {
-  aoonibi:    { name: '蒼鬼火', spr: 'aoonibi', drops: [[20, 'yomishizuku']], hp: 139, atk: 119, def: 29, agi: 15, exp: 68, gold: 29, weak: ['water'], resist: ['fire'], chest: [8, 'reisui', 'toyama', 8], act: [[2, 'attack'], [1, 'onnen'], [1, 'noroiuta']] },
-  oonyudo:    { name: '大入道', spr: 'oonyudo', drops: [[96, 'kujaku'], [60, 'chisui']], hp: 288, atk: 135, def: 37, agi: 9, exp: 104, gold: 48, chest: [6, 'toyama', 'mamori', 8], act: [[3, 'attack'], [1, 'niramu'], [1, 'tatari']] },
+  aoonibi:    { name: '蒼鬼火', spr: 'aoonibi', drops: [[20, 'yomishizuku'], [12, 'gofu']], hp: 139, atk: 119, def: 29, agi: 15, exp: 68, gold: 29, weak: ['water'], resist: ['fire'], chest: [8, 'reisui', 'toyama', 8], act: [[2, 'attack'], [1, 'onnen'], [1, 'noroiuta']] },
+  oonyudo:    { name: '大入道', spr: 'oonyudo', drops: [[96, 'kujaku'], [60, 'chisui'], [12, 'gofu']], hp: 288, atk: 135, def: 37, agi: 9, exp: 104, gold: 48, chest: [6, 'toyama', 'mamori', 8], act: [[3, 'attack'], [1, 'niramu'], [1, 'tatari']] },
   yamawaro:   { name: '山童', spr: 'yamawaro', drops: [[90, 'kappako']], hp: 230, atk: 130, def: 35, agi: 11, exp: 88, gold: 42, weak: ['fire'], chest: [7, 'yakusou', 'kusari', 10], act: [[3, 'attack'], [1, 'sumo']] },
   kurodanuki: { name: '黒狸', spr: 'kurodanuki', drops: [[90, 'haramaki']], hp: 240, atk: 124, def: 35, agi: 12, exp: 92, gold: 54, chest: [6, 'yakusou', 'toyama', 8], act: [[3, 'attack'], [1, 'haratsuzumi']] },
   shiroitachi:{ name: '白鎌鼬', spr: 'shiroitachi', drops: [[40, 'kama'], [50, 'fuma']], hp: 168, atk: 135, def: 31, agi: 22, exp: 88, gold: 35, chest: [8, 'dokukeshi', 'kongozue', 12], act: [[3, 'attack'], [1, 'renzan']] },
