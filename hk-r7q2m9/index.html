@@ -2266,6 +2266,13 @@ const SKILLS = {
   shunsoku:    { name: '瞬足', mp: 3, target: 'self', kind: 'agiup', desc: 'この戦いのあいだ自分の素早さを上げる' },   // 2026-12-08 船長：信乃の神足を荘助の技に移して改名
   jinsoku:     { name: '神足', mp: 6, target: 'party', kind: 'agiupall', desc: 'この戦いのあいだ味方全員の素早さを上げる' },   // 2026-12-08 船長：荘助がクラスを上げて覚える全体の素早さ上げ（FFのヘイスガ）
   shuchu:      { name: '集中', mp: 2, target: 'self', kind: 'focus', desc: '身を守りながら 力をため、次のターンだけ力が倍になる' },   // 2026-12-08 船長：ためている間は防御の効果。1ターンに2つの意味を持つので気を使う
+  /* 2026-12-08 船長：荘助の忍術（術と技は合わせて15）。火遁の術は道節と共通 */
+  suiton:      { name: '水遁の術', mp: 5, target: 'enemies', kind: 'magic', elem: 'water', pow: [24, 32], desc: '水の 渦で 敵すべてを 打つ' },
+  doton:       { name: '土遁の術', mp: 8, target: 'enemy', kind: 'magic', elem: 'earth', pow: [56, 68], desc: '岩を 落として 敵ひとりを 押しつぶす' },
+  fuuton:      { name: '風遁の術', mp: 11, target: 'enemies', kind: 'magic', elem: 'wind', pow: [48, 60], desc: 'かまいたちの 風で 敵すべてを 切り裂く' },
+  kanashibari: { name: '金縛りの術', mp: 4, target: 'enemy', kind: 'bind', chance: 0.6, turns: 2, desc: '敵ひとりを しばらく 動けなくする。大将には 効かない' },
+  bunshin:     { name: '分身の術', mp: 4, target: 'self', kind: 'evade', desc: 'この戦いのあいだ 自分が 敵の攻撃を 半分 かわす' },
+  kirigakure:  { name: '霧隠れの術', mp: 8, target: 'party', kind: 'evadeall', desc: 'この戦いのあいだ 味方全員が 敵の攻撃を かわしやすくなる' },
   hanatsu:     { name: '放つ', mp: 0, target: 'none', kind: 'release', desc: '捕らえた妖怪を放ち、この戦いのあいだ味方にする' },
   chunoinori:  { name: '忠の祈り', mp: 8, target: 'party', kind: 'healall', pow: [26, 34], field: true, desc: '味方すべてのHPを回復' },
 };
@@ -2280,7 +2287,7 @@ const MEMBERS = {
   sosuke:  { name: '荘助', full: '犬川荘助', bead: '義', sprite: 'sosuke', wt: 'staff',
     base: { hp: 28, mp: 5, atk: 6, def: 6, agi: 12 }, grow: { hp: 6.3, mp: 1.9, atk: 1.6, def: 1.6, agi: 2.0 },
     swift: true,   // 2026-12-08 船長「荘助のスピードを実感しやすく」：素早さは全員で一番、体力と攻撃力は一番低い。敵の攻撃をよくかわし、自分の攻撃は空振りしない
-    learn: [[1, 'ridatsu'], [1, 'shunsoku'], [1, 'kaiho'], [12, 'daikaiho'], [24, 'zenkaiho'], [36, 'zentaikaiho']],     // 肉弾戦：攻めの技は持たない。りだつ（必ず逃げる）と瞬足（自分の素早さ上げ）
+    learn: [[1, 'ridatsu'], [1, 'shunsoku'], [1, 'kaiho'], [4, 'katon'], [7, 'kanashibari'], [10, 'suiton'], [12, 'daikaiho'], [14, 'bunshin'], [18, 'doton'], [21, 'kirigakure'], [24, 'zenkaiho'], [28, 'fuuton'], [36, 'zentaikaiho']],     // 忍者：りだつ・瞬足・介抱と忍術（2026-12-08 船長：火遁や水遁など忍者らしい術。クラスの2つと合わせて15）
     cls: [{ name: '下男' }, { name: '義の忍び', bonus: { hp: 8, atk: 1, def: 3 }, learn: ['kamae', 'jinsoku'] }],
     clsDef: () => flag('giBack') ? 1 : 0 },
   dosetsu: { name: '道節', full: '犬山道節', bead: '忠', sprite: 'dosetsu', wt: 'dsword',
@@ -3573,7 +3580,12 @@ const bAgi = m => Math.round(stat(m, 'agi') * (B && B.agiUp.has(m) ? 1.5 : 1));
 const bAtk = m => stat(m, 'atk') * (B && B.focus.get(m) === B.round ? 2 : 1);   // 集中：次のターンだけ力が倍
 /* 敵の物理攻撃をかわす率（2026-12-08）：ふつうは 1/28。荘助（swift）は素早さの差で 15〜40% */
 const isSwift = m => !!(MEMBERS[m.id] && MEMBERS[m.id].swift);
-function dodgeRate(t, e) { return isSwift(t) ? clamp(0.15 + (bAgi(t) - e.d.agi) * 0.008, 0.15, 0.4) : 1 / 28; }   // 瞬足で素早さが上がるとさらにかわす
+function dodgeRate(t, e) {
+  let r = isSwift(t) ? clamp(0.15 + (bAgi(t) - e.d.agi) * 0.008, 0.15, 0.4) : 1 / 28;   // 瞬足で素早さが上がるとさらにかわす
+  if (B.kiri) r = Math.max(r, 0.25);          // 霧隠れの術：味方全員
+  if (B.bunshin && B.bunshin.has(t)) r = Math.max(r, 0.5);   // 分身の術：自分だけ半分かわす
+  return r;
+}   // 瞬足で素早さが上がるとさらにかわす
 async function tryDodge(t, e) {
   if (rand() >= dodgeRate(t, e)) return false;
   SND.sfx('miss');
@@ -3803,7 +3815,7 @@ async function partyAct(a) {
     if (s.once && B.once.has(m.id + a.skill)) { await out(s.name + 'は この 戦いで|もう 使った！'.replace('|', '\n'), 600); return; }
     if (s.once) B.once.add(m.id + a.skill);
     m.mp -= s.mp;
-    const verb = s.verb ? s.verb : s.kind === 'magic' ? 'を となえた！' : s.kind === 'heal' || s.kind === 'healall' ? 'を ささげた！' : s.kind === 'guard' ? 'を とった！' : s.kind === 'agiup' || s.kind === 'agiupall' || s.kind === 'focus' ? '！' : s.kind === 'cure' ? 'を ほどこした！' : 'を はなった！';
+    const verb = s.verb ? s.verb : s.kind === 'magic' ? 'を となえた！' : s.kind === 'heal' || s.kind === 'healall' ? 'を ささげた！' : s.kind === 'guard' ? 'を とった！' : s.kind === 'agiup' || s.kind === 'agiupall' || s.kind === 'focus' || s.kind === 'bind' || s.kind === 'evade' || s.kind === 'evadeall' ? '！' : s.kind === 'cure' ? 'を ほどこした！' : 'を はなった！';
     await out(s.kind === 'release' ? mName(m) + 'は 捕り縄を ほどいた！' : mName(m) + 'は ' + s.name + verb, 450);
     if (s.kind === 'phys' && s.target === 'enemy') { await hitEnemy(m, a.target, s.mult, { acc: s.acc, elem: s.elem }); return; }
     if (s.kind === 'phys' && s.target === 'enemies') {
@@ -3812,7 +3824,7 @@ async function partyAct(a) {
       return;
     }
     if (s.kind === 'magic') {
-      SND.sfx(s.elem === 'fire' ? 'fire' : 'spell'); await fx(s.elem || 'spell', s.target === 'enemy' ? retarget(a.target) : null);
+      SND.sfx(s.elem === 'fire' ? 'fire' : s.elem === 'water' ? 'water' : 'spell'); await fx(s.elem === 'fire' || s.elem === 'water' ? s.elem : 'spell', s.target === 'enemy' ? retarget(a.target) : null);
       const ts = s.target === 'enemies' ? liveEn() : [retarget(a.target)].filter(Boolean);
       for (const t of ts) await damageEnemy(t, Math.round(ri(s.pow[0], s.pow[1]) * elemMul(t.d, s.elem)));
       return;
@@ -3835,6 +3847,14 @@ async function partyAct(a) {
       await out('みんなの 傷が いえていく。', 600); return;
     }
     if (s.kind === 'cure') { const t = a.target; if (t && t.poison) { t.poison = false; SND.sfx('heal'); await out(mName(t) + 'の 毒が 消えた！', 600); } else await out('しかし なにも おこらなかった。', 500); return; }
+    if (s.kind === 'bind') {
+      const t = retarget(a.target); if (!t) return; SND.sfx('dark');
+      if (!t.d.boss && rand() < s.chance) { t.sleep = s.turns; await out(t.name + 'は 金縛りに あって 動けない！', 600); }
+      else await out(t.name + 'には 効かなかった！', 500);
+      return;
+    }
+    if (s.kind === 'evade') { SND.sfx('buff'); if (!B.bunshin) B.bunshin = new Set(); if (B.bunshin.has(m)) await out('しかし すでに 分身している。', 500); else { B.bunshin.add(m); await out(mName(m) + 'の 姿が いくつにも 分かれた！', 600); } return; }
+    if (s.kind === 'evadeall') { SND.sfx('buff'); if (B.kiri) await out('しかし すでに 霧が 立ちこめている。', 500); else { B.kiri = true; await out('あたりに 深い 霧が 立ちこめた！|味方の 姿が 見えにくく なった！'.replace('|', '\n'), 650); } return; }
     if (s.kind === 'agiupall') { SND.sfx('buff'); for (const x of liveP()) B.agiUp.add(x); await out('みんなの 足が 風のように 速まった！', 600); return; }
     if (s.kind === 'agiup') { SND.sfx('buff'); if (B.agiUp.has(m)) await out('しかし すでに 足が 速まっている。', 500); else { B.agiUp.add(m); await out(mName(m) + 'の 素早さが 上がった！', 600); } return; }
     if (s.kind === 'focus') { SND.sfx('buff'); B.focus.set(m, B.round + 1); await out(mName(m) + 'は 身を 固めて 気を しずめ、|次の 一撃に 力を ためた！'.replace('|', '\n'), 650); return; }
