@@ -172,7 +172,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-07i';
+const BUILD = '2026-12-08a';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -9122,7 +9122,7 @@ const Save = (() => {
     },
     where() { const d = newest(); if (!d) return ''; const m = MAPS[d.map]; const p = d.party[0]; const t = Math.floor((d.playTime || 0) / 60); return (m ? m.name : '') + '　Lv' + p.lv + '　' + Math.floor(t / 60) + '時間' + (t % 60) + '分'; },
     prefs() { try { localStorage.setItem(PKEY, JSON.stringify(G.settings)); } catch (e) {} },
-    loadPrefs() { try { const p = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (p) Object.assign(G.settings, p); } catch (e) {} },
+    loadPrefs() { try { const p = JSON.parse(localStorage.getItem(PKEY) || 'null'); if (p) { if (!p.sndFix1208) { p.sound = true; p.sndFix1208 = 1; } Object.assign(G.settings, p); localStorage.setItem(PKEY, JSON.stringify(G.settings)); } } catch (e) {} },   // 2026-12-08 船長「テストプレイほんと音が出ない」：設定の誤操作で「音なし」が記録に残っていたので、一度だけ「あり」に戻す
     cloudOk: () => !!cloud,
     report() {
       const t = lastCloud ? new Date(lastCloud) : null, hm = t ? t.getHours() + '時' + String(t.getMinutes()).padStart(2, '0') + '分' : 'まだ';
