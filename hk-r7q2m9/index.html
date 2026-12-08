@@ -3774,7 +3774,7 @@ async function battleLoop() {
     if (B.meteor) {   // メテオ：ターンの最後に 星が 降る（全体に 9999）
       const m = B.meteor; B.meteor = null;
       if (m.hp > 0 && !m.sleep && !m.curse) {
-        SND.sfx('fire'); G.whiteFlash = 0.8; await out('天から 無数の 星が 降りそそいだ！', 800); await fx('fire');
+        await out('天から 無数の 星が 降りそそいだ！', 500); if (!B.sim) await fx('meteor');
         for (const t of liveEn()) await damageEnemy(t, 9999);
         if (!evilLeft()) { if (!B.sim) BUI.clear(); return B.en.some(e => e.hp <= 0 && !e.left) ? await victory() : await quietEnd(); }
       } else await out(mName(m) + 'の 呪文は 消えて しまった……', 500);
@@ -4309,6 +4309,19 @@ const BUI = (() => {
     else if (kind === 'phit') { shakeT = 0.3; G.flash = 0.1; a._hit = true; status(); await sleep(260); a._hit = false; status(); }
     else if (kind === 'crit') { G.whiteFlash = 0.15; await sleep(150); }
     else if (kind === 'run') { await sleep(200); }
+    else if (kind === 'meteor') {   // 2026-12-08 船長「メテオはエフェクトがへぼい」：空が暗くなり、燃える星が次々に落ちて爆ぜる
+      const live = B.en.filter(e => e.hp > 0 && !e.left), rocks = [];
+      for (let i = 0; i < 18; i++) {
+        const e = live.length ? live[i % live.length] : null;
+        const tx = e ? e.x + e.w * (0.2 + rand() * 0.6) : 30 + rand() * (VW - 60), ty = e ? e.y + e.h * (0.4 + rand() * 0.5) : 90 + rand() * 60;
+        rocks.push({ t0: 0.45 + i * 0.07 + rand() * 0.05, dur: 0.32 + rand() * 0.1, tx, ty, sx: tx + 90 + rand() * 50, sy: -30 - rand() * 30, r: 5 + rand() * 4, big: 1 });
+      }
+      rocks.push({ t0: 1.75, dur: 0.45, tx: VW / 2, ty: 120, sx: VW / 2 + 150, sy: -60, r: 15, big: 2.2 });   // 最後に 大きな 星が ひとつ
+      eff = { kind: 'meteor', t: 0, rocks };
+      for (const r of rocks) setTimeout(() => { SND.sfx(rand() < 0.5 ? 'crit' : 'fire'); shakeT = 0.25; }, (r.t0 + r.dur) * 1000);
+      SND.sfx('dark');
+      await sleep(2500); G.whiteFlash = 0.5; eff = null; shakeT = 0.4; await sleep(300);
+    }
     else { FX.burst(kind, a); eff = { kind, t: 0, tgt: a }; await sleep(kind === 'heal' ? 380 : 520); eff = null; }
   }
   function render(dt) {
@@ -4330,7 +4343,27 @@ const BUI = (() => {
       eff.t += dt; const k = eff.t;
       const tg = eff.tgt && eff.tgt.d ? eff.tgt : null;
       const area = tg ? [tg.x, tg.y, tg.w, tg.h] : [0, 50, VW, 120];
-      if (eff.kind === 'fire') { for (let i = 0; i < 40; i++) { const px = area[0] + rand() * area[2], py = area[1] + area[3] - ((rand() * 90 + k * 160) % area[3]); cx.fillStyle = pick(['#ffd34a', '#ff8a2a', '#e8402a', '#fff2b0']); cx.fillRect(px | 0, py | 0, 3, 3); } cx.fillStyle = 'rgba(255,120,40,' + (0.25 - k * 0.3) + ')'; cx.fillRect(0, 0, VW, VH); }
+      if (eff.kind === 'meteor') {
+        const dark = Math.min(1, k / 0.4) * (k > 2.2 ? Math.max(0, 1 - (k - 2.2) / 0.3) : 1);
+        cx.fillStyle = 'rgba(40,0,20,' + (0.6 * dark) + ')'; cx.fillRect(0, 0, VW, VH);
+        for (const r of eff.rocks) {
+          const p = (k - r.t0) / r.dur;
+          if (p < 0) continue;
+          if (p < 1) {   // 落ちてくる星：長い尾を引く
+            const hx = r.sx + (r.tx - r.sx) * p, hy = r.sy + (r.ty - r.sy) * p, tx = hx + (r.sx - r.tx) * 0.35, ty = hy + (r.sy - r.ty) * 0.35;
+            const g = cx.createLinearGradient(tx, ty, hx, hy); g.addColorStop(0, 'rgba(255,80,20,0)'); g.addColorStop(0.7, 'rgba(255,150,40,0.8)'); g.addColorStop(1, 'rgba(255,250,210,1)');
+            cx.strokeStyle = g; cx.lineWidth = r.r * 1.6; cx.lineCap = 'round'; cx.beginPath(); cx.moveTo(tx, ty); cx.lineTo(hx, hy); cx.stroke();
+            cx.fillStyle = '#fff8d0'; cx.beginPath(); cx.arc(hx, hy, r.r, 0, Math.PI * 2); cx.fill();
+          } else {   // 着弾：火の玉が ふくらんで 消える
+            const q = (k - r.t0 - r.dur) / (0.45 * r.big); if (q > 1) continue;
+            const rad = (10 + q * 36) * r.big;
+            cx.fillStyle = 'rgba(255,240,180,' + (1 - q) + ')'; cx.beginPath(); cx.arc(r.tx, r.ty, rad * 0.55, 0, Math.PI * 2); cx.fill();
+            cx.strokeStyle = 'rgba(255,120,30,' + (1 - q) + ')'; cx.lineWidth = 3; cx.beginPath(); cx.arc(r.tx, r.ty, rad, 0, Math.PI * 2); cx.stroke();
+            for (let j = 0; j < 6; j++) { const an = j * 1.05 + r.tx, d = rad * 1.1; cx.fillStyle = 'rgba(255,200,60,' + (1 - q) + ')'; cx.fillRect(r.tx + Math.cos(an) * d, r.ty + Math.sin(an) * d * 0.6, 2, 2); }
+          }
+        }
+      }
+      else if (eff.kind === 'fire') { for (let i = 0; i < 40; i++) { const px = area[0] + rand() * area[2], py = area[1] + area[3] - ((rand() * 90 + k * 160) % area[3]); cx.fillStyle = pick(['#ffd34a', '#ff8a2a', '#e8402a', '#fff2b0']); cx.fillRect(px | 0, py | 0, 3, 3); } cx.fillStyle = 'rgba(255,120,40,' + (0.25 - k * 0.3) + ')'; cx.fillRect(0, 0, VW, VH); }
       else if (eff.kind === 'water') { for (let i = 0; i < 5; i++) { const y = 70 + i * 22 + Math.sin(k * 10 + i) * 4; cx.fillStyle = 'rgba(160,220,255,0.7)'; cx.fillRect(((k * 600 + i * 50) % (VW + 80)) - 80, y | 0, 80, 2); } for (let i = 0; i < 30; i++) { cx.fillStyle = '#e6f6ff'; cx.fillRect(rand() * VW | 0, 60 + rand() * 110 | 0, 2, 2); } }
       else if (eff.kind === 'pfire') { cx.fillStyle = 'rgba(200,60,255,' + (0.3 - k * 0.35) + ')'; cx.fillRect(0, 0, VW, VH); }
       else if (eff.kind === 'pwater') { cx.fillStyle = 'rgba(80,160,255,' + (0.3 - k * 0.35) + ')'; cx.fillRect(0, 0, VW, VH); }
