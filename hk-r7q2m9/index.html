@@ -4164,7 +4164,7 @@ const BUI = (() => {
     statusEl.replaceChildren();
     for (const m of B.party) {
       const c = UI.el('div', 'bm' + (m.hp <= 0 ? ' dead' : m.hp < stat(m, 'hp') / 4 ? ' low' : '') + (m === B.acting ? ' act' : ''));
-      c.append(UI.el('div', 'n', mName(m) + (m.curse ? '呪' : m.poison ? '毒' : m.sleep ? '眠' : '')), UI.el('div', 'v', 'HP' + String(m.hp).padStart(4)), UI.el('div', 'v', '気' + String(m.mp).padStart(4)));
+      c.append(UI.el('div', 'n', mName(m) + (m.curse ? '呪' : m.poison ? '毒' : m.sleep ? '眠' : '')), UI.el('div', 'v', 'Lv' + String(m.lv).padStart(4)), UI.el('div', 'v', 'HP' + String(m.hp).padStart(4)), UI.el('div', 'v', '気' + String(m.mp).padStart(4)));
       if (m._hit) { c.classList.add('hit'); }
       statusEl.appendChild(c);
     }
