@@ -2406,6 +2406,9 @@ const EN_SKILLS = {
   haratsuzumi:{ name: '腹つづみ', msg: '{e}は 腹つづみを 打ち鳴らした！', kind: 'magic', target: 'all', pow: [6, 9], sfx: 'hurt' },
   renzan:     { name: '連斬', msg: '{e}は つむじ風のように\n二度 斬りつけた！', kind: 'multi', target: 'one', hits: 2, mult: 0.75, sfx: 'hit' },
   niramu:     { name: 'にらむ', msg: '{e}は 大きな目で\n{t}を にらんだ！', kind: 'sleep', target: 'one', chance: 0.5, turns: 1, sfx: 'sleep', verb: '体が すくんで 動けない！' },
+  /* 2026-12-08 船長：呪い（戦闘中は 動けない。寺で 解く）。九州には 出さない */
+  tatari:     { name: '祟りの拳', msg: '{e}は 祟りの こもった 拳で\n{t}を なぐりつけた！', kind: 'phys', target: 'one', mult: 1.1, curse: 0.35, sfx: 'hit' },
+  noroiuta:   { name: '呪いの歌', msg: '{e}は 呪いの 歌を 歌った……', kind: 'cursesong', target: 'all', pow: [18, 26], chance: 0.25, sfx: 'dark' },
   onnen:      { name: '怨念の炎', msg: '{e}は 怨念の炎を あびせた！', kind: 'magic', elem: 'fire', target: 'one', pow: [14, 19], sfx: 'fire' },
   dokugiri:   { name: '毒の霧', msg: '{e}は 毒の霧を 吐いた！', kind: 'poison', target: 'all', chance: 0.6, sfx: 'poison' },
   iai:        { name: '居合い', msg: '{e}の 居合い斬り！', kind: 'phys', target: 'one', mult: 1.4, sfx: 'crit' },
@@ -3715,7 +3718,7 @@ async function battleLoop() {
     const actors = B.round === 1 && B.first === 'enemy' ? [] : B.party.filter(m => m.hp > 0);   // 不意打ち：最初の回は動けない
     for (let i = 0; i < actors.length;) {
       const m = actors[i];
-      if (m.sleep > 0) { cmds[i] = { who: m, type: 'sleep' }; i++; continue; }
+      if (m.sleep > 0 || m.curse) { cmds[i] = { who: m, type: 'sleep' }; i++; continue; }   // 呪い：戦闘中は 動けない
       const c = B.sim ? B.policy(m) : DEBUG.autoBattle ? simPolicy(m) : await BUI.command(m, i);
       if (c === 'back') { do { i--; } while (i > 0 && actors[i].sleep > 0); i = Math.max(0, i); continue; }
       if (c.type === 'run') { cmds.length = 0; cmds.push({ who: m, type: 'run', sure: c.sure }); break; }
@@ -3815,6 +3818,7 @@ async function damageEnemy(t, v) {
 async function partyAct(a) {
   const m = a.who;
   if (a.type === 'sleep') {
+    if (m.curse) { await out(mName(m) + 'は 呪いに しばられて|体が 動かない……'.replace('|', '\n'), 600); return; }
     if (rand() < 0.45 || m.sleep === 1) { m.sleep = 0; await out(mName(m) + 'は 動けるように なった！', 600); }
     else { m.sleep--; await out(mName(m) + 'は 動けない……', 600); }
     return;
@@ -4021,9 +4025,10 @@ async function enemyAct(e) {
   await out(s.msg.replace('{e}', e.name).replace('{t}', mName(t1)), 500);
   if (s.sfx && s.kind !== 'phys' && s.kind !== 'multi') SND.sfx(s.sfx);
   const targets = s.target === 'all' ? liveP() : [t1];
-  if (s.kind === 'phys') { if (await tryDodge(t1, e)) return; if (s.sfx) SND.sfx(s.sfx); const v = physDamage(e.atk, pDef(t1), s.mult); await hurtMember(t1, v); if (s.poison && t1.hp > 0 && rand() < s.poison && !t1.poison) { t1.poison = true; SND.sfx('poison'); await out(mName(t1) + 'は 毒に おかされた！', 500); } return; }
+  if (s.kind === 'phys') { if (await tryDodge(t1, e)) return; if (s.sfx) SND.sfx(s.sfx); const v = physDamage(e.atk, pDef(t1), s.mult); await hurtMember(t1, v); if (s.curse && t1.hp > 0 && rand() < s.curse && !t1.curse) { t1.curse = true; SND.sfx('dark'); await out(mName(t1) + 'は 呪われた！', 500); } if (s.poison && t1.hp > 0 && rand() < s.poison && !t1.poison) { t1.poison = true; SND.sfx('poison'); await out(mName(t1) + 'は 毒に おかされた！', 500); } return; }
   if (s.kind === 'multi') { for (let k = 0; k < s.hits && t1.hp > 0; k++) { if (await tryDodge(t1, e)) continue; await hurtMember(t1, physDamage(e.atk, pDef(t1), s.mult)); } return; }
   if (s.kind === 'magic') { await fx(s.elem === 'water' ? 'pwater' : 'pfire'); for (const t of targets) await hurtMember(t, Math.round(ri(s.pow[0], s.pow[1]) * e.mul)); return; }
+  if (s.kind === 'cursesong') { await fx('pfire'); for (const t of targets) { await hurtMember(t, Math.round(ri(s.pow[0], s.pow[1]) * e.mul)); if (t.hp > 0 && !t.curse && rand() < s.chance) { t.curse = true; await out(mName(t) + 'は 呪われた！', 450); } } return; }   // 2026-12-08 呪いの歌
   if (s.kind === 'drain') { const v = Math.min(t1.hp, ri(s.pow[0], s.pow[1])); await hurtMember(t1, v); e.hp = Math.min(e.max, e.hp + v); await out(e.name + 'の 傷が いえていく……', 500); return; }
   if (s.kind === 'sleep') {
     for (const t of targets) { if (rand() < s.chance) { t.sleep = s.turns || 2; await out(mName(t) + 'は ' + (s.verb || 'ねむって しまった！'), 550); } else await out(mName(t) + 'は へいきだった。', 400); }
@@ -4156,7 +4161,7 @@ const BUI = (() => {
     statusEl.replaceChildren();
     for (const m of B.party) {
       const c = UI.el('div', 'bm' + (m.hp <= 0 ? ' dead' : m.hp < stat(m, 'hp') / 4 ? ' low' : '') + (m === B.acting ? ' act' : ''));
-      c.append(UI.el('div', 'n', mName(m) + (m.poison ? '毒' : m.sleep ? '眠' : '')), UI.el('div', 'v', 'HP' + String(m.hp).padStart(4)), UI.el('div', 'v', '気' + String(m.mp).padStart(4)));
+      c.append(UI.el('div', 'n', mName(m) + (m.curse ? '呪' : m.poison ? '毒' : m.sleep ? '眠' : '')), UI.el('div', 'v', 'HP' + String(m.hp).padStart(4)), UI.el('div', 'v', '気' + String(m.mp).padStart(4)));
       if (m._hit) { c.classList.add('hit'); }
       statusEl.appendChild(c);
     }
@@ -4324,6 +4329,7 @@ function newMember(id, lv = 1) {
 }
 const mName = m => m.fam ? m.name : MEMBERS[m.id].name;   // fam：現八が放った妖怪
 const isYokai = m => !!(m && !m.fam && MEMBERS[m.id] && MEMBERS[m.id].yokai);   // 2026-12-08 仲間になった妖怪
+const cursePenalty = m => !!(m && m.w && ITEMS[m.w] && ITEMS[m.w].curse && !isYokai(m) && ryo() >= 0);
 const hasYokai = () => G.party.some(isYokai);
 function baseStat(m, k, lv = m.lv) { const d = MEMBERS[m.id]; return Math.floor(d.base[k] + d.grow[k] * (lv - 1)); }
 /* クラス：玉を取り返すと上がる。上がるたびに少しだけ強くなる */
@@ -4341,6 +4347,7 @@ function stat(m, k) {
   if (k === 'atk' && m.w) v += (ITEMS[m.w].atk || 0) + (ITEMS[m.w].agiAtk ? Math.floor((baseStat(m, 'agi') + (m.bonus.agi || 0) + clsBonus(m, 'agi')) * ITEMS[m.w].agiAtk) : 0);   // 素早さで威力が上がる棒
   if (k === 'def' && m.a) v += ITEMS[m.a].def || 0;
   if (k === 'hp' && m.hpFloor) v = Math.max(v, m.hpFloor);   // 加入時の体力の下限（レベルが追いつけば自然に消える）
+  if ((k === 'atk' || k === 'def') && cursePenalty(m)) v = 1;   // 2026-12-08 船長：呪いの武器を まともな人間（徳が0以上）が持つと 力も守りも1
   return v;
 }
 function skillsOf(m) {
@@ -4349,7 +4356,7 @@ function skillsOf(m) {
   if (c) for (let i = 1; i <= clsOf(m) && i < c.length; i++) for (const id of c[i].learn || []) if (!s.includes(id)) s.push(id);
   return s;
 }
-function canEquip(m, id) { const it = ITEMS[id]; if (isYokai(m)) return it.kind === 'w' && !!it.curse; if (it.curse && ryo() >= 0) return false; if (it.kind === 'a') return true; if (it.kind === 'w') return it.who ? it.who.includes(m.id) : it.wt === MEMBERS[m.id].wt; return false; }
+function canEquip(m, id) { const it = ITEMS[id]; if (isYokai(m)) return it.kind === 'w' && !!it.curse; if (it.kind === 'a') return true; if (it.kind === 'w') return it.who ? it.who.includes(m.id) : it.wt === MEMBERS[m.id].wt; return false; }
 /* 経験値を足し、上がったレベルの知らせを返す */
 function gainExp(m, n) {
   const out = []; m.exp += n;
@@ -4401,7 +4408,7 @@ async function ryoCheck(before) {
   if (before >= 0 && now < 0) { SND.sfx('dark'); await say('……犬士たちの 玉が|にごった色に 曇っていく。'); }
   if (before < 0 && now >= 0) {
     SND.sfx('heal'); await say('玉の 曇りが 晴れていく……');
-    for (const m of G.party) if (m.w && ITEMS[m.w].curse && !isYokai(m)) { addItem(m.w); await say(mName(m) + 'の 手から|' + itemName(m.w) + 'が はなれた。'); m.w = null; }
+    for (const m of G.party) if (cursePenalty(m)) await say(mName(m) + 'の ' + itemName(m.w) + 'が|ずしりと 重く なった……||（まともな 者が 持つと|力も 守りも 1に なる）');
   }
 }
 // 武器の使い手：仲間ごとのジョブ名（まだ会っていない仲間も名前を出さずにジョブで示す）
@@ -4410,7 +4417,7 @@ function wieldText(id) {
   const it = ITEMS[id]; if (it.kind !== 'w') return '';
   const ids = Object.keys(MEMBERS).filter(k => (!MEMBERS[k].hidden || G.party.some(m => m.id === k)) && (it.who ? it.who.includes(k) : it.wt === MEMBERS[k].wt));
   if (!ids.length) return 'そうびできる者が いない';
-  return 'そうび：' + ids.map(k => JOB[k] + (G.party.some(m => m.id === k) ? '（' + MEMBERS[k].name + '）' : '')).join('・') + (it.curse && ryo() >= 0 ? '\n呪われていて 今は そうびできない' : '');
+  return 'そうび：' + ids.map(k => JOB[k] + (G.party.some(m => m.id === k) ? '（' + MEMBERS[k].name + '）' : '')).join('・') + (it.curse ? '\nまともな 者が 持つと 力も守りも 1に なる' : '');
 }
 /* 2026-11-29：仲間は必ずレベル1で加わる。ただし今いる地域の妖怪の一撃では倒れないだけの体力を持たせる */
 function zoneMaxHit(m, zone) {
@@ -4483,7 +4490,7 @@ function partyPanel(o = {}) {
     e.replaceChildren();
     for (const m of G.party) {
       const row = UI.el('div', 'pm' + (m.hp <= 0 ? ' dead' : ''));
-      row.append(UI.el('div', 'n', mName(m) + (m.poison ? ' 毒' : '')), UI.el('div', 'lv', 'Lv' + m.lv),
+      row.append(UI.el('div', 'n', mName(m) + (m.curse ? ' 呪' : '') + (m.poison ? ' 毒' : '')), UI.el('div', 'lv', 'Lv' + m.lv),
         UI.el('div', 'hp', 'HP ' + m.hp + '/' + stat(m, 'hp')), UI.el('div', 'mp', '気 ' + m.mp + '/' + stat(m, 'mp')));
       e.appendChild(row);
     }
@@ -4681,7 +4688,6 @@ async function equipMember(m, preset) {
       if (i < 0) return; sl = i === 0 ? 'w' : 'a';
     }
     const kind = sl, key = kind === 'w' ? 'atk' : 'def';
-    if (kind === 'w' && cursedOf(m)) { SND.sfx('cancel'); await say(itemName(m.w) + 'は 呪われていて|手から はなれない！||（寺で お布施を 払えば 呪いを 解いて もらえる）'); if (preset) return; continue; }   // 2026-12-08 船長：解呪は寺で
     const opts = bagList(id => ITEMS[id].kind === kind && canEquip(m, id));
     const cur = m[kind];
     const preview = id => { const old = m[kind]; m[kind] = id; const v = stat(m, key); m[kind] = old; return v; };
@@ -5089,7 +5095,7 @@ async function fight(ids, opt = {}) {
   }
 }
 async function gameOver() {
-  healAll(); G.gold = Math.floor(G.gold / 2);
+  healAll(); for (const m of G.party) m.curse = false;   // 全滅したら 呪いも 解ける G.gold = Math.floor(G.gold / 2);
   if (G.lastInn === 'haka' && !gateHakataOpen()) G.lastInn = 'kuma';   // 博多の関所が閉じている間に博多の宿で目覚めると湾から出られないので、熊本の宿へ（2026-12-07）
   const home = INN_HOME[G.lastInn] || INN_HOME.otsuka;
   G.mode = 'field'; loadMap(...home);
@@ -6940,8 +6946,8 @@ Object.assign(YOKAI_VAR, {
 });
 // 2026-12-02 船長：中国の雑魚は「中国の武器に替えて しばらくレベルを上げないと辛い」強さに（HP×2.4 力×2.7 守り×2.2、経験×2 お金×1.6）。どれも中国にしか出ない妖怪
 Object.assign(ENEMIES, {
-  aoonibi:    { name: '蒼鬼火', spr: 'aoonibi', drops: [[20, 'yomishizuku']], hp: 139, atk: 119, def: 29, agi: 15, exp: 68, gold: 29, weak: ['water'], resist: ['fire'], chest: [8, 'reisui', 'toyama', 8], act: [[2, 'attack'], [1, 'onnen']] },
-  oonyudo:    { name: '大入道', spr: 'oonyudo', drops: [[96, 'kujaku'], [60, 'chisui']], hp: 288, atk: 135, def: 37, agi: 9, exp: 104, gold: 48, chest: [6, 'toyama', 'mamori', 8], act: [[3, 'attack'], [1, 'niramu']] },
+  aoonibi:    { name: '蒼鬼火', spr: 'aoonibi', drops: [[20, 'yomishizuku']], hp: 139, atk: 119, def: 29, agi: 15, exp: 68, gold: 29, weak: ['water'], resist: ['fire'], chest: [8, 'reisui', 'toyama', 8], act: [[2, 'attack'], [1, 'onnen'], [1, 'noroiuta']] },
+  oonyudo:    { name: '大入道', spr: 'oonyudo', drops: [[96, 'kujaku'], [60, 'chisui']], hp: 288, atk: 135, def: 37, agi: 9, exp: 104, gold: 48, chest: [6, 'toyama', 'mamori', 8], act: [[3, 'attack'], [1, 'niramu'], [1, 'tatari']] },
   yamawaro:   { name: '山童', spr: 'yamawaro', drops: [[90, 'kappako']], hp: 230, atk: 130, def: 35, agi: 11, exp: 88, gold: 42, weak: ['fire'], chest: [7, 'yakusou', 'kusari', 10], act: [[3, 'attack'], [1, 'sumo']] },
   kurodanuki: { name: '黒狸', spr: 'kurodanuki', drops: [[90, 'haramaki']], hp: 240, atk: 124, def: 35, agi: 12, exp: 92, gold: 54, chest: [6, 'yakusou', 'toyama', 8], act: [[3, 'attack'], [1, 'haratsuzumi']] },
   shiroitachi:{ name: '白鎌鼬', spr: 'shiroitachi', drops: [[40, 'kama'], [50, 'fuma']], hp: 168, atk: 135, def: 31, agi: 22, exp: 88, gold: 35, chest: [8, 'dokukeshi', 'kongozue', 12], act: [[3, 'attack'], [1, 'renzan']] },
@@ -9516,7 +9522,7 @@ MAPS.tera = { name: '寺', kind: 'in', bgm: 'village', rows: [   // 2026-12-06 �
 const TERA_RATE = { otsuka: 1, osumi: 1.5, kagoshima: 2, hitoyoshi: 2.5, kumamoto: 3, karatsu: 3.5, hakata: 4, funai: 4.5, moji: 5,
   shimo: 6, suo: 7, iwami: 8, aki: 8, izumo: 9, v_inaba: 10 };
 const teraFee = (town, base) => Math.round(base * (TERA_RATE[town] || 1) / 10) * 10 * (ryo() < 0 ? 2 : 1);
-const cursedOf = m => m.w && ITEMS[m.w].curse && !isYokai(m);
+const cursedOf = m => m.hp > 0 && m.curse;
 async function tera(name, town) {
   const gp = goldPanel(8);
   try {
@@ -9537,7 +9543,7 @@ async function tera(name, town) {
       await say(['では、毒を 清めよう。', 'では、呪いを 祓おう。', 'では、経を あげよう。'][k], { name });
       SND.sfx('shine'); G.whiteFlash = 0.6; await sleep(500);
       if (k === 0) { m.poison = false; await say(mName(m) + 'の 毒が 消えた！'); }
-      if (k === 1) { const w = m.w; m.w = null; addItem(w); await say(mName(m) + 'の 呪いが 解けた！||' + itemName(w) + 'が 手から はなれた。'); }
+      if (k === 1) { m.curse = false; await say(mName(m) + 'の 呪いが 解けた！'); }
       if (k === 2) { m.hp = stat(m, 'hp'); m.poison = false; await say(mName(m) + 'が 生き返った！'); await say('命を 粗末に なさるな。', { name }); }
       Save.auto();
     }
