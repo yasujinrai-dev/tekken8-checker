@@ -2321,7 +2321,7 @@ const MEMBERS = {
   sosuke:  { name: '荘助', full: '犬川荘助', bead: '義', sprite: 'sosuke', wt: 'staff',
     base: { hp: 28, mp: 5, atk: 6, def: 6, agi: 12 }, grow: { hp: 6.3, mp: 1.9, atk: 1.6, def: 1.6, agi: 2.0 },
     swift: true,   // 2026-12-08 船長「荘助のスピードを実感しやすく」：素早さは全員で一番、体力と攻撃力は一番低い。敵の攻撃をよくかわし、自分の攻撃は空振りしない
-    learn: [[5, 'kaiho'], [10, 'ridatsu'], [15, 'shunsoku'], [20, 'kakyu'], [25, 'kanashibari'], [30, 'suiryu'], [35, 'daikaiho'], [40, 'bunshin']],   // 2026-12-08 船長：5の倍数ごとに1つ。Lv20の火球で ようやく焙烙玉が いらなくなる。土遁・霧隠れ・全介抱・風遁・全体介抱は Lv40（上限）に収まらず保留     // 忍者：りだつ・瞬足・介抱と忍術（2026-12-08 船長：火遁や水遁など忍者らしい術。クラスの2つと合わせて15）
+    learn: [[5, 'kaiho'], [10, 'ridatsu'], [15, 'shunsoku'], [20, 'kakyu'], [25, 'kanashibari'], [30, 'suiryu'], [35, 'daikaiho'], [40, 'bunshin'], [45, 'doton'], [50, 'kirigakure'], [55, 'zenkaiho'], [60, 'fuuton'], [65, 'zentaikaiho']],   // 2026-12-08 船長：5の倍数ごとに1つ。Lv20の火球で ようやく焙烙玉が いらなくなる（レベルは99まで）     // 忍者：りだつ・瞬足・介抱と忍術（2026-12-08 船長：火遁や水遁など忍者らしい術。クラスの2つと合わせて15）
     cls: [{ name: '下男' }, { name: '義の忍び', bonus: { hp: 8, atk: 1, def: 3 }, learn: ['kamae', 'jinsoku'] }],
     clsDef: () => flag('giBack') ? 1 : 0 },
   dosetsu: { name: '道節', full: '犬山道節', bead: '忠', sprite: 'dosetsu', wt: 'dsword',
@@ -2363,6 +2363,8 @@ const MEMBERS = {
 const EXP_TABLE = [0, 0, 12, 40, 85, 150, 310, 590, 870, 1260, 1750, 2310, 2940, 3710, 4620, 5740, 7000, 8540, 10360, 12460, 14840];
 // 2026-11-27：第二章でレベル20で止まっていたので、40まで伸ばす（21以降は1つごとに約1割ずつ重くなる）
 for (let lv = 21, d = 2380; lv <= 40; lv++) { d = Math.round(d * 1.1 / 10) * 10; EXP_TABLE.push(EXP_TABLE[lv - 1] + d); }
+// 2026-12-08 船長：レベルは99まで。41から先は1つごとに約4％ずつ重くなる
+for (let lv = 41, d = EXP_TABLE[40] - EXP_TABLE[39]; lv <= 99; lv++) { d = Math.round(d * 1.04 / 10) * 10; EXP_TABLE.push(EXP_TABLE[lv - 1] + d); }
 const MAX_LV = EXP_TABLE.length - 1;
 /* リーチバー：次のレベルまでの進み具合（0〜1）と残りの経験値 */
 const expFrac = m => m.lv >= MAX_LV ? 1 : (m.exp - EXP_TABLE[m.lv]) / (EXP_TABLE[m.lv + 1] - EXP_TABLE[m.lv]);
@@ -4089,7 +4091,7 @@ async function victory() {
         await SND.jingle('levelup');
         await BUI.waitA();
         lp.remove();
-        for (const k of u.learned) await out(mName(m) + 'は 「' + SKILLS[k].name + '」を\nおぼえた！', 900);
+        for (const k of u.learned) { SND.sfx('shine'); await out(learnLine(m, k), 300); await BUI.waitA(); }   // Aを押すまで出しておく
         BUI.clear(); BUI.status(); BUI.log(expMsg); panel.style.display = '';
         s.lv = u.lv; show(s, 0, false);
       }
@@ -4373,13 +4375,17 @@ function gainExp(m, n) {
   }
   return out;
 }
+/* 2026-12-08 船長：技や術を覚えたら「荘助は 介抱の術を 覚えた！」と はっきり出す */
+const JUTSU_KIND = new Set(['magic', 'heal', 'healall', 'cure', 'uncurse', 'revive', 'bind']);
+const skillLabel = id => { const s = SKILLS[id]; return /(術|法|経)$/.test(s.name) || !JUTSU_KIND.has(s.kind) ? s.name : s.name + 'の術'; };
+const learnLine = (m, id) => mName(m) + 'は ' + skillLabel(id) + 'を 覚えた！';
 function levelUpText(m, u) {
   const L = [mName(m) + 'は レベル' + u.lv + 'に あがった！'];
   const nm = { atk: '力', def: '守り', agi: '素早さ', hp: '最大HP', mp: '最大気' };
   const parts = Object.keys(nm).filter(k => u.d[k] > 0).map(k => nm[k] + '+' + u.d[k]);
   if (parts.length) L.push(parts.slice(0, 3).join(' ') + (parts.length > 3 ? '\n' + parts.slice(3).join(' ') : ''));
   let t = L.join('\n');
-  for (const s of u.learned) t += '|' + mName(m) + 'は 「' + SKILLS[s].name + '」を\nおぼえた！';
+  for (const s of u.learned) t += '|' + learnLine(m, s);
   return t;
 }
 /* 道具袋 */
@@ -5858,7 +5864,7 @@ async function regainBead(id, item, text, line, who) {
   m.cls = 0; setCls(m, n);
   SND.stopBgm(); await SND.jingle('item');
   let t = mName(m) + 'は 「' + c[n].name + '」に なった！';
-  for (const s of skillsOf(m).filter(s => !sk0.includes(s))) t += '|' + mName(m) + 'は 「' + SKILLS[s].name + '」を\nおぼえた！';
+  for (const s of skillsOf(m).filter(s => !sk0.includes(s))) t += '|' + learnLine(m, s);
   await say(t);
 }
 async function summitEvent() {
@@ -8937,7 +8943,7 @@ async function dojoTalk() {
   setFlag('jigen'); setCls(d, 2);
   SND.stopBgm(); await SND.jingle('item'); SND.bgm(G.map.def.bgm);
   let t = '道節は 「' + MEMBERS.dosetsu.cls[2].name + '」に なった！';
-  for (const s of skillsOf(d).filter(s => !sk0.includes(s))) t += '|道節は 「' + SKILLS[s].name + '」を\nおぼえた！';
+  for (const s of skillsOf(d).filter(s => !sk0.includes(s))) t += '|' + learnLine(d, s);
   await say(t);
   await say('蜻蛉は 一つの 戦いに 一度きり。|外せば 次は ない。|そう 心得て 振るのだ。', S);
   d.hp = stat(d, 'hp'); d.mp = stat(d, 'mp');
