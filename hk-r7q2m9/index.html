@@ -1563,7 +1563,7 @@ const SND = (() => {
   function unlock() {
     ignoreMuteSwitch();
     if (!init()) return;
-    if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+    if (ctx.state !== 'running') ctx.resume().catch(() => {});   // 2026-12-08：iPhoneは電話や通話のあと「interrupted」で止まるので、それも起こす
     try { const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination); s.start(0); } catch (e) {}
   }
   function tone(dest, wave, f, t, dur, v, opt = {}) {
