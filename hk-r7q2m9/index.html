@@ -2990,7 +2990,7 @@ const WP = {
   kago: [92, 110], moro: [131, 106], neguro: [143, 103],                               // 鹿児島の城下・諸県村（霧島山のふもと）                                                // 鹿児島の城下
   kumamoto: [90, 72], fukuoka: [91, 39], moji: [118, 37], karatsu: [70, 44], funai: [140, 62],
   tsushima: [69, 18], busan: [50, 10], jeju: [18, 76],
-  morodomi: [70, 63], kodera: [147, 57], yamioku: [116, 84],   // yamioku：妖の森の奥への入口（2026-12-09）
+  morodomi: [70, 63], kodera: [147, 57], yamioku: [116, 84], nichinan: [146, 100],   // nichinan：日南の村（2026-12-10 船長）   // yamioku：妖の森の奥への入口（2026-12-09）
   warnHz: [79, 62], warnBz: [108, 45],                          // 段階の境目の立て札（肥後→肥前、筑前→豊前）                         // 肥前・諸富の湊（古那屋）・豊後・国東の古寺
 };
 /* 関所：肥後は殿の手形で開く（謀反人にされてから鵺を討つまでは閉じる）。豊後は川を流れて諸富に着いてから開く */
@@ -3106,6 +3106,7 @@ function buildWorldRows() {
   road(124, 106, 115, 106); road(124, 106, 130, 106);        // 霧島山のふもと（洞窟は街道から外れた岩陰）・諸県村へ
   for (const [x, y] of [[113, 104], [114, 104], [115, 104], [115, 105]]) set(x, y, 'h');
   road(136, 92, 136, 96); road(136, 96, 148, 96);           // 浜へ（青島の渡し）
+  road(146, 96, 146, 99);                                   // 浜の道から日南の村へ（2026-12-10）
   road(136, 73, 136, 77);                                   // 関所の向こう（行けない）
   road(115, 106, 101, 106); road(101, 106, 101, 99); road(101, 99, 98, 99); road(98, 99, 98, 97); road(98, 95, 98, 92);       // 薩摩へ、肥後の関所へ
   road(101, 106, 101, 110); road(101, 110, 93, 110);        // 鹿児島の城下へ
@@ -3135,7 +3136,7 @@ function buildWorldRows() {
   // 目印
   const mark = (k, c) => set(WP[k][0], WP[k][1], c);
   mark('village', 'O'); mark('doso', 'J'); mark('tea', 'Q'); mark('cave', 'C'); mark('gate', 'G'); mark('town', 'K'); mark('gate2', 'G'); mark('gate3', 'G'); mark('gateH', 'G'); mark('town2', 'K');
-  mark('temple', 'R'); mark('shrine', 'S'); mark('pine', 'P'); mark('sign', 'I'); mark('warnW', 'I'); mark('warnS', 'I'); mark('warnF', 'I'); mark('warnHz', 'I'); mark('warnBz', 'I'); mark('castle', 'X'); mark('kago', 'K'); mark('moro', 'O'); mark('neguro', 'C'); mark('yamioku', 'Y');
+  mark('temple', 'R'); mark('shrine', 'S'); mark('pine', 'P'); mark('sign', 'I'); mark('warnW', 'I'); mark('warnS', 'I'); mark('warnF', 'I'); mark('warnHz', 'I'); mark('warnBz', 'I'); mark('castle', 'X'); mark('kago', 'K'); mark('moro', 'O'); mark('nichinan', 'O'); mark('neguro', 'C'); mark('yamioku', 'Y');
   for (const k of ['kumamoto', 'fukuoka', 'moji', 'karatsu', 'morodomi', 'tsushima', 'busan', 'jeju']) { const [x, y] = WP[k]; blob(x, y, 2, 2, '.', 3, ['~']); set(x, y, 'K'); set(x, y + 1, get(x, y + 1) === '~' ? '.' : get(x, y + 1)); }
   { const [x, y] = WP.kodera; blob(x, y, 1.6, 1.6, '.', 4, ['~']); set(x, y, 'R'); set(x, y + 1, '.'); }
   for (const [x, y] of [[135, 82], [137, 82], [134, 82], [138, 82]]) set(x, y, 'T');
@@ -5039,25 +5040,23 @@ function goalNow() {
     if (f('tegata')) return '通行手形が あれば|肥後の 関所を 通れる。||熊本の 城へ 行こう。';
     if (f('samojiroDone')) return '左母二郎を 討った。||ひとまず 日向村の|信乃の 家へ 帰ろう。';
     if (f('rock')) return '霧島山の 頂に 左母二郎が いる。||洞窟を 登りきり、|浜路さまと 村雨丸を 取り返そう。';
-    if (f('sosuke')) return '山頂へは、洞窟の 下の 広間から|左の 細い 道を 北へ。||大岩も 二人なら 動かせる。';
-    if (f('kagiDone')) return '合鍵が できた。||霧島山の 洞窟の 牢を|開けに 行こう。';
+    if (f('caveKnown') && f('sosuke')) return '山頂へは、洞窟の 下の 広間から|左の 細い 道を 北へ。||大岩も 二人なら 動かせる。';
+    if (f('gonConfess')) return '左母二郎の 居場所を|諸県村で 聞こう。';
+    if (f('sosuke')) return '日南の 庄屋屋敷へ 戻り、|権六を 問い詰めよう。';
+    if (f('kagiDone')) return f('umiboDone') ? '合鍵で 青島の 牢を 開けよう。' : '合鍵が できた。||浜の 渡しから 青島へ 渡り、|荘助の 牢を 開けに 行こう。';
     if (f('kagiOrder')) return '合鍵は 打ち上がるまで|日を 置くらしい。||宿で ひと晩 休むか、|ひと回り してから 鍛冶屋へ。';
     if (f('smithAsk')) {
       const t = [];
-      if (!b.sumidawara) t.push(b.ono ? '炭焼きに 斧を 返して、|炭を 分けて もらおう。' : '諸県村の 炭焼きは、浪人に|斧を 取り上げられて 炭が|焼けないらしい。斧を 取り返そう。');
-      if (!b.satetsu) t.push(b.zaru ? '日向の 浜の 黒い 砂を|ザルで すくって 砂鉄に しよう。' : '峠の 茶屋で ザルを 借りて、|日向の 浜で 砂鉄を すくおう。');
-      return t.length ? t.join('||') : '炭と 砂鉄が そろった。|日向村の 鍛冶屋へ 持っていこう。';
+      if (!b.sumidawara) t.push(b.ono ? '炭焼きに 斧を 返して、|炭を 分けて もらおう。' : '諸県村の 炭焼きは、浪人に|斧を 取り上げられたらしい。');
+      if (!b.satetsu) t.push(b.zaru ? '日向の 浜の 黒い 砂を|ザルで すくおう。' : '峠の 茶屋で ザルを 借りて、|日向の 浜で 砂鉄を すくおう。');
+      return t.length ? t.slice(0, 2).join('||') : '炭と 砂鉄が そろった。|日向村の 鍛冶屋へ 持っていこう。';
     }
-    if (f('gakuOre')) return '鍵が 折れて しまった。||日向村の 鍛冶屋なら|打ち直せるかも しれない。';
-    if (b.kashiraKagi) return '山賊の 頭の 鍵で|額蔵の 牢を 開けよう。';
-    if (f('cellTalk')) return f('neguroKnown')
-      ? '牢の 鍵は 山賊の 頭が 持っている。||頭の 小屋は 諸県村の 東、|海ぞいの 森の 奥だ。'
-      : '牢の 鍵は 山賊の 頭が 持っている。||諸県村の 村長に|頭の 居場所を 聞こう。';
-    if (f('caveKnown')) return '霧島山の 南の ふもと、|岩山の かげの 洞窟へ。||額蔵を 探そう。';
-    if (f('gakuCave')) return '額蔵と 浜路さまは|霧島山へ 連れて いかれた。||峠を 下りた 東の 村、|諸県村で 話を 聞こう。';
-    if (f('askBanya')) return '額蔵は 峠の ほうへ|走って いったらしい。||峠の 茶屋で 話を 聞こう。';
-    if (f('askGaku')) return '額蔵の 腕に 牡丹の 痣が|あるらしい。||額蔵を 最後に 見たのは|番屋の 牢番だそうだ。';
-    if (f('opening')) return '牡丹の 痣を 持つ 剣士を|探さねば。||まずは 日向村の 長老に|話を 聞いてみよう。';
+    if (f('cellTalk')) return '牢は からくり錠だ。||日向村の 鍛冶屋に|合鍵を 頼もう。';
+    if (f('boat')) return '浜の 渡しから|山賊の 船で 青島へ 渡ろう。';
+    if (f('neguroKnown')) return '山賊の ねぐらは 諸県村の 東、|海ぞいの 森の 奥だ。||頭から 船を 手に入れよう。';
+    if (f('izaNichinan')) return '山賊が 船を 持って いるらしい。||諸県村で 山賊の|居場所を 聞こう。';
+    if (f('nichinanIn')) return '権六は とぼけている。||日南の 村の 噂を 集めよう。|居酒屋なら 何か 聞けるかも。';
+    if (f('opening')) return '日南の 庄屋、権六が 怪しい。||大淀川を 渡って、|浜ぞいを 南の 日南へ。';
     return '家で じいやの 話を 聞こう。';
   }
   if (!f('ch2')) {
@@ -5598,7 +5597,7 @@ async function gameOver() {
 STORY.otsuka = {
   warps: [
     { x: 4, y: 3, to: 'shino_house', tx: 3, ty: 5, dir: 'up' },
-    { x: 15, y: 4, to: 'hikiroku_house', tx: 5, ty: 5, dir: 'up' },
+    { x: 15, y: 4, to: 'hamaji_house', tx: 5, ty: 5, dir: 'up' },
     { x: 4, y: 9, to: 'item_shop', tx: 4, ty: 4, dir: 'up' },
     { x: 19, y: 9, to: 'weapon_shop', tx: 4, ty: 4, dir: 'up' },
     { x: 10, y: 16, to: 'inn', tx: 5, ty: 5, dir: 'up' },
@@ -5611,27 +5610,24 @@ STORY.otsuka = {
       if (flag('surikae') && !flag('nueDone')) await say('信乃さんが 肥後で 謀反人に|なったって 噂が 流れてきたよ。||……おれは 信じないけどね。', { name: '村人' });
       else if (flag('samojiroDone')) await say('信乃さん、村雨丸を|取りもどしたんだって？|村じゅう その話で もちきりだよ。', { name: '村人' });
       else await say('このところ 夜になると 南西の山に|あやしい火が 見えるそうだ。|くわばら くわばら……', { name: '村人' });
-      // 隠し仲間お銀の噂（博多。今は関所の向こう）
-      await say('そうそう、筑前の 博多にはな、|女だてらに 大店を 張る|お銀という 商人が いるそうだ。||「頼まれた 品は 地の果てまで 届ける」|が 口ぐせだとか。', { name: '村人' });
     } },
     { id: 'w1', sprite: 'woman1', name: '村の娘', x: 16, y: 13, wander: true, radius: 2, talk: async () => {
-      if (flag('sosuke')) await say('額蔵さん、見つかったんだね！|よかった……。', { name: '村の娘' });
-      else await say('権六さんとこの 額蔵さん、|このところ 見かけないねえ。|力持ちで やさしい 人なのに。||浜路さんまで いなくなって……|権六さんの 家は 大さわぎさ。', { name: '村の娘' });
+      if (flag('samojiroDone')) await say('浜路さん、帰って きたんだね！|よかった……。', { name: '村の娘' });
+      else await say('浜路さんが 浪人に|さらわれたんだって。||霧島山の ほうへ|連れて いかれたとか……', { name: '村の娘' });
     } },
     { id: 'child', sprite: 'child', name: '子ども', x: 17, y: 19, wander: true, radius: 3, talk: async () => {
       if (!partySprites().includes('dog')) { await say('与四郎は 元気？|また 連れて きてね！', { name: '子ども' }); return; }
       await say('与四郎、かわいい！ なでても いい？', { name: '子ども' }); SND.sfx('bark'); await say('与四郎は うれしそうに しっぽを ふった。');
     } },
     { id: 'old', sprite: 'oldman', name: '長老', x: 12, y: 20, dir: 'up', talk: async () => {
-      if (!flag('sosuke')) return elderRumor();
+      if (!flag('sosuke')) { await say(flag('nichinanIn') ? '権六は 日南の 庄屋じゃ。|証拠も なしに 責めては ならんぞ。' : '日南の 村は 大淀川の 橋を 渡り、|浜ぞいの 道を 南じゃ。', { name: '長老' }); return; }
       if (!flag('samojiroDone')) await say('霧島山の 洞窟は 入り組んでおる。|宝箱を 見つけたら 開けておくのじゃ。||地の底に わく 泉の 水は|傷を いやすと 聞く。', { name: '長老' });
       else if (!flag('surikae')) await say('肥後への 関所は 霧島山の 西、|薩摩路を 北へ 折れた 先じゃ。||黒い 土の 上は 妖怪が 強い。|街道を 外れぬように 行くのじゃぞ。', { name: '長老' });
       else await say('村の外には 妖怪が うろついておる。|傷ついたら 宿屋で 休むのじゃぞ。|道具屋の 薬草も 忘れずにな。', { name: '長老' });
     } },
     { id: 'fisher', sprite: 'man2', name: '釣り人', x: 23, y: 16, dir: 'right', talk: async () => {
       if (flag('smithAsk') && !G.bag.satetsu && !flag('kagiOrder')) { await say('砂鉄？ 村の 東の 浜を 見てみな。|波打ち際の 砂が 黒く 光っとる。', { name: '釣り人' }); return; }
-      await say('大淀川は 流れが 速い。|うっかり 落ちたら ひとたまりも ないぞ。', { name: '釣り人' });
-      await say('それと な、|あの 橋を 越えると 妖怪どもが|ぐっと 手ごわくなる。||心して 渡るんだぞ。', { name: '釣り人' });
+      await say('大淀川の 橋を 越えると|妖怪どもが ぐっと 手ごわくなる。||心して 渡るんだぞ。', { name: '釣り人' });
     } },
   ],
   objects: [
@@ -5656,7 +5652,7 @@ STORY.shino_house = {
       if (flag('surikae') && !flag('nueDone')) await say('肥後で 謀反人に されたと……！|お前が 殿を たばかる はずが ない。||村雨丸を すりかえた 者が おる。|その者を 探し出すのじゃ。', { name: N.jiiya });
       else if (flag('samojiroDone') && !flag('tegata')) await say('信乃、肥後の 殿様の お使いが|お前を 待って おられる。|お話を うかがって こい。', { name: N.jiiya });
       else if (flag('samojiroDone')) await say('村雨丸は 古河の 公方さまへ|届ける 約束の 刀じゃ。|肥後の 殿には 見せるだけじゃぞ。||……うまい 話には 裏が ある。|気を つけて 行け。', { name: N.jiiya });
-      else await say('剣士を 探し、村雨丸を 取りもどせ。||権六の 家は 村の北、|大きな 瓦屋根の 家じゃ。', { name: N.jiiya });
+      else await say('日南の 村は 大淀川を 渡り、|浜ぞいを 南じゃ。', { name: N.jiiya });
     } },
   ],
   // 左母二郎を倒すと、肥後の殿の使いが来て 通行手形を くれる（関所が開く）
@@ -5669,54 +5665,71 @@ STORY.shino_house = {
   ],
 };
 async function openingEvent() {
-  // 紙芝居（絵があるときだけ）：①座敷 ②孝の玉と七つの光 ③村雨丸 ④回想・権六 ⑤空の刀掛けと路銀
-  await Pic.show('kami1');
-  await say('信乃や。|旅立つ 前に 聞いておくれ。', { name: N.jiiya });
-  await say('お前には 果たさねば ならぬ ことが|二つ ある。', { name: N.jiiya });
-  await Pic.show('kami2');
-  await say('一つは 剣士を 探すこと。|お前の 肩と 同じ、牡丹の 形の|痣を 持つ 剣士たちじゃ。', { name: N.jiiya });
-  await say('お前は 生まれたとき『孝』の 玉を|にぎって おった。|じゃが その夜、妖怪に 奪われて しもうた。', { name: N.jiiya });
-  await say('玉を 持つ 妖は 力を 得て、|どこかで 国を 荒らして おろう。|剣士が そろえば 玉も 取り返せよう。', { name: N.jiiya });
+  // 2026-12-10 船長「一人が一度に喋るのは窓2つまで」「目的は村雨丸と玉を取り返す、の一本に」
   await Pic.show('kami3');
-  await say('もう一つは、お前の 家宝|村雨丸を 取りもどすことじゃ。', { name: N.jiiya });
+  await say('信乃や、わしの 留守中に|村雨丸と 家宝の 玉が 盗まれた。', { name: N.jiiya });
   await Pic.show('kami4');
-  await say('わしが 友人の 権六に|だまされて 取られて しもうた。', { name: N.jiiya });
-  await Pic.show('kami5');
-  await say('わずかだが 路銀じゃ。|持っていけ。', { name: N.jiiya });
+  await say('日南の 庄屋、権六が 怪しいが、|確証が ない。', { name: N.jiiya });
   Pic.hide();
   G.gold += 60; addItem('yakusou', 2);
-  await say('（60文と 薬草2つを 受けとった）');
+  await say('（爺やから 60文と 薬草2つを 受けとった）');
   SND.sfx('bark'); await say('ワン！', { name: '与四郎' });
-  await say('与四郎も 行く気 まんまんじゃな。|さあ 行け、信乃。', { name: N.jiiya });
   setFlag('opening');
 }
 
-/* ---------------- 権六の家 ---------------- */
-STORY.hikiroku_house = {
-  warps: [{ x: 5, y: 6, to: 'otsuka', tx: 15, ty: 5, dir: 'down' }],
+/* ---------------- 日南の庄屋屋敷（権六）。2026-12-10 船長：権六は日南の庄屋。爺やの留守中に村雨丸と玉を盗んだ ---------------- */
+MAPS.shoya = { name: '庄屋屋敷', kind: 'in', bgm: 'village', rows: MAPS.hikiroku_house.rows };
+MAPS.hamaji_house = { name: '浜路の家', kind: 'in', bgm: 'village', rows: MAPS.hikiroku_house.rows };
+STORY.shoya = {
+  warps: [{ x: 5, y: 6, to: 'nichinan', tx: 4, ty: 10, dir: 'down' }],
   npcs: [
     { id: 'hiki', sprite: 'hikiroku', name: N.hiki, x: 6, y: 2, talk: async () => {
-      if (flag('samojiroDone')) await say('……信乃、すまなんだ。|わしは 村雨丸に 目が くらんで おった。|浜路まで 危ない 目に……', { name: N.hiki });
-      else if (flag('sosuke')) await say('……荘助と 申すか。|洞窟の 牢に おったとは のう。', { name: N.hiki });
-      else await say('む、村雨丸？|な、何の ことかのう。||わしは 知らん。|知らんと いうに！', { name: N.hiki });
+      if (flag('gonConfess')) await say('……すまなんだ。|村雨丸に 目が くらんで おった。', { name: N.hiki });
+      else if (flag('sosuke')) await gonConfront();
+      else { setFlag('gonTobokeru'); await say('む、村雨丸？|わしは 知らん。||知らんと いうに！|帰れ 帰れ！', { name: N.hiki }); }
     } },
     { id: 'kame', sprite: 'kamezasa', name: N.kame, x: 8, y: 2, talk: async () => {
-      if (flag('samojiroDone')) await say('浜路を 連れ戻して くれて|ありがとうよ……。|あたしらが 浅はかだったよ。', { name: N.kame });
-      else {
-        await say('うちの人は 村雨丸を|浪人の 左母二郎に 売りつけたのさ。||そしたら あの 浪人、浜路まで|嫁に よこせと 連れて いっちまった！|額蔵が 追いかけて いったきり……', { name: N.kame });
-        await say('左母二郎は 南西の 霧島山に|こもってるって 話だよ。|信乃、浜路を 頼むよ……', { name: N.kame });
-      }
-    } },
-    { id: 'hamaji', sprite: 'hamaji', name: N.hamaji, x: 10, y: 4, wander: true, radius: 1, cond: () => flag('samojiroDone'), talk: async () => {
-      if (flag('surikae') && !flag('nueDone')) await say('信乃さまが 謀反人だなんて……|きっと 何かの 間違いです。||荘助、信乃さまを お願いね。', { name: N.hamaji });
-      else await say('信乃さま、荘助……|助けて いただいた ご恩は|一生 忘れません。||左母二郎は まだ どこかで……|どうか お気をつけて。', { name: N.hamaji });
+      if (flag('gonConfess')) await say('荘助、悪かったよ……。|うちの人を 止められなかった。', { name: N.kame });
+      else if (flag('sosuke')) await say('荘助！ あんた 生きて……！', { name: N.kame });
+      else await say('うちの 下男の 荘助かい？|ある朝 ふっと いなくなってね。', { name: N.kame });
     } },
   ],
   objects: [
     pot('pot_hiki', 1, 5, 'dokukeshi'),
     { type: 'chest', id: 'c_nagamochi', x: 11, y: 5, block: true, run: nagamochi },
     look(5, 0, ['立派な 仏壇だ。']),
-    look(10, 1, ['たんすを 開けようとしたら|亀篠に じろりと にらまれた。']), look(11, 1, ['たんすを 開けようとしたら|亀篠に じろりと にらまれた。']),
+    look(10, 1, ['たんすを 開けようとしたら|女房に じろりと にらまれた。']), look(11, 1, ['たんすを 開けようとしたら|女房に じろりと にらまれた。']),
+    look(1, 1, ['かまどの 上で 湯が わいている。']), look(3, 1, ['みそ樽だ。']),
+  ],
+};
+/* 荘助を連れて権六を問い詰める：手下に襲わせ、負けると白状する */
+async function gonConfront() {
+  await say('そ、荘助！|なぜ 島から……', { name: N.hiki });
+  await say('旦那さまが 村雨丸を 盗むのを、|わたしは この目で 見ました。', { name: N.sosuke });
+  await say('ええい、者ども！|こやつらを 叩き出せ！', { name: N.hiki });
+  await sleep(300);
+  const r = await fight(['ronin', 'sanzoku', 'sanzoku'], { boss: true, bg: 'field', intro: '権六の 手下が おそいかかってきた！', winText: '権六の 手下を うちやぶった！' });
+  if (r !== 'win') return;
+  setFlag('gonConfess');
+  await say('ま、参った！||村雨丸も 二つの 玉も、|浪人の 左母二郎に 売り払うた。', { name: N.hiki });
+  await say('左母二郎の 居場所は|諸県村で 聞きましょう。', { name: N.sosuke });
+  Save.auto();
+}
+STORY.hamaji_house = {
+  warps: [{ x: 5, y: 6, to: 'otsuka', tx: 15, ty: 5, dir: 'down' }],
+  npcs: [
+    { id: 'haha', sprite: 'kamezasa', name: '浜路の母', x: 8, y: 2, talk: async () => {
+      if (flag('samojiroDone')) await say('浜路を 連れ戻して くれて|ありがとうよ……。', { name: '浜路の母' });
+      else await say('浜路が 浪人に さらわれて……|霧島山へ 連れて いかれたそうな。||信乃さん、どうか 浜路を……', { name: '浜路の母' });
+    } },
+    { id: 'hamaji', sprite: 'hamaji', name: N.hamaji, x: 10, y: 4, wander: true, radius: 1, cond: () => flag('samojiroDone'), talk: async () => {
+      if (flag('surikae') && !flag('nueDone')) await say('信乃さまが 謀反人だなんて……|きっと 何かの 間違いです。', { name: N.hamaji });
+      else await say('信乃さま、荘助さん……|助けて いただいた ご恩は|一生 忘れません。', { name: N.hamaji });
+    } },
+  ],
+  objects: [
+    pot('pot_hamaji', 1, 5, 'yakusou'), chest('c_hamaji', 11, 5, { gold: 20 }),
+    look(5, 0, ['小さな 仏壇だ。']),
     look(1, 1, ['かまどの 上で 湯が わいている。']), look(3, 1, ['みそ樽だ。']),
   ],
 };
@@ -5725,107 +5738,59 @@ STORY.banya = {
   warps: [{ x: 4, y: 6, to: 'otsuka', tx: 4, ty: 21, dir: 'down' }],
   npcs: [
     { id: 'guard', sprite: 'guard', name: '牢番', x: 6, y: 4, dir: 'left', talk: async () => {
-      if (flag('sosuke')) await say('額蔵が 霧島山の 牢に いたとは……|あの男、ただ者では ないと|思っておったわ。', { name: '牢番' });
-      else if (flag('opening')) { await say('額蔵？ ここには おらんぞ。||浜路どのが さらわれたと 聞いて、|血相を 変えて 峠の ほうへ|走って いったきりだ。', { name: '牢番' }); setFlag('askBanya'); }
-      else await say('ここは 村の 番屋だ。|悪さを すると 牢に 入れるぞ。', { name: '牢番' });
+      if (flag('gonConfess')) await say('権六が 村雨丸を……！|あの 庄屋、前から 怪しいと|思っておったわ。', { name: '牢番' });
+      else await say('ここは 村の 番屋だ。||確かな 証拠が あれば、|庄屋とて 取り調べるがな。', { name: '牢番' });
     } },
   ],
   objects: [1, 2, 3, 4, 5, 6, 7].map(x => look(x, 2, ['太い 格子の 向こうは|からっぽの 牢だ。'])).concat([look(3, 3, ['水がめだ。'])]),
 };
-async function elderRumor() {
-  await say('信乃か。剣士を 探して おるそうじゃな。|牡丹の 痣を 持つ 剣士……か。', { name: '長老' });
-  await say('そういえば 権六の 家の 額蔵の 腕に|牡丹の 形の 痣が あったのう。|あれは 見かけに よらず 腕が 立つ。', { name: '長老' });
-  SND.sfx('shine');
-  await say('（牡丹の 痣……？|おれの 肩の 痣と 同じ……？）');
-  await say('額蔵なら 番屋の 牢番が|最後に 見たと 言うておったぞ。', { name: '長老' });
-  setFlag('askGaku');
-}
-/* 洞窟の牢：はじめて荘助に会う */
+/* 青島の牢：はじめて荘助に会う（2026-12-10 船長：権六の盗みを見た下男が、口封じに離島の牢へ） */
 async function cellTalk() {
   if (!flag('cellTalk')) {
     setFlag('cellTalk');
     await say('（格子の 向こうに|若い 男が すわりこんでいる……）');
-    await say('……だれだ。|左母二郎の 手の者か。', { name: '？？？' });
-    await say('いや、その顔……|日向村の 犬塚信乃さま！', { name: '？？？' });
-    await say('権六さまの 下男、額蔵に ございます。', { name: N.gakuzo });
-    await say('（この男が 額蔵……！|村で 何度も 名を 聞いた）');
-    await say('峠で 左母二郎が 浜路さまを|さらって いく ところに 出くわし、|お助けしようと 挑みましたが……||居合いに 敗れ、この ありさまです。', { name: N.gakuzo });
-    await say('その うえ 生まれた ときから|肌身 離さず 持っていた 玉まで|左母二郎に 奪われました。', { name: N.gakuzo });
-    await say('信乃さまの 村雨丸を 左母二郎が!?|あの 浪人なら この山の 頂に|陣取って おります。||浜路さまも そこに……！', { name: N.gakuzo });
-    SND.sfx('shine'); G.whiteFlash = 0.12;
-    await say('（肩の 痣が 熱い……！|額蔵の 腕の 痣も かすかに 光っている）');
-    if (!G.bag.rouKey && !G.bag.kashiraKagi) {
-      await say('牢の 鍵は 山賊の 頭が|持って おります。||ですが 頭は 別に ねぐらを 構えて、|ここへは 時おり 顔を 出すだけ。|どこに いるのかは わかりません。', { name: N.gakuzo });
-      await say('ふもとの 村の 者なら|山賊どもの 出入りを|見て いるかも しれません。||鍵さえ あれば わたしも|お供 いたします！', { name: N.gakuzo });
-      Save.auto(); return;
-    }
-  }
-  if (G.bag.rouKey) return releaseSosuke();
-  if (G.bag.kashiraKagi) {   // 頭の鍵をさしこむと、錆びた錠前の中で折れる
-    await say('牢の 鍵を さしこんだ。|……ギ、ギギ……');
-    SND.sfx('hit');
-    await say('バキッ！||錆びついた 錠前の 中で|鍵が まっぷたつに 折れてしまった！');
-    removeItem('kashiraKagi');
-    await getItem('oreKagi', '折れた 鍵が 手もとに 残った。');
-    setFlag('gakuOre');
-    await say('ああ……！ 鍵が……', { name: N.gakuzo });
-    await say('日向村の 鍛冶屋、権太親方なら|打ち直せるかも しれません。||あの方の 腕は 九州一と|権六さまも 申して おりました。', { name: N.gakuzo });
+    await say('その お姿……日向村の 信乃さま！||日南の 庄屋 権六の 下男、|荘助に ございます。', { name: N.sosuke });
+    await say('……権六の 下男？');
+    await say('旦那さまの 盗みを 見て、|この 島へ 放りこまれました。||わたしの 玉まで 奪われて……', { name: N.sosuke });
+    await say('（錠前は 見たこともない からくり錠だ。|このままでは 開けられない）');
     Save.auto(); return;
   }
-  if (G.bag.oreKagi || flag('kagiOrder')) {
-    if (!flag('gakuOre')) {
-      setFlag('gakuOre');
-      await say('鍵が 折れて しまいましたか……', { name: N.gakuzo });
-      await say('日向村の 鍛冶屋、権太親方なら|打ち直せるかも しれません。||あの方の 腕は 九州一と|権六さまも 申して おりました。', { name: N.gakuzo });
-      return;
-    }
-    await say('わたしは ここで 待って おります。|どうか 権太親方の ところへ。', { name: N.gakuzo });
-    return;
-  }
-  await say('頭の ねぐらは ふもとの 村で|たずねて みてください。|どうか お気をつけて。', { name: N.gakuzo });
+  if (G.bag.rouKey) return releaseSosuke();
+  await say('この からくり錠……|日向村の 権太親方なら、|合鍵を 打てる はずです。', { name: N.sosuke });
 }
 async function kashiraFight() {
-  await say('なんだ 小僧。|ここは 左母二郎の 旦那から|あずかった ねぐらよ。', { name: '山賊の頭' });
-  await say('牢の 小僧の 仲間か？|まとめて 片づけて やる！', { name: '山賊の頭' });
+  await say('なんだ 小僧。|ここは 山賊の ねぐらよ。||船が 欲しけりゃ|腕で 取ってみな！', { name: '山賊の頭' });
   const r = await fight(['sanzoku', 'kashira'], { boss: true, bg: 'cave', solo: G.party.length === 1, intro: '山賊の頭が おそいかかってきた！', winText: '山賊の頭を たおした！' });
   if (r !== 'win') return;
-  setFlag('kashira');
-  G.npcs = G.npcs.filter(n => n.id !== 'kashira');
-  await say('山賊の頭は 鍵束を 投げ捨てて|逃げていった。');
-  await getItem('kashiraKagi', '牢の 鍵を 手に入れた！');   // 2026-11-28 船長：手に入れた瞬間に壊れると面倒でやめたくなる→牢を開けるときに折れる形に
+  setFlag('kashira'); setFlag('boat');
+  await say('ま、参った……|あんた 強えな。||強え 奴は 嫌いじゃねえ。|青島へ 渡りてえなら、|浜の 渡しで 船を 出してやる。', { name: '山賊の頭' });
   Save.auto();
 }
 async function releaseSosuke() {
   SND.sfx('chest');
-  await say('牢の 鍵を さしこんだ。|……ガチャリ。錠前が 外れた！');
+  await say('牢の 合鍵を さしこんだ。|……ガチャリ。錠前が 外れた！');
   await fadeTo(1, 400);
   G.npcs = G.npcs.filter(n => n.id !== 'cell');
-  const spot = [[19, 4], [21, 4], [18, 4], [22, 4], [20, 4]].find(([x, y]) => passable(x, y) && !(G.pl.x === x && G.pl.y === y) && !npcAt(x, y));
-  const gk = Object.assign(mkMover('sosuke', spot[0], spot[1], 'down'), { def: { name: N.gakuzo }, id: 'gk', hx: spot[0], hy: spot[1], wt: 99 });
-  gk.dir = gk.x < G.pl.x ? 'right' : gk.x > G.pl.x ? 'left' : gk.y < G.pl.y ? 'down' : 'up';
-  G.npcs.push(gk);
   await fadeTo(0, 400);
-  await say('信乃さま、かたじけない。|この恩は 一生 忘れません。', { name: N.gakuzo });
+  const gks = await arriveNpcs([{ sprite: 'sosuke', name: N.sosuke }]);
+  await say('信乃さま、かたじけない！', { name: N.sosuke });
   SND.sfx('shine'); G.whiteFlash = 0.3;
-  await say('そのとき、信乃の 肩と|額蔵の 腕の 痣が|同時に 光を 放った！');
-  await say('この 痣……信乃さまにも！||わたしが 生まれた 夜に にぎっていた|『義』の 玉……||左母二郎に 奪われた あの 玉と|同じ 光です。', { name: N.gakuzo });
-  await say('信乃さま。わたしの まことの 名は|犬川荘助と 申します。||同じ 痣を 持つ方に 会ったら|命を かけて 仕えよと|母に 言われて 育ちました。', { name: N.gakuzo });
-  await say('信乃さまの 行く道が|わたしの 道です。|浜路さまを お救いし、|村雨丸を 取りもどしに|まいりましょう！', { name: N.sosuke });
+  await say('そのとき、信乃の 肩と|荘助の 腕の 牡丹の 痣が|同時に 光を 放った！');
+  await say('同じ 痣……！||わたしの まことの 名は 犬川荘助。|奪われた『義』の 玉と|共に 生まれた 者です。', { name: N.sosuke });
   const m = joinParty('sosuke', Math.max(1, G.party[0].lv));
   if (m) { m.w = 'kashibo'; m.a = 'kawado'; m.hp = stat(m, 'hp'); }
   removeItem('rouKey'); setFlag('sosuke');
-  G.npcs = G.npcs.filter(n => n !== gk);
+  leaveNpcs(gks);
   if (G.pl) refreshFollowers();
   SND.stopBgm(); await SND.jingle('join'); SND.bgm('cave');
   await say('犬川荘助が 仲間に くわわった！');
-  await say('山頂へは、この 下の 広間から|左の 細い 道を 北へ。||その 先を 大岩が ふさいで|おりますが、二人なら|動かせるはずです。', { name: N.sosuke });
-  await say('急ぎでは ありませんが、||村へ もどったら 権六さまの|家の 長持を 開けましょう。|鍵は わたしが 預かって おります。', { name: N.sosuke });
+  await say('日南へ 戻り、|権六を 問い詰めましょう！', { name: N.sosuke });
   Save.auto();
 }
 async function nagamochi() {
   if (G.opened.c_nagamochi) { await say('長持は からっぽだ。'); return; }
-  if (!flag('sosuke')) { await say('大きな 長持だ。|がっちりと 錠前が かかっている。'); return; }
-  await say('旦那さま、鍵を お借りします。|……これは 浜路さまの 嫁入りに と|しまわれていた 鉄棒。', { name: N.sosuke });
+  if (!flag('gonConfess')) { await say('大きな 長持だ。|がっちりと 錠前が かかっている。'); return; }
+  await say('旦那さま、鍵を お借りします。|……これは 蔵に しまわれていた 鉄棒。', { name: N.sosuke });
   G.opened.c_nagamochi = true; SND.sfx('chest');
   await getItem('tetsubo', '荘助は 鉄棒を 手に入れた！');
   await say('う、うむ……|持っていけ。|村雨丸の 罪ほろぼしじゃ。', { name: N.hiki });
@@ -5833,7 +5798,7 @@ async function nagamochi() {
 async function rockEvent() {
   if (flag('rock')) return;
   if (!flag('sosuke')) { await say('大岩が 道を ふさいでいる。|押しても びくとも しない……||（この 先に 上へ 続く 道が|ありそうなのに……）'); return; }
-  await say('信乃さま、この棒を 岩の 下へ。|二人で 力を あわせましょう。||せーの！', { name: N.sosuke });
+  await say('この棒を 岩の 下へ。|二人で 力を あわせましょう。||せーの！', { name: N.sosuke });
   SND.sfx('hurt'); G.shake = 0.5; await sleep(400);
   SND.sfx('stairs'); G.shake = 0.8; G.whiteFlash = 0.2;
   await say('ゴゴゴゴ……||大岩が ゆっくりと 傾き、|奥へ 転がり落ちていった！');
@@ -5862,14 +5827,14 @@ STORY.weapon_shop = {
 /* 荘助の牢の合鍵：折れた鍵→炭（諸県村）と砂鉄（日向の浜）→日を置く→合鍵 */
 async function smithKagi() {
   const G1 = { name: '権太' };
-  if (flag('kagiDone') || (!G.bag.oreKagi && !flag('kagiOrder'))) return false;
+  if (flag('kagiDone') || (!flag('cellTalk') && !flag('kagiOrder'))) return false;
   if (flag('kagiOrder')) {
     if (flag('kagiInn') || G.steps - (G.flags.kagiStep || 0) >= 300) {
-      await say('おう、来たか。|ちょうど 打ち上がった ところだ。', G1);
+      await say('おう、来たか。|打ち上がったぜ。', G1);
       await say('おいらも ふいごを 踏んだんだぜ！|ひと晩じゅう 踏みっぱなしで、|腕が 棒みたいだ。', { name: '鉄吉' });
       setFlag('kagiDone');
       await getItem('rouKey', '牢の 合鍵を 手に入れた！');
-      await say('これで 開かねえ 錠前は ねえ。|行ってこい。', G1);
+
       Save.auto(); return true;
     }
     await say('まだだ。鋼が 落ち着くまで 待て。||ひと晩 宿で 寝てくるか、|そこらを ひと回り してこい。', G1);
@@ -5877,17 +5842,14 @@ async function smithKagi() {
   }
   if (!flag('smithAsk')) {
     setFlag('smithAsk');
-    await say('なんだ、折れた 鍵か。|……ほう、こいつは からくり錠の 鍵だな。', G1);
-    await say('打ち直すには 玉鋼が いる。|だが 浪人どもが 炭を 止めやがってな、|炉に くべる 炭も ねえ。', G1);
-    await say('炭は 諸県村の 炭焼きに 頼め。|玉鋼は 砂鉄から 吹く。||砂鉄なら 日向の 浜の 黒い 砂だ。|ザルでも あれば すくえるだろう。', G1);
+    await say('青島の からくり錠の 合鍵？|打つには 玉鋼が いる。||炭は 諸県村の 炭焼き、|砂鉄は 日向の 浜の 黒い 砂だ。', G1);
     Save.auto(); return true;
   }
   if (G.bag.sumidawara && G.bag.satetsu) {
     await say('おう、炭も 砂鉄も そろったな。|任せとけ。', G1);
-    removeItem('sumidawara'); removeItem('satetsu'); removeItem('oreKagi'); if (G.bag.zaru) removeItem('zaru');
+    removeItem('sumidawara'); removeItem('satetsu'); if (G.bag.zaru) removeItem('zaru');
     setFlag('kagiOrder'); G.flags.kagiStep = G.steps;
-    await say('だが 鋼は 急いちゃ いけねえ。|打ち上がるまで 日を 置け。||ひと晩 宿で 寝てくるか、|そこらを ひと回り してこい。', G1);
-    await say('そのザルは 茶屋の おばばのだな。|鉄吉に 返しに 行かせとく。', G1);
+    await say('鋼は 急いちゃ いけねえ。||ひと晩 宿で 寝てくるか、|そこらを ひと回り してこい。', G1);
     Save.auto(); return true;
   }
   const need = [!G.bag.sumidawara && '諸県村の 炭', !G.bag.satetsu && '日向の 浜の 砂鉄'].filter(Boolean);
@@ -5927,14 +5889,8 @@ STORY.teahouse = {
       return inn(8, { id: 'tea', name: '茶屋のおばば', hello: '峠の 茶屋へ ようこそ。', pic: ['bg_inn', 'p_baba'] }); } },
     { id: 'peddler', sprite: 'merchant', name: '行商人', x: 7, y: 1, talk: () => shop(['yakusou', 'marugan', 'dokukeshi', 'reisui', 'uchigatana', 'tetsubo', 'kusari'], { name: '行商人', hello: '旅の 行商人で ござる。|ちと 値は はるが 品は 確かだよ。' }) },
     { id: 'tabi', sprite: 'traveler', name: '旅人', x: 3, y: 4, wander: true, radius: 2, talk: async () => {
-      if (!flag('sosuke')) {
-        await say('額蔵？ ああ、ゆうべの あの男か。||浪人の 左母二郎が 若い 娘を|むりやり 連れていく ところに|飛びこんでな。', { name: '旅人' });
-        await say('娘は 権六さんとこの 浜路さんだ。||だが 左母二郎の 居合いに やられ、|二人とも 霧島山の ほうへ|引っ立てられて いったよ。', { name: '旅人' });
-        await say('そういえば 霧島山の 頂で|浪人が 立派な 刀を|ふりまわして いたっけな。', { name: '旅人' });
-        await say('ねぐらの 入口？ さあな。|峠を 下りた 東の 村の 者なら|知っとるかも しれん。', { name: '旅人' });
-        setFlag('gakuCave'); Save.auto(); return;
-      }
-      await say('霧島山の 洞窟の 奥に|大きな 土蜘蛛が いるそうだ。|あいつは 火に 弱いと 聞いたが……||村の 道具屋の 焙烙玉でも|投げつけて やれば どうだ。', { name: '旅人' });
+      if (!flag('sosuke')) { await say('浪人の 左母二郎が、日向村の|娘を さらって いったよ。||霧島山の ほうへ 向かったっけな。', { name: '旅人' }); return; }
+      await say('霧島山の 洞窟の 奥の 土蜘蛛は、|火に 弱いと 聞いた。||村の 道具屋の 焙烙玉でも|投げつけて やれば どうだ。', { name: '旅人' });
     } },
     { id: 'ronin1', sprite: 'bandit', name: '浪人', x: 8, y: 4, dir: 'left', talk: talk('浪人', '網乾左母二郎？ ああ、あいつは|腕は 立つが 性根が くさっておる。|居合いの 斬りこみには 気をつけろ。') },
   ],
@@ -6019,7 +5975,7 @@ STORY.world = {
     look(...WP.shrine, ['沼の まん中の 古い 祠だ。|石の 扉に 札が 何枚も|貼りつけてある。||何かを 封じているようだ……']),
     look(152, 84, async () => {
       if (flag('smithAsk') && !G.bag.satetsu && !flag('kagiOrder')) {
-        if (!G.bag.zaru) { await say('波打ち際の 砂が 黒く 光っている。|手で すくっても 指の 間から こぼれてしまう。'); return; }
+        if (!G.bag.zaru) { await say('波打ち際の 砂が 黒く 光っている。|手で すくっても こぼれてしまう。||（ザルでも あれば……）'); return; }
         await say('ザルで 黒い 砂を すくい、|波で 洗った。'); await getItem('satetsu', '砂鉄を 手に入れた！'); Save.auto(); return;
       }
       await say('日向の 浜だ。|寄せては 返す 波の 音が 心地よい。');
@@ -6031,7 +5987,12 @@ STORY.world = {
     look(...WP.warnHz, ['立て札だ。||『これより 西 肥前|妖怪 一段と 強し|諸富の 鍛冶にて 備えを 固めよ』']),
     look(...WP.warnBz, ['立て札だ。||『これより 東 豊前・豊後|妖怪 さらに 強し|門司の 鍛冶にて 備えを 固めよ』']),
     look(...WP.warnF, ['立て札だ。|『これより 西 妖の森|一つ目小僧 出る　入るべからず』']),
-    look(...WP.sign, ['立て札だ。|『青島 渡し舟|波 荒きにつき 休み』||沖の 小さな 島に|鳥居が かすんで 見える。']),
+    look(...WP.sign, async () => {
+      if (!flag('boat')) { await say('立て札だ。|『青島 渡し舟|波 荒きにつき 休み』||沖の 小さな 島に|鳥居が かすんで 見える。'); return; }
+      const c = await ask(flag('sosuke') ? '山賊の 船が つないである。|青島へ 渡りますか？' : '山賊の 船が 待っている。|青島へ 渡りますか？');
+      if (c !== 0) return;
+      await warp('aoshima1', 9, 12, 'up', { sfx: 'water' });
+    }),
   ],
 };
 
@@ -6098,7 +6059,6 @@ async function genForestJoin() {
 STORY.cave1 = {
   tile: (n, p) => n === 'cboulder' && flag('rock') ? ['cfloor', 1] : n,
   npcs: [
-    { id: 'cell', sprite: 'sosuke', name: '？？？', x: 20, y: 2, dir: 'down', cond: () => !flag('sosuke'), talk: cellTalk },
   ],
   warps: [
     { x: 12, y: 21, to: 'world', tx: WP.cave[0] + 1, ty: WP.cave[1], dir: 'right', sfx: 'stairs' },
@@ -6110,7 +6070,7 @@ STORY.cave1 = {
     chest('c_cave1b', 3, 15, { item: 'mamori' }),
     look(16, 4, ['旅人の ものらしい 骨が|ころがっている……。'], { block: false }),
     look(8, 7, rockEvent, { cond: () => !flag('rock') }), look(9, 7, rockEvent, { cond: () => !flag('rock') }),
-    ...[19, 21].map(x => look(x, 3, async () => { if (flag('sosuke')) await say('からっぽの 牢だ。'); else if (flag('cellTalk')) await say('格子の 向こうで 額蔵が|こちらを 見ている。'); else await cellTalk(); })),
+    ...[19, 20, 21].map(x => look(x, 3, ['からっぽの 牢だ。|錆びた 錠前が ぶら下がっている。'])),
   ],
   onEnter: async () => { if (!flag('caveIn')) { setFlag('caveIn'); await say('洞窟の 奥から 冷たい 風が|吹いてくる……||山頂へは この洞窟を|登っていくようだ。'); } },
 };
@@ -6138,7 +6098,7 @@ STORY.neguro = {
   onEnter: async () => {
     if (flag('kobunDone')) return;
     await sleep(500);   // 入った直後は画面が落ち着くまで待つ（2026-11-28 船長：会話から戦闘までが早すぎて読めない）
-    if (!flag('cellTalk')) {
+    if (!flag('izaNichinan')) {
       setFlag('kobunMet');
       await say('おい、そこの 小僧！', { name: '子分', guard: 600 });
       await say('ここは 山賊の ねぐらだ。|ガキの 来る 所じゃ ねえ。|とっとと 失せな！', { name: '子分' });
@@ -6150,7 +6110,7 @@ STORY.neguro = {
   },
 };
 async function kobunFight() {
-  await say(flag('kobunMet') ? 'また 来やがったな 小僧。|頭は 奥で 酒盛りの 最中だ。|通すわけには いかねえ！' : 'なんだ 小僧、何の 用だ。|頭は 奥で 酒盛りの 最中だ。|通すわけには いかねえ！', { name: '子分', guard: 600 });
+  await say(flag('kobunMet') ? 'また 来やがったな 小僧。|頭の 船が 目当てか？|通すわけには いかねえ！' : 'なんだ 小僧、何の 用だ。|頭は 奥で 酒盛りの 最中だ。|通すわけには いかねえ！', { name: '子分', guard: 600 });
   await sleep(400);
   const r = await fight(['sanzoku', 'sanzoku', 'sanzoku'], { bg: 'cave', intro: '山賊の 子分どもが おそいかかってきた！' });
   if (r !== 'win') return;
@@ -6196,7 +6156,7 @@ STORY.cave2 = {
     { area: [8, 2, 16, 6], cond: () => !flag('tsuchigumo') && !flag('saw_tsuchi'), run: async () => {
       setFlag('saw_tsuchi'); SND.sfx('dark');
       await say('シャアアア……'); await say('巨大な 土蜘蛛が 出口を ふさいでいる！');
-      await say('信乃さま、あれを 倒さねば|山頂へは 出られません。||山の 者の 言い伝えでは、|あの蜘蛛は 火を 嫌うとか……||焙烙玉が あれば、|投げつけて やりましょう。', { name: N.sosuke });
+      await say('あれを 倒さねば|山頂へは 出られません。||あの蜘蛛は 火を 嫌うとか。|焙烙玉を 投げつけて やりましょう。', { name: N.sosuke });
     } },
   ],
 };
@@ -6218,31 +6178,26 @@ STORY.morokata = {
   edges: { s: { to: 'world', x: WP.moro[0], y: WP.moro[1] + 1, dir: 'down' } },
   npcs: [
     { id: 'osa', sprite: 'oldman', name: '村長', x: 6, y: 4, dir: 'down', talk: async () => {
-      if (flag('samojiroDone')) { await say('左母二郎が 討たれたと 聞いた。|浪人どもも 散り散りに 逃げていった。||これで ようやく 田に 種が まける。|ありがたい ことじゃ……', { name: '村長' }); return; }
-      if (flag('cellTalk') && !flag('kashira') && flag('moroTalk')) {   // 2026-12-02 二度目は 長い 前置きを 繰り返さない
-        await say('山賊の 頭？ あやつなら|村の 東、海ぞいの 森の 奥に|小屋を 構えて おるそうな。||夜な夜な 酒を くらって おると 聞く。', { name: '村長' });
+      const O = { name: '村長' };
+      if (flag('samojiroDone')) { await say('左母二郎が 討たれたと 聞いた。||これで ようやく 田に 種が まける。|ありがたい ことじゃ……', O); return; }
+      if (flag('gonConfess')) {   // 2026-12-10 船長：権六が白状してから、左母二郎の洞窟を教える
+        await say('左母二郎の 洞窟は|霧島山の 南の ふもと。||街道を 外れた 岩山の かげに|口を 開けて おる。', O);
+        setFlag('caveKnown'); return;
+      }
+      if (flag('izaNichinan') && !flag('kashira')) {   // 日南の居酒屋で「山賊が船を持っている」と聞いてから
+        await say('山賊の 船？ 頭の ねぐらなら|村の 東、海ぞいの 森の 奥じゃ。', O);
         setFlag('neguroKnown'); return;
       }
-      if (flag('moroTalk') && !flag('cellTalk')) { await say('ねぐらの 洞窟は 霧島山の 南の ふもと、|岩山の かげじゃ。||くれぐれも 気を つけて な。', { name: '村長' }); return; }
-      await say('旅の お方か。|見てのとおり、この 村には|もう 米も 銭も 残って おらん。', { name: '村長' });
-      await say('霧島山に 左母二郎と いう 浪人が|陣取ってな。妖の 玉とやらを 手に してから|浪人や 山賊を 束ねるように なった。', { name: '村長' });
-      await say('年貢だと 言うて 米を 持っていき、|払えぬ 家からは 娘を 連れていく。||「仕官の 手土産に する」と|笑いながらじゃ……', { name: '村長' });
-      await say('奴らの ねぐらの 洞窟は|霧島山の 南の ふもと。||街道から 少し 外れた|岩山の かげに 口を 開けて おる。', { name: '村長' });
-      setFlag('moroTalk'); setFlag('caveKnown');
-      if (flag('cellTalk') && !flag('kashira')) {
-        await say('山賊の 頭？ あやつなら|村の 東、海ぞいの 森の 奥に|小屋を 構えて おるそうな。||夜な夜な 酒を くらって おると 聞く。', { name: '村長' });
-        setFlag('neguroKnown');
-      }
+      setFlag('moroTalk');
+      await say('霧島山に 左母二郎と いう 浪人が|陣取ってな。||年貢だと 言うて 米を 持っていき、|払えぬ 家からは 娘を 連れていく。', O);
     } },
     { id: 'father', sprite: 'man1', name: '男', x: 4, y: 10, dir: 'up', talk: async () => {
       if (flag('samojiroDone')) { await say('お里が……お里が 帰ってきた！|山の 牢に 閉じこめられて いたそうだ。||あんたらの おかげだ。|この 恩は 忘れねえ。', { name: '男' }); return; }
-      await say('娘の お里が 連れていかれた。|山の 洞窟に 牢が あって、|そこに 入れられて いるらしい。', { name: '男' });
-      await say('取り返しに 行った 若い衆は|だれも 戻って こなかった……', { name: '男' });
+      await say('娘の お里が 連れていかれた。||取り返しに 行った 若い衆は|だれも 戻って こなかった……', { name: '男' });
     } },
     { id: 'woman', sprite: 'woman1', name: '女', x: 12, y: 6, wander: true, radius: 2, talk: async () => {
       if (flag('samojiroDone')) { await say('もう 夜に 戸を 叩かれる 心配も ないんだね。', { name: '女' }); return; }
-      await say('峠でね、左母二郎が 娘さんを|さらって いくのを、若い 男が|止めようと したんだって。', { name: '女' });
-      await say('その 男の 人も 娘さんも|山へ 引きずられて いったそうだよ。', { name: '女' });
+      await say('左母二郎は 日向村の|浜路さんまで さらって いったんだって。', { name: '女' });
     } },
     { id: 'sumiyaki', sprite: 'man2', name: '炭焼き', x: 17, y: 10, dir: 'left', talk: async () => {
       const N1 = { name: '炭焼き' };
@@ -6250,12 +6205,10 @@ STORY.morokata = {
       if (G.bag.ono) {
         await say('その 斧！ 浪人どもに|取り上げられて いた わしの 斧だ！', N1);
         removeItem('ono');
-        await say('これで また 炭が 焼ける。|焼きためて おいた 分を 持っていきな。', N1);
+        await say('焼きためて おいた 分を|持っていきな。', N1);
         await getItem('sumidawara', '炭俵を もらった！'); Save.auto(); return;
       }
-      await say('炭焼き 一筋 三十年……|じゃが 斧を 浪人に 取り上げられて|木も 切れん。', N1);
-      await say('鍛冶屋も 炭が なくて|困っとるじゃろうに……', N1);
-      if (!flag('moroRonin')) await say('あの 浪人は 年貢の 取り立てに|毎日 この 村へ やって来る。||今日は もう 帰ったが……|斧さえ 取り返せればのう。', N1);
+      await say('浪人に 斧を 取り上げられて、|炭が 焼けん。||浪人は 毎日 取り立てに 来る。|斧さえ 取り返せれば のう。', N1);
       setFlag('sumiTalk');
     } },
     { id: 'kid', sprite: 'child', name: '子ども', x: 15, y: 10, wander: true, radius: 2, talk: async () => {
@@ -6357,14 +6310,12 @@ async function regainBead(id, item, text, line, who) {
 }
 async function summitEvent() {
   await walkParty(['up']);
-  await say('信乃さま……！|荘助……！', { name: N.hamaji });
-  await say('ほう、来たか 信乃。|それに 牢に 放りこんだ 下男まで。', { name: N.samo });
-  await say('左母二郎！|浜路さまを 返せ！', { name: N.sosuke });
-  await say('村雨丸も 返してもらうぞ！');
-  await say('ふん。この 娘は 拙者の 嫁に いただく。|村雨丸を 手土産に 仕官し、|浜路を 連れて 出世する 算段よ。', { name: N.samo });
+  await say('信乃さま……！', { name: N.hamaji });
+  await say('ほう、来たか 信乃。|それに 島へ 流された 下男まで。', { name: N.samo });
+  await say('左母二郎！|村雨丸と 玉を 返せ！', { name: N.sosuke });
   SND.sfx('dark'); G.whiteFlash = 0.15;
   await say('左母二郎の ふところで|『孝』の 字の 玉が 赤黒く 光った！');
-  await say('この 玉か？ 山の 妖から 奪った 物よ。|持つだけで 体に 力が みなぎる。|名刀の 斬れ味、きさまらで 試してくれる！', { name: N.samo });
+  await say('この 玉を 持つと 力が みなぎる。||名刀の 斬れ味、|きさまらで 試してくれる！', { name: N.samo });
   await walkNpc('samojiro', ['left', 'down']);
   const r = await fight(['ronin', 'samojiro'], { boss: true, bg: 'summit', intro: '網乾左母二郎が おそいかかってきた！', winText: '網乾左母二郎を うちやぶった！' });
   if (r !== 'win') return;
@@ -6375,30 +6326,25 @@ async function summitEvent() {
   await say('信乃は 村雨丸を 取りもどした！');
   G.whiteFlash = 0.2; SND.sfx('water');
   setFlag('murasameSkill');
-  await say('刃を 抜くと、白い 露が 玉と 散った。|まさしく 本物の 村雨丸だ。||村雨丸で 斬りつけると|刃の露が 水の力と なって 走る！');
+  await say('刃を 抜くと、白い 露が 玉と 散った。||村雨丸で 斬りつけると|刃の露が 水の力と なって 走る！');
   await regainBead('shino', 'kou', '左母二郎の 落とした 玉が|信乃の 手の中で 光を 取りもどした！', null);
   SND.bgm('night');
   await say('左母二郎！|荘助の『義』の 玉も 返せ！');
-  await say('……義の 玉だと？|ふん、あれなら 妖怪に 奪われたわ。||黒い 雲に 乗った 化け物が|夜の うちに さらって いきおった。', { name: N.samo });
-  await say('玉が 二つも あれば、|お前たちなんぞに 負けは|しなかった ものを……！', { name: N.samo });
+  await say('……義の 玉なら 妖怪に 奪われたわ。||玉が 二つ あれば、|負けは しなかった ものを……！', { name: N.samo });
   SND.sfx('run');
   await say('左母二郎は 崖の下へ 身を 躍らせ、|闇の 中へ 消えた。');
   { const sm = npc('samojiro'); if (sm) sm.visible = false; }
-  await say('信乃さま、荘助……|ありがとう ございます。', { name: N.hamaji });
-  await say('浜路さま、ご無事で なにより。||……わたしの 玉は 化け物の 手に。|かならず 取り返して みせます。', { name: N.sosuke });
+  await say('わたしの 玉は 化け物の 手に。||かならず 取り返して みせます。', { name: N.sosuke });
   // 玉梓の影：一言だけ
   SND.stopBgm(); SND.sfx('dark'); setFlag('purpleFire'); G.whiteFlash = 0.3;
   await say('ゴウッ！|焚き火の 炎が とつぜん 紫色に 変わった！');
-  await say('ほほほ……|孝の 玉を 取り返したか、犬の 子よ。', { name: N.tama });
-  await say('わらわは 玉梓。|のこる 玉は わらわの 手の者が|握っておる。せいぜい あがくが よい……', { name: N.tama });
+  await say('ほほほ……|孝の 玉を 取り返したか、犬の 子よ。||のこる 玉は わらわ 玉梓の|手の者が 握っておる……', { name: N.tama });
   G.flags.purpleFire = false; setFlag('pyreOut');
   await say('紫の 炎は 夜空へ ほどけるように|消えていった。');
-  await say('信乃さま、まずは 浜路さまを|村へ お送りしましょう。', { name: N.sosuke });
   await fadeTo(1, 600);
-  loadMap('hikiroku_house', 5, 4, 'up');
+  loadMap('hamaji_house', 5, 4, 'up');
   await fadeTo(0, 600);
-  await say('浜路！ よう 無事で……！|信乃、荘助……すまなんだ。|わしが 村雨丸に 目が くらんだ ばかりに。', { name: N.hiki });
-  await say('（信乃たちは 浜路を|権六の 家へ 送り届けた）');
+  await say('浜路！ よう 無事で……！||信乃さん、荘助さん、|ありがとうよ……', { name: '浜路の母' });
   Save.auto();
 }
 
@@ -6703,6 +6649,129 @@ townInn('inn_hito', '人吉の宿', ['hitoyoshi', 3, 4], 10, 'hito');
 townShop('shop_hito', '道具屋', ['hitoyoshi', 16, 4], T_ITEMS, '道具屋');
 townShop('arms_hito', '鍛冶屋', ['hitoyoshi', 15, 10], T_ARMS, '鍛冶屋', '肥後の 鍛冶は 九州一だ。|ゆっくり 見て いきな。');
 townHouse('house_hito', '民家', ['hitoyoshi', 4, 10], [{ id: 'oji', sprite: 'oldman', name: 'じいさま', x: 3, y: 2, wander: true, radius: 1, talk: say1('じいさま', '家老さまは 近ごろ 夜ふけに|ひとりで 城を 抜け出して|どこかへ 行かれる そうじゃ。||何を して おられるのやら……') }], 60);
+
+
+/* ================= 日南の村・居酒屋・青島（2026-12-10 船長と音声で決めた九州編・前半） =================
+   日向村の爺や「留守中に村雨丸と玉を盗まれた。日南の庄屋・権六が怪しいが確証がない」
+   → 日南：権六はとぼける。下男の荘助がいなくなった噂、青島への漁ができない噂。居酒屋（50文）で「山賊が船を持っている」
+   → 諸県村で山賊のねぐらを聞く → 山賊の頭を倒すと青島への船を出してくれる
+   → 青島の牢に荘助。からくり錠で開かない（ここで一度引き返すのが狙い）→ 日向村の鍛冶屋で合鍵（炭と砂鉄のおつかい）
+   → もう一度青島へ。牢番の磯坊主を倒して荘助が仲間に → 荘助を連れて権六を問い詰める → 手下を倒すと「左母二郎に売った」と白状
+   → 諸県村で左母二郎の洞窟を聞く → 二人でないと動かない大岩 → 霧島山の頂（ここから先は前のまま） */
+Object.assign(ITEMS, {
+  ichiibo: { name: '一位の棒', kind: 'w', wt: 'staff', who: ['sosuke'], atk: 13, price: 120, desc: '粘りの ある 一位の 木の 棒。荘助の 手に よく なじむ' },
+});
+/* 居酒屋：お金を払うと、話の段階に合った大事な話を一言だけ教えてくれる（2026-12-10 船長） */
+async function izakaya(cost, lineOf, who = '居酒屋の女将') {
+  const W = { name: who };
+  const c = await ask('いらっしゃい。|一杯 ' + cost + '文 だよ。', ['飲む', 'やめる'], W);
+  if (c !== 0) { await say('また おいで。', W); return; }
+  if (G.gold < cost) { await say('お足が 足りないね。', W); return; }
+  G.gold -= cost; SND.sfx('buy');
+  const t = lineOf();
+  await say(t || 'このところ 静かな もんさ。|ゆっくり して いきな。', W);
+  Save.auto();
+}
+function izakayaMap(id, back) {
+  MAPS[id] = { name: '居酒屋', kind: 'in', bgm: 'village', rows: MAPS.item_shop.rows };
+  STORY[id] = { warps: [{ x: 4, y: 5, to: back[0], tx: back[1], ty: back[2], dir: 'down' }], npcs: [], objects: [look(1, 1, ['酒樽が ならんでいる。']), look(5, 1, ['徳利と 盃が 並んでいる。'])] };
+  return STORY[id];
+}
+MAPS.nichinan = { name: '日南の村', kind: 'out', bgm: 'village', rows: ROWS_SMALL };
+STORY.nichinan = {
+  edges: { s: { to: 'world', x: WP.nichinan[0], y: WP.nichinan[1] + 1, dir: 'down' } },
+  warps: [
+    { x: 3, y: 3, to: 'inn_nichi', tx: 5, ty: 5, dir: 'up' }, { x: 16, y: 3, to: 'iza_nichi', tx: 4, ty: 4, dir: 'up' },
+    { x: 4, y: 9, to: 'shoya', tx: 5, ty: 5, dir: 'up' }, { x: 15, y: 9, to: 'arms_nichi', tx: 4, ty: 4, dir: 'up' },
+  ],
+  npcs: [
+    { id: 'musume', sprite: 'woman1', name: '村の娘', x: 9, y: 7, wander: true, radius: 3, talk: say1('村の娘', () => flag('sosuke')
+      ? '荘助さん！ 帰って きたのね！'
+      : '庄屋さまの 下男の 荘助さんが、|このところ 姿を 見せないの。||やさしくて 力持ちの 人なのに……') },
+    { id: 'kid', sprite: 'child', name: '子ども', x: 13, y: 11, wander: true, radius: 2, talk: say1('子ども', () => flag('sosuke')
+      ? '荘助兄ちゃん、おかえり！'
+      : '荘助兄ちゃん、どこ 行ったの？||おいら、荘助兄ちゃんが|大好きだったのに……') },
+    { id: 'ryoshi', sprite: 'man2', name: '漁師', x: 11, y: 5, dir: 'down', talk: say1('漁師', () => flag('umiboDone')
+      ? '海が 静まったぞ！||これで また 青島へ|漁に 出られる。ありがてえ。'
+      : '青島への 漁が できねえ。|海が 荒れっぱなしでな。||島の 洞窟に 人が おったのを|見たって 者も おるが……') },
+  ],
+  objects: [look(10, 6, ['井戸だ。|潮の においが する。'])],
+  onEnter: async () => { setFlag('nichinanIn'); },
+};
+townInn('inn_nichi', '日南の宿', ['nichinan', 3, 4], 6, 'nichi');
+izakayaMap('iza_nichi', ['nichinan', 16, 4]).npcs.push({ id: 'okami', sprite: 'woman2', name: '居酒屋の女将', x: 4, y: 1, talk: () => izakaya(50, () => {
+  if (!flag('kashira')) { setFlag('izaNichinan'); return '青島へ 渡る 船かい？||山賊どもが 船を|持ってるって 話だよ。'; }
+  if (!flag('sosuke')) return '青島の 牢の 錠前は|からくり錠だってさ。||日向村の 鍛冶屋なら|何とか するかもね。';
+  if (!flag('gonConfess')) return '庄屋さまの 屋敷には|このところ 柄の 悪い|浪人が 出入りしてるよ。';
+  return null;
+}) });
+MAPS.arms_nichi = { name: '鍛冶屋', kind: 'in', bgm: 'village', rows: MAPS.weapon_shop.rows };
+STORY.arms_nichi = { warps: [{ x: 4, y: 5, to: 'nichinan', tx: 15, ty: 10, dir: 'down' }],
+  npcs: [{ id: 'shop', sprite: 'man2', name: '鍛冶屋', x: 4, y: 1, talk: () => shop(['yakusou', 'marugan', 'dokukeshi', 'reisui', 'uchigatana', 'tetsubo', 'ichiibo', 'kusari'], { name: '鍛冶屋', hello: '浜の 鍛冶屋だ。|道具も 武器も 置いてるぜ。', pic: ['bg_shop', 'p_smith'] }) }],
+  objects: [look(1, 1, ['炉の 火が ごうごうと 燃えている。'])] };
+STORY.world.warps.push({ x: WP.nichinan[0], y: WP.nichinan[1], to: 'nichinan', tx: 8, ty: 12, dir: 'up', sfx: 'step' });
+
+/* 青島：牢番の磯坊主。2026-12-10 船長は「海坊主」と決めたが、肥前に もっと強い 海坊主が 出るので、同じ名で 弱い 敵に しないよう 名を 分けた */
+Object.assign(ENEMIES, {
+  isobozu: { name: '磯坊主', spr: 'isobozu', hp: 230, atk: 34, def: 12, agi: 8, exp: 90, gold: 80, boss: true, weak: ['fire'], resist: ['water'], act: [[4, 'attack'], [1, 'sumo']] },
+});
+Object.assign(YOKAI_VAR, { isobozu: ['kappa', 230, 1.2, 0.6] });
+MAPS.aoshima1 = { name: '青島 磯の洞', kind: 'cave', bgm: 'cave', enc: () => 'cave1', rows: [
+  '####################',
+  '#..........####..D.#',
+  '#..####....####....#',
+  '#..#Z.#....#.....###',
+  '#..#..#..o.#..#....#',
+  '#..#..######..#....#',
+  '#.............#.Z..#',
+  '#####..####...#....#',
+  '#.....##.....##....#',
+  '#.##..##..o..##..###',
+  '#.##.........##....#',
+  '#.....###..........#',
+  '#####...........####',
+  '#########E##########'] };
+MAPS.aoshima2 = { name: '青島 牢の間', kind: 'cave', bgm: 'cave', enc: () => 'cave1', rows: [
+  '####################',
+  '#######...##########',
+  '#######OOO##########',
+  '#######...######.Z.#',
+  '###.............##.#',
+  '###..o..........##.#',
+  '###.......o.....#..#',
+  '###.............#..#',
+  '#####.#######......#',
+  '#.....#.....##.###.#',
+  '#.U...#..Z..##.....#',
+  '#.....#.....########',
+  '#...........########',
+  '####################'] };
+STORY.aoshima1 = {
+  warps: [
+    { x: 9, y: 13, to: 'world', tx: WP.sign[0] - 1, ty: WP.sign[1], dir: 'left', sfx: 'water' },
+    { x: 17, y: 1, to: 'aoshima2', tx: 2, ty: 9, dir: 'down', sfx: 'stairs' },
+  ],
+  objects: [chest('c_ao1a', 4, 3, { item: 'marugan', n: 2 }), chest('c_ao1b', 16, 6, { gold: 60 })],
+  onEnter: async () => { if (!flag('aoIn')) { setFlag('aoIn'); await say('波の 音が 洞窟に こだまする。||奥から 誰かの 気配が する……'); } },
+};
+STORY.aoshima2 = {
+  npcs: [{ id: 'cell', sprite: 'sosuke', name: N.sosuke, x: 8, y: 1, dir: 'down', cond: () => !flag('sosuke'), talk: cellTalk }],
+  warps: [{ x: 2, y: 10, to: 'aoshima1', tx: 17, ty: 2, dir: 'down', sfx: 'stairs' }],
+  objects: [
+    chest('c_ao2a', 17, 3, { item: 'mamori' }), chest('c_ao2b', 9, 10, { item: 'reisui' }),
+    ...[7, 8, 9].map(x => look(x, 2, async () => { if (flag('sosuke')) await say('からっぽの 牢だ。'); else await cellTalk(); })),
+  ],
+  triggers: [{ area: [3, 3, 16, 7], cond: () => !flag('umiboDone') && !!G.bag.rouKey, run: async () => {
+    SND.sfx('dark'); G.shake = 0.5;
+    await say('海鳴りと ともに、|床の 水たまりが 盛りあがった！');
+    await say('グフフ……|庄屋の 旦那に 頼まれて おるでな。||小僧も 下男も|海の 底へ 沈めて くれる！', { name: '磯坊主' });
+    const r = await fight(['isobozu'], { boss: true, bg: 'cave', solo: G.party.length === 1, intro: '牢番の 磯坊主が おそいかかってきた！', winText: '磯坊主を たおした！' });
+    if (r !== 'win') return;
+    setFlag('umiboDone');
+    await say('海鳴りが やんだ。|島の まわりの 波が 静まっていく……');
+    Save.auto();
+  } }],
+};
 
 /* ---------------- 熊本の城下・熊本城 ---------------- */
 STORY.kumamoto = {
@@ -9220,13 +9289,11 @@ function azukiHint() {   // 九州の関所の内側
   if (f('tegata')) return f('majinOk') && !f('majinGot') ? '鹿児島の お城の 裏の 洞窟に\n黒い 石の 像が あるよ。' : '肥後の 関所の 向こうに\n大きな お城が あるよ。';
   if (f('samojiroDone')) return '日向村の 信乃さんの 家に\nお客さんが 来てるよ。';
   if (f('sosuke')) return f('tsuchigumo') ? '山の 頂への 大岩は\n二人なら 動かせるよ。' : '洞窟の 大蜘蛛は\n火が 大きらいなんだって。';
+  if (f('gonConfess')) return '霧島山の 南の ふもと、\n岩山の かげに 洞窟が あるよ。';
   if (f('smithAsk') && !b.satetsu) return '峠の 茶屋の おばあちゃんに\nザルを 貸したよ。';
-  if (f('cellTalk')) return f('neguroKnown') ? '山賊の 頭の 小屋は\n諸県村の 東、海ぞいの 森の 奥だよ。' : '諸県村の 村長さんが\n山賊の 頭の ことを 知ってるよ。';
-  if (f('caveKnown')) return '霧島山の 南の ふもと、\n岩山の かげに 洞窟が あるよ。';
-  if (f('gakuCave')) return '峠を 下りた 東の 諸県村で\n霧島山の 話を 聞いたよ。';
-  if (f('askBanya')) return '峠の 茶屋の おばあちゃん、\n走っていく 若い衆を 見たって。';
-  if (f('askGaku')) return '番屋の 牢番さんが\n額蔵さんを 最後に 見たんだって。';
-  return '牡丹の 痣の 剣士の ことは\n日向村の 長老が 知ってるよ。';
+  if (f('cellTalk')) return '日向村の 鍛冶屋さん、\nどんな 錠前でも 開けるんだって。';
+  if (f('izaNichinan')) return '山賊の ねぐらは\n諸県村の 東、海ぞいの 森だよ。';
+  return '日南の 居酒屋の 女将さん、\n物知りなんだって。';
 }
 function nekomataHint() {   // 中国地方
   const f = flag;
@@ -9900,7 +9967,7 @@ function testPreset() {
   if (t === 'ch2' || t === 'ch2b') {
     const mk = (id, w, a) => { const m = newMember(id, 17); m.w = w; m.a = a; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); return m; };
     const sh = mk('shino', 'murasame', 'okegawa');
-    const fl = {}; for (const k of ['dog', 'opening', 'askGaku', 'askBanya', 'gakuCave', 'caveKnown', 'caveIn', 'sosuke', 'samojiroDone', 'tegata', 'surikae', 'genFight', 'genJoin', 'ryuka', 'kobungoMet', 'bunbeOk', 'kobungo', 'kobunDone', 'koderaOpen', 'koderaIn', 'karoDone', 'nueDone', 'giBack', 'dotanukiGiven', 'murasameSkill', 'shinbeMet', 'ch1']) fl[k] = true;
+    const fl = {}; for (const k of ['dog', 'opening', 'nichinanIn', 'izaNichinan', 'neguroKnown', 'boat', 'gonConfess', 'caveKnown', 'caveIn', 'sosuke', 'samojiroDone', 'tegata', 'surikae', 'genFight', 'genJoin', 'ryuka', 'kobungoMet', 'bunbeOk', 'kobungo', 'kobunDone', 'koderaOpen', 'koderaIn', 'karoDone', 'nueDone', 'giBack', 'dotanukiGiven', 'murasameSkill', 'shinbeMet', 'ch1']) fl[k] = true;
     if (t === 'ch2b') { for (const k of ['k_bingo', 'k_hoki', 'k_mimasaka', 'k_bizen', 'ch2Arrive']) fl[k] = true; }
     const lvB = t === 'ch2b' ? 21 : 17;
     if (t === 'ch2b') return { v: 1, wv: 2, map: 'chugoku', x: CP.tera[0], y: CP.tera[1] + 1, dir: 'up', party: ['shino', 'sosuke', 'genpachi', 'kobungo'].map((id, i) => { const m = mk(id, ['murasame', 'shakujo', 'nagajitte', 'kongotekko'][i], 'tosei'); m.lv = lvB; m.exp = EXP_TABLE[lvB]; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); return m; }), gold: 5000,
@@ -9910,7 +9977,7 @@ function testPreset() {
   }
   if (t === 'ch2c' || t === 'ch2d') {   // 道節が仲間になった後（③因幡は ch2c、④博多は ch2d）
     const mk = (id, w, a) => { const m = newMember(id, 21); m.w = w; m.a = a; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); return m; };
-    const fl = {}; for (const k of ['dog', 'opening', 'askGaku', 'askBanya', 'gakuCave', 'caveKnown', 'caveIn', 'sosuke', 'samojiroDone', 'tegata', 'surikae', 'genFight', 'genJoin', 'ryuka', 'kobungoMet', 'bunbeOk', 'kobungo', 'kobunDone', 'koderaOpen', 'koderaIn', 'karoDone', 'nueDone', 'giBack', 'dotanukiGiven', 'murasameSkill', 'shinbeMet', 'ch1']) fl[k] = true;
+    const fl = {}; for (const k of ['dog', 'opening', 'nichinanIn', 'izaNichinan', 'neguroKnown', 'boat', 'gonConfess', 'caveKnown', 'caveIn', 'sosuke', 'samojiroDone', 'tegata', 'surikae', 'genFight', 'genJoin', 'ryuka', 'kobungoMet', 'bunbeOk', 'kobungo', 'kobunDone', 'koderaOpen', 'koderaIn', 'karoDone', 'nueDone', 'giBack', 'dotanukiGiven', 'murasameSkill', 'shinbeMet', 'ch1']) fl[k] = true;
     for (const k of ['k_bingo', 'k_hoki', 'k_mimasaka', 'k_bizen', 'ch2Arrive', 'samo2Done', 'chuBack', 'oniteraIn', 'v2']) fl[k] = true;
     const party = [mk('shino', 'murasame', 'tosei'), mk('sosuke', 'shakujo', 'tosei'), mk('genpachi', 'nagajitte', 'tosei'), mk('dosetsu', 'dosetsuto', 'tosei')];
     const at = t === 'ch2c' ? { map: 'chugoku', x: CP.inaba[0], y: CP.inaba[1] + 1, lastInn: 'izumo' } : { map: 'world', x: WP.fukuoka[0], y: WP.fukuoka[1] + 1, lastInn: 'haka' };
@@ -9919,20 +9986,20 @@ function testPreset() {
   }
   if (t === 'moji') {   // 古寺へ向かう途中、門司の手前から（2026-12-07 門司の待ち伏せを試すため）
     const mk = (id, w, a) => { const m = newMember(id, 15); m.w = w; m.a = a; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); return m; };
-    const fl = {}; for (const k of ['dog', 'opening', 'askGaku', 'askBanya', 'gakuCave', 'caveKnown', 'caveIn', 'sosuke', 'samojiroDone', 'tegata', 'surikae', 'genFight', 'genJoin', 'ryuka', 'kobungoMet', 'bunbeOk', 'kobungo', 'kobunDone', 'koderaOpen']) fl[k] = true;
+    const fl = {}; for (const k of ['dog', 'opening', 'nichinanIn', 'izaNichinan', 'neguroKnown', 'boat', 'gonConfess', 'caveKnown', 'caveIn', 'sosuke', 'samojiroDone', 'tegata', 'surikae', 'genFight', 'genJoin', 'ryuka', 'kobungoMet', 'bunbeOk', 'kobungo', 'kobunDone', 'koderaOpen']) fl[k] = true;
     return { v: 1, wv: 2, map: 'world', x: WP.moji[0], y: WP.moji[1] + 1, dir: 'up', party: [mk('shino', 'tachi', 'okegawa'), mk('sosuke', 'kongozue', 'okegawa'), mk('genpachi', 'tetsujitte', 'okegawa'), mk('kobungo', 'kurotekko', 'okegawa')], gold: 1500,
       bag: { yakusou: 8, dokukeshi: 3, reisui: 3, marugan: 4, modorisuzu: 2, kou: 1 }, flags: fl, opened: {}, steps: 0, playTime: 0, lastInn: 'kuma', mayoke: 0 };
   }
   if (t === 'higo') {   // 肥後の関所の手前から（2026-11-30 熊本城・現八の流れを試すため）。通行手形を受け取った直後
     const mk = (id, lv, w, a) => { const m = newMember(id, lv); m.w = w; m.a = a; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); return m; };
-    const fl = {}; for (const k of ['dog', 'opening', 'askGaku', 'askBanya', 'gakuCave', 'caveKnown', 'caveIn', 'cellTalk', 'neguroKnown', 'kashira', 'gakuOre', 'smithAsk', 'kagiOrder', 'kagiDone', 'sosuke', 'rock', 'tsuchigumo', 'samojiroDone', 'pyreOut', 'tegata']) fl[k] = true;
+    const fl = {}; for (const k of ['dog', 'opening', 'nichinanIn', 'izaNichinan', 'neguroKnown', 'boat', 'gonConfess', 'caveKnown', 'caveIn', 'cellTalk', 'kashira', 'umiboDone', 'smithAsk', 'kagiOrder', 'kagiDone', 'sosuke', 'rock', 'tsuchigumo', 'samojiroDone', 'pyreOut', 'tegata']) fl[k] = true;
     return { v: 1, wv: 2, map: 'world', x: WP.gate2[0], y: WP.gate2[1] + 2, dir: 'up', party: [mk('shino', 20, 'murasame', 'kawado'), mk('sosuke', 20, 'kashibo', 'kawado')], gold: 600,
       bag: { yakusou: 6, dokukeshi: 2, modorisuzu: 2, kou: 1, tegata: 1 }, flags: fl, opened: {}, steps: 0, playTime: 0, lastInn: 'otsuka', mayoke: 0 };
   }
   if (t !== 'sosuke') return null;
   const m = newMember('shino', 6); m.w = 'uchigatana'; m.a = 'kawado'; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp');
-  return { v: 1, wv: 2, map: 'world', x: WP.cave[0] + 1, y: WP.cave[1], dir: 'right', party: [m], gold: 300,
-    bag: { yakusou: 6, dokukeshi: 2, modorisuzu: 2 }, flags: { dog: true, opening: true, askGaku: true, askBanya: true, gakuCave: true, caveKnown: true },
+  return { v: 1, wv: 2, map: 'world', x: WP.sign[0] - 1, y: WP.sign[1], dir: 'right', party: [m], gold: 300,
+    bag: { yakusou: 6, dokukeshi: 2, modorisuzu: 2 }, flags: { dog: true, opening: true, nichinanIn: true, izaNichinan: true, neguroKnown: true, kobunDone: true, kashira: true, boat: true },
     opened: {}, steps: 0, playTime: 0, lastInn: 'otsuka', mayoke: 0 };
 }
 async function continueGame(dd) {
