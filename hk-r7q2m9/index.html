@@ -158,6 +158,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 .form .fgo{margin:6rem auto 0;width:96rem;text-align:center;font-size:10rem;line-height:16rem;border:1rem solid #3a3352;border-radius:3rem;color:#6f6884}
 .form .fgo.ok{border-color:var(--kin);color:var(--washi)}
 .form .fn2{font-size:8rem;line-height:11rem;text-align:center;margin-top:4rem;color:#b9b0c9}
+.form.many .fg{gap:1.2rem}.form.many .fc{height:15rem}.form.many .fc canvas{width:14rem;height:14rem}.form.many .fs{margin-bottom:2rem}.form.many .fgo{margin-top:3rem}
 .lvup .lvh{margin-bottom:3rem;color:#f3d44c}
 .lvup .lvh b{font-size:1.15em}
 .lvup table{border-collapse:collapse;margin:0 auto}
@@ -4801,7 +4802,7 @@ function zoneMaxHit(m, zone) {
   return Math.ceil(top);
 }
 function joinParty(id, lv) {
-  if (G.party.some(m => m.id === id)) return null;
+  if (G.party.some(m => m.id === id) || (G.reserve || []).some(m => m.id === id)) return null;
   const m = newMember(id, 1); G.party.push(m);
   if (id === 'sosuke') { m.w = 'rokushaku'; m.a = 'nuno'; }
   if (id === 'dosetsu') { m.w = 'dosetsuto'; m.a = 'shirosho'; }
@@ -4815,9 +4816,10 @@ function joinParty(id, lv) {
   return m;
 }
 const alive = () => G.party.filter(m => m.hp > 0);
-function healAll() { for (const m of G.party) { m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); m.poison = false; } }
+function healAll() { for (const m of [...G.party, ...(G.reserve || [])]) {   // 控えの 仲間も 一行と 共に 泊まる（2026-12-10）
+ m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); m.poison = false; } }
 /* 2026-12-05 船長：蘇生は簡単ではない。宿や泉では倒れた仲間は生き返らない（寺のお布施か、終盤の秘薬・蘇生の法で） */
-function healLiving() { for (const m of G.party) if (m.hp > 0) { m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); m.poison = false; } }
+function healLiving() { for (const m of [...G.party, ...(G.reserve || [])]) if (m.hp > 0) { m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); m.poison = false; } }
 /* 道具の効き目（戦闘でも野原でも使う） */
 function applyItem(id, tgt, user) {
   const e = ITEMS[id].eff, nm = tgt ? mName(tgt) : '';
@@ -4876,8 +4878,12 @@ async function fieldMenu() {
   try {
     for (;;) {
       pp.redraw(); gp.redraw();
-      const c0 = await UI.choose(['どうぐ', 'わざ', 'そうび', 'つよさ', '八犬士', '相談', '記録', '設定', 'リセット', 'やめる'], { x: 148, y: 8, w: 84, rows: 10, start: last });
-      if (c0 < 0 || c0 === 9) break; last = c0;
+      const hs = henseiOn();   // 2026-12-10 船長：八犬士が 4人 そろったら「編成」が 現れる
+      const labels = ['どうぐ', 'わざ', 'そうび', 'つよさ', '八犬士', ...(hs ? ['編成'] : []), '相談', '記録', '設定', 'リセット', 'やめる'];
+      const cr = await UI.choose(labels, { x: 148, y: 8, w: 84, rows: labels.length, start: last });
+      if (cr < 0 || labels[cr] === 'やめる') break; last = cr;
+      if (labels[cr] === '編成') { pp.style.display = gp.style.display = 'none'; await partyForm({ menu: true }); pp.style.display = gp.style.display = ''; continue; }
+      const c0 = hs && cr > 5 ? cr - 1 : cr;
       if (c0 === 8) { pp.style.display = gp.style.display = 'none'; await menuReset(); pp.style.display = gp.style.display = ''; continue; }   // 2026-12-02 船長「リセットを作れ」
       if (c0 === 5) { pp.style.display = gp.style.display = 'none'; await menuSoudan(); pp.style.display = gp.style.display = ''; continue; }
       const c = c0 > 5 ? c0 - 1 : c0;   // 2026-11-30 「相談」を足した。下の番号は元のまま
@@ -5966,7 +5972,7 @@ async function genForestJoin() {
   await say('わしも 同じよ。『信』の 玉を|生まれた 夜に 奪われた。|縄を かけようとは 面目 ない。', { name: N.gen });
   await say('家老は 村雨丸を 抱えて|夜の うちに 城を 出た。|行き先は 豊後の 方角だ。', { name: N.gen });
   await say('命の 借りは 返す。|濡れ衣を 晴らすまで 共に 行こう。', { name: N.gen });
-  joinParty('genpachi', 1); setFlag('genJoin');
+  joinParty('genpachi', 1); setFlag('genJoin'); setFlag('genGone');
   leaveNpcs(gms);
   refreshFollowers();
   SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);
@@ -6626,7 +6632,7 @@ STORY.kumamoto = {
   objects: [look(14, 12, ['井戸だ。']), look(2, 4, ['石灯籠だ。']), look(21, 4, ['石灯籠だ。']), look(3, 21, ['石灯籠だ。']), look(19, 21, ['石灯籠だ。'])],
 };
 townInn('inn_kuma', '熊本の宿', ['kumamoto', 3, 9], 12, 'kuma', [
-  { id: 'genz', sprite: 'genpachi', name: N.gen, x: 6, y: 1, dir: 'down', lying: true, cond: () => flag('genInn') && !flag('genGone'), talk: async () => { await say('現八は 深く 眠っている……'); } },
+  { id: 'genz', sprite: 'genpachi', name: N.gen, x: 6, y: 1, dir: 'down', lying: true, cond: () => flag('genInn') && !flag('genGone') && !flag('genJoin'), talk: async () => { await say('現八は 深く 眠っている……'); } },   // 2026-12-10 船長：現八が仲間になったのに宿でも寝ていて 2人いた
   { id: 'soswait', sprite: 'sosuke', name: N.sosuke, x: 8, y: 4, dir: 'left', cond: () => flag('genInn') && !!G.flags.stash, talk: () => sosukeRejoin() },
 ]);
 async function sosukeRejoin() {   // 城の前で別れた荘助と、熊本の宿で再会する
@@ -6664,7 +6670,7 @@ STORY.inn_kuma.onEnter = async () => {
     Save.auto();
     return;
   }
-  if (flag('genInn') && flag('gateTurned') && !flag('genGone')) {
+  if (flag('genInn') && flag('gateTurned') && !flag('genGone') && !flag('genJoin')) {
     setFlag('genGone'); G.npcs = G.npcs.filter(n => n.id !== 'genz');
     await say('あの お侍さん、目を さまして|あんたを 探すって 出ていったよ。', { name: '宿の女将' });
   }
@@ -6968,6 +6974,7 @@ async function giveReishi() {
   G.npcs = G.npcs.filter(n => n.id !== 'kobun');
   SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);
   await say('犬田小文吾が 仲間に くわわった！');
+  await henseiIntro();
   Save.auto();
 }
 /* 文五兵衛の話は、仲間が加わったあと プレイヤーが一度動いてから（戸口へ向かうか、話しかけたとき）。2026-12-02 デバッガ省 */
@@ -7155,7 +7162,7 @@ townShop('shop_moji', '道具屋', ['moji', 14, 4], T_ITEMS, '道具屋');
 townShop('arms_moji', '鍛冶屋', ['moji', 4, 10], T_ARMS3, '鍛冶屋');
 townHouse('house_moji', '民家', ['moji', 14, 10], [{ id: 'oba', sprite: 'woman1', name: '女', x: 3, y: 2, wander: true, radius: 1, talk: say1('女', () => flag('shinbeKid') ? '親兵衛は 兄さんに 連れられて|因幡へ 帰って いったよ。||静かに なって 寂しいねえ。' : 'うちに 甥っ子の 親兵衛が|遊びに 来てるんだけどね、|わんぱくで 手を 焼くよ。') }], 100);
 async function shinbeTalk() {
-  if (!G.party.some(m => m.id === 'kobungo')) { await say('おいら 親兵衛！|叔父上が 迎えに 来るのを|待ってるんだ！', { name: '子ども' }); return; }
+  if (!hasMember('kobungo')) { await say('おいら 親兵衛！|叔父上が 迎えに 来るのを|待ってるんだ！', { name: '子ども' }); return; }
   if (flag('shinbeMet')) { await say('叔父上、また 遊んでね！', { name: N.shinbe }); return; }
   setFlag('shinbeMet');
   await say('あっ、叔父上！|おいらだよ、親兵衛！', { name: N.shinbe });
@@ -8023,6 +8030,7 @@ async function swapMembers(o = {}) {
 }
 // 控えの仲間がボスの手前で追いつく（里八株式会社が無いとき）
 async function reunion(place) {
+  return;   // 2026-12-10 船長：外した仲間は 先に 行かない（いつでも 編成で 呼び戻せる）ので 合流の 場面は 要らない
   if (flag('kaisha') || !(G.reserve && G.reserve.length)) return;
   SND.sfx('step');
   for (const m of G.reserve) { m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); }
@@ -8035,42 +8043,49 @@ async function reunion(place) {
   if ((G.reserve || []).length) await say('では また 先で 待つ。|しくじるなよ。', { name: lead });
   leaveNpcs(mvs);
 }
-// 5人目以降：編成画面で連れていく4人を選び直す。外れた仲間は、会社があれば本社へ、無ければ先に行く（2026-12-02 船長：大げさな選択画面で4人を選び直させる）
-async function partyForm() {
-  const all = G.party.slice();
-  const on = new Set(flag('loop2') ? [] : ['shino']);   // 信乃だけ決まった状態から、残り3人を選び直す（2026-12-09 船長：2周目は 信乃も 外せる）
-  const away = flag('kaisha') ? '本社で 待つ' : '先に 行く';
-  const e = UI.info({ x: 8, y: 8, w: 224, h: 224, cls: 'form' });
+// 旅の編成（2026-12-10 船長）：八犬士が 4人 そろうと メニューに「編成」が 出る。信乃以外は 自由に 入れ替え・外せる。
+// 外した仲間は 先に 旅立たず 一行と 共に いて、いつでも 呼び戻せる。違いは 戦いに 出るか どうかだけ（出ない 者には 経験値が 入らない）。
+// 二人旅・三人旅に して、妖怪の 枠を 空けても よい。妖怪は 控えに 回らず、外すと 山へ 帰る。
+const humanCount = () => G.party.filter(m => !m.fam && !m.tmp && !isYokai(m)).length + (G.reserve || []).length;
+const henseiOn = () => flag('henseiOn') || humanCount() >= 4;
+async function partyForm(o = {}) {
+  const pool = [...G.party.filter(m => !m.fam && !m.tmp), ...(G.reserve || [])];
+  const fixed = m => m.id === 'shino' && !flag('loop2');
+  const on = new Set(G.party.filter(m => !m.fam && !m.tmp).map(m => m.id));
+  if (on.size > 4) { const keep = G.party.filter(m => !m.fam && !m.tmp).slice(0, 4).map(m => m.id); on.clear(); keep.forEach(id => on.add(id)); on.add('shino'); }   // 5人の ときは 前から いた 4人を 選んだ 状態から
+  const e = UI.info({ x: 8, y: 8, w: 224, h: 224, cls: 'form' + (pool.length > 6 ? ' many' : '') });
   e.appendChild(UI.el('div', 'ft', '旅の 編成'));
-  e.appendChild(UI.el('div', 'fs', '連れて いける のは 4人まで。残りの 仲間は ' + away + '。'));
+  e.appendChild(UI.el('div', 'fs', '戦いに 出るのは 4人まで。外した 仲間も 共に 旅を する。'));
   const grid = UI.el('div', 'fg'); e.appendChild(grid);
-  const cards = all.map(m => {
+  const cards = pool.map(m => {
     const c = UI.el('div', 'fc');
     const cv = document.createElement('canvas'); cv.width = 24; cv.height = 24;
-    const im = CHAR[MEMBERS[m.id].sprite || m.id]?.down?.[0] || CHAR[partySprites()[0]].down[0];
+    const sp = isYokai(m) ? ykSprite() : (MEMBERS[m.id].sprite || m.id);
+    const im = CHAR[sp]?.down?.[0] || CHAR[partySprites()[0]].down[0];
     cv.getContext('2d').drawImage(im, 12 - (im.width >> 1), 24 - im.height);
     const tag = UI.el('span', 'tag');
-    c.append(cv, UI.el('span', 'fn', mName(m)), UI.el('span', 'fl', 'Lv' + m.lv + '　' + clsName(m)), tag); grid.appendChild(c); return { c, tag, m };
+    c.append(cv, UI.el('span', 'fn', mName(m)), UI.el('span', 'fl', 'Lv' + m.lv + '　' + (isYokai(m) ? '妖怪' : clsName(m))), tag); grid.appendChild(c); return { c, tag, m };
   });
-  const go = UI.el('div', 'fgo', '出発'); e.appendChild(go);
+  const go = UI.el('div', 'fgo', '決定'); e.appendChild(go);
   const note = UI.el('div', 'fn2'); e.appendChild(note);
   let cur = 0;
   const N = cards.length;
   const render = () => {
-    cards.forEach((k, i) => { const o = on.has(k.m.id); k.c.classList.toggle('on', o); k.c.classList.toggle('cur', i === cur); k.tag.textContent = k.m.id === 'shino' && !flag('loop2') ? '固定' : o ? '連れて行く' : ''; });
-    go.classList.toggle('ok', on.size === 4); go.classList.toggle('cur', cur === N);
-    note.textContent = on.size === 4 ? '4人 そろった。「出発」で 決定' : on.size < 4 ? 'あと ' + (4 - on.size) + '人 えらんでください' : (on.size - 4) + '人 多い。外す 仲間を えらんでください';
+    cards.forEach((k, i) => { const o2 = on.has(k.m.id); k.c.classList.toggle('on', o2); k.c.classList.toggle('cur', i === cur); k.tag.textContent = fixed(k.m) ? '固定' : o2 ? '戦いに 出る' : isYokai(k.m) ? '外すと 去る' : '控え'; });
+    go.classList.toggle('ok', on.size >= 1 && on.size <= 4); go.classList.toggle('cur', cur === N);
+    note.textContent = on.size > 4 ? (on.size - 4) + '人 多い。外す 仲間を えらんでください' : on.size === 0 ? '一人は えらんでください' : on.size + '人で 旅を する。「決定」で 決まる';
   };
   const toggle = i => {
-    const id = cards[i].m.id;
-    if (id === 'shino' && !flag('loop2')) { SND.sfx('bump'); return; }
-    if (on.has(id)) on.delete(id); else { if (on.size >= 4) { SND.sfx('bump'); return; } on.add(id); }
+    const m = cards[i].m;
+    if (fixed(m)) { SND.sfx('bump'); return; }
+    if (on.has(m.id)) on.delete(m.id); else { if (on.size >= 4) { SND.sfx('bump'); return; } on.add(m.id); }
     SND.sfx('ok'); render();
   };
-  await new Promise(res => {
-    const finish = () => { if (on.size !== 4) { SND.sfx('bump'); return; } SND.sfx('ok'); UI.remove(w); res(); };
+  const ok = await new Promise(res => {
+    const finish = () => { if (on.size < 1 || on.size > 4) { SND.sfx('bump'); return; } SND.sfx('ok'); UI.remove(w); res(true); };
     const w = { el: e, keepEl: true, catchTaps: false, onKey: k => {
       if (k === 'a') { if (cur === N) finish(); else toggle(cur); return; }
+      if (k === 'b' && o.menu) { SND.sfx('cancel'); UI.remove(w); res(false); return; }   // メニューから 開いたときは やめられる
       let n = cur;
       if (k === 'up') n = cur - 1;
       else if (k === 'down') n = cur + 1;
@@ -8082,20 +8097,30 @@ async function partyForm() {
     if (DEBUG.autoPick) setTimeout(() => { for (const k of cards) if (on.size < 4) on.add(k.m.id); cur = N; render(); finish(); }, 0);
   });
   e.remove();
-  const out = all.filter(m => !on.has(m.id));
-  G.party = all.filter(m => on.has(m.id));
+  if (!ok) return;
+  const gone = pool.filter(m => isYokai(m) && !on.has(m.id));
+  G.party = [...pool.filter(m => on.has(m.id)), ...G.party.filter(m => m.fam || m.tmp)];
   { const i = G.party.findIndex(m => m.id === 'shino'); if (i > 0 && !flag('loop2')) G.party.unshift(G.party.splice(i, 1)[0]); }   // 信乃は 必ず 先頭
-  (G.reserve || (G.reserve = [])).push(...out); refreshFollowers();
-  for (const m of out) {
-    if (flag('kaisha')) { await say(mName(m) + 'は 博多の 本社へ|向かった。'); await say('本社で 待っている。|用が あれば 呼びに 来い。', { name: mName(m) }); }
-    else { await say(mName(m) + 'は ひと足 先に|旅立って いった。'); await say('では 先で 待っている。|噂を 聞いたら 追いついて こい。', { name: mName(m) }); }
-  }
+  G.reserve = pool.filter(m => !on.has(m.id) && !isYokai(m));
+  for (const y of gone) { const lost = ykLeave(y); refreshFollowers(); await say(mName(y) + 'は 山へ 帰っていった。' + (lost ? '||' + lost + 'も、|闇に 溶けるように 消えた。' : '')); }
+  refreshFollowers();
 }
-async function benchPick2() {
-  await yokaiMakeRoom();
-  if (G.party.length <= 4) return;
-  await say('連れて 行けるのは 4人までだ。|旅の 編成を 決めよう。');
+// 5人目が 加わったとき：連れて 行けるのは 4人まで。編成画面で 選び直す（外した 仲間は 控えに まわる）
+async function benchPick() {
+  if (G.party.filter(m => !m.fam && !m.tmp).length <= 4) return;
+  await say('戦いに 出られるのは 4人までだ。|編成を 決めよう。||（外した 仲間も 一行と 共に いて、|メニューの「編成」で いつでも|入れ替えられる）');
   await partyForm();
+}
+async function benchPick2() { await benchPick(); }
+// 小文吾の 加入で 八犬士が 4人 そろう：文五兵衛が 編成を 教える（2026-12-10 船長）
+async function henseiIntro() {
+  if (flag('henseiOn')) return benchPick();
+  setFlag('henseiOn');
+  await say('ほう、八犬士が 4人 そろったか。||これからは 旅の 支度に|「編成」を 使うと いい。', { name: N.bunbe });
+  await say('戦いに 出すのは 4人まで。|信乃どの 以外は 好きに|入れ替えて よい。||外した 者も 共に 旅を 続ける。|ただし 戦いに 出ねば|腕は 上がらんぞ。', { name: N.bunbe });
+  await say('数を 減らして 旅を すれば、|現八どのの 捕らえた 妖怪を|連れ歩く 枠も 空こう。', { name: N.bunbe });
+  if (G.party.filter(m => !m.fam && !m.tmp).length > 4) { await say('いまは 5人。|ひとり 外して みなされ。', { name: N.bunbe }); await partyForm(); }
+  else await say('（メニューに「編成」が 加わった）');
 }
 
 /* =====================================================================
@@ -8229,7 +8254,7 @@ const INAHAMA_ROWS = [
   'TT..=...=........TTT',
   'TTTTTTTT=TTTTTTTTTTT'];
 MAPS.v_inahama = { name: '因幡の浜', kind: 'out', bgm: 'village', rows: INAHAMA_ROWS };
-const kobunIn = () => G.party.some(m => m.id === 'kobungo');
+const kobunIn = () => hasMember('kobungo');
 STORY.v_inahama = {
   edges: { s: { to: 'chugoku', x: 0, y: 0, dir: 'down' } },
   warps: [{ x: 3, y: 5, to: 'shinbe_house', tx: 3, ty: 4, dir: 'up' }, { x: 15, y: 5, to: 'vinn_inahama', tx: 5, ty: 5, dir: 'up' }, { x: 4, y: 11, to: 'vshop_inahama', tx: 4, ty: 4, dir: 'up' }],
