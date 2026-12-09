@@ -177,7 +177,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-09d';
+const BUILD = '2026-12-09e';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -7318,7 +7318,7 @@ function ykOwnSkill() {
   return null;
 }
 MEMBERS.yokai = {   // 2026-12-08 船長：善玉妖怪は 人を 癒す 介抱の術などが 使える
-  get name() { return ykD().name; }, get full() { return ykD().name; }, bead: '', get sprite() { return ykSprite(G.flags.ykId); }, wt: 'yokai', yokai: true,
+  get name() { return ykD().name; }, get full() { return ykD().name; }, bead: '', get sprite() { return ykSprite(); }, wt: 'yokai', yokai: true,
   get base() { const d = ykD(), g = ykGrow(), n = ykLv0() - 1; return { hp: d.hp - g.hp * n, mp: (d.good ? 40 : 10) - g.mp * n, atk: d.atk - g.atk * n, def: d.def - g.def * n, agi: d.agi - g.agi * n }; },
   get grow() { return ykGrow(); },
   get learn() {
@@ -7330,33 +7330,53 @@ MEMBERS.yokai = {   // 2026-12-08 船長：善玉妖怪は 人を 癒す 介抱�
   },
   get cls() { return [ykD().good ? { name: '善玉の妖怪' } : { name: '妖怪' }]; }, clsDef: () => 0 };
 JOB.yokai = '妖怪';
-/* 仲間の妖怪の 歩く絵：戦いの絵を 歩く絵の 大きさ（24ドット）に 縮め、色を くっきり させて 黒い 縁取りを つける
-   （ほかの 歩く絵と 同じ 線の はっきりした 見た目に そろえる）。左右は 反転、歩くと はずむ */
-function ykSprite(id) {
-  const key = 'yk_' + (id || 'kamaitachi'); if (CHAR[key]) return key;
-  const d = ENEMIES[id] || ENEMIES.kamaitachi, src = ESPR[d.spr]; if (!src) return 'gaikotsu';
-  const N = 24, sc = Math.min(20 / src.width, 21 / src.height), w = Math.max(1, Math.round(src.width * sc)), h = Math.max(1, Math.round(src.height * sc));
-  const t = document.createElement('canvas'); t.width = t.height = N; const tx = t.getContext('2d');
-  tx.imageSmoothingEnabled = true; tx.imageSmoothingQuality = 'high';
-  tx.drawImage(src, Math.round((N - w) / 2), N - 1 - h, w, h);
-  const im = tx.getImageData(0, 0, N, N), px = im.data, on = new Uint8Array(N * N);
-  for (let i = 0; i < N * N; i++) {
-    if (px[i * 4 + 3] < 120) { px[i * 4 + 3] = 0; continue; }
-    on[i] = 1; px[i * 4 + 3] = 255;
-    for (let c = 0; c < 3; c++) { const v = px[i * 4 + c]; px[i * 4 + c] = Math.max(0, Math.min(255, Math.round(((v - 128) * 1.18 + 128) / 24) * 24)); }   // 色数を 減らして くっきり
-  }
-  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {   // 縁取り
-    const i = y * N + x; if (on[i]) continue;
-    if ((x > 0 && on[i - 1]) || (x < N - 1 && on[i + 1]) || (y > 0 && on[i - N]) || (y < N - 1 && on[i + N])) { px[i * 4] = 0x14; px[i * 4 + 1] = 0x12; px[i * 4 + 2] = 0x1c; px[i * 4 + 3] = 255; }
-  }
-  tx.putImageData(im, 0, 0);
-  const mk = (hop, flip) => {
-    const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
-    x.save(); if (flip) { x.translate(N, 0); x.scale(-1, 1); } x.drawImage(t, 0, hop ? -1 : 0); x.restore();
+/* 仲間の妖怪の 歩く絵（2026-12-09 船長「妖怪の絵は一種類にする。全身真っ黒で怪しい眼光のキャラアイコン」）：
+   どの妖怪も 同じ 黒い 影の 姿。正面と 横は 目が 光り、後ろ向きは 目が 見えない。歩くと 揺らめく */
+function ykSprite() {
+  const key = 'yk_shadow'; if (CHAR[key]) return key;
+  const PAL = { k: '#0b0a10', d: '#1a1822', m: '#262331', y: '#ffd23a', o: '#ff7a1a', w: '#fff6c8' };
+  const body = [
+    '........................',
+    '........................',
+    '.........kkkkkk.........',
+    '.......kkddddddkk.......',
+    '......kddmmmmmmddk......',
+    '.....kddmmmmmmmmddk.....',
+    '.....kdmmmmmmmmmmdk.....',
+    '....kddmmmmmmmmmmddk....',
+    '....kdmmmmmmmmmmmmdk....',
+    '....kdmmmmmmmmmmmmdk....',
+    '....kddmmmmmmmmmmddk....',
+    '....kdddmmmmmmmmdddk....',
+    '...kkddddmmmmmmddddkk...',
+    '...kdddddddmmdddddddk...',
+    '..kkddddddddddddddddkk..',
+    '..kddddddddddddddddddk..',
+    '..kddddddddddddddddddk..',
+    '..kdddddddddddddddddddk.',
+    '.kkdddddddddddddddddddk.',
+    '.kddddddddddddddddddddkk',
+    '.kdddkddddkdddddkdddddk.',
+    '.kkdk.kddk.kdddk.kddkk..',
+    '..kk...kk...kkk...kk....',
+    '........................'];
+  const eyes = { down: [[8, 8], [14, 8]], left: [[6, 8]], right: [[16, 8]], up: [] };
+  const mk = (dir, ph) => {
+    const c = document.createElement('canvas'); c.width = c.height = 24; const x = c.getContext('2d');
+    const dy = ph === 1 ? -1 : 0, sway = ph === 3 ? 1 : 0;   // 揺らめき
+    body.forEach((row, y) => [...row].forEach((ch, i) => {
+      if (ch === '.') return; const xx = y >= 19 ? i + sway : i;   // すその だけ 揺れる
+      x.fillStyle = PAL[ch]; x.fillRect(xx, y + dy, 1, 1);
+    }));
+    for (const [ex, ey] of eyes[dir]) {   // 怪しい 眼光：芯が 白、まわりが 黄色、外に 橙の にじみ
+      x.fillStyle = PAL.o; x.fillRect(ex - 1, ey + dy, 4, 2);
+      x.fillStyle = PAL.y; x.fillRect(ex, ey + dy, 2, 2);
+      x.fillStyle = PAL.w; x.fillRect(ex, ey + dy, 1, 1);
+    }
     return c;
   };
-  const f = [mk(0), mk(1), mk(0), mk(1)], r = [mk(0, 1), mk(1, 1), mk(0, 1), mk(1, 1)];
-  CHAR[key] = { down: f, up: f, left: f, right: r };
+  CHAR[key] = {};
+  for (const d of ['down', 'up', 'left', 'right']) CHAR[key][d] = [0, 1, 2, 3].map(ph => mk(d, ph));
   return key;
 }
 function addYokai(id) { G.flags.ykId = id; G.flags.ykLv0 = clamp(enemyLv(ENEMIES[id]), 1, MAX_LV); const m = newMember('yokai', G.flags.ykLv0); G.party.push(m); if (G.pl) refreshFollowers(); return m; }
