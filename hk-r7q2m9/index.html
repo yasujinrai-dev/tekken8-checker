@@ -177,7 +177,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-09e';
+const BUILD = '2026-12-09f';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -4433,6 +4433,35 @@ function newMember(id, lv = 1) {
 }
 const mName = m => m.fam ? m.name : MEMBERS[m.id].name;   // fam：現八が放った妖怪
 const isYokai = m => !!(m && !m.fam && MEMBERS[m.id] && MEMBERS[m.id].yokai);   // 2026-12-08 仲間になった妖怪
+/* 2026-12-09 船長：妖怪が 人の 武器を 持つと 闇に 汚れて 変化する（呪いの 武器は そのまま）。
+   ふだんは 元より 少し 弱く、まれに 元より 強くなる。名前は 変化ごとに 作る。
+   変化した 武器は 外せず、呪いの 武器にも 持ち替えられない。妖怪が 倒れたり 去ったりすると 一緒に 消える。
+   ＝変化武器は 妖怪だけが 持てる（「そこにロマンがあるのよ」） */
+const YKW_PRE = ['怨念の', '黒染めの', '血錆の', '闇喰らいの', '亡者の', '呪詛の', '夜叉の', '鬼哭の', '影打ちの', '腐れ'], YKW_RARE = ['魔性の', '鬼神の', '冥府の', '禍津の'];
+ITEMS.ykw = new Proxy({}, { get(t, k) {
+  const w = G.flags.ykW; if (!w) return k === 'kind' ? 'w' : k === 'name' ? '闇の武器' : undefined;
+  if (k === 'name') return w.name; if (k === 'atk') return w.atk; if (k === 'price' || k === 'sell') return 0;
+  if (k === 'curse' || k === 'who') return undefined;
+  if (k === 'desc') return (w.rare ? '禍々しい 力を 秘めた ' : '') + '闇に 汚れた ' + ITEMS[w.base].name + '。もう 人の 手には 戻らない';
+  return ITEMS[w.base][k];
+} });
+async function equipTo(m, id) {   // 装備の 入れかえ（妖怪が 人の 武器を 持つと 変化する）
+  const it = ITEMS[id], kind = it.kind;
+  if (isYokai(m) && kind === 'w' && !it.curse) {
+    const nm = mName(m);
+    if (await ask(itemName(id) + 'を ' + nm + 'に 持たせると、\n闇に 汚れて 二度と 人の 手には\n戻らない。それでも 持たせますか？') !== 0) return false;
+    if (m.w) addItem(m.w); removeItem(id);
+    const rare = Math.random() < 0.1, b = it.atk || 0, atk = Math.max(1, Math.round(b * (rare ? 1.1 + Math.random() * 0.2 : 0.8 + Math.random() * 0.15)));
+    const pre = rare ? YKW_RARE[ri(0, YKW_RARE.length - 1)] : YKW_PRE[ri(0, YKW_PRE.length - 1)];
+    G.flags.ykW = { base: id, name: pre + it.name, atk, rare }; m.w = 'ykw';
+    SND.sfx('dark');
+    await say(nm + 'が ' + it.name + 'を 握ると……||刃が 黒く 濁り、闇に 汚れた！||' + it.name + 'は 「' + G.flags.ykW.name + '」に 変わった！' + (rare ? '||禍々しい 力が あふれ出す！' : '') + '|（力 ' + b + ' → ' + atk + '）');
+    return true;
+  }
+  if (m[kind]) addItem(m[kind]); removeItem(id); m[kind] = id; SND.sfx('ok'); return true;
+}
+// 妖怪が 一行を 去る時の 後始末：変化武器は 一緒に 消え、呪いの 武器は 道具袋に 戻る
+function ykLeave(m) { let lost = null; if (m.w === 'ykw') lost = itemName('ykw'); else if (m.w) addItem(m.w); delete G.flags.ykId; delete G.flags.ykLv0; delete G.flags.ykW; return lost; }
 const cursePenalty = m => !!(m && m.w && ITEMS[m.w] && ITEMS[m.w].curse && !isYokai(m) && ryo() >= 0);
 const hasYokai = () => G.party.some(isYokai);
 function baseStat(m, k, lv = m.lv) { const d = MEMBERS[m.id]; return Math.floor(d.base[k] + d.grow[k] * (lv - 1)); }
@@ -4460,7 +4489,7 @@ function skillsOf(m) {
   if (c) for (let i = 1; i <= clsOf(m) && i < c.length; i++) for (const id of c[i].learn || []) if (!s.includes(id)) s.push(id);
   return s;
 }
-function canEquip(m, id) { const it = ITEMS[id]; if (isYokai(m)) return it.kind === 'w' && !!it.curse; if (it.kind === 'a') return true; if (it.kind === 'w') return it.who ? it.who.includes(m.id) : it.wt === MEMBERS[m.id].wt; return false; }
+function canEquip(m, id) { const it = ITEMS[id]; if (id === 'ykw' && !isYokai(m)) return false; if (isYokai(m)) return m.w !== 'ykw' && it.kind === 'w' && id !== 'ykw'; /* 2026-12-09 妖怪は 人の 武器も 持てる（持つと 闇に 汚れて 変化）。変化した 武器は 外せない */ if (it.kind === 'a') return true; if (it.kind === 'w') return it.who ? it.who.includes(m.id) : it.wt === MEMBERS[m.id].wt; return false; }
 /* 経験値を足し、上がったレベルの知らせを返す */
 function gainExp(m, n) {
   const out = []; m.exp += n;
@@ -4808,17 +4837,18 @@ async function equipMember(m, preset) {
       if (i < 0) return; sl = i === 0 ? 'w' : 'a';
     }
     const kind = sl, key = kind === 'w' ? 'atk' : 'def';
+    if (isYokai(m) && kind === 'w' && m.w === 'ykw') { await say(itemName('ykw') + 'は|' + mName(m) + 'の 手に 食いこみ、|離れない……'); if (preset) return; continue; }
+    if (isYokai(m) && kind === 'a') { await say(mName(m) + 'は 防具を 身に つけられない。'); if (preset) return; continue; }
     const opts = bagList(id => ITEMS[id].kind === kind && canEquip(m, id));
     const cur = m[kind];
     const preview = id => { const old = m[kind]; m[kind] = id; const v = stat(m, key); m[kind] = old; return v; };
     // 2026-11-29：今の値→装備したときの値と、上がり下がりを色で出す（上がる＝青、下がる＝赤）
-    const now = stat(m, key), row = (label, id) => { const v = preview(id), d = v - now; return { label, right: (key === 'atk' ? '力' : '守') + now + '→' + v + (d > 0 ? ' ↑' + d : d < 0 ? ' ↓' + (-d) : ''), rcls: d > 0 ? 'up' : d < 0 ? 'dn' : 'eq' }; };
+    const now = stat(m, key), row = (label, id) => { if (isYokai(m) && id && !ITEMS[id].curse) return { label, right: '闇に 汚れる', rcls: 'dn' }; const v = preview(id), d = v - now; return { label, right: (key === 'atk' ? '力' : '守') + now + '→' + v + (d > 0 ? ' ↑' + d : d < 0 ? ' ↓' + (-d) : ''), rcls: d > 0 ? 'up' : d < 0 ? 'dn' : 'eq' }; };
     const list = opts.map(id => row(itemName(id), id));
     if (cur) list.push(row('はずす', null));
     const i = await UI.choose(list, { x: 60, y: 40, w: 172, title: (kind === 'w' ? '武器' : '防具') + '  いま ' + (cur ? itemName(cur) : 'なし'), empty: 'そうびできる物が ない', start: preset ? Math.max(0, opts.indexOf(preset)) : 0 });
     if (i >= 0) {
-      if (cur) addItem(cur);
-      if (i < opts.length) { removeItem(opts[i]); m[kind] = opts[i]; SND.sfx('ok'); } else m[kind] = null;
+      if (i < opts.length) await equipTo(m, opts[i]); else { if (cur) addItem(cur); m[kind] = null; }
     }
     if (preset) return;
   }
@@ -4963,7 +4993,7 @@ async function shopBuy(list, gp, o) {
     G.gold -= it.price * n; addItem(id, n); SND.sfx('buy'); gp.redraw();
     if ((it.kind === 'w' || it.kind === 'a') && G.party.some(m => canEquip(m, id))) {
       const e = await ask('毎度あり！\nすぐに そうびしますか？', undefined, { name: o.name });
-      if (e === 0) { const m = await pickMember('だれが そうびする？', x => canEquip(x, id)); if (m) { const kind = it.kind; if (m[kind]) addItem(m[kind]); removeItem(id); m[kind] = id; SND.sfx('ok'); await say(mName(m) + 'は ' + itemName(id) + 'を そうびした。'); } }
+      if (e === 0) { const m = await pickMember('だれが そうびする？', x => canEquip(x, id)); if (m) { const yk = isYokai(m) && !it.curse; if (await equipTo(m, id) && !yk) await say(mName(m) + 'は ' + itemName(id) + 'を そうびした。'); } }
     } else await say('毎度あり！', { name: o.name });
   }
 }
@@ -5204,7 +5234,7 @@ async function fight(ids, opt = {}) {
     const r = await battle(ids, opt);
     if (r !== 'lose') { if (!opt.sim) await dropDeadYokai(); return r; }
     SND.stopBgm(); UI.clearAll();
-    { const y = G.party.find(x => isYokai(x) && x.hp <= 0); if (y) { G.party.splice(G.party.indexOf(y), 1); if (y.w) addItem(y.w); delete G.flags.ykId; delete G.flags.ykLv0; if (G.pl) refreshFollowers(); } }   // 全滅しても、倒れた妖怪は外れる
+    { const y = G.party.find(x => isYokai(x) && x.hp <= 0); if (y) { G.party.splice(G.party.indexOf(y), 1); ykLeave(y); if (G.pl) refreshFollowers(); } }   // 全滅しても、倒れた妖怪は外れる
     await fadeTo(1, 600); G.mode = 'gameover';
     await SND.jingle('gameover');
     if (opt.boss) {
@@ -7383,8 +7413,8 @@ function addYokai(id) { G.flags.ykId = id; G.flags.ykLv0 = clamp(enemyLv(ENEMIES
 async function dropDeadYokai() {
   const m = G.party.find(x => isYokai(x) && x.hp <= 0); if (!m) return;
   const nm = mName(m);
-  G.party.splice(G.party.indexOf(m), 1); if (m.w) addItem(m.w); delete G.flags.ykId; delete G.flags.ykLv0; if (G.pl) refreshFollowers();
-  await say(nm + 'は 倒れ、|煙の ように 消えていった……' + (m.w ? '||（' + itemName(m.w) + 'は 道具袋に もどった）' : ''));
+  const w = m.w, wn = w ? itemName(w) : ''; G.party.splice(G.party.indexOf(m), 1); const lost = ykLeave(m); if (G.pl) refreshFollowers();
+  await say(nm + 'は 倒れ、|煙の ように 消えていった……' + (lost ? '||' + lost + 'も、|闇に 溶けるように 消えた。' : w ? '||（' + wn + 'は 道具袋に もどった）' : ''));
 }
 Object.assign(ITEMS, {
   tetsusoroban: { name: '鉄の算盤', kind: 'w', wt: 'soroban', atk: 27, price: 900, desc: '玉まで 鉄で できた 重い 算盤' },
@@ -7767,7 +7797,7 @@ async function swapMembers(o = {}) {
     if (k < 0 || k >= G.party.length) continue;
     const outM = G.party[k];
     if (outM.id === 'shino') { await say('信乃は 外せない。'); continue; }
-    if (isYokai(outM)) { const nm = mName(outM); G.party[k] = inM; G.reserve.splice(c, 1); if (outM.w) addItem(outM.w); delete G.flags.ykId; delete G.flags.ykLv0; refreshFollowers(); await say(nm + 'は 山へ 帰っていった。|' + mName(inM) + 'が 一行に くわわった！'); continue; }   // 妖怪は控えに回らない
+    if (isYokai(outM)) { const nm = mName(outM); G.party[k] = inM; G.reserve.splice(c, 1); ykLeave(outM); refreshFollowers(); await say(nm + 'は 山へ 帰っていった。|' + mName(inM) + 'が 一行に くわわった！'); continue; }   // 妖怪は控えに回らない
     G.party[k] = inM; G.reserve[c] = outM; refreshFollowers();
     await say(mName(inM) + 'と ' + mName(outM) + 'が|入れかわった。');
   }
