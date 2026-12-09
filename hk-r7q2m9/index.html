@@ -177,7 +177,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-09f';
+const BUILD = '2026-12-09g';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -2036,6 +2036,38 @@ const SND = (() => {
     { w: 'drum', v: 0.2, intro: '| r:16 | r:16 |', seq: rep('r:4 S:4 r:4 S:4', 7) + ' | r:4 S:2 S:2 S:2 S:2 S:2 S:2 | ' + rep('r:4 S:4 r:4 S:4', 7) + ' | r:4 S:2 S:2 S:2 S:2 S:2 S:2' },
     { w: 'drum', v: 0.45, intro: '| r:16 | r:16 |', seq: rep('h:2 h:2 h:2 h:2 h:2 h:2 h:2 h:2', 16) },
   ]);
+  /* 妖怪連れ・闇落ちの曲（2026-12-09 船長）：妖怪が仲間にいる時と、徳が尽きて闇に落ちた時だけ流れる「百鬼夜行の祭り」。
+     野原：132・イ短調に半音上のファを混ぜた妖しい音階。ビートの「てん・てん・てん」と鉦の裏打ちはそのまま、旋律は三味線風の矩形波→Bメロは笛（三角波）
+     戦闘：168。イントロは法螺貝の一声と太鼓の加速。Aメロは三味線の行進、Bメロは高い笛と16分の締太鼓で危機をあおる */
+  const ykP = ['Am', 'Am', 'Am', 'E', 'Am', 'Am', 'F', 'E'], ykB = ['Am', 'F', 'Am', 'E', 'Am', 'F', 'F', 'E'];
+  def('yfield', 132, true, [
+    { w: 0.25, v: 0.16, intro: '| e4:4 f4:4 a4:4 b4:4 | c5:8 b4:4 r:4 |',
+      seq: M(['e5:4 f5:2 e5:2 c5:4 b4:4', 'a4:6 b4:2 c5:4 r:4', 'e5:4 f5:2 e5:2 c5:4 b4:4', 'a4:4 f4:4 e4:8',
+        'e5:4 f5:2 e5:2 c5:4 b4:4', 'a4:6 b4:2 c5:4 r:4', 'e5:4 f5:2 e5:2 c5:4 b4:4', 'a4:4 f4:4 e4:8']) + ' | ' + rep('r:16', 8) },
+    { w: 'tri', v: 0.26, intro: '| r:16 | r:16 |', seq: rep('r:16', 8) + ' | ' +
+        M(['a5:4 b5:4 c6:8', 'b5:4 a5:4 f5:8', 'a5:4 b5:4 c6:4 e6:4', 'c6:8 b5:8', 'a5:4 b5:4 c6:8', 'b5:4 a5:4 f5:8', 'a5:4 f5:4 e5:8', 'e5:2 r:2 e5:2 r:2 g#5:2 b5:2 e6:4']) },
+    { w: 0.125, v: 0.05, intro: '| r:16 | r:16 |', seq: gen(ykP, off) + ' | ' + gen(ykB, off) },
+    { w: 'tri', v: 0.2, intro: '| a2:16 | e2:16 |', seq: gen(ykP, bassOct) + ' | ' + gen(ykB, bassOct) },
+    { w: 'drum', v: 0.12, intro: '| K:4 K:4 K:4 K:4 | K:4 K:4 K:2 K:2 K:2 K:2 |', seq: rep('K:4 K:4 K:4 K:4', 16) },
+    { w: 'drum', v: 0.5, intro: '| r:16 | r:16 |', seq: rep('r:2 h:2 r:2 h:2 r:2 h:2 r:2 h:2', 16) },
+    { w: 'drum', v: 0.18, intro: '| r:16 | r:16 |', seq: rep('r:4 S:4 r:4 S:4', 16) },
+  ]);
+  def('ybattle', 168, true, [
+    { w: 'tri', v: 0.3, intro: '| b2:16 | r:16 |',
+      seq: M(['e5:2 e5:2 f5:4 e5:2 c5:2 b4:4', 'a4:2 b4:2 c5:4 b4:8', 'e5:2 e5:2 f5:4 e5:2 c5:2 b4:4', 'a4:4 f4:4 e4:8',
+        'e5:2 e5:2 f5:4 e5:2 c5:2 b4:4', 'a4:2 b4:2 c5:4 b4:8', 'e5:2 e5:2 f5:4 e5:2 c5:2 b4:4', 'a4:4 f4:4 e4:8',
+        'e6:8 c6:4 b5:4', 'a5:8 b5:8', 'c6:4 e6:4 f6:4 e6:4', 'c6:16', 'e6:8 c6:4 b5:4', 'a5:8 b5:8', 'c6:4 b5:4 a5:4 f5:4', 'e5:4 g#5:4 b5:4 e6:4']) },
+    { w: 0.25, v: 0.08, intro: '| r:16 | r:16 |',
+      seq: gen(ykP, c => [[c.root + 12, 2], [c.root + 12, 2], [c.root + 19, 2], [c.root + 12, 2], [c.root + 13, 2], [c.root + 12, 2], [c.root + 20, 2], [c.root + 19, 2]]) + ' | ' +
+        gen(['Am', 'Am', 'F', 'Am', 'Am', 'Am', 'F', 'E'], c => Array.from({ length: 16 }, (_, k) => [c.root + 12 + [0, 7, 12, 7][k % 4], 1])) },
+    { w: 0.5, v: 0.11, s: 0.3, intro: '| r:16 | ' + Array(4).fill('e2:1 e2:1 e3:1 e2:1').join(' ') + ' |',
+      seq: gen(ykP, c => { const a = c.root + 12; return [[a, 2], [null, 2], [a, 1], [a, 1], [null, 2], [a, 2], [null, 2], [a, 2], [null, 2]]; }) + ' | ' +
+        gen(['Am', 'Am', 'F', 'Am', 'Am', 'Am', 'F', 'E'], c => Array.from({ length: 16 }, (_, k) => [c.root + 12 + (k % 4 === 2 ? 12 : 0), 1])) },
+    { w: 'drum', v: 0.05, intro: '| D:4 r:4 D:4 r:4 | D:2 D:2 D:2 D:2 D:1 D:1 D:1 D:1 D:1 D:1 D:1 D:1 |',
+      seq: rep('D:4 r:2 D:2 D:4 r:2 D:2', 8) + ' | ' + rep('D:4 D:4 D:4 D:4', 6) + ' | D:2 D:2 D:2 D:2 D:2 D:2 D:2 D:2 | D:1 D:1 D:1 D:1 D:1 D:1 D:1 D:1 D:1 D:1 D:1 D:1 D:4' },
+    { w: 'drum', v: 0.25, intro: '| r:16 | r:16 |', seq: rep('r:4 S:2 S:2 r:4 S:2 S:2', 8) + ' | ' + rep(Array(16).fill('S:1').join(' '), 8) },
+    { w: 'drum', v: 0.12, intro: '| G:16 | r:16 |', seq: rep('G:16 | r:16', 4) + ' | ' + rep('r:16', 8) },
+  ]);
 
   /* ---------------- 楽器の割り当て ---------------- */
   const ORCH = {
@@ -2118,7 +2150,7 @@ const SND = (() => {
       play(id, fin); setTimeout(fin, 6000);
     });
   }
-  function bgm(id, resume) { if (id === 'field' && typeof G !== 'undefined' && G.party && G.party.length >= 4) id = 'field2'; if (id) play(id, null, resume); else stopBgm(); }   // 仲間が4人そろったら野原は「野原その2」
+  function bgm(id, resume) { if (id === 'field' && typeof G !== 'undefined' && G.party) id = yamiMode() ? 'yfield' : hakkenCount() >= 4 ? 'field2' : 'field'; if (id) play(id, null, resume); else stopBgm(); }   // 2026-12-09 船長：八犬士が4人そろったら野原その2。妖怪連れ・闇落ちは妖怪の野原   // 仲間が4人そろったら野原は「野原その2」
   const cur = () => trackId;
 
   /* ---------------- 効果音 ---------------- */
@@ -2220,9 +2252,9 @@ const ITEMS = {
   kurouchi:  { name: '黒打ちの刀', kind: 'w', wt: 'sword', atk: 21, price: 0, sell: 5, desc: '浪人が手放さなかった黒鉄の刀' },
   /* 2026-12-08 船長「荘助はやはり忍者」：忍びの武器は店で売らず、敵が落とす（売値は5文） */
   kunai:     { name: '苦無', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 10, agiAtk: 0.4, price: 0, sell: 5, desc: '忍びの小刀。使い手が速いほど 鋭く 刺さる' },
-  shuriken:  { name: '手裏剣', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 20, sweep: 0.75, price: 0, sell: 5, desc: '一度に 何枚も 放ち、敵 全員を 打つ' },
+  shuriken:  { name: '手裏剣', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 20, twice: 0.65, price: 0, sell: 5, desc: '二枚 続けて 放つ 手裏剣' },   // 2026-12-09 船長：荘助は 術を 使えるので 全体攻撃は 持たない
   ninjato:   { name: '忍刀', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 30, twice: 0.85, price: 0, sell: 5, desc: '反りの浅い忍びの刀。目にも止まらず 二度 斬る' },
-  fuma:      { name: '風魔手裏剣', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 38, sweep: 0.8, price: 0, sell: 5, desc: '大きな 四枚刃の 手裏剣。敵 全員を 薙ぐ' },
+  fuma:      { name: '風魔手裏剣', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 34, agiAtk: 0.4, price: 0, sell: 5, desc: '大きな 四枚刃の 手裏剣。使い手が 速いほど 深く 刺さる' },
   kama:      { name: 'かま', kind: 'w', wt: 'sickle', who: ['sosuke'], atk: 13, price: 0, sell: 5, desc: '鎌鼬の前足のような鋭い鎌。荘助が使える' },
   // 呪われた武器（良心が曇った者だけ装備できる。代償はない）
   chisui:    { name: '妖刀 血吸', kind: 'w', wt: 'sword', atk: 36, curse: true, price: 0, sell: 5, desc: '血を吸うたびに 刃が赤く光る妖刀' },
@@ -2243,8 +2275,8 @@ const ITEMS = {
   kongozue:  { name: '金剛杖', kind: 'w', wt: 'staff', atk: 21, price: 470, desc: '鉄の輪をはめた行者の杖' },
   jitte:     { name: '十手', kind: 'w', wt: 'jitte', atk: 12, price: 120, desc: '捕手の使う鉤のついた鉄の棒' },
   tetsujitte:{ name: '鉄十手', kind: 'w', wt: 'jitte', atk: 22, price: 460, desc: '太く重い十手' },
-  tekko:     { name: '手甲', kind: 'w', wt: 'fist', atk: 14, price: 130, desc: '拳を守る革の手甲' },
-  kurotekko: { name: '鉄の手甲', kind: 'w', wt: 'fist', atk: 24, price: 480, desc: '鉄板を打ちつけた手甲' },
+  tekko:     { name: '革の手甲', kind: 'w', wt: 'fist', atk: 0, price: 30, desc: '拳を 守るだけの 革の 手甲。小文吾は 素手が 一番 強い' },   // 2026-12-09 船長：爪の 攻撃力は ほぼ 0
+  kurotekko: { name: '毒の爪', kind: 'w', wt: 'fist', atk: 0, poison: 0.35, price: 360, desc: '毒を 塗った 鉄の 爪。殴った 相手を 毒に する（攻撃力は ない）' },
   okegawa:   { name: '桶側胴', kind: 'a', def: 16, price: 520, desc: '鉄の板を桶のように組んだ胴' },
   dosetsuto: { name: '道節の太刀', kind: 'w', wt: 'dsword', atk: 20, price: 0, nosell: true, desc: '道節が愛用する太刀' },
   // 防具
@@ -2269,7 +2301,18 @@ const ITEMS = {
   reishi:    { name: '森の霊芝', kind: 'key', desc: '妖の森の奥に生える赤い茸。病によく効く' },
   karoFumi:  { name: '家老の密書', kind: 'key', desc: '肥後の家老が玉梓の手の者と交わした書状' },
   rashin:    { name: '水軍の羅針盤', kind: 'key', desc: '昔の水軍が使った羅針盤。霧の海でも行く手を指す' },
+  /* 2026-12-09 船長：毛野（からくり使い）だけが 扱える 兵器。毛野が 仲間に なる頃から 町に 現れる 鉄砲鍛冶が 売る。敵や 宝箱からも 出る。
+     aoe＝「たたかう」で 敵すべてを 撃つ（大将には 半分）。dur＝耐久（回数は 見せない）、ammo＝弾数（見せる）。尽きると 壊れる。
+     tank＝戦車：乗ると 盾に なり 受ける傷が 大きく 減るが、4回 受けると 壊れる */
+  tobiwa:    { name: '飛び輪', kind: 'w', wt: 'karakuri', atk: 14, aoe: true, dur: 20, verb: 'を 投げた！', price: 260, desc: '戻ってくる 刃の 輪。敵すべてを 切る。使ううちに いつか 壊れる' },
+  karagoma:  { name: 'からくり独楽', kind: 'w', wt: 'karakuri', atk: 22, aoe: true, dur: 24, verb: 'を 放った！', price: 520, desc: '刃の ついた 大独楽。敵すべてを 削る。使ううちに いつか 壊れる' },
+  horokuzutsu:{ name: '焙烙筒', kind: 'w', wt: 'karakuri', atk: 30, aoe: true, ammo: 10, elem: 'fire', verb: 'を 撃った！', price: 680, desc: '焙烙玉を 打ち出す 筒。敵すべてを 焼く。弾 10発' },
+  tanzutsu:  { name: '短筒', kind: 'w', wt: 'karakuri', atk: 52, ammo: 6, verb: 'を 撃った！', price: 600, desc: '片手で 撃つ 鉄砲。敵ひとりに 強い 一発。弾 6発' },
+  hinawa:    { name: '火縄銃', kind: 'w', wt: 'karakuri', atk: 80, ammo: 6, elem: 'fire', verb: 'を 撃った！', price: 1100, desc: '長い 銃身の 鉄砲。敵ひとりを 撃ち抜く。弾 6発' },
+  kikkosha:  { name: '亀甲車', kind: 'w', wt: 'karakuri', atk: 44, aoe: true, dur: 30, tank: 4, verb: 'で 突っこんだ！', price: 1800, desc: '木で 組んだ 亀の甲の 戦車。敵すべてを 薙ぎ倒し、乗れば 盾にも なる。4回 攻撃を 受けると 壊れる' },
+  oozutsusha:{ name: '大筒車', kind: 'w', wt: 'karakuri', atk: 64, aoe: true, ammo: 8, tank: 4, elem: 'fire', verb: 'を ぶっ放した！', price: 0, sell: 5, desc: '亀甲車に 大筒を 載せた 走る 砲台。敵すべてを 吹き飛ばす。弾 8発。4回 受けると 壊れる' },
 };
+const T_TEPPO = ['tobiwa', 'karagoma', 'horokuzutsu', 'tanzutsu', 'hinawa', 'kikkosha'];
 const SKILLS = {
   ridatsu:     { name: 'りだつ', mp: 0, target: 'none', kind: 'escape', desc: '一行を連れて 必ず 戦いから 抜け出す' },   // 2026-12-08 船長：荘助の特技。隠し要素：ボス戦でも抜け出せる（徳が下がる）
   kounohikari: { name: '孝の光', mp: 3, target: 'ally', kind: 'heal', pow: [30, 38], field: true, desc: '味方ひとりのHPを回復' },
@@ -2323,6 +2366,17 @@ const SKILLS = {
   bunshin:     { name: '分身の術', mp: 4, target: 'self', kind: 'evade', desc: 'この戦いのあいだ 自分が 敵の攻撃を 半分 かわす' },
   kirigakure:  { name: '霧隠れの術', mp: 8, target: 'party', kind: 'evadeall', desc: 'この戦いのあいだ 味方全員が 敵の攻撃を かわしやすくなる' },
   hanatsu:     { name: '放つ', mp: 0, target: 'none', kind: 'release', desc: '捕らえた妖怪を放ち、この戦いのあいだ味方にする' },
+  /* 2026-12-09 船長：小文吾は 武闘家。クラスが上がると 敵すべてを 蹴る 旋風脚と、防御を 無視する 一撃を ためる「ためる」 */
+  senpukyaku:  { name: '旋風脚', mp: 0, target: 'enemies', kind: 'phys', mult: 0.85, sfx: 'hit', fx: 'spell', verb: '！', desc: '回し蹴りで 敵すべてを 打つ' },
+  /* 2026-12-09 船長：親兵衛の「覚醒」。術を 選べない かわりに、1ターンに 2回 術を 撃つ（危ない 仲間が いれば 回復）。気は あっという間に 尽きる */
+  kakusei:     { name: '覚醒', mp: 0, target: 'none', kind: 'awaken', verb: 'した！', desc: '術を 選べない かわりに このターン 術を 2回 撃つ' },
+  /* 2026-12-09 船長：大角は 攻めない 支え役。回復・状態異常の回復・敵を 弱らせる術・味方を 強くする術 */
+  nemurikyo:   { name: '眠りの経', mp: 5, target: 'enemies', kind: 'sleepall', verb: 'を となえた！', chance: 0.45, turns: 2, desc: '敵すべてを 眠らせる。大将には 効かない' },
+  korikyo:     { name: '氷縛の法', mp: 6, target: 'enemy', kind: 'bind', verb: 'を となえた！', chance: 0.8, turns: 3, frz: true, desc: '敵ひとりを 凍らせて しばらく 動けなくする。大将には 効かない' },
+  madoikyo:    { name: '惑わしの経', mp: 6, target: 'enemy', kind: 'confuse', verb: 'を となえた！', chance: 0.65, turns: 3, desc: '敵ひとりを 混乱させ、仲間を 襲わせる。大将には 効かない' },
+  gorikikyo:   { name: '剛力の経', mp: 6, target: 'party', kind: 'atkup', verb: 'を となえた！', desc: 'この戦いのあいだ 味方の 力を 上げる' },
+  idatenkyo:   { name: '韋駄天の経', mp: 6, target: 'party', kind: 'agiupall', verb: 'を となえた！', desc: 'この戦いのあいだ 味方全員の 素早さを 上げる' },
+  kiyome:      { name: '清めの経', mp: 8, target: 'party', kind: 'cureall', verb: 'を となえた！', field: true, desc: '味方すべての 毒・眠り・呪いを 解く' },
   chunoinori:  { name: '忠の祈り', mp: 8, target: 'party', kind: 'healall', pow: [26, 34], field: true, desc: '味方すべてのHPを回復' },
 };
 /* 仲間 */
@@ -2352,26 +2406,30 @@ const MEMBERS = {
   // 2026-12-05 船長：僧侶は大角。終盤にようやく蘇生の法を覚える（まだ仲間に加わる場面はない）
   daikaku: { name: '大角', full: '犬村大角', bead: '礼', sprite: 'osho', wt: 'staff', hidden: true,
     base: { hp: 30, mp: 12, atk: 6, def: 5, agi: 6 }, grow: { hp: 6.6, mp: 3.4, atk: 1.7, def: 1.4, agi: 1.2 },
-    learn: [[1, 'kaiho'], [3, 'hama'], [5, 'dokunuki'], [7, 'mamorinokyo'], [9, 'daikaiho'], [12, 'shizume'], [14, 'kaiju'], [16, 'reinoinori'], [19, 'zenkaiho'], [22, 'daihama'], [30, 'zentaikaiho'], [38, 'sosei']],   // 僧侶：回復と補助が主。攻めは破魔の法だけ   // 2026-12-08：手当てを介抱系に置き換え（僧侶は忍者より早く覚える）
+    learn: [[1, 'kaiho'], [3, 'hama'], [5, 'dokunuki'], [7, 'mamorinokyo'], [9, 'nemurikyo'], [11, 'daikaiho'], [13, 'gorikikyo'], [15, 'kaiju'], [17, 'reinoinori'], [19, 'idatenkyo'], [21, 'korikyo'], [23, 'madoikyo'], [25, 'kiyome'], [28, 'zenkaiho'], [32, 'zentaikaiho'], [38, 'sosei']],   // 2026-12-09 船長：攻めない 支え役。全体攻撃（大破魔）は 外し、弱体化と 強化の 術を 足した   // 僧侶：回復と補助が主。攻めは破魔の法だけ   // 2026-12-08：手当てを介抱系に置き換え（僧侶は忍者より早く覚える）
     cls: [{ name: '僧侶' }], clsDef: () => 0 },
   // 武闘家：わざを持たない肉弾戦。体力と守りが厚く、足は遅い
   kobungo: { name: '小文吾', full: '犬田小文吾', bead: '悌', sprite: 'kobungo', wt: 'fist',
-    base: { hp: 46, mp: 0, atk: 10, def: 8, agi: 4 }, grow: { hp: 9.2, mp: 0, atk: 2.5, def: 2.0, agi: 1.0 },
+    base: { hp: 50, mp: 0, atk: 16, def: 8, agi: 4 }, grow: { hp: 10.6, mp: 0, atk: 4.0, def: 2.0, agi: 1.0 },   // 2026-12-09 船長：素手の 力が 全キャラで 最強（信乃が 強い刀を 持つのと 同じくらい）。体力も 最強。爪は 攻撃力が ほぼ 0 で、毒や 炎を 乗せる 物
     learn: [],
-    cls: [{ name: '武闘家', noMp: true }], clsDef: () => 0 },
+    counter: true,   // 「ぼうぎょ」は「まもる」：受ける傷を 減らし、殴られたら 必ず 殴り返す
+    cls: [{ name: '武闘家', noMp: true }, { name: '悌の拳士', noMp: true, bonus: { hp: 14, atk: 4, def: 2 }, learn: ['senpukyaku'] }],
+    clsDef: m => (flag('teiBack') || (m && m.lv >= 18)) ? 1 : 0 },   // 悌の玉を 取り返す 場面が できるまでは、仮に Lv18で 上がる
   // 2026-12-08 船長：毛野は からくり使い。雑魚を まとめて 片づける全体攻撃が得意（まだ仲間に加わる場面と絵はない）
-  keno:    { name: '毛野', full: '犬坂毛野', bead: '智', sprite: 'keno', wt: 'sword', hidden: true,
-    base: { hp: 30, mp: 10, atk: 7, def: 5, agi: 10 }, grow: { hp: 6.6, mp: 2.8, atk: 1.9, def: 1.4, agi: 1.6 },
-    learn: [[1, 'rendo'], [5, 'hiyaguruma'], [9, 'karakuri'], [14, 'jiraika'], [20, 'hyakurendo'], [26, 'oozutsu'], [32, 'senju']],
-    cls: [{ name: 'からくり使い' }], clsDef: () => 0 },
+  // 2026-12-09 船長：毛野は からくり使い＝当時は 珍しい 兵器（投げ物・銃・戦車）を 扱える 唯一の 犬士。術は 持たず、兵器の 「たたかう」が 気も 金も 使わない 撃ち放題の 全体攻撃。
+  //   その かわり 兵器には 耐久（投げ物・戦車。数は 見せない）か 弾数（銃。見せる）が あって、尽きると 壊れる。戦車は 乗ると 盾にも なるが、4回 受けると 壊れる
+  keno:    { name: '毛野', full: '犬坂毛野', bead: '智', sprite: 'keno', wt: 'karakuri', hidden: true,
+    base: { hp: 30, mp: 0, atk: 7, def: 5, agi: 10 }, grow: { hp: 6.6, mp: 0, atk: 1.9, def: 1.4, agi: 1.6 },
+    learn: [],
+    cls: [{ name: 'からくり使い', noMp: true }], clsDef: () => 0 },
   // 2026-12-08 船長：親兵衛は魔法使い（基本は攻めの術、回復も少し）。加入は2回：
   //   ① 第一章の門司で、子どもの「見習い魔法使い」として加わる（小文吾が因幡の家へ送り届ける）
   //   ② 因幡で鬼子母神にさらわれて抜け、伏姫のもとから少年の「仁の魔法使い」として戻る（強い術を覚える）
   shinbe:  { name: '親兵衛', full: '犬江親兵衛', bead: '仁', sprite: 'shinbe', wt: 'staff',
-    base: { hp: 24, mp: 16, atk: 5, def: 4, agi: 8 }, grow: { hp: 5.8, mp: 4.2, atk: 1.4, def: 1.2, agi: 1.4 },
+    base: { hp: 22, mp: 16, atk: 4, def: 4, agi: 10 }, grow: { hp: 5.5, mp: 4.2, atk: 1.3, def: 1.1, agi: 1.75 },   // 2026-12-09 船長：体力・攻撃・守りは 八犬士で 最低。素早さは 荘助の 次（先手を 取れるほどでは ない）
     get learn() { return flag('shinbeJoin')
-      ? [[1, 'raigeki'], [1, 'kaiho'], [1, 'kaen'], [8, 'tsurara'], [12, 'daikaen'], [18, 'gouka'], [24, 'raijin'], [30, 'guren']]
-      : [[1, 'raigeki'], [1, 'kaiho'], [6, 'kaen']]; },
+      ? [[1, 'kakusei'], [1, 'raigeki'], [1, 'kaiho'], [1, 'kaen'], [8, 'tsurara'], [12, 'daikaen'], [18, 'gouka'], [24, 'raijin'], [30, 'guren']]
+      : [[1, 'kakusei'], [1, 'raigeki'], [1, 'kaiho'], [6, 'kaen']]; },   // 見習いの うちは いくら レベルを 上げても 火炎まで
     cls: [{ name: '見習い魔法使い' }, { name: '仁の魔法使い', bonus: { hp: 12, mp: 10, atk: 1, def: 2 } }], clsDef: () => flag('shinbeJoin') ? 1 : 0 },
 };
 // 2026-11-29：仲間はレベル1で加わるので、レベル1〜5の区間だけ少し軽くする（6から上はそのまま）
@@ -3284,12 +3342,26 @@ async function interact() {
   const o = runAt(fx, fy) || runAt(G.pl.x, G.pl.y);
   if (o) { await runEvent(o.run, o); return; }
 }
+/* 2026-12-09 船長：妖怪を連れていると、町の誰に話しかけても 最初に 怖がる（10とおりから 一つ）。そのあとは いつもの 話 */
+const FRIGHT = [
+  'うわあっ！ 妖怪だ！||……な、なんだ、連れなのかい。|噛みついたり しないだろうね？|……まあ いいや。',
+  'ギャーッ！ 怖い！||……おとなしく させといて おくれよ。|……まあ いいや。',
+  'ひいっ！ 化け物！||……え、仲間？ 大丈夫なのかい。|……まあ、いいけどさ。',
+  'うわっ、なんか いる！||……あんたの 連れかい。|目を 合わせないように しとくよ。',
+  'で、出たぁ！||……なんだ、手なずけて あるのかい。|寿命が 縮んだよ。……まあ いいや。',
+  'ひゃっ！ そ、そいつ 動いた！||……人を 食わないんだね？|……そうかい。まあ いいや。',
+  'う、うわあ……。||……お、お侍さん、それ 本当に|大丈夫なのかい。……まあ いいや。',
+  'ぎゃあっ！ 南無阿弥陀仏……！||……え、味方？|……ふう、まあ いいや。',
+  'ちょ、ちょっと！ 近づけないで おくれ！||……そう、慣れてるのかい。|……まあ、いいや。',
+  'ひえっ！ 妖怪 連れの 旅人なんて|初めて 見たよ……。||……まあ、悪さ しなけりゃ いいや。',
+];
 const SHUN_FREE = ['bandit', 'sosuke', 'dosetsu', 'samojiro', 'shino', 'genpachi', 'kobungo'];   // 総スカンでも口をきく者（浪人・山賊・犬士）
 async function talkTo(n) {
   if (ryo() < 0 && G.map && ['out', 'in'].includes(G.map.def.kind) && !SHUN_FREE.includes(n.def.sprite)) {
     G.flags.hachibu = true;   // 村八分を一度でも味わった（鬼子母神に「はなす」が届く）
     await say(pick(['……。|（目を そらされた）', '……あっちへ 行っとくれ。', '……。|（口を きいて もらえない）']), { name: n.def.name }); return;
   }
+  if (hasYokai() && G.map && ['out', 'in'].includes(G.map.def.kind) && !SHUN_FREE.includes(n.def.sprite) && !n.def.noFright) await say(pick(FRIGHT), { name: n.def.name });   // 2026-12-09 船長：妖怪連れだと町人は まず 怖がる
   const t = n.def.talk, pic = n.def.pic;
   if (pic) await Pic.scene(pic[0], pic[1]);
   try {
@@ -3665,7 +3737,7 @@ function physDamage(atk, def, mult = 1) {
 }
 const pDef = m => m.fam ? m.d.def : Math.round(stat(m, 'def') * (B.kamae ? 1.4 : 1));
 const bAgi = m => Math.round(stat(m, 'agi') * (B && B.agiUp.has(m) ? 1.5 : 1));
-const bAtk = m => stat(m, 'atk') * (B && B.focus.get(m) === B.round ? 2 : 1);   // 集中：次のターンだけ力が倍
+const bAtk = m => stat(m, 'atk') * (B && B.focus.get(m) === B.round ? 2 : 1) * (B && B.atkUp && !m.fam ? 1.3 : 1);   // 集中：次のターンだけ力が倍。剛力の経：力が1.3倍
 /* 敵の物理攻撃をかわす率（2026-12-08）：ふつうは 1/28。荘助（swift）は素早さの差で 15〜40% */
 const isSwift = m => !!(MEMBERS[m.id] && MEMBERS[m.id].swift);
 function dodgeRate(t, e) {
@@ -3726,7 +3798,7 @@ async function startRandomBattle(zone) {
   return battle(wpick(z.groups), { bg: z.bg });
 }
 async function battle(ids, opt = {}) {
-  B = { en: makeEnemies(ids, opt.solo ? 0.8 : 1), party: G.party, bg: opt.bg || 'field', boss: !!opt.boss, kamae: false, guard: new Set(), agiUp: new Set(), focus: new Map(), runFails: 0, once: new Set(), sim: !!opt.sim, policy: opt.policy, round: 0, opt };
+  B = { en: makeEnemies(ids, opt.solo ? 0.8 : 1), party: G.party, bg: opt.bg || 'field', boss: !!opt.boss, kamae: false, guard: new Set(), parry: new Set(), agiUp: new Set(), focus: new Map(), dew: new Map(), tame: new Map(), atkUp: false, runFails: 0, once: new Set(), sim: !!opt.sim, policy: opt.policy, round: 0, opt };
   const ryo0 = ryo(); B.ryo0 = ryo0;
   if (!B.sim) { G.mode = 'battle'; await BUI.enter(opt); }
   let result;
@@ -3749,7 +3821,7 @@ async function battle(ids, opt = {}) {
 }
 async function battleLoop() {
   for (;;) {
-    B.round++; B.guard.clear();
+    B.round++; B.guard.clear(); B.parry.clear();
     // コマンド
     const cmds = [];
     if (!B.sim) BUI.status();
@@ -3791,6 +3863,7 @@ async function battleLoop() {
     if (!(B.round === 1 && B.first === 'party')) for (const e of liveEn()) for (let k = 0; k < (e.d.acts || 1); k++) acts.push({ who: e, side: 'e', spd: e.d.agi * (0.6 + rand() * 0.6) - k * 4 });
     if (B.fam && B.fam.hp > 0) acts.push({ who: B.fam, side: 'f', spd: B.fam.d.agi * (0.6 + rand() * 0.6) });
     for (const a of acts) if (a.type === 'guard' || (a.type === 'skill' && SKILLS[a.skill].kind === 'focus' && a.who.mp >= SKILLS[a.skill].mp)) B.guard.add(a.who);   // 集中している間は身を守る
+    for (const a of acts) if (a.type === 'guard' && MEMBERS[a.who.id] && MEMBERS[a.who.id].counter) B.parry.add(a.who);   // 2026-12-09 船長：小文吾の「まもる」は 殴られたら 返す
     acts.sort((a, b) => b.spd - a.spd);
     for (const a of acts) {
       if (a.who.hp <= 0) continue;
@@ -3815,6 +3888,8 @@ async function battleLoop() {
     for (const m of liveP()) {
       if (m.poison) { const v = Math.max(2, Math.floor(stat(m, 'hp') / 20)); m.hp = Math.max(0, m.hp - v); await out(mName(m) + 'は 毒で ' + v + 'の ダメージ！', 500); if (m.hp <= 0) await out(mName(m) + 'は 倒れた……', 600); }
     }
+    for (const e of liveEn()) if (e.poison) { const v = Math.min(Math.max(2, Math.floor(e.max / 16)), e.d.boss ? 30 : 9999); await out(e.name + 'は 毒に 苦しんでいる！', 300); await damageEnemy(e, v); }   // 2026-12-09 小文吾の毒の爪
+    if (!evilLeft()) { if (!B.sim) BUI.clear(); return B.en.some(e => e.hp <= 0 && !e.left) ? await victory() : await quietEnd(); }
     for (const e of liveEn()) if (e.sleep > 0 && --e.sleep === 0) await out(e.name + 'は 目をさました！', 400);
     if (!B.sim) BUI.status();
     if (!liveP().length) return await defeat();
@@ -3833,16 +3908,97 @@ async function murasameDew(m, v) {
 const SWIFT_GAP = 20;   // 荘助の二回行動に要る素早さの差
 async function strike(m, target) {
   const w = m.w && ITEMS[m.w], el = { elem: w && w.elem };
+  if (w && w.wt === 'karakuri') { await kFire(m, target, w); return; }   // 2026-12-09 毛野の兵器
+  if (B.tame.get(m) === B.round) { B.tame.delete(m); await out('ためた 力を 一気に 叩きこむ！', 300); el.pierce = true; }   // 2026-12-09 小文吾の「ためる」：守りを 無視
   if (w && w.sweep) { await out(w.wt === 'ninja' ? w.name + 'を 放った！' : '棒が 旋風を 巻いた！', 300); for (const e of liveEn().filter(e => !e.left)) await hitEnemy(m, e, w.sweep, el); return; }   // 全体攻撃
   if (w && w.twice) { await hitEnemy(m, target, w.twice, el); if (liveEn().length) { await out('すかさず もう一撃！', 250); await hitEnemy(m, target, w.twice, el); } return; }   // 二回攻撃
   const v = await hitEnemy(m, target, 1, el); await murasameDew(m, v);
+  if (v && w) await clawFx(m, retarget(target), w);
+  if (v) await addDew(m);
+}
+/* 小文吾の爪（2026-12-09 船長）：攻撃力は ほぼ 0。毒や 凍りを 乗せる */
+async function clawFx(m, t, w) {
+  if (!t || t.hp <= 0) return;
+  if (w.poison && !t.poison && rand() < w.poison) { t.poison = true; SND.sfx('poison'); await out(t.name + 'は 毒に おかされた！', 450); }
+  if (w.freeze && !t.d.boss && !(t.sleep > 0) && rand() < w.freeze) { t.sleep = 2; SND.sfx('water'); await out(t.name + 'は 凍りついて 動けない！', 450); }
+}
+/* -------- 信乃の刀の技（2026-12-09 船長）--------
+   刀ごとに 固有の技が あり、引き出せるのは 信乃だけ。斬るたびに 刃に 気が 溜まり（村雨丸は 露）、満ちたら 技を 放てる。
+   軽い刀は すぐ 溜まって 小技、重い 名刀は なかなか 溜まらない かわりに 大技。
+   称号が 上がるたびに 一段 深くなる：剣豪から 溜まる速さが 1.5倍、剣聖では 2倍まで 溜めると 同じ刀の 奥義（敵すべて・威力1.6倍）が 出る */
+const WAZA_DEF = { name: '斬りこみ', need: 4, mult: 1.8 };
+const WAZA = {
+  bokuto:     { name: '面打ち', need: 3, mult: 1.6 },
+  wakizashi:  { name: '抜き打ち', need: 3, mult: 1.8 },
+  uchigatana: { name: '袈裟斬り', need: 4, mult: 2.2 },
+  tachi:      { name: '薙ぎ払い', need: 4, mult: 1.1, all: true },
+  kazenoha:   { name: '鎌鼬', need: 3, mult: 1.0, all: true, elem: 'wind' },
+  kurouchi:   { name: '鉄砕き', need: 5, mult: 2.4, pierce: true },
+  dotanuki:   { name: '兜割り', need: 5, mult: 2.6, pierce: true },
+  yukihira:   { name: '行平返し', need: 4, mult: 1.3, hits: 2 },
+  nodachi:    { name: '大薙ぎ', need: 5, mult: 1.4, all: true },
+  bizenosafune: { name: '長船 一文字', need: 5, mult: 2.8 },
+  satsumato:  { name: '雲耀', need: 6, mult: 3.2, pierce: true },
+  murasame:   { name: '村雨', need: 4, mult: 1.4, all: true, elem: 'water', heal: true, dew: '露' },
+  chisui:     { name: '血吸い', need: 4, mult: 2.2, drain: true },
+  shiratsuyu: { name: '白露', need: 5, mult: 2.2, all: true, elem: 'water', heal: true, dew: '露' },
+  shinuchi:   { name: '真打 村雨', need: 5, mult: 2.0, all: true, elem: 'water', heal: true, dew: '露' },
+  nibui:      { name: '曇り斬り', need: 6, mult: 2.0 },
+  kuromura:   { name: '黒露', need: 5, mult: 2.0, all: true, elem: 'dark', drain: true, dew: '露' },
+  mukuro:     { name: '骸', need: 5, mult: 2.4, all: true, elem: 'dark' },
+};
+const swordWaza = m => { if (!m || m.id !== 'shino' || !m.w || m.w === 'nisemura' || !ITEMS[m.w] || ITEMS[m.w].wt !== 'sword') return null; return WAZA[m.w] || WAZA_DEF; };
+const dewOf = m => (B && B.dew.get(m)) || 0;
+const dewCap = m => { const z = swordWaza(m); return z ? z.need * (clsOf(m) >= 3 ? 2 : 1) : 0; };
+const wazaReady = m => { const z = swordWaza(m); return !!z && dewOf(m) >= z.need; };
+const okugiReady = m => { const z = swordWaza(m); return !!z && clsOf(m) >= 3 && dewOf(m) >= z.need * 2; };
+const dewLabel = m => { const z = swordWaza(m); if (!z) return null; return (z.dew || '溜') + Math.floor(dewOf(m)) + '/' + z.need; };
+async function addDew(m) {
+  const z = swordWaza(m); if (!z) return;
+  const before = dewOf(m), v = Math.min(dewCap(m), before + (clsOf(m) >= 2 ? 1.5 : 1));
+  B.dew.set(m, v);
+  if (before < z.need && v >= z.need) await out((z.dew === '露' ? '刃に 露が 満ちた！' : '刃に 気が 満ちた！') + '\n（' + z.name + 'を 放てる）', 500);
+  else if (clsOf(m) >= 3 && before < z.need * 2 && v >= z.need * 2) await out('刃が 光を 放っている！\n（奥義・' + z.name + 'を 放てる）', 500);
+}
+async function doWaza(m, target) {
+  const z = swordWaza(m);
+  if (!z || dewOf(m) < z.need) { await out('まだ 刃に 力が 溜まっていない！', 500); return; }
+  const oku = okugiReady(m); B.dew.set(m, 0);
+  if (!B.sim) BUI.bubble(oku ? '奥義！' : z.name + '！', 'p', m);
+  await out(mName(m) + 'の ' + (oku ? '奥義・' : '') + z.name + '！', 500);
+  SND.sfx(z.elem === 'water' ? 'water' : 'crit'); await fx(z.elem === 'water' ? 'water' : 'crit');
+  const ts = (oku || z.all) ? liveEn() : [retarget(target)].filter(Boolean);
+  const mult = z.mult * (oku ? 1.6 : 1);
+  let tot = 0;
+  for (const t of ts) for (let h = 0; h < (z.hits || 1); h++) {
+    if (t.hp <= 0) break;
+    const v = Math.max(1, Math.round(physDamage(bAtk(m), z.pierce ? 0 : t.d.def, mult) * elemMul(t.d, z.elem)));
+    tot += v; await damageEnemy(t, v);
+  }
+  if (z.drain && tot && m.hp > 0) { const h = Math.min(stat(m, 'hp') - m.hp, Math.ceil(tot / 4)); if (h > 0) { m.hp += h; await out(mName(m) + 'は 傷を 吸い取った！（HP ' + h + ' 回復）', 500); } }
+  if (z.heal && tot) { const h = Math.ceil(tot / 8); for (const p of liveP()) if (!p.fam) p.hp = Math.min(stat(p, 'hp'), p.hp + h); SND.sfx('heal'); await out('散った 露が 降りそそぎ、|みんなの 傷が いえた！'.replace('|', '\n'), 600); }
+}
+/* -------- 毛野の兵器（2026-12-09 船長）-------- */
+const kMax = id => ITEMS[id].ammo || ITEMS[id].dur || 1;
+function kOff(m) { const it = m.w && ITEMS[m.w]; if (it && it.wt === 'karakuri' && m.kl != null) (G.flags.kleft || (G.flags.kleft = {}))[m.w] = [m.kl, m.tankHit || 0]; m.kl = null; m.tankHit = 0; }
+function kOn(m) { const it = m.w && ITEMS[m.w]; if (!it || it.wt !== 'karakuri') return; const st = (G.flags.kleft || {})[m.w]; if (st) { m.kl = st[0]; m.tankHit = st[1]; delete G.flags.kleft[m.w]; } else { m.kl = kMax(m.w); m.tankHit = 0; } }
+async function kBreak(m, msg) { const w = ITEMS[m.w]; m.w = null; m.kl = null; m.tankHit = 0; SND.sfx('die'); await out(w.name + msg, 700); }
+async function kFire(m, target, w) {
+  if (m.kl == null) m.kl = kMax(m.w);
+  await out(w.name + (w.verb || 'を 放った！'), 300);
+  if (w.elem === 'fire') SND.sfx('fire');
+  const ts = w.aoe ? liveEn() : [retarget(target)].filter(Boolean);
+  for (const t of ts) { if (t.hp <= 0 || t.left) continue; await hitEnemy(m, t, w.aoe && t.d.boss ? 0.5 : 1, { elem: w.elem, noCrit: !!w.aoe }); }
+  m.kl--;
+  if (w.ammo && m.kl > 0) await out('（残り ' + m.kl + '発）', 300);
+  if (m.kl <= 0) await kBreak(m, w.ammo ? 'の 弾を 撃ち尽くした！\n' + w.name + 'は もう 使えない。' : 'は 壊れて しまった！');
 }
 async function hitEnemy(m, t, mult, opt = {}) {
   t = retarget(t); if (!t) return;
   const crit = !opt.noCrit && rand() < 1 / 24;
   const miss = !crit && !isSwift(m) && rand() < (opt.acc ? 1 - opt.acc : 1 / 30);   // 荘助は空振りしない
   if (miss) { SND.sfx('miss'); await out('ミス！ ' + t.name + 'は ひらりと かわした！', 600); return; }
-  let v = crit ? Math.round(bAtk(m) * mult * (0.9 + rand() * 0.2) * 0.72) : physDamage(bAtk(m), t.d.def, mult);
+  let v = crit ? Math.round(bAtk(m) * mult * (0.9 + rand() * 0.2) * 0.72) : physDamage(bAtk(m), opt.pierce ? 0 : t.d.def, mult);
   v = Math.round(v * elemMul(t.d, opt.elem));
   if (crit) { SND.sfx('crit'); await fx('crit'); await out('会心の一撃！', 300); }
   else SND.sfx(opt.elem === 'water' ? 'water' : 'hit');
@@ -3875,7 +4031,9 @@ async function partyAct(a) {
     const t2 = retarget(a.target);
     if (isSwift(m) && t2 && m.hp > 0 && bAgi(m) - t2.d.agi >= SWIFT_GAP) { await out('目にも 止まらぬ 二の太刀！', 300); await strike(m, t2); }
     return; }
-  if (a.type === 'guard') { await out(mName(m) + 'は 身を まもっている。', 500); return; }
+  if (a.type === 'guard') { await out(B.parry.has(m) ? mName(m) + 'は 腰を 落として 身構えた！\n（殴られたら 返す）' : mName(m) + 'は 身を まもっている。', 500); return; }
+  if (a.type === 'waza') { await doWaza(m, a.target); return; }
+  if (a.type === 'tame') { SND.sfx('buff'); B.tame.set(m, B.round + 1); await out(mName(m) + 'は 息を 吸いこみ、|拳に 力を ためた！'.replace('|', '\n'), 600); return; }
   if (a.type === 'talk') {
     const t = retarget(a.target); if (!t) return;
     if (B.opt.onTalk) { const r = await B.opt.onTalk(t, m); if (r === 'end') { B.talked = true; return; } if (r === false) return; }   // 特別な敵（鬼子母神）
@@ -3962,7 +4120,7 @@ async function partyAct(a) {
     if (s.kind === 'cure') { const t = a.target; if (t && t.poison) { t.poison = false; SND.sfx('heal'); await out(mName(t) + 'の 毒が 消えた！', 600); } else await out('しかし なにも おこらなかった。', 500); return; }
     if (s.kind === 'bind') {
       const t = retarget(a.target); if (!t) return; SND.sfx('dark');
-      if (!t.d.boss && rand() < s.chance) { t.sleep = s.turns; await out(t.name + (a.skill === 'shizume' ? 'は 経に 鎮められ 動けない！' : 'は 金縛りに あって 動けない！'), 600); }
+      if (!t.d.boss && rand() < s.chance) { t.sleep = s.turns; await out(t.name + (s.frz ? 'は 凍りついて 動けない！' : a.skill === 'shizume' ? 'は 経に 鎮められ 動けない！' : 'は 金縛りに あって 動けない！'), 600); }
       else await out(t.name + 'には 効かなかった！', 500);
       return;
     }
@@ -3970,6 +4128,20 @@ async function partyAct(a) {
     if (s.kind === 'evadeall') { SND.sfx('buff'); if (B.kiri) await out('しかし すでに 霧が 立ちこめている。', 500); else { B.kiri = true; await out('あたりに 深い 霧が 立ちこめた！|味方の 姿が 見えにくく なった！'.replace('|', '\n'), 650); } return; }
     if (s.kind === 'agiupall') { SND.sfx('buff'); for (const x of liveP()) B.agiUp.add(x); await out('みんなの 足が 風のように 速まった！', 600); return; }
     if (s.kind === 'agiup') { SND.sfx('buff'); if (B.agiUp.has(m)) await out('しかし すでに 足が 速まっている。', 500); else { B.agiUp.add(m); await out(mName(m) + 'の 素早さが 上がった！', 600); } return; }
+    if (s.kind === 'awaken') {   // 2026-12-09 船長：親兵衛の覚醒。術は 選べず、このターンに 2回 撃つ
+      SND.sfx('shine'); await out('目が 光り、術を 立て続けに 放つ！', 500);
+      for (let k = 0; k < 2; k++) {
+        const c = autoSpell(m);
+        if (!c) { await out('しかし 気が 尽きた！', 500); break; }
+        await partyAct({ who: m, type: 'skill', skill: c.skill, target: c.target });
+        if (!evilLeft()) break;
+      }
+      return;
+    }
+    if (s.kind === 'sleepall') { SND.sfx('sleep'); for (const t of liveEn()) { if (!t.d.boss && rand() < s.chance) { t.sleep = s.turns; await out(t.name + 'は 眠って しまった！', 450); } else await out(t.name + 'には 効かなかった！', 400); } return; }
+    if (s.kind === 'confuse') { const t = retarget(a.target); if (!t) return; SND.sfx('dark'); if (!t.d.boss && rand() < s.chance) { t.conf = s.turns; await out(t.name + 'は 混乱した！', 550); } else await out(t.name + 'には 効かなかった！', 500); return; }
+    if (s.kind === 'atkup') { SND.sfx('buff'); if (B.atkUp) await out('しかし すでに 力が みなぎっている。', 500); else { B.atkUp = true; await out('みんなの 力が みなぎった！', 600); } return; }
+    if (s.kind === 'cureall') { SND.sfx('shine'); for (const t of liveP()) { if (t.fam) continue; t.poison = false; t.sleep = 0; t.curse = false; } await out('みんなの 毒・眠り・呪いが 消えた！', 600); return; }
     if (s.kind === 'focus') { SND.sfx('buff'); B.focus.set(m, B.round + 1); await out(mName(m) + 'は 身を 固めて 気を しずめ、|次の 一撃に 力を ためた！'.replace('|', '\n'), 650); return; }
     if (s.kind === 'guard') { SND.sfx('buff'); if (B.kamae) await out('しかし すでに 構えている。', 500); else { B.kamae = true; await out('みんなの 守りが 上がった！', 600); } return; }
     if (s.kind === 'release') {
@@ -3982,6 +4154,16 @@ async function partyAct(a) {
       await out(mName(m) + 'の 縄が ほどけ、' + d.name + 'が 飛びだした！\n' + d.name + 'は 味方に ついた！', 900); return;
     }
   }
+}
+/* 覚醒で 撃つ 術を 選ぶ（危ない 仲間が いれば 回復、いなければ 一番 効く 攻めの 術） */
+function autoSpell(m) {
+  const sk = skillsOf(m).filter(id => id !== 'kakusei' && SKILLS[id].mp <= m.mp);
+  const hurt = liveP().filter(x => !x.fam && x.hp < stat(x, 'hp') * 0.35).sort((a, b) => a.hp / stat(a, 'hp') - b.hp / stat(b, 'hp'));
+  if (hurt.length) { const h = sk.filter(id => SKILLS[id].kind === 'heal').sort((a, b) => SKILLS[b].pow[0] - SKILLS[a].pow[0])[0]; if (h) return { skill: h, target: hurt[0] }; }
+  const n = liveEn().length, val = id => { const s = SKILLS[id]; return (s.pow[0] + s.pow[1]) / 2 * (s.target === 'enemies' ? n : 1); };
+  const best = sk.filter(id => SKILLS[id].kind === 'magic').sort((a, b) => val(b) - val(a))[0];
+  if (!best) return null;
+  return { skill: best, target: SKILLS[best].target === 'enemy' ? liveEn().sort((a, b) => a.hp - b.hp)[0] : null };
 }
 /* 放った妖怪の行動：敵として出るときと同じ強さで、HPが尽きるまで戦う */
 async function famAct(f) {
@@ -4017,7 +4199,7 @@ async function tryCapture(dead) {
   const g = B.party.find(m => m.id === 'genpachi' && m.hp > 0);
   const slot = G.party.length < 4 && !hasYokai();   // 2026-12-08 船長：4人目の枠が空いていれば仲間にもできる
   if (!g || (G.flags.hoyo && !slot) || B.boss || B.sim) return;
-  const c = dead.filter(e => !e.d.boss && e.id !== 'koganemushi');   // 2026-12-08 船長：善玉妖怪も捕らえられる
+  const c = dead.filter(e => !e.d.boss && e.id !== 'koganemushi' && !HUMAN_EN.has(e.id) && !DUEL_EN.has(e.id) && !e.d.human);   // 2026-12-08 船長：善玉妖怪も捕らえられる。2026-12-09 船長：浪人や山賊のような 人間は 捕まらない
   for (const e of c.sort(() => rand() - 0.5)) {
     if (rand() >= captureChance(g, e.d)) continue;
     G.flags.hoyo = e.id;
@@ -4058,11 +4240,22 @@ async function hurtMember(t, v) {
     return;
   }
   if (B.guard.has(t)) v = Math.round(v / 2);
+  const tank = t.w && ITEMS[t.w] && ITEMS[t.w].tank;   // 2026-12-09 船長：戦車は 盾。4回 受けると 壊れる
+  if (tank && v > 0) { v = Math.round(v * 0.35); t.tankHit = (t.tankHit || 0) + 1; SND.sfx('bump'); await out(ITEMS[t.w].name + 'が 攻撃を 受けとめた！', 350); }
   if (B.opt.rescue && !B.rescued && t.hp - v <= 0) v = Math.max(0, t.hp - 1);
   t.hp = Math.max(0, t.hp - v);
   if (v > 0) { SND.sfx('hurt'); await fx('phit', t); }
   await out(v > 0 ? mName(t) + 'は ' + v + 'の ダメージを うけた！' : mName(t) + 'は ダメージを うけない！', 550);
   if (t.hp <= 0) { t.sleep = 0; t.poison = false; await out(mName(t) + 'は 倒れた……', 650); }
+  if (tank && t.tankHit >= tank && t.w) await kBreak(t, 'は 攻撃を 受けすぎて 壊れて しまった！');
+}
+/* 小文吾の「まもる」：殴られたら 必ず 殴り返す（2026-12-09 船長） */
+async function counterHit(t, e) {
+  if (!B.parry.has(t) || t.hp <= 0 || e.hp <= 0 || e.left) return;
+  if (!B.sim) BUI.bubble('ふんっ！', 'p', t);
+  await out(mName(t) + 'の カウンター！', 350);
+  const v = await hitEnemy(t, e, 1, {});
+  if (v && t.w) await clawFx(t, e, ITEMS[t.w]);
 }
 async function enemyAct(e) {
   if (e.hp <= 0 || e.left) return;
@@ -4072,6 +4265,14 @@ async function enemyAct(e) {
     const ps = B.party.filter(m => !m.fam), gap = ps.reduce((a, m) => a + m.lv, 0) / ps.length - enemyLv(e.d);
     if (gap >= 5 && rand() < Math.min(0.35, 0.05 + (gap - 5) * 0.03)) { e.left = true; SND.sfx('run'); await fx('edie', e); await out(e.name + 'は かなわないと みて 逃げだした！', 600); return; }
   }
+  if (e.conf > 0) {   // 2026-12-09 大角の 惑わしの経：混乱した 敵は 仲間を 襲う
+    e.conf--;
+    const o = liveEn().filter(x => x !== e);
+    if (o.length && rand() < 0.65) { const t = pick(o); await out(e.name + 'は 混乱している！\n' + t.name + 'に おそいかかった！', 500); await damageEnemy(t, physDamage(e.atk, t.d.def)); }
+    else await out(e.name + 'は 混乱して ふらふら している。', 500);
+    if (!e.conf) await out(e.name + 'は 正気に もどった！', 400);
+    return;
+  }
   if (!B.sim && rand() < 0.6) BUI.bubble(enemyLine(e), 'e', e);
   const act = wpick(e.d.act);
   if (act === 'attack') {
@@ -4079,6 +4280,7 @@ async function enemyAct(e) {
     await out(e.name + 'の こうげき！', 350);
     if (await tryDodge(t, e)) return;
     await hurtMember(t, physDamage(e.atk, pDef(t)));
+    await counterHit(t, e);
     return;
   }
   const s = EN_SKILLS[act];
@@ -4088,7 +4290,7 @@ async function enemyAct(e) {
   if (s.sfx && s.kind !== 'phys' && s.kind !== 'multi') SND.sfx(s.sfx);
   const targets = s.target === 'all' ? liveP() : [t1];
   if (s.kind === 'phys') { if (await tryDodge(t1, e)) return; if (s.sfx) SND.sfx(s.sfx); const v = physDamage(e.atk, pDef(t1), s.mult); await hurtMember(t1, v); if (s.curse && t1.hp > 0 && rand() < s.curse && !t1.curse) { t1.curse = true; SND.sfx('dark'); await out(mName(t1) + 'は 呪われた！', 500); } if (s.poison && t1.hp > 0 && rand() < s.poison && !t1.poison) { t1.poison = true; SND.sfx('poison'); await out(mName(t1) + 'は 毒に おかされた！', 500); } return; }
-  if (s.kind === 'multi') { for (let k = 0; k < s.hits && t1.hp > 0; k++) { if (await tryDodge(t1, e)) continue; await hurtMember(t1, physDamage(e.atk, pDef(t1), s.mult)); } return; }
+  if (s.kind === 'multi') { for (let k = 0; k < s.hits && t1.hp > 0; k++) { if (await tryDodge(t1, e)) continue; await hurtMember(t1, physDamage(e.atk, pDef(t1), s.mult)); } await counterHit(t1, e); return; }
   if (s.kind === 'magic') { await fx(s.elem === 'water' ? 'pwater' : 'pfire'); for (const t of targets) await hurtMember(t, Math.round(ri(s.pow[0], s.pow[1]) * e.mul)); return; }
   if (s.kind === 'cursesong') { await fx('pfire'); for (const t of targets) { await hurtMember(t, Math.round(ri(s.pow[0], s.pow[1]) * e.mul)); if (t.hp > 0 && !t.curse && rand() < s.chance) { t.curse = true; await out(mName(t) + 'は 呪われた！', 450); } } return; }   // 2026-12-08 呪いの歌
   if (s.kind === 'drain') { const v = Math.min(t1.hp, ri(s.pow[0], s.pow[1])); await hurtMember(t1, v); e.hp = Math.min(e.max, e.hp + v); await out(e.name + 'の 傷が いえていく……', 500); return; }
@@ -4207,7 +4409,7 @@ const BUI = (() => {
     UI.hideMsg();
     if (!DEBUG.fast) { for (let i = 0; i < 6; i++) { G.whiteFlash = i % 2 ? 0 : 0.12; await sleep(60); } }
     layoutEnemies(); FX.battleReset();
-    SND.bgm(opt.bgm || (B.boss ? 'boss' : G.party.length >= 4 ? 'battle2' : 'battle'));
+    SND.bgm(opt.bgm || (B.boss ? 'boss' : yamiMode() ? 'ybattle' : hakkenCount() >= 4 ? 'battle2' : 'battle'));   // 2026-12-09 船長：曲の切り替えは八犬士4人だけ。妖怪連れ・闇落ちは妖怪の戦闘曲
     statusEl = UI.info({ x: 4, y: 4, w: 232, cls: 'bstat' });
     logEl = UI.info({ x: 4, y: 166, w: 232, h: 70, cls: 'blog' });
     G.mode = 'battle';
@@ -4297,15 +4499,27 @@ const BUI = (() => {
     showEnemyList();
     const sub = async f => { if (enemyListEl) enemyListEl.style.visibility = 'hidden'; try { return await f(); } finally { if (enemyListEl) enemyListEl.style.visibility = ''; } };
     for (;;) {
-      const hasSk = skillsOf(m).length > 0;
-      const c0 = await UI.choose(hasSk ? ['たたかう', 'わざ', 'どうぐ', 'はなす', 'ぼうぎょ', 'にげる'] : ['たたかう', 'どうぐ', 'はなす', 'ぼうぎょ', 'にげる'], { x: 4, b: 4, w: 96, rows: 6, cancel: true, cls: 'bcmd' });
-      const c1 = (hasSk || c0 < 1) ? c0 : c0 + 1;
-      if (c1 === 3) { const t = await sub(pickEnemy); if (t) return { type: 'talk', target: t }; continue; }
-      const c = c1 > 3 ? c1 - 1 : c1;
-      if (c < 0) { if (idx > 0) return 'back'; continue; }
-      if (c === 0) { const t = await sub(pickEnemy); if (t) return { type: 'attack', target: t }; continue; }
+      // 2026-12-09 船長：人ごとの 特別な コマンド（信乃の刀技・親兵衛の覚醒・小文吾の ためる／まもる）。毛野の 銃は 弾数を 見せる
+      const skAll = skillsOf(m).filter(id => id !== 'kakusei'), hasSk = skAll.length > 0, wi = m.w && ITEMS[m.w];
+      const opts = [{ label: 'たたかう', k: 'attack', right: m.id === 'shino' ? dewLabel(m) : (wi && wi.ammo && m.kl != null ? '弾' + m.kl : null) }];
+      if (wazaReady(m)) opts.push({ label: okugiReady(m) ? '奥義' : '刀技', k: 'waza', right: swordWaza(m).name });
+      if (skillsOf(m).includes('kakusei')) opts.push({ label: '覚醒', k: 'awaken' });
+      if (MEMBERS[m.id].counter && clsOf(m) >= 1) opts.push({ label: 'ためる', k: 'tame' });
+      if (hasSk) opts.push({ label: 'わざ', k: 'skill' });
+      opts.push({ label: 'どうぐ', k: 'item' }, { label: 'はなす', k: 'talk' }, { label: MEMBERS[m.id].counter ? 'まもる' : 'ぼうぎょ', k: 'guard' }, { label: 'にげる', k: 'run' });
+      const c0 = await UI.choose(opts.map(o => ({ label: o.label, right: o.right })), { x: 4, b: 4, w: 96, rows: 6, cancel: true, cls: 'bcmd' });
+      if (c0 < 0) { if (idx > 0) return 'back'; continue; }
+      const kk = opts[c0].k;
+      if (kk === 'talk') { const t = await sub(pickEnemy); if (t) return { type: 'talk', target: t }; continue; }
+      if (kk === 'attack') { const t = (wi && wi.aoe) ? liveEn()[0] : await sub(pickEnemy); if (t) return { type: 'attack', target: t }; continue; }
+      if (kk === 'waza') { if (okugiReady(m) || swordWaza(m).all) return { type: 'waza' }; const t = await sub(pickEnemy); if (t) return { type: 'waza', target: t }; continue; }
+      if (kk === 'awaken') return { type: 'skill', skill: 'kakusei' };
+      if (kk === 'tame') return { type: 'tame' };
+      if (kk === 'guard') return { type: 'guard' };
+      if (kk === 'run') return { type: 'run' };
+      const c = kk === 'skill' ? 1 : 2;
       if (c === 1) {
-        const sk = skillsOf(m);
+        const sk = skAll;
         const k = await sub(() => UI.choose(sk.map(s => ({ label: SKILLS[s].name, right: SKILLS[s].mp, dis: m.mp < SKILLS[s].mp || (SKILLS[s].once && B.once.has(m.id + s)) })), { x: 104, b: 4, w: 132, rows: 4, title: mName(m) + '　気 ' + m.mp, empty: 'わざを もたない', cls: 'bcmd' }));
         if (k < 0) continue;
         const s = SKILLS[sk[k]];
@@ -4325,8 +4539,6 @@ const BUI = (() => {
         if (it.target === 'enemy') { t = await sub(pickEnemy); if (!t) continue; }
         return { type: 'item', item: ids[k], target: t };
       }
-      if (c === 3) return { type: 'guard' };
-      if (c === 4) return { type: 'run' };
     }
   }
   async function pickEnemy() {
@@ -4458,15 +4670,20 @@ async function equipTo(m, id) {   // 装備の 入れかえ（妖怪が 人の �
     await say(nm + 'が ' + it.name + 'を 握ると……||刃が 黒く 濁り、闇に 汚れた！||' + it.name + 'は 「' + G.flags.ykW.name + '」に 変わった！' + (rare ? '||禍々しい 力が あふれ出す！' : '') + '|（力 ' + b + ' → ' + atk + '）');
     return true;
   }
-  if (m[kind]) addItem(m[kind]); removeItem(id); m[kind] = id; SND.sfx('ok'); return true;
+  if (kind === 'w') kOff(m);
+  if (m[kind]) addItem(m[kind]); removeItem(id); m[kind] = id; if (kind === 'w') kOn(m); SND.sfx('ok'); return true;
 }
 // 妖怪が 一行を 去る時の 後始末：変化武器は 一緒に 消え、呪いの 武器は 道具袋に 戻る
 function ykLeave(m) { let lost = null; if (m.w === 'ykw') lost = itemName('ykw'); else if (m.w) addItem(m.w); delete G.flags.ykId; delete G.flags.ykLv0; delete G.flags.ykW; return lost; }
 const cursePenalty = m => !!(m && m.w && ITEMS[m.w] && ITEMS[m.w].curse && !isYokai(m) && ryo() >= 0);
 const hasYokai = () => G.party.some(isYokai);
+/* 2026-12-09 船長：「4人そろった」曲は八犬士が4人いる時だけ（妖怪・隠し仲間は数えない）。妖怪が仲間にいる時と、徳が尽きて闇に落ちた時は妖怪の曲 */
+const HAKKEN = new Set(['shino', 'sosuke', 'dosetsu', 'genpachi', 'kobungo', 'keno', 'shinbe', 'daikaku']);
+const hakkenCount = () => G.party.filter(m => HAKKEN.has(m.id)).length;
+const yamiMode = () => hasYokai() || ryo() < 0;
 function baseStat(m, k, lv = m.lv) { const d = MEMBERS[m.id]; return Math.floor(d.base[k] + d.grow[k] * (lv - 1)); }
 /* クラス：玉を取り返すと上がる。上がるたびに少しだけ強くなる */
-const clsOf = m => m.cls != null ? m.cls : (MEMBERS[m.id].clsDef ? MEMBERS[m.id].clsDef() : 0);
+const clsOf = m => m.cls != null ? m.cls : (MEMBERS[m.id].clsDef ? MEMBERS[m.id].clsDef(m) : 0);
 const clsName = m => { const c = MEMBERS[m.id].cls; return c ? c[Math.min(clsOf(m), c.length - 1)].name : ''; };
 function clsBonus(m, k) { const c = MEMBERS[m.id].cls; let v = 0; if (c) for (let i = 1; i <= clsOf(m) && i < c.length; i++) v += (c[i].bonus && c[i].bonus[k]) || 0; return v; }
 function setCls(m, n) {
@@ -4489,7 +4706,7 @@ function skillsOf(m) {
   if (c) for (let i = 1; i <= clsOf(m) && i < c.length; i++) for (const id of c[i].learn || []) if (!s.includes(id)) s.push(id);
   return s;
 }
-function canEquip(m, id) { const it = ITEMS[id]; if (id === 'ykw' && !isYokai(m)) return false; if (isYokai(m)) return m.w !== 'ykw' && it.kind === 'w' && id !== 'ykw'; /* 2026-12-09 妖怪は 人の 武器も 持てる（持つと 闇に 汚れて 変化）。変化した 武器は 外せない */ if (it.kind === 'a') return true; if (it.kind === 'w') return it.who ? it.who.includes(m.id) : it.wt === MEMBERS[m.id].wt; return false; }
+function canEquip(m, id) { const it = ITEMS[id]; if (id === 'ykw' && !isYokai(m)) return false; if (isYokai(m)) return m.w !== 'ykw' && it.kind === 'w' && id !== 'ykw'; /* 2026-12-09 妖怪は 人の 武器も 持てる（持つと 闇に 汚れて 変化）。変化した 武器は 外せない */ if (it.kind === 'a') return true; if (it.kind === 'w') return it.who ? it.who.includes(m.id) : (it.wt === MEMBERS[m.id].wt && !(it.notWho || []).includes(m.id)); return false; }
 /* 経験値を足し、上がったレベルの知らせを返す */
 function gainExp(m, n) {
   const out = []; m.exp += n;
@@ -4590,6 +4807,7 @@ function joinParty(id, lv) {
   if (id === 'dosetsu') { m.w = 'dosetsuto'; m.a = 'shirosho'; }
   if (id === 'genpachi') { m.w = 'jitte'; m.a = 'kawado'; }
   if (id === 'kobungo') { m.w = 'tekko'; m.a = 'kawado'; }
+  if (id === 'keno') { m.w = 'tobiwa'; m.a = 'kawado'; kOn(m); }
   const hit = zoneMaxHit(m, G.flags.lastZone || 'near');
   if (hit >= stat(m, 'hp')) m.hpFloor = Math.ceil(hit * 1.2) + 1;
   m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp');
@@ -4848,7 +5066,7 @@ async function equipMember(m, preset) {
     if (cur) list.push(row('はずす', null));
     const i = await UI.choose(list, { x: 60, y: 40, w: 172, title: (kind === 'w' ? '武器' : '防具') + '  いま ' + (cur ? itemName(cur) : 'なし'), empty: 'そうびできる物が ない', start: preset ? Math.max(0, opts.indexOf(preset)) : 0 });
     if (i >= 0) {
-      if (i < opts.length) await equipTo(m, opts[i]); else { if (cur) addItem(cur); m[kind] = null; }
+      if (i < opts.length) await equipTo(m, opts[i]); else { if (kind === 'w') kOff(m); if (cur) addItem(cur); m[kind] = null; }
     }
     if (preset) return;
   }
@@ -6078,16 +6296,16 @@ const T_ARMS = ['uchigatana', 'tachi', 'kongozue', 'nirenbo', 'jitte', 'tetsujit
 Object.assign(ITEMS, {
   dotanuki:    { name: '同田貫', kind: 'w', wt: 'sword', atk: 28, price: 720, desc: '肥後の 刀工が 打った 頑丈な 刀' },
   nirenbo:     { name: '二連棍', kind: 'w', wt: 'staff', atk: 20, twice: 0.8, price: 560, desc: '二度 打つ 棒。一撃は 軽いが 必ず 二度 当てる' },
-  senpukon:    { name: '旋風棍', kind: 'w', wt: 'staff', atk: 26, sweep: 0.7, price: 820, desc: '振り回して 敵 全員を 打つ 棒' },
+  senpukon:    { name: '旋風棍', kind: 'w', wt: 'staff', atk: 26, sweep: 0.7, notWho: ['sosuke'], price: 820, desc: '振り回して 敵 全員を 打つ 棒（荘助は 使えない）' },
   shippuzue:   { name: '疾風杖', kind: 'w', wt: 'staff', atk: 16, agiAtk: 0.5, price: 960, desc: '使い手が 速いほど 威力が 上がる 杖' },
   rokkakubo:   { name: '鉄の六角棒', kind: 'w', wt: 'staff', atk: 26, price: 690, desc: '角を 立てて 鉄を 巻いた 棒' },
   kagijitte:   { name: '鉤十手', kind: 'w', wt: 'jitte', atk: 26, price: 680, desc: '鉤を 大きくした 十手。刀を からめ取る' },
-  haganetekko: { name: '鋼の手甲', kind: 'w', wt: 'fist', atk: 28, price: 740, desc: '鋼の 板を 打った 手甲' },
+  haganetekko: { name: '炎の爪', kind: 'w', wt: 'fist', atk: 1, elem: 'fire', price: 640, desc: '火打ち石を 仕込んだ 爪。拳に 炎の 力が 乗る（攻撃力は ほぼ ない）' },
   nanbando:    { name: '南蛮胴', kind: 'a', def: 19, price: 800, desc: '異国の 鉄の 胴を 仕立て直した 具足' },
   yukihira:    { name: '豊後行平', kind: 'w', wt: 'sword', atk: 31, price: 880, desc: '豊後の 刀工が 打った 古い 名刀' },
   hakkakubo:   { name: '鉄の八角棒', kind: 'w', wt: 'staff', atk: 28, price: 840, desc: '八つの 角を 立てた 重い 鉄の 棒' },
   kitaejitte:  { name: '鍛え十手', kind: 'w', wt: 'jitte', atk: 28, price: 830, desc: '何度も 鍛え直した 重い 十手' },
-  tetsuzume:   { name: '鉄爪の手甲', kind: 'w', wt: 'fist', atk: 31, price: 900, desc: '拳に 鉄の 爪を つけた 手甲' },
+  tetsuzume:   { name: '氷の爪', kind: 'w', wt: 'fist', atk: 1, elem: 'water', freeze: 0.2, price: 880, desc: '冷たい 鋼の 爪。水の 力が 乗り、まれに 相手を 凍らせる' },
   domaru:      { name: '鉄の胴丸', kind: 'a', def: 20, price: 950, desc: '鉄の 小札を 綴じた 胴丸' },
 });
 const T_ARMS2 = ['tachi', 'kongozue', 'tetsujitte', 'kurotekko', 'dotanuki', 'rokkakubo', 'senpukon', 'kagijitte', 'haganetekko', 'okegawa', 'nanbando'];   // 二段目：肥前・筑前（諸富・博多）
@@ -7126,7 +7344,8 @@ Object.assign(ITEMS, {
   nodachi:   { name: '野太刀', kind: 'w', wt: 'sword', atk: 34, price: 980, desc: '刃の長い 野戦の太刀' },
   shakujo:   { name: '鉄の錫杖', kind: 'w', wt: 'staff', atk: 30, price: 940, desc: '鉄の輪が鳴る 重い錫杖' },
   nagajitte: { name: '長十手', kind: 'w', wt: 'jitte', atk: 30, price: 920, desc: '柄を長くした 捕り物の十手' },
-  kongotekko:{ name: '金剛の手甲', kind: 'w', wt: 'fist', atk: 33, price: 990, desc: '鋼を重ねた 手甲' },
+  kongotekko:{ name: '雷の爪', kind: 'w', wt: 'fist', atk: 2, elem: 'thunder', price: 990, desc: '雷を 帯びた 爪。拳に 雷の 力が 乗る' },
+  jigokuzume:{ name: '地獄の爪', kind: 'w', wt: 'fist', atk: 5, elem: 'dark', poison: 0.25, price: 0, sell: 5, desc: '地獄の 鬼の 爪。わずかに 力が 上がり、闇と 毒が 乗る' },   // 終盤の 落とし物
   tosei:     { name: '当世具足', kind: 'a', def: 22, price: 1100, desc: '鉄の板を つなぎ合わせた 新しい具足' },
 });
 const T2_ARMS = ['tachi', 'nodachi', 'kongozue', 'shakujo', 'senpukon', 'shippuzue', 'tetsujitte', 'nagajitte', 'kurotekko', 'kongotekko', 'okegawa', 'tosei'];
@@ -7769,7 +7988,7 @@ async function benchPick() {
     const c = await UI.choose(G.party.map(m => ({ label: mName(m), right: 'Lv' + m.lv })), { x: 60, y: 50, w: 140, cancel: false, start: G.party.length - 1 });
     const m = G.party[c];
     if (!m) continue;
-    if (m.id === 'shino') { await say('信乃は 外せない。'); continue; }
+    if (m.id === 'shino' && !flag('loop2')) { await say('信乃は 外せない。'); continue; }
     const k = await ask(mName(m) + 'を 先に 行かせますか？', ['はい', 'いいえ']);
     if (k !== 0) continue;
     G.party.splice(c, 1); (G.reserve || (G.reserve = [])).push(m); refreshFollowers();
@@ -7793,10 +8012,10 @@ async function swapMembers(o = {}) {
       G.reserve.splice(c, 1); G.party.push(inM); inM.hp = Math.max(1, inM.hp); refreshFollowers();
       await say(mName(inM) + 'が 一行に くわわった！'); continue;
     }
-    const k = await UI.choose([...G.party.map(m => ({ label: mName(m), right: 'Lv' + m.lv, dis: m.id === 'shino' })), { label: 'やめる' }], { x: 60, y: 50, w: 140, cancel: true, title: 'かわりに 外す 仲間' });
+    const k = await UI.choose([...G.party.map(m => ({ label: mName(m), right: 'Lv' + m.lv, dis: m.id === 'shino' && !flag('loop2') })), { label: 'やめる' }], { x: 60, y: 50, w: 140, cancel: true, title: 'かわりに 外す 仲間' });
     if (k < 0 || k >= G.party.length) continue;
     const outM = G.party[k];
-    if (outM.id === 'shino') { await say('信乃は 外せない。'); continue; }
+    if (outM.id === 'shino' && !flag('loop2')) { await say('信乃は 外せない。'); continue; }
     if (isYokai(outM)) { const nm = mName(outM); G.party[k] = inM; G.reserve.splice(c, 1); ykLeave(outM); refreshFollowers(); await say(nm + 'は 山へ 帰っていった。|' + mName(inM) + 'が 一行に くわわった！'); continue; }   // 妖怪は控えに回らない
     G.party[k] = inM; G.reserve[c] = outM; refreshFollowers();
     await say(mName(inM) + 'と ' + mName(outM) + 'が|入れかわった。');
@@ -7819,7 +8038,7 @@ async function reunion(place) {
 // 5人目以降：編成画面で連れていく4人を選び直す。外れた仲間は、会社があれば本社へ、無ければ先に行く（2026-12-02 船長：大げさな選択画面で4人を選び直させる）
 async function partyForm() {
   const all = G.party.slice();
-  const on = new Set(['shino']);   // 信乃だけ決まった状態から、残り3人を選び直す
+  const on = new Set(flag('loop2') ? [] : ['shino']);   // 信乃だけ決まった状態から、残り3人を選び直す（2026-12-09 船長：2周目は 信乃も 外せる）
   const away = flag('kaisha') ? '本社で 待つ' : '先に 行く';
   const e = UI.info({ x: 8, y: 8, w: 224, h: 224, cls: 'form' });
   e.appendChild(UI.el('div', 'ft', '旅の 編成'));
@@ -7838,13 +8057,13 @@ async function partyForm() {
   let cur = 0;
   const N = cards.length;
   const render = () => {
-    cards.forEach((k, i) => { const o = on.has(k.m.id); k.c.classList.toggle('on', o); k.c.classList.toggle('cur', i === cur); k.tag.textContent = k.m.id === 'shino' ? '固定' : o ? '連れて行く' : ''; });
+    cards.forEach((k, i) => { const o = on.has(k.m.id); k.c.classList.toggle('on', o); k.c.classList.toggle('cur', i === cur); k.tag.textContent = k.m.id === 'shino' && !flag('loop2') ? '固定' : o ? '連れて行く' : ''; });
     go.classList.toggle('ok', on.size === 4); go.classList.toggle('cur', cur === N);
     note.textContent = on.size === 4 ? '4人 そろった。「出発」で 決定' : on.size < 4 ? 'あと ' + (4 - on.size) + '人 えらんでください' : (on.size - 4) + '人 多い。外す 仲間を えらんでください';
   };
   const toggle = i => {
     const id = cards[i].m.id;
-    if (id === 'shino') { SND.sfx('bump'); return; }
+    if (id === 'shino' && !flag('loop2')) { SND.sfx('bump'); return; }
     if (on.has(id)) on.delete(id); else { if (on.size >= 4) { SND.sfx('bump'); return; } on.add(id); }
     SND.sfx('ok'); render();
   };
@@ -7865,6 +8084,7 @@ async function partyForm() {
   e.remove();
   const out = all.filter(m => !on.has(m.id));
   G.party = all.filter(m => on.has(m.id));
+  { const i = G.party.findIndex(m => m.id === 'shino'); if (i > 0 && !flag('loop2')) G.party.unshift(G.party.splice(i, 1)[0]); }   // 信乃は 必ず 先頭
   (G.reserve || (G.reserve = [])).push(...out); refreshFollowers();
   for (const m of out) {
     if (flag('kaisha')) { await say(mName(m) + 'は 博多の 本社へ|向かった。'); await say('本社で 待っている。|用が あれば 呼びに 来い。', { name: mName(m) }); }
@@ -9229,6 +9449,12 @@ STORY.majin_do = {
 /* =====================================================================
    60 MAIN  記録・題名・操作盤・起動
    ===================================================================== */
+/* 2026-12-09 船長：毛野（からくり使い）が 仲間に なる頃から、町の 鍛冶屋に 鉄砲鍛冶が 現れて 兵器を 売る */
+for (const id of Object.keys(MAPS)) {
+  if (MAPS[id].rows !== MAPS.weapon_shop.rows || !STORY[id]) continue;
+  (STORY[id].npcs || (STORY[id].npcs = [])).push({ id: 'teppo', sprite: 'man2', name: '鉄砲鍛冶', x: 6, y: 1, cond: () => hasMember('keno'),
+    talk: () => shop(T_TEPPO, { name: '鉄砲鍛冶', hello: '南蛮渡りの 鉄砲に、からくりの 兵器。|扱えるのは からくり使い くらいの|もんだがね。なにが いる？' }) });
+}
 const TEST_NO_AUTOSAVE = true;
 const TEST_START = true;         // テスト用：新しく始めると信乃はレベル10・1500文から。販売版では false に戻す   // 販売版では false に戻す
 const Save = (() => {
@@ -10239,6 +10465,9 @@ window.__T = { runEvent, genDuel, karoAsk, castleScene, reishiEvent, giveReishi,
   },
 };
 function simPolicy(m) {
+  if (wazaReady(m) && liveEn().length) return { type: 'waza', target: liveEn().sort((a, b) => b.hp - a.hp)[0] };
+  if (m.id === 'shinbe' && skillsOf(m).includes('kakusei') && m.mp >= 10 && liveEn().length >= 2) return { type: 'skill', skill: 'kakusei' };
+  if (MEMBERS[m.id].counter && clsOf(m) >= 1 && B.boss && !B.tame.has(m) && rand() < 0.3) return { type: 'tame' };
   const sk = skillsOf(m), hurt = liveP().filter(x => x.hp < stat(x, 'hp') * 0.4).sort((a, b) => a.hp - b.hp);
   const en = liveEn().sort((a, b) => a.hp - b.hp)[0];
   if (hurt.length >= 2 && sk.includes('chunoinori') && m.mp >= 8) return { type: 'skill', skill: 'chunoinori' };
