@@ -4196,6 +4196,8 @@ function captureChance(g, d) {
   const lv = enemyLv(d), cap = (!d.good && d.capMax) || (lv >= 7 ? 0.13 : lv >= 4 ? 0.3 : 0.5);
   return clamp(0.06 + 0.04 * (g.lv - lv), 0.02, cap);
 }
+const ykDepot = () => G.flags.ykDepot || (G.flags.ykDepot = []);
+const ykTaken = id => G.flags.ykId === id || ykDepot().includes(id);   // 2026-12-10 船長：味方の 妖怪は ユニーク
 async function tryCapture(dead) {
   const g = B.party.find(m => m.id === 'genpachi' && m.hp > 0);
   const slot = G.party.length < 4 && !hasYokai();   // 2026-12-08 船長：4人目の枠が空いていれば仲間にもできる
@@ -4206,7 +4208,8 @@ async function tryCapture(dead) {
     G.flags.hoyo = e.id;
     if (!B.sim) SND.sfx('chest');
     await out('現八は 倒れた ' + e.d.name + 'に\nすばやく 捕り縄を かけた！', 900);
-    if (slot) {
+    if (slot && ykTaken(e.id)) await out('（' + e.d.name + 'は もう 仲間に いる。|二匹目は 仲間に ならない）'.replace('|', '\n'), 900);
+    else if (slot) {
       await out(e.d.name + 'を 仲間に しますか？', 300);
       const k = await UI.choose(['はい', 'いいえ'], { x: 168, b: 66, w: 64, cancel: false });
       if (k === 0) {
@@ -7640,7 +7643,7 @@ async function dropDeadYokai() {
   const m = G.party.find(x => isYokai(x) && x.hp <= 0); if (!m) return;
   const nm = mName(m);
   const w = m.w, wn = w ? itemName(w) : ''; G.party.splice(G.party.indexOf(m), 1); const lost = ykLeave(m); if (G.pl) refreshFollowers();
-  await say(nm + 'は 倒れ、|煙の ように 消えていった……' + (lost ? '||' + lost + 'も、|闇に 溶けるように 消えた。' : w ? '||（' + wn + 'は 道具袋に もどった）' : ''));
+  await say(nm + 'は 倒れ、|成仏して いった……' + (lost ? '||' + lost + 'も、|闇に 溶けるように 消えた。' : w ? '||（' + wn + 'は 道具袋に もどった）' : ''));
 }
 Object.assign(ITEMS, {
   tetsusoroban: { name: '鉄の算盤', kind: 'w', wt: 'soroban', atk: 27, price: 900, desc: '玉まで 鉄で できた 重い 算盤' },
@@ -8046,10 +8049,14 @@ async function reunion(place) {
 // 旅の編成（2026-12-10 船長）：八犬士が 4人 そろうと メニューに「編成」が 出る。信乃以外は 自由に 入れ替え・外せる。
 // 外した仲間は 先に 旅立たず 一行と 共に いて、いつでも 呼び戻せる。違いは 戦いに 出るか どうかだけ（出ない 者には 経験値が 入らない）。
 // 二人旅・三人旅に して、妖怪の 枠を 空けても よい。妖怪は 控えに 回らず、外すと 山へ 帰る。
+const isHakken = m => !!(m && MEMBERS[m.id] && MEMBERS[m.id].bead);
+// 2026-12-10 船長：里八株式会社には 妖怪と 八犬士 以外の 仲間を 置く。会社が できたら、八犬士 以外の 控えは 本社で 働く
+const atHonsha = m => flag('kaisha') && !isHakken(m) && !isYokai(m);
+const honshaStaff = () => (G.reserve || []).filter(atHonsha);
 const humanCount = () => G.party.filter(m => !m.fam && !m.tmp && !isYokai(m)).length + (G.reserve || []).length;
 const henseiOn = () => flag('henseiOn') || humanCount() >= 4;
 async function partyForm(o = {}) {
-  const pool = [...G.party.filter(m => !m.fam && !m.tmp), ...(G.reserve || [])];
+  const pool = [...G.party.filter(m => !m.fam && !m.tmp), ...(G.reserve || []).filter(m => !atHonsha(m) || o.honsha)];
   const fixed = m => m.id === 'shino' && !flag('loop2');
   const on = new Set(G.party.filter(m => !m.fam && !m.tmp).map(m => m.id));
   if (on.size > 4) { const keep = G.party.filter(m => !m.fam && !m.tmp).slice(0, 4).map(m => m.id); on.clear(); keep.forEach(id => on.add(id)); on.add('shino'); }   // 5人の ときは 前から いた 4人を 選んだ 状態から
@@ -8101,7 +8108,9 @@ async function partyForm(o = {}) {
   const gone = pool.filter(m => isYokai(m) && !on.has(m.id));
   G.party = [...pool.filter(m => on.has(m.id)), ...G.party.filter(m => m.fam || m.tmp)];
   { const i = G.party.findIndex(m => m.id === 'shino'); if (i > 0 && !flag('loop2')) G.party.unshift(G.party.splice(i, 1)[0]); }   // 信乃は 必ず 先頭
-  G.reserve = pool.filter(m => !on.has(m.id) && !isYokai(m));
+  const toHq = pool.filter(m => !on.has(m.id) && atHonsha(m) && G.party.includes(m));
+  G.reserve = [...(G.reserve || []).filter(m => !pool.includes(m)), ...pool.filter(m => !on.has(m.id) && !isYokai(m))];
+  for (const m of toHq) if (!o.honsha) await say(mName(m) + 'は 博多の 本社へ|向かった。||（本社で いつでも|連れ戻せる）');
   for (const y of gone) { const lost = ykLeave(y); refreshFollowers(); await say(mName(y) + 'は 山へ 帰っていった。' + (lost ? '||' + lost + 'も、|闇に 溶けるように 消えた。' : '')); }
   refreshFollowers();
 }
@@ -8766,12 +8775,11 @@ async function iemonEvent() {
   await say('それなら いい 考えが ある。||南蛮の 商人に 聞いたんだけどね。|みんなで 元手を 出しあって、|一つの 店を 回す しくみ……', { name: N.ogin });
   await say('「かぶしきがいしゃ」って いうのさ！', { name: N.ogin });
   await say('か、かぶしき……？');
-  await say('あたしの 博多の 店を 本社に するよ。|旅に 連れて いけない 仲間は|社員として 本社で 働く。||入れ替えたい ときは、本社に|来れば いい。', { name: N.ogin });
+  await say('あたしの 博多の 店を 本社に するよ。||八犬士の 旦那がたは 旅を 共に|するんだろう？ それ 以外の 仲間は|社員として 本社で 働く。||捕らえた 妖怪も 預かって やるよ。', { name: N.ogin });
   await say('屋号は……そうだね。|里見の 八犬士で、|「里八株式会社」！', { name: N.ogin });
   SND.stopBgm(); await SND.jingle('item'); SND.bgm('night');
   setFlag('kaisha'); setFlag('oginBack');
   await say('里八株式会社が できた！');
-  if (G.reserve && G.reserve.length) await say('先に 旅立った 仲間たちにも|文を 出して おくよ。||みんな 本社に 集まって もらおう。', { name: N.ogin });
   await say('あたしは 先に 博多へ 戻って、|店を 立て直すよ。||落ち着いたら 本社に 顔を|出しておくれ。', { name: N.ogin });
   G.npcs = G.npcs.filter(n => n.id !== 'ogin2');
   await fadeTo(1, 400);
@@ -8783,7 +8791,7 @@ async function iemonEvent() {
 /* ---------------- 博多：お銀の店 → 里八株式会社の本社 ---------------- */
 // 社員（控えの仲間）が増えると、本社の敷地と建屋が広がる
 function honshaRows() {
-  const n = (G.reserve || []).length;
+  const n = honshaStaff().length + ykDepot().length;
   if (n >= 4) return [
     'X#L##Y#Y#Y##L##X',
     'X_____n__n_____X',
@@ -8825,19 +8833,47 @@ function setupHonsha() {
     const p = spots.shift() || [ex + 1, ey - 1];
     npcs.push({ id: 'ogin', sprite: 'ogin', name: N.ogin, x: p[0], y: p[1], dir: 'down', talk: oginHonshaTalk });
   }
-  (G.reserve || []).forEach((m, i) => { const p = spots[i % Math.max(1, spots.length)] || [ex + 1, ey - 1]; npcs.push({ id: 'staff' + i, sprite: MEMBERS[m.id].sprite, name: mName(m), x: p[0], y: p[1], dir: 'down', talk: async () => {
-    await say(pick(['本社の 仕事も 悪くないな。|だが 腕が なまりそうだ。', '呼んで くれれば|いつでも 旅に 戻るぞ。', '帳面の つけ方を 覚えたぞ。|……刀より むずかしい。']), { name: mName(m) });
-    if ((await ask('入れかえますか？', ['入れかえる', 'やめる'])) === 0) { await swapMembers(); await fadeTo(1, 200); setupHonsha(); loadMap('honsha', ...honshaExitIn(), 'up'); await fadeTo(0, 200); }
+  const st = honshaStaff();
+  st.forEach((m, i) => { const p = spots[i % Math.max(1, spots.length)] || [ex + 1, ey - 1]; npcs.push({ id: 'staff' + i, sprite: MEMBERS[m.id].sprite, name: mName(m), x: p[0], y: p[1], dir: 'down', talk: async () => {
+    await say(pick(['本社の 仕事も 悪くないね。|だが 腕が なまりそうだ。', '呼んで くれれば|いつでも 旅に 戻るよ。', '帳面の つけ方を 覚えたよ。']), { name: mName(m) });
+    if (m.id === 'ogin' && (await ask('妖怪を 預けますか？', ['預ける', 'やめる'])) === 0) { await ykDeposit(); return; }
+    if ((await ask('旅に 連れ戻しますか？', ['編成する', 'やめる'])) === 0) await honshaForm();
   } }); });
+  ykDepot().forEach((id, i) => { const p = spots[(st.length + i) % Math.max(1, spots.length)] || [ex - 1, ey - 1]; const nm = ENEMIES[id] ? ENEMIES[id].name : '妖怪';
+    npcs.push({ id: 'ykd' + i, sprite: ykSprite(), name: nm, x: p[0], y: p[1], dir: 'down', wander: true, radius: 1, talk: async () => {
+      await say(nm.replace(/<[^>]*>/g, '') + '、元気か？');
+      await say(pick(['ギィ…！', 'ギギッ！', '……ギィ。', 'ギィィ……♪']), { name: nm });
+    } }); });
   STORY.honsha.npcs = npcs;
 }
 const honshaExitIn = () => { const [x, y] = honshaExit(); return [x, y - 1]; };
 async function hontoTalk() {
   const n = (G.reserve || []).length;
   await say('へい、里八株式会社で ございます。||ただいま 社員は ' + n + '名。' + (n >= 4 ? '|蔵も 建て増し いたしました。' : n >= 2 ? '|店を 広げさせて いただきました。' : ''), { name: '番頭' });
-  const c = await ask('ご用は？', ['仲間の 入れかえ', '社員名簿', 'やめる'], { name: '番頭' });
-  if (c === 0) { await swapMembers({ empty: '本社に 控えて いる 社員は|おりませぬ。' }); await fadeTo(1, 200); setupHonsha(); loadMap('honsha', ...honshaExitIn(), 'up'); await fadeTo(0, 200); }
-  if (c === 1) await say(n ? '社員名簿：|' + G.reserve.map(m => mName(m) + '（Lv' + m.lv + '）').join('|') : '社員名簿は まだ 白紙で ございます。', { name: '番頭' });
+  const c = await ask('ご用は？', ['仲間の 入れかえ', '妖怪を 預ける', '社員名簿', 'やめる'], { name: '番頭' });
+  if (c === 0) { if (!honshaStaff().length) await say('本社に 控えて いる 社員は|おりませぬ。||（八犬士の 入れかえは|メニューの「編成」で）', { name: '番頭' }); else await honshaForm(); }
+  if (c === 1) await ykDeposit();
+  if (c === 2) { const st = honshaStaff(), dp = ykDepot().map(id => ENEMIES[id] ? ENEMIES[id].name : '?');
+    await say(st.length || dp.length ? '社員名簿：|' + [...st.map(m => mName(m) + '（Lv' + m.lv + '）'), ...dp.map(x => x + '（妖怪）')].join('|') : '社員名簿は まだ 白紙で ございます。', { name: '番頭' }); }
+}
+async function honshaForm() { await partyForm({ menu: true, honsha: true }); await fadeTo(1, 200); setupHonsha(); loadMap('honsha', ...honshaExitIn(), 'up'); await fadeTo(0, 200); }
+// 捕らえた 妖怪を 本社に 預ける（2026-12-10 船長）：預けると もう 仲間には ならないが、本社で いつでも 声を かけられる
+async function ykDeposit() {
+  const cand = [];
+  const y = G.party.find(isYokai); if (y) cand.push({ label: mName(y) + '（連れている）', id: G.flags.ykId, from: 'party', m: y });
+  if (G.flags.hoyo && ENEMIES[G.flags.hoyo]) cand.push({ label: ENEMIES[G.flags.hoyo].name + '（現八の 縄）', id: G.flags.hoyo, from: 'hoyo' });
+  if (!cand.length) { await say('お銀さまの 言いつけで、|捕らえた 妖怪を お預かり|して おります。||ただいま お連れの 妖怪は|おりませぬな。', { name: '番頭' }); return; }
+  const c = await UI.choose([...cand.map(k => ({ label: k.label })), { label: 'やめる' }], { x: 40, y: 50, w: 176, cancel: true, title: '預ける 妖怪' });
+  if (c < 0 || c >= cand.length) return;
+  const k = cand[c];
+  if (ykDepot().includes(k.id)) { await say('同じ 妖怪は もう|お預かり して おります。', { name: '番頭' }); return; }
+  if ((await ask(ENEMIES[k.id].name + 'を 預けると、|もう 旅には 連れて いけない。||預けますか？', ['預ける', 'やめる'])) !== 0) return;
+  let lost = null;
+  if (k.from === 'party') { G.party.splice(G.party.indexOf(k.m), 1); lost = ykLeave(k.m); } else delete G.flags.hoyo;
+  ykDepot().push(k.id); refreshFollowers();
+  await say(ENEMIES[k.id].name + 'を 本社に 預けた。' + (lost ? '||' + lost + 'は 闇に 溶けて 消えた。' : ''));
+  await say('ギィ…！', { name: ENEMIES[k.id].name });
+  await fadeTo(1, 200); setupHonsha(); loadMap('honsha', ...honshaExitIn(), 'up'); await fadeTo(0, 200);
 }
 async function oginHonshaTalk() {
   if (!flag('shomonGot')) {
