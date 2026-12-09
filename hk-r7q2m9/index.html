@@ -177,7 +177,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-09c';
+const BUILD = '2026-12-09d';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -738,6 +738,13 @@ function buildTiles() {
     p.strs([
       '......kkkk......', '.....kllmmk.....', '....kllmmmMk....', '...kllmmmmMMk...', '..kllmmmmmMMMk..', '..klmmmkkmmMMk..', '.klmmmkUUkmMMMk.', '.klmmkUUUUkMMMk.',
       'klmmmkUUUUkMMMMk', 'kmmmmkUUUUkMMMMk', 'kkkkkkUUUUkkkkkk', '......TTTT......', '.....TTTT.......', '....TTTT........', '................', '................']);
+  });
+  defTile('fGrove', (p, r) => {               // 2026-12-09 妖の森の奥への入口：黒い土に 大樹が 覆いかぶさり、奥へ 暗い 小道が のびる
+    p.fill('#3b3530'); p.speck('#2c2723', 10, r); p.speck('#4a423b', 6, r);
+    p.strs([
+      '..dd........dd..', '.dGGd..dd..dGGd.', 'dGhGGddGGddGhGGd', 'dGGGGdGhGGdGGGGd', '.dGGGGGGGGGGGGd.', 'dGhGGGGkkGGGhGGd',
+      'dGGGGGkkkkGGGGGd', '.dNNdkkkkkkdNNd.', '..NNkkkkkkkkNN..', '..NNkkkkkkkkNN..', '..NNkkk;;kkkNN..', '.dNNkk;;;;kkNNd.',
+      '.NNNk;;;;;;kNNN.', '.....;;;;;;.....', '....;;;;;;;;....', '................'], { ';': '#5a5048' });
   });
   defTile('fCaveRock', (p, r) => {             // 大岩でふさがれた洞窟
     grassBase(p, r);
@@ -2482,7 +2489,7 @@ const LEGENDS = {
   world: {
     '.': 'GRASS', ',': 'grass1', ';': 'grass2', '*': 'flower', '=': 'road', 'F': 'forest', 'T': ['tree', 0], 'M': ['mount', 0], 'h': 'hill',
     '~': ['water', 0], 'H': 'bridgeH', 'V': 'bridgeV', 'p': ['paddy', 0], 'O': 'fVillage', 'C': 'fCave', 'Q': 'fTea', 'G': ['fGate', 0], 'J': ['fDoso', 0], 'P': ['pine1', 0],
-    's': 'swamp', 'a': 'ASH', 'x': ['deadTree', 0], 'K': ['fTown', 0], 'X': ['fCastle', 0], 'R': ['fTemple', 0], 'S': ['fShrine', 0], 'I': ['fSign', 0],
+    's': 'swamp', 'a': 'ASH', 'x': ['deadTree', 0], 'K': ['fTown', 0], 'X': ['fCastle', 0], 'R': ['fTemple', 0], 'S': ['fShrine', 0], 'I': ['fSign', 0], 'Y': 'fGrove',
   },
 };
 const MAPS = {};
@@ -2568,6 +2575,25 @@ MAPS.house1 = { name: '民家', kind: 'in', bgm: 'village', rows: [
   'Xd:::Z:X',
   'XdP::::X',
   'XXXEXXXX'] };
+/* 2026-12-09 船長「現八が霊芝を取ったタイミングでフィールドで仲間になるのは変」：
+   霊芝・森の主・現八の加入は、九州の地図の上ではなく、この「妖の森の奥」の中で起こす */
+MAPS.yamioku = { name: '妖の森の奥', kind: 'out', bgm: 'field', night: true, enc: () => 'yami', rows: [
+  'TTTTTTTTTTTTTTTTTTTT',
+  'TTTTTTTFF..FFTTTTTTT',
+  'TTTTTTF..,;..FTTTTTT',
+  'TTTTTTF.;..,.FTTTTTT',
+  'TTTTTTTF.....FTTTTTT',
+  'TTTTTTTTFF..FTTTTTTT',
+  'TTTTTFFF...FTTTTTTTT',
+  'TTTTF...,.FTTTTTTTTT',
+  'TTTTF.;...FFFFTTTTTT',
+  'TTTTTF.....,..FTTTTT',
+  'TTTTTTFFF....;.FTTTT',
+  'TTTTTTTTTF.....FTTTT',
+  'TTTTTTTTF....,FTTTTT',
+  'TTTTTTTF.....FTTTTTT',
+  'TTTTTTTTF...FTTTTTTT',
+  'TTTTTTTTTT..TTTTTTTT'] };
 MAPS.morokata = { name: '諸県村', kind: 'out', bgm: 'village', rows: [
   'TTTTTTTTTTTTTTTTTTTT',
   'T.RRRR....;...KKKK.T',
@@ -2794,7 +2820,7 @@ const WP = {
   kago: [92, 110], moro: [131, 106], neguro: [143, 103],                               // 鹿児島の城下・諸県村（霧島山のふもと）                                                // 鹿児島の城下
   kumamoto: [90, 72], fukuoka: [91, 39], moji: [118, 37], karatsu: [70, 44], funai: [140, 62],
   tsushima: [69, 18], busan: [50, 10], jeju: [18, 76],
-  morodomi: [70, 63], kodera: [147, 57],
+  morodomi: [70, 63], kodera: [147, 57], yamioku: [116, 84],   // yamioku：妖の森の奥への入口（2026-12-09）
   warnHz: [79, 62], warnBz: [108, 45],                          // 段階の境目の立て札（肥後→肥前、筑前→豊前）                         // 肥前・諸富の湊（古那屋）・豊後・国東の古寺
 };
 /* 関所：肥後は殿の手形で開く（謀反人にされてから鵺を討つまでは閉じる）。豊後は川を流れて諸富に着いてから開く */
@@ -2939,7 +2965,7 @@ function buildWorldRows() {
   // 目印
   const mark = (k, c) => set(WP[k][0], WP[k][1], c);
   mark('village', 'O'); mark('doso', 'J'); mark('tea', 'Q'); mark('cave', 'C'); mark('gate', 'G'); mark('town', 'K'); mark('gate2', 'G'); mark('gate3', 'G'); mark('gateH', 'G'); mark('town2', 'K');
-  mark('temple', 'R'); mark('shrine', 'S'); mark('pine', 'P'); mark('sign', 'I'); mark('warnW', 'I'); mark('warnS', 'I'); mark('warnF', 'I'); mark('warnHz', 'I'); mark('warnBz', 'I'); mark('castle', 'X'); mark('kago', 'K'); mark('moro', 'O'); mark('neguro', 'C');
+  mark('temple', 'R'); mark('shrine', 'S'); mark('pine', 'P'); mark('sign', 'I'); mark('warnW', 'I'); mark('warnS', 'I'); mark('warnF', 'I'); mark('warnHz', 'I'); mark('warnBz', 'I'); mark('castle', 'X'); mark('kago', 'K'); mark('moro', 'O'); mark('neguro', 'C'); mark('yamioku', 'Y');
   for (const k of ['kumamoto', 'fukuoka', 'moji', 'karatsu', 'morodomi', 'tsushima', 'busan', 'jeju']) { const [x, y] = WP[k]; blob(x, y, 2, 2, '.', 3, ['~']); set(x, y, 'K'); set(x, y + 1, get(x, y + 1) === '~' ? '.' : get(x, y + 1)); }
   { const [x, y] = WP.kodera; blob(x, y, 1.6, 1.6, '.', 4, ['~']); set(x, y, 'R'); set(x, y + 1, '.'); }
   for (const [x, y] of [[135, 82], [137, 82], [134, 82], [138, 82]]) set(x, y, 'T');
@@ -4002,7 +4028,12 @@ async function tryCapture(dead) {
       const k = await UI.choose(['はい', 'いいえ'], { x: 168, b: 66, w: 64, cancel: false });
       if (k === 0) {
         addYokai(e.id); SND.stopBgm(); await SND.jingle('join');
-        await out(e.d.name + 'が 仲間に くわわった！\n（倒れると 去ってしまう。武器は 呪いの 武器だけ、\n薬は 黄泉の 雫だけが 効く）', 1400);
+        // 2026-12-09 船長「説明が枠内に途切れている」：一行が長く、4行の窓からはみ出していた。加入と説明を分け、説明は短い行で出す
+        await out(e.d.name + 'が 仲間に くわわった！', 1200);
+        BUI.clear();
+        await out('（倒れると 去ってしまう。\n武器は 呪いの 武器だけ、\n薬は 黄泉の 雫だけが 効く）', 1600);
+        BUI.clear();
+        await out('（戦って レベルが 上がると、\n術も 覚えていく）', 1200);
         return;
       }
       if (G.flags.hoyo) { await out(e.d.name + 'の 縄を ほどいて 放して やった。', 700); return; }
@@ -4092,7 +4123,7 @@ async function victory() {
   let cut = false;
   if (vj) { const t0 = performance.now(); BUI.setSkipHook(() => { if (!cut && performance.now() - t0 >= 1000) { cut = true; SND.cutJingle(); } }); }
   if (dead.length) await out(B.opt.winText || winLine(dead), 600);
-  const ms = liveP().filter(m => !isYokai(m));   // 妖怪の仲間はレベルが上がらない
+  const ms = liveP();   // 2026-12-09 船長：妖怪の仲間もレベルが上がる
   const expMsg = (ms.length > 1 ? 'それぞれ ' : '') + '経験値を ' + exp + ' かくとく！';
   // リーチバー：経験値がバーに注がれ、満たされたらレベルアップ。余りはまた0から注がれる
   const r0 = ms.map(m => ({ m, lv: m.lv, f: expFrac(m) }));
@@ -4445,7 +4476,7 @@ function gainExp(m, n) {
 }
 /* 2026-12-08 船長：技や術を覚えたら「荘助は 介抱の術を 覚えた！」と はっきり出す */
 const JUTSU_KIND = new Set(['magic', 'heal', 'healall', 'cure', 'uncurse', 'revive', 'bind']);
-const skillLabel = id => { const s = SKILLS[id]; return /(術|法|経)$/.test(s.name) || !JUTSU_KIND.has(s.kind) ? s.name : s.name + 'の術'; };
+const skillLabel = id => { const s = SKILLS[id]; return s.noJutsu || /(術|法|経)$/.test(s.name) || !JUTSU_KIND.has(s.kind) ? s.name : s.name + 'の術'; };
 const learnLine = (m, id) => mName(m) + 'は ' + skillLabel(id) + 'を 覚えた！';
 /* 2026-12-09 船長「新しい技を覚えた時はズラズラ書くんじゃなくて新しくウインドウを出す。簡単なファンファーレも」 */
 async function learnWin(m, id) {
@@ -5173,7 +5204,7 @@ async function fight(ids, opt = {}) {
     const r = await battle(ids, opt);
     if (r !== 'lose') { if (!opt.sim) await dropDeadYokai(); return r; }
     SND.stopBgm(); UI.clearAll();
-    { const y = G.party.find(x => isYokai(x) && x.hp <= 0); if (y) { G.party.splice(G.party.indexOf(y), 1); if (y.w) addItem(y.w); delete G.flags.ykId; if (G.pl) refreshFollowers(); } }   // 全滅しても、倒れた妖怪は外れる
+    { const y = G.party.find(x => isYokai(x) && x.hp <= 0); if (y) { G.party.splice(G.party.indexOf(y), 1); if (y.w) addItem(y.w); delete G.flags.ykId; delete G.flags.ykLv0; if (G.pl) refreshFollowers(); } }   // 全滅しても、倒れた妖怪は外れる
     await fadeTo(1, 600); G.mode = 'gameover';
     await SND.jingle('gameover');
     if (opt.boss) {
@@ -5586,6 +5617,7 @@ STORY.world = {
     { x: WP.town[0], y: WP.town[1], to: 'funai', tx: 8, ty: 12, dir: 'up', sfx: 'step' },
     { x: WP.moji[0], y: WP.moji[1], to: 'moji', tx: 8, ty: 12, dir: 'up', sfx: 'step' },
     { x: WP.kodera[0], y: WP.kodera[1], to: 'kodera1', tx: 8, ty: 11, dir: 'up', cond: koderaEnter },
+    { x: WP.yamioku[0], y: WP.yamioku[1], to: 'yamioku', tx: 10, ty: 14, dir: 'up', sfx: 'step' },   // 2026-12-09 妖の森の奥
   ],
   objects: [
     look(...WP.gate, ['豊後へ 通じる 関所だ。|門の すき間から 山の 向こうの|府内の 町の 屋根が 見える。||「妖怪 さわぎで 豊後の 関は 閉じておる。|手形が あろうと 通せぬ！」'], { cond: () => !gateBungoOpen() }),
@@ -5599,9 +5631,6 @@ STORY.world = {
       else await say('肥後へ 通じる 関所だ。|門の 向こうには 人吉の 町が ある。||「この先は 肥後の 国。|手形なき者は 一歩も 通さぬ！」');
     }, { cond: () => !gateHigoOpen() }),
     look(...WP.karatsu, () => say(flag('nueDone') ? '唐津の 町だ。|木戸は まだ 閉ざされている。||（今は 用が ない）' : '唐津の 町だ。|妖怪 さわぎで 木戸が|閉ざされている。||（今は 用が ない）')),
-    // 小文吾の親父の薬：妖の森の奥の霊芝（森の主が守っている）
-    { type: 'sparkle', x: 121, y: 88, cond: () => flag('kobungoMet') && !G.bag.reishi && !flag('bunbeOk') },
-    look(121, 88, reishiEvent, { block: false, cond: () => flag('kobungoMet') && !G.bag.reishi && !flag('bunbeOk') }),
     look(...WP.kago, ['鹿児島の 城下町だ。|門は かたく 閉ざされている。||「妖怪どもが 夜な夜な 出るゆえ|よそ者は 入れられぬ」']),
     look(...WP.doso, ['道祖神の 石碑だ。||『北 日向村・豊後の関所|西南 峠の茶屋・諸県村・霧島山|東 青島の渡し　西 妖の森』||『大淀川より 南 妖怪 強し|黒き 土に 踏み入るべからず』と|小さく 書き足してある。']),
     look(...WP.pine, async () => {
@@ -5637,6 +5666,18 @@ STORY.world = {
   ],
 };
 
+STORY.yamioku = {
+  tile: n => /^grass/.test(n) ? (n === 'grass0' ? 'ash0' : n === 'grass1' ? 'ash1' : 'ash2') : n,   // 野原と同じ 黒い土
+  edges: { s: { to: 'world', x: WP.yamioku[0], y: WP.yamioku[1] + 1, dir: 'down' } },
+  objects: [
+    { type: 'sparkle', x: 10, y: 2, cond: () => flag('kobungoMet') && !G.bag.reishi && !flag('bunbeOk') },
+    look(10, 2, async () => {
+      if (flag('kobungoMet') && !G.bag.reishi && !flag('bunbeOk')) { await reishiEvent(); return; }
+      await say(G.bag.reishi || flag('bunbeOk') ? '光る 苔が 生えている。||霊芝は もう 摘みとった。' : '大きな 木の 根もとに|光る 苔が 生えている。||あたりは しんと 静まりかえり、|何かに 見られている 気が する……');
+    }, { block: false }),
+  ],
+  onEnter: async () => { if (!flag('yamiokuIn')) { setFlag('yamiokuIn'); await say('木々が 空を ふさぎ、|昼でも 夜の ように 暗い。||森の 奥から、生ぐさい 風が|吹いてくる……'); } },
+};
 async function reishiEvent() {
   await say('光る 苔の そばに、|赤い 茸が 生えている。||……これが 霊芝か！');
   SND.sfx('dark'); G.shake = 0.4;
@@ -7248,22 +7289,81 @@ MEMBERS.ogin = { name: 'お銀', full: 'お銀', bead: '', sprite: 'ogin', wt: '
   cls: [{ name: '女商人' }], clsDef: () => 0 };
 JOB.ogin = '女商人';
 /* 2026-12-08 船長：捕らえた妖怪は、4人目の枠が空いていれば仲間にできる（1匹まで）。
-   レベルは上がらない（捕らえた時の強さのまま）。倒れたらそのまま外れる。
-   武器は悪徳武器（呪いの武器）だけ、回復の道具は悪徳系（黄泉の雫）だけが効く。
-   同じ種類の妖怪がいる戦いで「はなす」と、話がついて戦いが終わる（経験値・お金はなし） */
+   倒れたらそのまま外れる。武器は悪徳武器（呪いの武器）だけ、回復の道具は悪徳系（黄泉の雫）だけが効く。
+   同じ種類の妖怪がいる戦いで「はなす」と、話がついて戦いが終わる（経験値・お金はなし）
+   2026-12-09 船長「レベルが上がらないのは味気ない。モンスターはレベル上がっていいよ。術も覚えよう」：
+   捕らえた時は敵として出る時と同じ強さ。そこから戦うたびにレベルが上がり、
+   ①その妖怪が敵の時に使っていた技 ②妖火 ③金縛りの術 ④妖嵐の術 の順に覚える */
 const ykD = () => ENEMIES[G.flags.ykId] || ENEMIES.kamaitachi;
+const ykLv0 = () => G.flags.ykLv0 || clamp(enemyLv(ykD()), 1, MAX_LV);   // 捕らえた時のレベル（捕らえた時に覚えておく）
+const ykGrow = () => { const d = ykD(); return { hp: Math.max(6, d.hp * 0.08), mp: 1.6, atk: Math.max(2, d.atk * 0.05), def: Math.max(1.3, d.def * 0.05), agi: Math.max(1, d.agi * 0.04) }; };
+Object.assign(SKILLS, {
+  yoka:  { name: '妖火', mp: 4, target: 'enemies', kind: 'magic', elem: 'fire', pow: [18, 26], desc: '青白い 火で 敵すべてを 焼く' },
+  yokiarashi: { name: '妖嵐の術', mp: 12, target: 'enemies', kind: 'magic', pow: [60, 74], desc: '妖気を 渦巻かせ 敵すべてを 打つ' },
+});
+/* 敵の時の技を、仲間の技に 置きかえる（毒・ぬすむ など 仲間の技に ない 型は 覚えない） */
+function ykOwnSkill() {
+  const d = ykD(); const ids = (d.act || []).map(([, id]) => id).filter(id => id !== 'attack' && EN_SKILLS[id]);
+  for (const id of ids) {
+    const e = EN_SKILLS[id], sid = 'yk_' + id; if (SKILLS[sid]) return sid;
+    const tg = e.target === 'all' ? 'enemies' : 'enemy', base = { name: e.name, desc: d.name + 'の 得意の 技', noJutsu: true };
+    let sk = null;
+    if (e.kind === 'phys') sk = { mp: 4, target: tg, kind: 'phys', mult: Math.max(1.2, e.mult || 1), sfx: e.sfx };
+    else if (e.kind === 'multi') sk = { mp: 5, target: 'enemy', kind: 'phys', mult: Math.round((e.hits || 2) * (e.mult || 0.75) * 0.9 * 100) / 100, sfx: e.sfx };
+    else if (e.kind === 'magic' || e.kind === 'drain') sk = { mp: 5, target: tg, kind: 'magic', elem: e.elem, pow: e.pow.map(v => Math.round(v * 2.5)) };
+    else if (e.kind === 'sleep') sk = { mp: 4, target: 'enemy', kind: 'bind', chance: e.chance || 0.5, turns: e.turns || 2, verb: 'を 使った！' };
+    if (!sk) continue;
+    SKILLS[sid] = Object.assign(base, sk); return sid;
+  }
+  return null;
+}
 MEMBERS.yokai = {   // 2026-12-08 船長：善玉妖怪は 人を 癒す 介抱の術などが 使える
-  get name() { return ykD().name; }, get full() { return ykD().name; }, bead: '', sprite: 'yokai_member', wt: 'yokai', yokai: true,
-  get base() { const d = ykD(); return { hp: d.hp, mp: d.good ? 40 : 0, atk: d.atk, def: d.def, agi: d.agi }; },
-  grow: { hp: 0, mp: 0, atk: 0, def: 0, agi: 0 },
-  get learn() { return ykD().good ? [[1, 'kaiho'], [1, 'daikaiho'], [1, 'dokunuki']] : []; },
-  get cls() { return [ykD().good ? { name: '善玉の妖怪' } : { name: '妖怪', noMp: true }]; }, clsDef: () => 0 };
+  get name() { return ykD().name; }, get full() { return ykD().name; }, bead: '', get sprite() { return ykSprite(G.flags.ykId); }, wt: 'yokai', yokai: true,
+  get base() { const d = ykD(), g = ykGrow(), n = ykLv0() - 1; return { hp: d.hp - g.hp * n, mp: (d.good ? 40 : 10) - g.mp * n, atk: d.atk - g.atk * n, def: d.def - g.def * n, agi: d.agi - g.agi * n }; },
+  get grow() { return ykGrow(); },
+  get learn() {
+    const L = ykLv0(), own = ykOwnSkill(), t = [];
+    if (ykD().good) t.push([1, 'kaiho'], [1, 'daikaiho'], [1, 'dokunuki']);
+    if (own) t.push([L + 1, own]);
+    t.push([L + 3, 'yoka'], [L + 6, 'kanashibari'], [L + 10, 'yokiarashi']);
+    return t;
+  },
+  get cls() { return [ykD().good ? { name: '善玉の妖怪' } : { name: '妖怪' }]; }, clsDef: () => 0 };
 JOB.yokai = '妖怪';
-function addYokai(id) { G.flags.ykId = id; const m = newMember('yokai', clamp(enemyLv(ENEMIES[id]), 1, MAX_LV)); G.party.push(m); if (G.pl) refreshFollowers(); return m; }
+/* 仲間の妖怪の 歩く絵：戦いの絵を 歩く絵の 大きさ（24ドット）に 縮め、色を くっきり させて 黒い 縁取りを つける
+   （ほかの 歩く絵と 同じ 線の はっきりした 見た目に そろえる）。左右は 反転、歩くと はずむ */
+function ykSprite(id) {
+  const key = 'yk_' + (id || 'kamaitachi'); if (CHAR[key]) return key;
+  const d = ENEMIES[id] || ENEMIES.kamaitachi, src = ESPR[d.spr]; if (!src) return 'gaikotsu';
+  const N = 24, sc = Math.min(20 / src.width, 21 / src.height), w = Math.max(1, Math.round(src.width * sc)), h = Math.max(1, Math.round(src.height * sc));
+  const t = document.createElement('canvas'); t.width = t.height = N; const tx = t.getContext('2d');
+  tx.imageSmoothingEnabled = true; tx.imageSmoothingQuality = 'high';
+  tx.drawImage(src, Math.round((N - w) / 2), N - 1 - h, w, h);
+  const im = tx.getImageData(0, 0, N, N), px = im.data, on = new Uint8Array(N * N);
+  for (let i = 0; i < N * N; i++) {
+    if (px[i * 4 + 3] < 120) { px[i * 4 + 3] = 0; continue; }
+    on[i] = 1; px[i * 4 + 3] = 255;
+    for (let c = 0; c < 3; c++) { const v = px[i * 4 + c]; px[i * 4 + c] = Math.max(0, Math.min(255, Math.round(((v - 128) * 1.18 + 128) / 24) * 24)); }   // 色数を 減らして くっきり
+  }
+  for (let y = 0; y < N; y++) for (let x = 0; x < N; x++) {   // 縁取り
+    const i = y * N + x; if (on[i]) continue;
+    if ((x > 0 && on[i - 1]) || (x < N - 1 && on[i + 1]) || (y > 0 && on[i - N]) || (y < N - 1 && on[i + N])) { px[i * 4] = 0x14; px[i * 4 + 1] = 0x12; px[i * 4 + 2] = 0x1c; px[i * 4 + 3] = 255; }
+  }
+  tx.putImageData(im, 0, 0);
+  const mk = (hop, flip) => {
+    const c = document.createElement('canvas'); c.width = c.height = N; const x = c.getContext('2d'); x.imageSmoothingEnabled = false;
+    x.save(); if (flip) { x.translate(N, 0); x.scale(-1, 1); } x.drawImage(t, 0, hop ? -1 : 0); x.restore();
+    return c;
+  };
+  const f = [mk(0), mk(1), mk(0), mk(1)], r = [mk(0, 1), mk(1, 1), mk(0, 1), mk(1, 1)];
+  CHAR[key] = { down: f, up: f, left: f, right: r };
+  return key;
+}
+function addYokai(id) { G.flags.ykId = id; G.flags.ykLv0 = clamp(enemyLv(ENEMIES[id]), 1, MAX_LV); const m = newMember('yokai', G.flags.ykLv0); G.party.push(m); if (G.pl) refreshFollowers(); return m; }
 async function dropDeadYokai() {
   const m = G.party.find(x => isYokai(x) && x.hp <= 0); if (!m) return;
   const nm = mName(m);
-  G.party.splice(G.party.indexOf(m), 1); if (m.w) addItem(m.w); delete G.flags.ykId; if (G.pl) refreshFollowers();
+  G.party.splice(G.party.indexOf(m), 1); if (m.w) addItem(m.w); delete G.flags.ykId; delete G.flags.ykLv0; if (G.pl) refreshFollowers();
   await say(nm + 'は 倒れ、|煙の ように 消えていった……' + (m.w ? '||（' + itemName(m.w) + 'は 道具袋に もどった）' : ''));
 }
 Object.assign(ITEMS, {
@@ -7609,7 +7709,7 @@ async function dosetsuAkiJoin() {
 // 仲間が5人以上になったら、連れていく4人を選ぶ（外れた仲間は先に行く）
 async function yokaiMakeRoom() {   // 2026-12-08 仲間が増えて5人になったら、妖怪が先に去る
   const y = G.party.find(isYokai); if (!y || G.party.length <= 4) return;
-  const nm = mName(y); G.party.splice(G.party.indexOf(y), 1); if (y.w) addItem(y.w); delete G.flags.ykId; if (G.pl) refreshFollowers();
+  const nm = mName(y); G.party.splice(G.party.indexOf(y), 1); if (y.w) addItem(y.w); delete G.flags.ykId; delete G.flags.ykLv0; if (G.pl) refreshFollowers();
   await say(nm + 'は 人が 増えたのを 見て、|山へ 帰っていった。');
 }
 async function benchPick() {
@@ -7647,7 +7747,7 @@ async function swapMembers(o = {}) {
     if (k < 0 || k >= G.party.length) continue;
     const outM = G.party[k];
     if (outM.id === 'shino') { await say('信乃は 外せない。'); continue; }
-    if (isYokai(outM)) { const nm = mName(outM); G.party[k] = inM; G.reserve.splice(c, 1); if (outM.w) addItem(outM.w); delete G.flags.ykId; refreshFollowers(); await say(nm + 'は 山へ 帰っていった。|' + mName(inM) + 'が 一行に くわわった！'); continue; }   // 妖怪は控えに回らない
+    if (isYokai(outM)) { const nm = mName(outM); G.party[k] = inM; G.reserve.splice(c, 1); if (outM.w) addItem(outM.w); delete G.flags.ykId; delete G.flags.ykLv0; refreshFollowers(); await say(nm + 'は 山へ 帰っていった。|' + mName(inM) + 'が 一行に くわわった！'); continue; }   // 妖怪は控えに回らない
     G.party[k] = inM; G.reserve[c] = outM; refreshFollowers();
     await say(mName(inM) + 'と ' + mName(outM) + 'が|入れかわった。');
   }
