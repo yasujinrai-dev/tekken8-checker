@@ -8111,7 +8111,8 @@ async function partyForm(o = {}) {
   const toHq = pool.filter(m => !on.has(m.id) && atHonsha(m) && G.party.includes(m));
   G.reserve = [...(G.reserve || []).filter(m => !pool.includes(m)), ...pool.filter(m => !on.has(m.id) && !isYokai(m))];
   for (const m of toHq) if (!o.honsha) await say(mName(m) + 'は 博多の 本社へ|向かった。||（本社で いつでも|連れ戻せる）');
-  for (const y of gone) { const lost = ykLeave(y); refreshFollowers(); await say(mName(y) + 'は 山へ 帰っていった。' + (lost ? '||' + lost + 'も、|闇に 溶けるように 消えた。' : '')); }
+  // 2026-12-10 船長：名前は 去る前に 取る（ykLeave の後だと 鎌鼬と 出ていた）
+  for (const y of gone) { const nm = mName(y), lost = ykLeave(y); refreshFollowers(); await say(nm + 'は 山へ 帰っていった。' + (lost ? '||' + lost + 'も、|闇に 溶けるように 消えた。' : '')); }
   refreshFollowers();
 }
 // 5人目が 加わったとき：連れて 行けるのは 4人まで。編成画面で 選び直す（外した 仲間は 控えに まわる）
