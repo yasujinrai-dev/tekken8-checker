@@ -178,7 +178,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-10k';
+const BUILD = '2026-12-10m';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -7534,6 +7534,14 @@ ENC.kamikakushi = { bg: 'cave', rate: 9, groups: [[3, ['kurobozu']], [3, ['hitos
 ENC.shoyado = { bg: 'cave', rate: 9, groups: [[3, ['bakuto', 'bakuto']], [3, ['funayurei', 'isonna']], [2, ['bakuto', 'kurobozu']], [1, ['isonna', 'isonna']]] };
 
 /* ---------------- 博多屋（大商人の店）：看板娘のお銀 ---------------- */
+/* 2026-12-10 船長：博多屋は高額で強力な武器を置く。中国編でも使えるが、普通は手が出ない値段 */
+Object.assign(ITEMS, {
+  ochiba: { name: '名刀 落ち葉', kind: 'w', wt: 'sword', atk: 46, price: 26000, desc: '博多屋が 取り寄せた 名刀。木の葉の ように 軽く、恐ろしく よく 斬れる' },
+  yayoi: { name: '忍刀 やよい', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 40, twice: 0.9, price: 18000, desc: '春の 名を 持つ 忍刀。目にも 止まらず 二度 斬る' },
+  leopard: { name: '礼墺覇流斗', kind: 'w', wt: 'karakuri', atk: 72, aoe: true, dur: 40, tank: 6, verb: 'で 砲撃した！', price: 50000, desc: 'レオパルト。南蛮渡りの 鉄の 戦車。敵すべてを 撃ち、乗れば 盾にも なる。6回 攻撃を 受けると 壊れる' },
+});
+WAZA.ochiba = { name: '落葉の舞', need: 4, mult: 2.8 };
+const HAKATAYA = ['yakusou', 'marugan', 'dokukeshi', 'reisui', 'yayoi', 'ochiba', 'leopard'];
 async function oginTalk() {
   const O = { name: 'お銀' };
   if (flag('oginLoan') && flag('shoyaDone') && !flag('oginPaid')) {
@@ -7553,7 +7561,7 @@ async function oginTalk() {
     Save.auto(); return;
   }
   const g0 = G.gold;
-  await shop(T_ITEMS.concat(T_ARMS3), { name: 'お銀', hello: '博多屋へ ようこそ。|唐物も 南蛮物も そろってるよ。' });
+  await shop(HAKATAYA, { name: 'お銀', hello: '博多屋へ ようこそ。|値は 張るけど、本物しか|置いてないよ。' });
   if (G.gold < g0) await say('いい 買い物 してくれたね。|うちの 歩合も 上がって 嬉しいよ。', O);
 }
 STORY.ogin_mise.npcs.push({ id: 'ogin', sprite: 'ogin', name: 'お銀', x: 4, y: 1, dir: 'down', cond: () => !flag('ch1'), talk: oginTalk });
