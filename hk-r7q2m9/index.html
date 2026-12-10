@@ -178,7 +178,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-10p';
+const BUILD = '2026-12-10q';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -7472,6 +7472,7 @@ izakayaAt('iza_moro', ['morodomi', 9, 4], 100, '居酒屋の 姉ちゃん', () =
 });
 izakayaAt('iza_funa', ['funai', 10, 4], 100, '居酒屋の女将', () => {
   if (flag('koderaOpen') && !flag('genJoin')) { setFlag('genRumor'); return '現八って 捕手かい？||日向の 村へ 戻って、|そこで 待つと 言ってたよ。'; }
+  if (flag('bunbeAsk') && !flag('bunbeOk') && !G.bag.reishi) return '妖の森の 霊芝かい？||日向の 西の 深い 森の|いちばん 奥だってさ。';   // 2026-12-10 船長：霊芝を取りに行く途中で寄ると何も聞けず100文損だった
   if (flag('kobunBeat') && !flag('kobunJoin')) return '博多の 賭場で 家を 取られた 男が|府内にも 流れて きたよ。';
   return null;
 });
