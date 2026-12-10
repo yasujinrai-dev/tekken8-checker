@@ -178,7 +178,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-10o';
+const BUILD = '2026-12-10p';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -733,6 +733,13 @@ function buildTiles() {
     p.strs([
       '................', '......NN........', '.....NttN.......', '....NtTTtN..NN..', '...NtTTTTtNNttN.', '...NNNNNNNNtTTtN', '...kwwKKwwkNNNNN', '...kwwKKwwkwwKwk',
       '...kkkkkkkkwwKwk', '..NN.......kkkkk', '.NttN...........', 'NtTTtN..........', 'NNNNNN..TT......', 'kwKwwk..TTT.....', 'kwKwwk...TT.....', 'kkkkkk..........']);
+  });
+  defTile('yamaAna', (p, r) => {             // 2026-12-10 山道の突き当たりの洞穴（山肌に黒い口、丸太の枠）
+    grassBase(p, r);
+    p.strs([
+      '.......kk.......', '......kwlk......', '.....kwllmk.....', '....kwlllmmk....', '...kllBBBBBMk...', '..kllBDDDDDBMk..',
+      '..klBDDDDDDDBMk.', '.klmBDDDDDDDBMMk', '.kmmBDDDDDDDBMMk', 'klmmBDDDDDDDBMMk', 'kmmmBDDDDDDDBMMk', 'kmmmBDDDDDDDBMMk',
+      'kmmmBDDDDDDDBMMk', 'kkmmBDDDDDDDBMkk', '.kkkkDDDDDDDkkk.', '................'], { D: '#0b0809', B: '#7a5530' });
   });
   defTile('fCave', (p, r) => {
     grassBase(p, r);
@@ -2633,6 +2640,7 @@ const ENC = {
   // 今は用のない場所：強い妖怪が群れで出る（一人旅でも数を減らさない）
   yami:  { bg: 'forest', rate: 6, full: true, groups: [[3, ['hitotsume', 'hitotsume']], [3, ['ogama', 'kamaitachi']], [2, ['uramibi', 'uramibi', 'uramibi']], [1, ['ronin', 'hitotsume']]] },
   numa:  { bg: 'field', rate: 6, full: true, groups: [[3, ['ogama', 'ogama']], [3, ['kappa', 'kappa', 'uramibi']], [2, ['ogama', 'uramibi']]] },
+  sanmichi: { bg: 'field', rate: 10, groups: [[4, ['sanzoku', 'sanzoku']], [3, ['sanzoku', 'ronin']], [2, ['kamaitachi', 'sanzoku']], [2, ['tanuki', 'sanzoku']]] },
   neguro:  { bg: 'cave', rate: 9, groups: [[4, ['sanzoku', 'sanzoku']], [3, ['sanzoku', 'ronin']], [2, ['kamaitachi', 'sanzoku']], [2, ['tanuki', 'sanzoku']], [1, ['sanzoku', 'sanzoku', 'sanzoku']]] },
   neguro2: { bg: 'cave', rate: 8, groups: [[3, ['ronin', 'sanzoku']], [2, ['ronin', 'ronin']], [2, ['sanzoku', 'sanzoku', 'kamaitachi']]] },
   // 関所の向こう
@@ -2652,7 +2660,7 @@ const LEGENDS = {
     '.': 'GRASS', ',': 'grass1', ';': 'grass2', '*': 'flower', '=': 'road', 'T': ['tree', 0], 'F': ['forest', 0],
     '~': ['water', 0], 'H': 'bridgeH', 'V': 'bridgeV', 'p': ['paddy', 0], '#': ['fence', 0], 'o': ['well', 0],
     's': ['sign', 0], 'j': ['jizo', 0], 'g': ['grave', 0], 'l': ['toro', 0], 't': 'torii', 'h': ['hokora', 0],
-    'M': ['mount', 0], 'f': ['pyre', 0],
+    'M': ['mount', 0], 'f': ['pyre', 0], 'C': 'yamaAna',
     'Q': 'mRoad', 'G': ['mGlass', 0], 'X': ['mWall', 0], 'E': ['mDoor', 0], 'Y': ['mLamp', 0], 'U': ['mTree', 0], 'J': ['rift', 0], 'n': ['cSky', 0], 'a': ['cSpire', 0], 'b': ['cShaft', 0], 'c': ['cBody', 0], 'd': ['cBody2', 0], 'q': ['cCrown', 0], 'e': ['cTer0', 0], 'i': ['cTer1', 0], 'k': ['cTer2', 0], 'm': ['cGrove', 0], '4': ['cFar0', 0], '5': ['cFar1', 0], '6': ['cFar2', 0], 'Z': ['CHEST', 0], '1': ['mShopW', 0], '2': ['mShopI', 0], '3': ['mShopN', 0],
     'R': ['ROOF_th', 0], 'K': ['ROOF_kw', 0], 'W': ['WALL', 0], 'D': 'doorPlain', 'I': 'doorItem', 'A': 'doorWeapon', 'N': 'doorInn', 'B': 'doorBig', 'L': 'doorTera', 'O': ['ROOF_tr', 0], 'u': ['teraWall', 0],
     'P': 'jPave', '0': ['jCas', 0], '9': 'jGate',   // 鹿児島の城下（2026-11-29）：石畳と天守
@@ -2873,6 +2881,29 @@ MAPS.cave0 = { name: '霧島山 洞窟・地底', kind: 'cave', bgm: 'cave', row
   '#######...S...##',
   '#######.......##',
   '################'] };
+MAPS.sanmichi = { name: '山賊の 山道', kind: 'out', bgm: 'field', enc: (x, y) => y < 19 ? 'sanmichi' : null, rows: [
+  'MMMMMMMMMMMMMMMMMMMMMMMM',
+  'MMMMMMMMMMMCMMMMMMMMMMMM',
+  'MMMMMMMMMT.=.TMMMMMMMMMM',
+  'MMMMMMMMT.,=..TMMMMMMMMM',
+  'MMMMMMMMT..======.TMMMMM',
+  'MMMMMMMMMT.;...T=..TMMMM',
+  'MMMMMMMMMMMMMMT.=.;TMMMM',
+  'MMMMMMMMMMMMMT..=..TMMMM',
+  'MMMMMT..=========.TMMMMM',
+  'MMMMT..,=.;..TMMMMMMMMMM',
+  'MMMMT.*.=..TMMMMMMMMMMMM',
+  'MMMMMT..=..TMMMMMMMMMMMM',
+  'MMMMMT..=========..TMMMM',
+  'MMMMMMMT...;....=.,TMMMM',
+  'MMMMMMMMMMMMMT..=..TMMMM',
+  'MMMMMMMMMMMMT.,.=...TMMM',
+  'MMMMMMMT.=========..TMMM',
+  'MMMMMMT..=.;s.TMMMMMMMMM',
+  'MMMMMMT.,=...TMMMMMMMMMM',
+  'MMMMMMMT.=..TMMMMMMMMMMM',
+  'MMMMMMMT.=..TMMMMMMMMMMM',
+  'MMMMMMMMM=MMMMMMMMMMMMMM'] };
 MAPS.neguro = { name: '山賊のねぐら・入口', kind: 'cave', bgm: 'cave', enc: (x, y) => y < 11 ? 'neguro' : null, rows: [
   '######################',
   '#....####......###.D.#',
@@ -2998,7 +3029,7 @@ const WP = {
   gate2: [98, 96], town2: [98, 91], gate3: [136, 55],   // gate3：豊前と豊後のさかいの関所（2026-12-07）
   gateH: [91, 44],   // 博多の関所（2026-12-07 船長：博多は街道の途中ではなく北に置き、関所で閉じる）
                               // 肥後の関所・人吉の町
-  kago: [92, 110], moro: [131, 106], neguro: [143, 103],                               // 鹿児島の城下・諸県村（霧島山のふもと）                                                // 鹿児島の城下
+  kago: [92, 110], moro: [131, 106], neguro: [135, 111],                               // 鹿児島の城下・諸県村（霧島山のふもと）                                                // 鹿児島の城下
   kumamoto: [90, 72], fukuoka: [91, 39], moji: [118, 37], karatsu: [70, 44], funai: [140, 62],
   tsushima: [69, 18], busan: [50, 10], jeju: [18, 76],
   kami: [124, 44], shoyado: [85, 37],   // 2026-12-10 神隠しの山（門司の東）・庄屋の隠し洞窟（博多の北西）
@@ -3143,12 +3174,16 @@ function buildWorldRows() {
   for (let x = 84; x <= 97; x++) set(x, 44, 'M');                            // 博多の湾の南の山（関所の外から回りこめない）
   road(118, 47, 118, 53); road(118, 53, 136, 53); road(136, 53, 136, 71);   // 門司 → 府内
   road(137, 57, 146, 57);                                                    // 府内路 → 国東の古寺
+  // 山賊の山（諸県村の東、海の手前）。山すその道が山へ消えるところが山道の入口（2026-12-10 船長）
+  for (const [x, y] of [[135, 108], [135, 109], [135, 110], [135, 112], [134, 112], [137, 106], [138, 106], [139, 106], [140, 113], [141, 113], [142, 113], [143, 113]]) if (onLand(x, y)) set(x, y, 'M');
+  for (let y = 107; y <= 112; y++) for (let x = 136; x <= 143; x++) if (onLand(x, y)) set(x, y, 'M');
+  road(132, 111, 135, 111);
   // 強い妖怪が出る土地は地面を黒い土に（草地だけ塗りかえる）
   for (let y = 0; y < WORLD_H; y++) for (let x = 0; x < WORLD_W; x++) if (ASHY(x, y) && '.,;*'.includes(g[y][x])) g[y][x] = 'a';
   // 目印
   const mark = (k, c) => set(WP[k][0], WP[k][1], c);
   mark('village', 'O'); mark('doso', 'J'); mark('tea', 'Q'); mark('cave', 'C'); mark('gate', 'G'); mark('town', 'K'); mark('gate2', 'G'); mark('gate3', 'G'); mark('gateH', 'G'); mark('town2', 'K');
-  mark('temple', 'R'); mark('shrine', 'S'); mark('pine', 'P'); mark('sign', 'I'); mark('warnW', 'I'); mark('warnS', 'I'); mark('warnF', 'I'); mark('warnHz', 'I'); mark('warnBz', 'I'); mark('castle', 'X'); mark('kago', 'K'); mark('moro', 'O'); mark('nichinan', 'O'); mark('neguro', 'C'); mark('yamioku', 'Y');
+  mark('temple', 'R'); mark('shrine', 'S'); mark('pine', 'P'); mark('sign', 'I'); mark('warnW', 'I'); mark('warnS', 'I'); mark('warnF', 'I'); mark('warnHz', 'I'); mark('warnBz', 'I'); mark('castle', 'X'); mark('kago', 'K'); mark('moro', 'O'); mark('nichinan', 'O'); mark('neguro', '='); mark('yamioku', 'Y');
   for (const k of ['kumamoto', 'fukuoka', 'moji', 'karatsu', 'morodomi', 'tsushima', 'busan', 'jeju']) { const [x, y] = WP[k]; blob(x, y, 2, 2, '.', 3, ['~']); set(x, y, 'K'); set(x, y + 1, get(x, y + 1) === '~' ? '.' : get(x, y + 1)); }
   { const [x, y] = WP.kodera; blob(x, y, 1.6, 1.6, '.', 4, ['~']); set(x, y, 'R'); set(x, y + 1, '.'); }
   for (const [x, y] of [[135, 82], [137, 82], [134, 82], [138, 82]]) set(x, y, 'T');
@@ -5075,7 +5110,7 @@ function goalNow() {
     }
     if (f('cellTalk')) return '牢は からくり錠だ。||日向村の 鍛冶屋に|合鍵を 頼もう。';
     if (f('boat')) return '浜の 渡しから|山賊の 船で 青島へ 渡ろう。';
-    if (f('neguroKnown')) return '山賊の ねぐらは 諸県村の 東、|海ぞいの 森の 奥だ。||頭から 船を 手に入れよう。';
+    if (f('neguroKnown')) return '山賊の ねぐらは 諸県村の 東の 山。|山道を 登った 先だ。||頭から 船を 手に入れよう。';
     if (f('izaNichinan')) return '山賊が 船を 持って いるらしい。||諸県村で 山賊の|居場所を 聞こう。';
     if (f('nichinanIn')) return '権六は とぼけている。||日南の 村の 噂を 集めよう。|居酒屋なら 何か 聞けるかも。';
     if (f('opening')) return '日南の 庄屋、権六が 怪しい。||大淀川を 渡って、|浜ぞいを 南の 日南へ。';
@@ -5965,7 +6000,7 @@ STORY.world = {
     { x: WP.tea[0], y: WP.tea[1], to: 'teahouse', tx: 5, ty: 5, dir: 'up' },
     { x: WP.moro[0], y: WP.moro[1], to: 'morokata', tx: 8, ty: 12, dir: 'up', sfx: 'step' },
     { x: WP.cave[0], y: WP.cave[1], to: 'cave1', tx: 12, ty: 20, dir: 'up', sfx: 'stairs' },
-    { x: WP.neguro[0], y: WP.neguro[1], to: 'neguro', tx: 11, ty: 14, dir: 'up', sfx: 'stairs' },
+    { x: WP.neguro[0], y: WP.neguro[1], to: 'sanmichi', tx: 9, ty: 20, dir: 'up', sfx: 'step' },
     { x: WP.town2[0], y: WP.town2[1], to: 'hitoyoshi', tx: 8, ty: 12, dir: 'up', sfx: 'step' },
     { x: WP.kumamoto[0], y: WP.kumamoto[1], to: 'kumamoto', tx: 11, ty: 21, dir: 'up', sfx: 'step', cond: async () => {
       if (!flag('surikae') || kyuDone()) return true;
@@ -6119,7 +6154,7 @@ STORY.neguro = {
     { id: 'kobun2', sprite: 'bandit', name: '子分', x: 12, y: 10, dir: 'down', cond: () => !flag('kobunDone'), talk: () => kobunFight() },
   ],
   warps: [
-    { x: 11, y: 15, to: 'world', tx: WP.neguro[0], ty: WP.neguro[1] + 1, dir: 'down', sfx: 'stairs' },
+    { x: 11, y: 15, to: 'sanmichi', tx: 11, ty: 2, dir: 'down', sfx: 'stairs' },
     { x: 19, y: 1, to: 'neguro2', tx: 19, ty: 8, dir: 'down', sfx: 'stairs' },
   ],
   objects: [
@@ -6136,11 +6171,21 @@ STORY.neguro = {
       await say('おい、そこの 小僧！', { name: '子分', guard: 600 });
       await say('ここは 山賊の ねぐらだ。|ガキの 来る 所じゃ ねえ。|とっとと 失せな！', { name: '子分' });
       await say('子分たちに 突き飛ばされ、|ねぐらの 外へ 追い出された……');
-      await warp('world', WP.neguro[0], WP.neguro[1] + 1, 'down', { sfx: 'hit' });
+      await warp('sanmichi', 11, 2, 'down', { sfx: 'hit' });
       return;
     }
     await kobunFight();
   },
+};
+STORY.sanmichi = {
+  warps: [
+    { x: 9, y: 21, to: 'world', tx: WP.neguro[0] - 1, ty: WP.neguro[1], dir: 'left', sfx: 'step' },
+    { x: 11, y: 1, to: 'neguro', tx: 11, ty: 14, dir: 'up', sfx: 'stairs' },
+  ],
+  objects: [
+    look(12, 17, ['立て札が ある。||『この 山 入るべからず』|……ずいぶん 物騒な 立て札だ。']),
+    look(6, 10, ['だれかの 草鞋が 片方だけ|落ちている……。'], { block: false }),
+  ],
 };
 async function kobunFight() {
   await say(flag('kobunMet') ? 'また 来やがったな 小僧。|頭の 船が 目当てか？|通すわけには いかねえ！' : 'なんだ 小僧、何の 用だ。|頭は 奥で 酒盛りの 最中だ。|通すわけには いかねえ！', { name: '子分', guard: 600 });
@@ -6218,7 +6263,7 @@ STORY.morokata = {
         setFlag('caveKnown'); return;
       }
       if (flag('izaNichinan') && !flag('kashira')) {   // 日南の居酒屋で「山賊が船を持っている」と聞いてから
-        await say('山賊の 船？ 頭の ねぐらなら|村の 東、海ぞいの 森の 奥じゃ。', O);
+        await say('山賊の 船？ 頭の ねぐらなら|村の 東の 山じゃ。||山すそから 山道を 登った|先の 洞窟よ。', O);
         setFlag('neguroKnown'); return;
       }
       setFlag('moroTalk');
@@ -9661,7 +9706,7 @@ function azukiHint() {   // 九州の関所の内側
   if (f('gonConfess')) return '霧島山の 南の ふもと、\n岩山の かげに 洞窟が あるよ。';
   if (f('smithAsk') && !b.satetsu) return '峠の 茶屋の おばあちゃんに\nザルを 貸したよ。';
   if (f('cellTalk')) return '日向村の 鍛冶屋さん、\nどんな 錠前でも 開けるんだって。';
-  if (f('izaNichinan')) return '山賊の ねぐらは\n諸県村の 東、海ぞいの 森だよ。';
+  if (f('izaNichinan')) return '山賊の ねぐらは\n諸県村の 東の 山の 上だよ。';
   return '日南の 居酒屋の 女将さん、\n物知りなんだって。';
 }
 function nekomataHint() {   // 中国地方
