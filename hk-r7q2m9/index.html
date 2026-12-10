@@ -178,7 +178,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-10r';
+const BUILD = '2026-12-10s';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -8181,8 +8181,9 @@ MEMBERS.yokai = {   // 2026-12-08 船長：善玉妖怪は 人を 癒す 介抱�
   get learn() {
     const L = ykLv0(), own = ykOwnSkill(), t = [];
     if (ykD().good) t.push([1, 'kaiho'], [1, 'daikaiho'], [1, 'dokunuki']);
-    if (own) t.push([L + 1, own]);
-    t.push([L + 3, 'yoka'], [L + 6, 'kanashibari'], [L + 10, 'yokiarashi']);
+    t.push([L, own || 'yoka']);   // 2026-12-10 船長「捕らえた妖怪に技がない！」：仲間になった時から 得意の 技（なければ 妖火）を 持つ
+    if (own) t.push([L + 3, 'yoka']);
+    t.push( [L + 6, 'kanashibari'], [L + 10, 'yokiarashi']);
     return t;
   },
   get cls() { return [ykD().good ? { name: '善玉の妖怪' } : { name: '妖怪' }]; }, clsDef: () => 0 };
