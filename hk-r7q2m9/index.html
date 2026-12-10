@@ -178,7 +178,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-10q';
+const BUILD = '2026-12-10r';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -582,6 +582,7 @@ function buildTiles() {
   defTile('doorItem', (p) => door(p, 'G', q => { q.rect(7, 4, 2, 3, 'w'); q.hl(6, 5, 4, 'w'); }));           // 薬（十字）
   defTile('doorWeapon', (p) => door(p, 'R', q => { q.line(5, 7, 10, 3, 'w'); q.set(6, 5, 'y'); }));            // 刀
   defTile('doorInn', (p) => door(p, 'B', q => { q.ell(7.5, 5, 1.6, 1.6, 'w'); }));
+  defTile('doorSake', (p) => door(p, 'u', q => { q.hl(6, 3, 4, 'W'); q.rect(7, 4, 2, 2, 'w'); q.hl(6, 6, 4, 'w'); q.rect(5, 7, 6, 4, 'w'); q.hl(6, 11, 4, 'w'); q.vl(10, 7, 4, 'W'); q.set(9, 11, 'W'); q.set(6, 8, 'C'); }));   // 2026-12-10 船長：居酒屋は徳利の暖簾（民家と見分ける）
   defTile('teraWall', (p) => { p.fill('w'); p.hl(0, 0, 16, 'R'); p.hl(0, 1, 16, 'R'); p.hl(0, 2, 16, 'k'); p.rect(0, 0, 3, 16, 'R'); p.vl(3, 0, 16, 'k'); p.hl(0, 14, 16, 'N'); p.hl(0, 15, 16, 'k'); p.rect(7, 6, 5, 5, 'N'); p.rect(8, 7, 3, 3, 'n'); });   // 2026-12-06 寺の壁：朱の柱と白壁、格子窓
   defTile('doorTera', (p) => door(p, 'k', q => { q.ell(7.5, 5.5, 1.4, 1.4, 'y'); q.set(7, 3, 'y'); q.set(8, 3, 'y'); }));   // 寺：墨の暖簾に金の宝珠                             // 丸
   defTile('doorBig', (p) => { door(p, null); p.rect(3, 2, 10, 14, 'N'); p.rect(4, 3, 4, 12, 'n'); p.rect(8, 3, 4, 12, 'n'); p.vl(8, 3, 12, 'k'); p.set(6, 9, 'y'); p.set(9, 9, 'y'); p.hl(4, 5, 8, 'k'); p.hl(4, 12, 8, 'k'); });
@@ -2662,7 +2663,7 @@ const LEGENDS = {
     's': ['sign', 0], 'j': ['jizo', 0], 'g': ['grave', 0], 'l': ['toro', 0], 't': 'torii', 'h': ['hokora', 0],
     'M': ['mount', 0], 'f': ['pyre', 0], 'C': 'yamaAna',
     'Q': 'mRoad', 'G': ['mGlass', 0], 'X': ['mWall', 0], 'E': ['mDoor', 0], 'Y': ['mLamp', 0], 'U': ['mTree', 0], 'J': ['rift', 0], 'n': ['cSky', 0], 'a': ['cSpire', 0], 'b': ['cShaft', 0], 'c': ['cBody', 0], 'd': ['cBody2', 0], 'q': ['cCrown', 0], 'e': ['cTer0', 0], 'i': ['cTer1', 0], 'k': ['cTer2', 0], 'm': ['cGrove', 0], '4': ['cFar0', 0], '5': ['cFar1', 0], '6': ['cFar2', 0], 'Z': ['CHEST', 0], '1': ['mShopW', 0], '2': ['mShopI', 0], '3': ['mShopN', 0],
-    'R': ['ROOF_th', 0], 'K': ['ROOF_kw', 0], 'W': ['WALL', 0], 'D': 'doorPlain', 'I': 'doorItem', 'A': 'doorWeapon', 'N': 'doorInn', 'B': 'doorBig', 'L': 'doorTera', 'O': ['ROOF_tr', 0], 'u': ['teraWall', 0],
+    'R': ['ROOF_th', 0], 'K': ['ROOF_kw', 0], 'W': ['WALL', 0], 'D': 'doorPlain', 'I': 'doorItem', 'A': 'doorWeapon', 'N': 'doorInn', '7': 'doorSake', 'B': 'doorBig', 'L': 'doorTera', 'O': ['ROOF_tr', 0], 'u': ['teraWall', 0],
     'P': 'jPave', '0': ['jCas', 0], '9': 'jGate',   // 鹿児島の城下（2026-11-29）：石畳と天守
   },
   in: {
@@ -6752,6 +6753,8 @@ async function izakaya(cost, lineOf, who = '居酒屋の女将') {
   Save.auto();
 }
 function izakayaMap(id, back) {
+  const town = MAPS[back[0]], dy = back[2] - 1;   // 店先の戸を徳利の暖簾に（2026-12-10）
+  if (town && town.rows[dy] && 'DI'.includes(town.rows[dy][back[1]])) { town.rows = town.rows.slice(); town.rows[dy] = town.rows[dy].slice(0, back[1]) + '7' + town.rows[dy].slice(back[1] + 1); }
   MAPS[id] = { name: '居酒屋', kind: 'in', bgm: 'village', rows: MAPS.item_shop.rows };
   STORY[id] = { warps: [{ x: 4, y: 5, to: back[0], tx: back[1], ty: back[2], dir: 'down' }], npcs: [], objects: [look(1, 1, ['酒樽が ならんでいる。']), look(5, 1, ['徳利と 盃が 並んでいる。'])] };
   return STORY[id];
