@@ -71,6 +71,16 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 .beads .lit .orb{background:radial-gradient(circle at 35% 30%,#fff 0,#f3e2a6 25%,#c9a24e 70%,#7a5d22 100%);color:#3a2a0a;border-color:#f3e2a6;box-shadow:0 0 8rem rgba(243,226,166,.6)}
 .beads .who{font-size:7.5rem;line-height:11rem;margin-top:2rem;color:#9c96ad;white-space:nowrap}.beads .lit .who{color:var(--washi)}
 .beads .bn{margin-top:10rem;font-size:9rem;color:#d6ccb4}
+.gmap{padding:5rem 8rem;background:#141022}
+.gmap .gh{display:flex;justify-content:space-between;align-items:baseline;height:14rem}
+.gmap .gt{color:var(--kin);font-size:11rem;letter-spacing:2rem}.gmap .gs{font-size:7.5rem;color:#b9b0c9}
+.gmap canvas{display:block;width:208rem;height:134rem;border:1rem solid #3a3352;box-sizing:border-box}
+.gmap .gl{display:flex;align-items:center;gap:1.5rem;height:15rem;margin-top:2rem;white-space:nowrap;overflow:hidden}
+.gmap .gk{font-size:7.5rem;color:#b9b0c9;margin:0 1rem 0 3rem}.gmap .gk:first-child{margin-left:0}
+.gmap .go{width:11rem;height:11rem;line-height:9.5rem;border-radius:50%;text-align:center;font-size:8rem;flex:none;background:#1c1830;color:#4f4866;border:1rem solid #3a3352;box-sizing:border-box}
+.gmap .go.lit{background:radial-gradient(circle at 35% 30%,#fff 0,#f3e2a6 25%,#c9a24e 70%,#7a5d22 100%);color:#3a2a0a;border-color:#f3e2a6}
+.gmap .go.glow{background:#2a2440;color:#f3e2a6;border-color:#c9a24e;box-shadow:0 0 5rem rgba(243,226,166,.5)}
+.gmap .gg{margin-top:2rem;font-size:8.5rem;line-height:12.5rem;color:var(--washi)}.gmap .gg .gk{margin:0 4rem 0 0;font-size:8rem;color:var(--kin)}
 .bstat{display:flex;gap:3rem;padding:3rem 4rem}
 .bstat .bm{flex:1;min-width:0;padding:1rem 3rem;border-radius:2rem;font-size:9.5rem;line-height:13rem;white-space:pre}
 .bstat .bm .n{color:var(--kin)}
@@ -178,7 +188,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-11a';
+const BUILD = '2026-12-11b';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -5043,27 +5053,27 @@ async function fieldMenu() {
     for (;;) {
       pp.redraw(); gp.redraw();
       const hs = henseiOn();   // 2026-12-10 船長：八犬士が 4人 そろったら「編成」が 現れる
-      const labels = ['どうぐ', 'わざ', 'そうび', 'つよさ', '八犬士', ...(hs ? ['編成'] : []), '相談', '記録', '設定', 'リセット', 'やめる'];
+      const labels = ['どうぐ', 'わざ', 'そうび', 'つよさ', '八犬士', '地図', ...(hs ? ['編成'] : []), '相談', '記録', '設定', 'リセット', 'やめる'];   // 2026-12-11 船長「地図のメニューを作れ」
       const cr = await UI.choose(labels, { x: 148, y: 8, w: 84, rows: labels.length, start: last });
       if (cr < 0 || labels[cr] === 'やめる') break; last = cr;
-      if (labels[cr] === '編成') { pp.style.display = gp.style.display = 'none'; await partyForm({ menu: true }); pp.style.display = gp.style.display = ''; continue; }
-      const c0 = hs && cr > 5 ? cr - 1 : cr;
-      if (c0 === 8) { pp.style.display = gp.style.display = 'none'; await menuReset(); pp.style.display = gp.style.display = ''; continue; }   // 2026-12-02 船長「リセットを作れ」
-      if (c0 === 5) { pp.style.display = gp.style.display = 'none'; await menuSoudan(); pp.style.display = gp.style.display = ''; continue; }
-      const c = c0 > 5 ? c0 - 1 : c0;   // 2026-11-30 「相談」を足した。下の番号は元のまま
+      const c = labels[cr];   // 番号ではなく名前で振り分ける（項目を足しても崩れない）
       pp.style.display = gp.style.display = 'none';
-      if (c === 0) await menuItems(pp);
-      else if (c === 1) await menuSkills(pp);
-      else if (c === 2) await menuEquip(pp);
-      else if (c === 3) await menuStatus();
-      else if (c === 4) await menuBeads();
-      else if (c === 5) {
+      if (c === '編成') await partyForm({ menu: true });
+      else if (c === 'リセット') await menuReset();   // 2026-12-02 船長「リセットを作れ」
+      else if (c === '相談') await menuSoudan();
+      else if (c === '地図') await menuMap();
+      else if (c === 'どうぐ') await menuItems(pp);
+      else if (c === 'わざ') await menuSkills(pp);
+      else if (c === 'そうび') await menuEquip(pp);
+      else if (c === 'つよさ') await menuStatus();
+      else if (c === '八犬士') await menuBeads();
+      else if (c === '記録') {
         const n = await chooseSlot('どこに 記録しますか？', { y: 40 });
         if (n && (n === Save.slot || !Save.newest(n) || await ask('記録' + n + 'に 上書き しますか？', ['はい', 'いいえ']) === 0)) {
           Save.setSlot(n); await Save.save(); await sleep(400); await say('記録' + n + 'に 冒険を のこした。|' + Save.where());
         }
       }
-      else if (c === 6) await menuSettings();
+      else if (c === '設定') await menuSettings();
       pp.style.display = gp.style.display = '';
       if (G.mapId !== null && G._warped) { G._warped = false; break; }
     }
@@ -5284,6 +5294,125 @@ async function menuBeads() {
   e.appendChild(UI.el('div', 'bn', found.length < 8 ? 'あと ' + (8 - found.length) + '人の 犬士が どこかに いる' : '八犬士が そろった！'));
   await new Promise(res => { const w = { el: e, keepEl: true, catchTaps: true, onKey: k => { if (k === 'a' || k === 'b' || k === 'menu') { UI.remove(w); res(); } } }; UI.push(w); if (DEBUG.auto) setTimeout(() => w.onKey('a'), 0); });
   e.remove();
+}
+/* ---- 地図：信乃の『孝』の玉が、まだ戻らない玉の気配を日本地図に映す（2026-12-11 船長「しのの玉が残りの玉のありかを日本地図で示す。次の目標も簡単に確かめられる」） ----
+   ・孝の玉が手もとにある間だけ気配が読める（左母二郎に奪われている間は読めない）
+   ・持ち主と場所が決まっている玉だけ印を出す。まだ話のない玉（信・悌・礼・智）は「遠くて読めない」と数だけ言う
+   ・下に次の目的を一言で出す（相談は仲間の口ぶりと寄り道、地図は目的だけ）
+   ・陸の形は経度・緯度の手書きの折れ線（おおよそ）。いる場所は九州・中国の地図の目印から割り出す */
+const JP_VIEW = { l0: 128.6, l1: 141.2, t: 37.6, b: 30.9, w: 208, h: 134 };
+const JP_LAND = [
+  // 本州（下関から日本海ぞいに北へ、太平洋ぞいに戻る。枠の外は切れる）
+  [130.93,33.95, 130.9,34.3, 131.2,34.42, 131.4,34.45, 131.8,34.68, 132.08,34.9, 132.5,35.18, 132.63,35.43, 133.0,35.58, 133.32,35.57, 133.25,35.47, 133.6,35.5, 134.24,35.53, 134.6,35.65, 135.0,35.72, 135.2,35.78, 135.35,35.52, 135.75,35.5, 136.06,35.65, 136.0,35.95, 136.15,36.22, 136.4,36.42, 136.6,36.62, 136.75,36.9, 136.9,37.38, 137.33,37.5, 137.1,37.2, 136.97,37.05, 136.99,36.86, 137.2,36.76, 137.45,36.88, 137.86,37.04, 138.25,37.18, 138.55,37.4, 138.85,37.8, 139.05,37.95, 139.4,38.3, 139.6,38.8, 139.9,39.5, 140.0,40.6, 140.3,41.2, 141.3,41.4, 141.5,40.5, 141.9,39.6, 141.6,38.9, 141.3,38.4, 140.95,38.2, 140.95,37.8, 141.0,37.4, 140.9,36.9, 140.6,36.5, 140.6,36.2, 140.85,35.73, 140.4,35.4, 140.4,35.15, 139.87,34.9, 139.82,35.0, 139.82,35.3, 140.1,35.6, 139.8,35.66, 139.65,35.45, 139.67,35.14, 139.6,35.3, 139.15,35.25, 139.1,34.85, 138.85,34.6, 138.75,34.72, 138.85,35.1, 138.5,35.0, 138.3,34.85, 138.22,34.6, 137.73,34.66, 137.0,34.58, 137.25,34.78, 136.85,34.7, 136.85,35.05, 136.62,34.95, 136.52,34.72, 136.7,34.5, 136.85,34.3, 136.2,34.05, 136.0,33.8, 135.76,33.43, 135.38,33.72, 135.1,33.92, 135.15,34.23, 135.25,34.4, 135.43,34.65, 135.2,34.68, 135.0,34.65, 134.68,34.78, 134.38,34.73, 133.93,34.6, 133.8,34.45, 133.36,34.45, 133.08,34.38, 132.56,34.22, 132.45,34.36, 132.2,34.17, 132.1,33.9, 131.8,34.03, 131.57,34.03, 131.25,33.95, 131.0,33.97],
+  // 九州
+  [130.96,33.95, 131.0,33.8, 131.13,33.6, 131.35,33.55, 131.6,33.67, 131.75,33.53, 131.65,33.38, 131.5,33.28, 131.75,33.25, 131.9,33.15, 131.92,32.95, 131.75,32.7, 131.62,32.42, 131.5,32.12, 131.47,31.9, 131.42,31.6, 131.33,31.37, 131.1,31.47, 130.9,31.2, 130.66,30.99, 130.72,31.35, 130.75,31.68, 130.55,31.58, 130.63,31.24, 130.53,31.17, 130.3,31.25, 130.18,31.4, 130.27,31.72, 130.18,32.02, 130.4,32.2, 130.58,32.5, 130.6,32.78, 130.45,33.02, 130.35,33.16, 130.15,33.12, 130.08,32.88, 130.37,32.78, 130.25,32.6, 130.1,32.72, 129.95,32.85, 129.87,32.73, 129.75,32.58, 129.7,32.95, 129.72,33.17, 129.55,33.33, 129.8,33.4, 129.9,33.55, 129.98,33.45, 130.2,33.6, 130.4,33.6, 130.55,33.85, 130.8,33.92],
+  // 四国
+  [134.62,34.2, 134.6,33.98, 134.75,33.82, 134.42,33.66, 134.25,33.5, 134.18,33.25, 133.9,33.5, 133.55,33.5, 133.28,33.38, 132.95,32.98, 133.02,32.72, 132.72,32.9, 132.55,33.2, 132.42,33.46, 132.0,33.34, 132.45,33.48, 132.7,33.75, 132.72,33.88, 133.0,34.07, 133.18,33.93, 133.57,34.02, 133.65,34.13, 133.8,34.29, 134.05,34.35, 134.4,34.23],
+  [134.95,34.6, 135.02,34.5, 134.85,34.25, 134.7,34.2, 134.82,34.42],                 // 淡路
+  [129.47,34.7, 129.33,34.66, 129.2,34.22, 129.3,34.13, 129.45,34.45],               // 対馬
+  [129.66,33.82, 129.76,33.85, 129.78,33.73, 129.68,33.72],                          // 壱岐
+  [128.65,32.65, 128.85,32.6, 129.15,33.05, 128.95,33.15, 128.75,32.85],             // 五島
+  [130.05,32.52, 130.4,32.5, 130.22,32.2, 130.0,32.25],                              // 天草
+  [133.15,36.3, 133.35,36.3, 133.38,36.15, 133.15,36.12],                            // 隠岐
+];
+const JP_KOREA = [128.2,35.0, 128.7,34.85, 129.05,35.05, 129.3,35.35, 129.45,35.7, 129.5,36.2, 129.4,37.7, 128.2,37.7];
+/* 九州・中国の地図の目印 → 経度・緯度（おおよそ）。いる場所はこの目印の重みづけで出す */
+const GEO_WP = { kago: [130.55,31.6], moro: [131.07,31.72], nichinan: [131.38,31.6], castle: [131.47,31.8], cave: [130.87,31.93], village: [131.42,32.1],
+  town2: [130.76,32.21], temple: [131.15,32.3], kumamoto: [130.71,32.8], fukuoka: [130.4,33.59], moji: [130.96,33.93], karatsu: [129.97,33.45],
+  funai: [131.6,33.23], kodera: [131.68,33.55], gate3: [131.3,33.45], kami: [131.05,33.8], shoyado: [130.3,33.65], morodomi: [130.35,33.2],
+  shrine: [130.9,31.35], majin: [130.5,31.55], osumi: [130.85,31.4], tsushima: [129.3,34.3], busan: [129.05,35.1], jeju: [126.55,33.4] };
+const GEO_CP = { shimo: [130.94,33.96], suo: [131.57,34.05], iwami: [132.3,35.05], aki: [132.46,34.39], izumo: [133.05,35.47], bingo: [133.36,34.5],
+  hoki: [133.5,35.42], mimasaka: [134.0,35.07], bizen: [133.93,34.66], tera: [133.72,34.75], harima: [134.6,34.85], inaba: [134.24,35.5],
+  inahama: [134.3,35.56], kumomori: [134.45,35.45], doso: [131.5,34.25] };
+function geoOf(mapId, x, y) {
+  const P = mapId === 'chugoku' ? CP : WP, Gg = mapId === 'chugoku' ? GEO_CP : GEO_WP;
+  let sw = 0, lo = 0, la = 0;
+  for (const k in Gg) { if (!P[k]) continue; const d2 = (P[k][0] - x) ** 2 + (P[k][1] - y) ** 2, w = 1 / (d2 + 0.5) ** 2; sw += w; lo += w * Gg[k][0]; la += w * Gg[k][1]; }
+  return sw ? [lo / sw, la / sw] : null;
+}
+/* いまいる場所を九州か中国の地図の上の一点に直す。町や洞窟の中なら、出口をたどって外の地図に出る */
+function worldSpot() {
+  if (!G.pl) return null;
+  if (G.mapId === 'world' || G.mapId === 'chugoku') return [G.mapId, G.pl.x, G.pl.y];
+  const seen = new Set([G.mapId]); let q = [G.mapId];
+  for (let d = 0; d < 8 && q.length; d++) {
+    const nq = [];
+    for (const id of q) {
+      const S = STORY[id] || {};
+      const outs = [...(S.warps || []).map(w => [w.to, w.tx, w.ty]), ...Object.values(S.edges || {}).map(e => [e.to, e.x, e.y])];
+      for (const [to, x, y] of outs) {
+        if ((to === 'world' || to === 'chugoku') && x != null) return [to, x, y];
+        if (typeof to === 'string' && !seen.has(to)) { seen.add(to); nq.push(to); }
+      }
+    }
+    q = nq;
+  }
+  return null;
+}
+const BEAD_ITEM = { 孝: 'kou', 義: 'gi', 忠: 'chu', 仁: 'jin', 信: 'shin', 悌: 'tei', 礼: 'rei', 智: 'chi' };
+/* 玉の今のありか。hand：手もと　spots：気配の場所　lost：気配が途絶えた　far：まだ遠くて読めない */
+function beadState() {
+  const f = flag, have = ch => !!G.bag[BEAD_ITEM[ch]];
+  const hand = [], spots = [], lost = [], far = [];
+  for (const ch of ['孝', '義', '忠', '仁', '信', '悌', '礼', '智']) {
+    if (have(ch)) { hand.push(ch); continue; }
+    if (ch === '孝') continue;   // 孝の玉が手もとにないときは、そもそも気配を読めない
+    if (ch === '義') spots.push(f('koderaOpen') || f('karoDone') ? ['義', 131.68, 33.55] : ['義', 130.71, 32.8]);   // 化け物の家老：熊本の城 → 国東の古寺
+    else if (ch === '忠') spots.push(f('samo2Done') ? ['忠', 132.46, 34.39] : ['忠', 133.72, 34.75]);              // 左母二郎（備中の鬼封じの寺）→ 道節（安芸の港）
+    else if (ch === '仁') { if (f('kishimoDone')) lost.push(ch); else spots.push(['仁', 134.45, 35.45]); }          // 因幡の蜘蛛の森の女郎蜘蛛 → 伏姫が親兵衛ごと預かる
+    else far.push(ch);
+  }
+  return { hand, spots, lost, far };
+}
+async function menuMap() {
+  const V = JP_VIEW, cz = Math.cos(34.25 * Math.PI / 180), s = V.w / ((V.l1 - V.l0) * cz);
+  const px = lon => (lon - V.l0) * cz * s, py = lat => (V.t - lat) * s;
+  const st = beadState(), sees = st.hand.includes('孝');
+  const e = UI.info({ x: 8, y: 8, w: 224, h: 224, cls: 'gmap' });
+  const hd = UI.el('div', 'gh'); hd.append(UI.el('span', 'gt', '地図'), UI.el('span', 'gs', sees ? '孝の玉が 映す 玉の 気配' : '玉の 気配は 読めない')); e.appendChild(hd);
+  const cv = UI.el('canvas'); const k = Math.max(1, Math.min(6, Math.round(S_PX() * (window.devicePixelRatio || 1))));
+  cv.width = V.w * k; cv.height = V.h * k; e.appendChild(cv);
+  const lg = UI.el('div', 'gl');
+  const orb = (ch, c) => UI.el('span', 'go ' + c, ch);
+  if (sees) {
+    lg.appendChild(UI.el('span', 'gk', '手もと')); st.hand.forEach(ch => lg.appendChild(orb(ch, 'lit')));
+    if (st.spots.length) { lg.appendChild(UI.el('span', 'gk', '気配')); st.spots.forEach(([ch]) => lg.appendChild(orb(ch, 'glow'))); }
+    const dim = st.lost.length + st.far.length;
+    if (dim) { lg.appendChild(UI.el('span', 'gk', '読めない')); [...st.lost, ...st.far].forEach(ch => lg.appendChild(orb(ch, 'dim'))); }
+  } else lg.appendChild(UI.el('span', 'gk', '孝の玉が 手もとに ないので、気配が 読めない'));
+  e.appendChild(lg);
+  const gt = goalNow().replace(/\|\|/g, '　').replace(/\|/g, ' ');   // 段落の切れ目は全角、行の切れ目は語の区切りの空白にする
+  const gb = UI.el('div', 'gg'); gb.append(UI.el('span', 'gk', '次の 目的'), UI.el('span', 'gx', gt)); e.appendChild(gb);
+  const here = (() => { const w = worldSpot(); return w ? geoOf(...w) : null; })();
+  const ctx = cv.getContext && cv.getContext('2d');
+  const path = pts => { ctx.beginPath(); ctx.moveTo(px(pts[0]), py(pts[1])); for (let i = 2; i < pts.length; i += 2) ctx.lineTo(px(pts[i]), py(pts[i + 1])); ctx.closePath(); };
+  let t = 0;
+  const draw = () => {
+    if (!ctx) return;
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.fillStyle = '#10142a'; ctx.fillRect(0, 0, V.w, V.h);
+    ctx.strokeStyle = 'rgba(120,140,200,.12)'; ctx.lineWidth = 0.5;   // 経緯の線（2度ごと）
+    for (let lo = 130; lo < V.l1; lo += 2) { ctx.beginPath(); ctx.moveTo(px(lo), 0); ctx.lineTo(px(lo), V.h); ctx.stroke(); }
+    for (let la = 32; la < V.t; la += 2) { ctx.beginPath(); ctx.moveTo(0, py(la)); ctx.lineTo(V.w, py(la)); ctx.stroke(); }
+    path(JP_KOREA); ctx.fillStyle = '#25213a'; ctx.fill();
+    for (const p of JP_LAND) { path(p); ctx.fillStyle = '#4a4266'; ctx.fill(); ctx.strokeStyle = '#8b82a8'; ctx.lineWidth = 0.8; ctx.stroke(); }
+    if (sees) for (const [ch, lo, la] of st.spots) {
+      const x = px(lo), y = py(la), r = 4.5 + 1.5 * Math.sin(t * 0.25 + lo);   // 光る輪は小さめに（中国の忠と仁が重ならないように）
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r + 4); g.addColorStop(0, 'rgba(255,240,180,.85)'); g.addColorStop(0.45, 'rgba(243,200,90,.45)'); g.addColorStop(1, 'rgba(243,200,90,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r + 4, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#f3e2a6'; ctx.beginPath(); ctx.arc(x, y, 5.2, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = '#3a2a0a'; ctx.font = 'bold 7.5px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(ch, x, y + 0.3);
+    }
+    if (here && (t >> 2) % 2 === 0) {
+      const x = px(here[0]), y = py(here[1]);
+      ctx.fillStyle = '#ff5a4a'; ctx.strokeStyle = '#fff'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 2.6, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    if (here) { ctx.fillStyle = '#ff8a7a'; ctx.font = '7px sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'middle'; ctx.fillText('●いま', V.w - 4, V.h - 6); }
+    t++;
+  };
+  draw(); const timer = setInterval(draw, 120);
+  await new Promise(res => { const w = { el: e, keepEl: true, catchTaps: true, onKey: k => { if (k === 'a' || k === 'b' || k === 'menu') { UI.remove(w); res(); } } }; UI.push(w); if (DEBUG.auto) setTimeout(() => w.onKey('a'), 0); });
+  clearInterval(timer); e.remove();
 }
 /* ---- リセット：題名画面に戻る（2026-12-02 船長「スタート画面に戻るボタン」）。
    ページを読み込み直して起動からやり直す。記録していない分は消えるので、念押しを一度だけ出す ---- */
