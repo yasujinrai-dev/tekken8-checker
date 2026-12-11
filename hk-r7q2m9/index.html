@@ -188,7 +188,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-11e';
+const BUILD = '2026-12-11f';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -218,7 +218,10 @@ const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 const DEBUG = { fast: false, overflow: [] };
 const S_PX = () => parseFloat(document.documentElement.style.fontSize) || 1;
 let T_SPD = 1;   // テスト用の倍速（2026-12-07 船長）。設定→テスト で 1・2・4倍
-const sleep = ms => new Promise(r => setTimeout(r, DEBUG.fast ? 0 : ms / T_SPD));
+// 2026-12-11 テストメモを開いている間は ゲームを止める（待ち時間が明けても メモを閉じるまで 先へ進まない）
+let MEMO_OPEN = false; const MEMO_WAIT = [];
+const memoHold = r => { if (MEMO_OPEN) MEMO_WAIT.push(r); else r(); };
+const sleep = ms => new Promise(r => setTimeout(() => memoHold(r), DEBUG.fast ? 0 : ms / T_SPD));
 function seeded(a) { return function () { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 function hash2(x, y, s = 0) { let h = Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(s, 982451653) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; }
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h | 0; }
@@ -3340,8 +3343,8 @@ function fire(k) {
 }
 const KEYMAP = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', w: 'up', s: 'down', a: 'left', d: 'right', W: 'up', S: 'down', A: 'left', D: 'right',
   z: 'a', Z: 'a', Enter: 'a', ' ': 'a', x: 'b', X: 'b', Escape: 'b', Backspace: 'b', m: 'menu', M: 'menu', Tab: 'menu' };
-addEventListener('keydown', e => { const k = KEYMAP[e.key]; if (!k) return; e.preventDefault(); if (!e.repeat) Input.down(k); });
-addEventListener('keyup', e => { const k = KEYMAP[e.key]; if (k) Input.up(k); });
+addEventListener('keydown', e => { if (MEMO_OPEN) return; if (TEST_START && (e.key === 'n' || e.key === 'N') && !e.repeat) { e.preventDefault(); Memo.open(); return; } const k = KEYMAP[e.key]; if (!k) return; e.preventDefault(); if (!e.repeat) Input.down(k); });
+addEventListener('keyup', e => { if (MEMO_OPEN) return; const k = KEYMAP[e.key]; if (k) Input.up(k); });
 addEventListener('blur', () => Input.clear());
 /* ---------------- ゲームパッド ----------------
    標準配置のパッド：下＝決定、右＝戻る、左・上・START＝メニュー、十字キー・左スティック＝移動。
@@ -10650,7 +10653,8 @@ function setupControls() {
     if (G.mode === 'field' && G.map) { const [camX, camY] = camera(); tapField(Math.floor((x + camX) / TS), Math.floor((y + camY) / TS)); }
   });
   for (const ev of ['touchend', 'pointerup', 'click', 'keydown']) document.addEventListener(ev, () => SND.unlock(), { passive: true });
-  document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+  document.addEventListener('touchmove', e => { if (MEMO_OPEN && e.target.closest && e.target.closest('#memoList')) return; e.preventDefault(); }, { passive: false });   // メモの一覧だけは指で送れる
+  if (TEST_START) Memo.setupGesture();
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('dblclick', e => e.preventDefault());
   addEventListener('resize', layout); addEventListener('orientationchange', () => setTimeout(layout, 120));
@@ -10659,9 +10663,118 @@ function setupControls() {
   setInterval(() => { if (G.mode === 'field' && G.pl && !G.lock && !UI.top()) Save.auto(); }, 20000);
 }
 
+/* ---------------- テストメモ（2026-12-11 船長「ゲーム中に気付いたら保存し、トータルをコピペできるコマンド。二本指で下にドラッグするとメモ欄」） ----------------
+   テスト版（TEST_START=true）だけ。販売版で TEST_START を false にすると、ジェスチャーもキーも働かず 何も出ない。
+   開く：スマホは 二本指で 画面を 下へ なぞる。PCは N キー。開いている間は ゲームが止まる。
+   1行 書いて Enter（または 保存）で 閉じて 戻る。メモには 日時・版・場所・章と目標を 自動で 付ける。
+   メモは 記録（セーブ）とは 別の 置き場に 残る。「全部コピー」で 全メモを 1つの 文に して クリップボードへ */
+const Memo = (() => {
+  const KEY = 'shinhakkenden.testmemo';
+  const load = () => { try { return JSON.parse(localStorage.getItem(KEY) || '[]'); } catch (e) { return []; } };
+  const store = a => { try { localStorage.setItem(KEY, JSON.stringify(a)); } catch (e) {} };
+  const pad2 = n => String(n).padStart(2, '0');
+  const stamp = d => d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate()) + ' ' + pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+  function where() {
+    try {
+      if (G.mode === 'title') return '題名画面';
+      const m = MAPS[G.mapId]; const nm = m ? (m.name || G.mapId) + '（' + G.mapId + '）' : (G.mapId || '-');
+      const pos = G.pl ? ' ' + G.pl.x + ',' + G.pl.y : '';
+      return nm + pos + (G.mode === 'battle' ? ' 戦闘中' : '');
+    } catch (e) { return '-'; }
+  }
+  function stage() {
+    try {
+      if (G.mode === 'title' || !G.flags) return '-';
+      const ch = flag('ch2') ? '第三章' : flag('ch1') ? '第二章' : '第一章';
+      const g = goalNow().split('||')[0].replace(/\|/g, '');
+      return ch + '・目標「' + g + '」';
+    } catch (e) { return '-'; }
+  }
+  const lineOf = (m, i) => (i + 1) + '. ' + m.t + ' ／ 版 ' + m.b + ' ／ ' + m.w + ' ／ ' + m.s + '\n   ' + m.x;
+  const allText = a => 'さとはち テストメモ（' + a.length + '件）\n' + a.map(lineOf).join('\n');
+  let el = null, inp = null, list = null, info = null, killArm = false;
+  function build() {
+    if (el) return;
+    const st = document.createElement('style');
+    st.textContent = '#memo{position:fixed;inset:0;z-index:9999;background:rgba(10,8,18,.88);display:none;font:16px/1.5 sans-serif;color:#eee;touch-action:none}'
+      + '#memo .mb{position:absolute;left:50%;top:max(12px,env(safe-area-inset-top));transform:translateX(-50%);width:min(94vw,560px);max-height:88vh;display:flex;flex-direction:column;gap:8px;background:#1b1726;border:1px solid #4a4266;padding:12px;box-sizing:border-box}'
+      + '#memo .mh{font-size:13px;color:#b9b2d0}#memo input{font-size:16px;padding:10px;border:1px solid #6b6290;background:#0f0c18;color:#fff;-webkit-user-select:text;user-select:text;touch-action:auto}'
+      + '#memo .mr{display:flex;gap:8px}#memo button{flex:1;font-size:15px;padding:10px 4px;background:#2c2640;color:#eee;border:1px solid #4a4266;touch-action:manipulation}'
+      + '#memo button.pri{background:#c9a23a;color:#1b1726;border-color:#c9a23a}#memo button.dng{color:#f08080}'
+      + '#memoList{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;font-size:13px;white-space:pre-wrap;border-top:1px solid #4a4266;padding-top:6px;min-height:40px;-webkit-user-select:text;user-select:text}'
+      + '#memoList div{padding:4px 0;border-bottom:1px solid #2c2640}';
+    document.head.appendChild(st);
+    el = document.createElement('div'); el.id = 'memo';
+    el.innerHTML = '<div class="mb"><div class="mh"></div><input type="text" enterkeyhint="done" placeholder="気付いたことを 1行で" autocomplete="off">'
+      + '<div class="mr"><button class="pri" data-k="save">保存して戻る</button><button data-k="close">閉じる</button></div>'
+      + '<div class="mr"><button data-k="copy">全部コピー</button><button class="dng" data-k="kill">全部消す</button></div><div id="memoList"></div></div>';
+    document.body.appendChild(el);
+    info = el.querySelector('.mh'); inp = el.querySelector('input'); list = el.querySelector('#memoList');
+    for (const ev of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend']) el.addEventListener(ev, e => e.stopPropagation());
+    inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); save(); } else if (e.key === 'Escape') { e.preventDefault(); close(); } });
+    el.addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.k; if (k === 'save') save(); else if (k === 'close') close(); else if (k === 'copy') copy(e.target); else if (k === 'kill') kill(e.target); });
+  }
+  function draw() {
+    const a = load();
+    list.innerHTML = '';
+    if (!a.length) { list.textContent = 'まだ メモは ありません'; return; }
+    a.map((m, i) => [m, i]).reverse().forEach(([m, i]) => { const d = document.createElement('div'); d.textContent = lineOf(m, i); list.appendChild(d); });
+  }
+  let ctx = null;
+  function open() {
+    if (!TEST_START || MEMO_OPEN) return;
+    build(); try { Input.clear(); G.path = null; } catch (e) {}   // 二本指の 1本目で 画面を 押して 歩き出しても 止める
+    ctx = { t: stamp(new Date()), b: BUILD, w: where(), s: stage() };
+    info.textContent = ctx.t + '　版 ' + ctx.b + '\n' + ctx.w + '　' + ctx.s; info.style.whiteSpace = 'pre-wrap';
+    MEMO_OPEN = true; killArm = false; el.querySelector('[data-k=kill]').textContent = '全部消す'; el.querySelector('[data-k=copy]').textContent = '全部コピー';
+    inp.value = ''; draw(); el.style.display = 'block';
+    setTimeout(() => { try { inp.focus(); } catch (e) {} }, 30);
+  }
+  function close() {
+    if (!MEMO_OPEN) return;
+    try { inp.blur(); } catch (e) {}
+    el.style.display = 'none'; MEMO_OPEN = false; try { Input.clear(); } catch (e) {}
+    const w = MEMO_WAIT.splice(0); w.forEach(r => r());
+  }
+  function save() {
+    const x = inp.value.trim();
+    if (x) { const a = load(); a.push(Object.assign({}, ctx, { x })); store(a); }
+    close();
+  }
+  async function copy(btn) {
+    const a = load(); if (!a.length) { btn.textContent = 'メモが ありません'; return; }
+    const t = allText(a); let ok = false;
+    try { await navigator.clipboard.writeText(t); ok = true; } catch (e) {}
+    if (!ok) { try { const ta = document.createElement('textarea'); ta.value = t; ta.style.cssText = 'position:fixed;top:0;left:0;opacity:0'; document.body.appendChild(ta); ta.select(); ok = document.execCommand('copy'); ta.remove(); } catch (e) {} }
+    btn.textContent = ok ? a.length + '件 コピーしました' : 'コピーできません（一覧を長押しで選んで）';
+  }
+  function kill(btn) {
+    if (!killArm) { killArm = true; btn.textContent = 'もう一度 押すと 全部消す'; return; }
+    store([]); killArm = false; btn.textContent = '全部 消しました'; draw();
+  }
+  // 二本指で 下へ なぞる（指の平均が 60ドット以上 下へ、横には あまり ずれない）。
+  // iPhoneは 指を離した瞬間でないと 文字盤が出ないので、なぞりを 見届けたら 指を離したときに 開く
+  function setupGesture() {
+    let y0 = null, x0 = null, armed = false;
+    const avg = (t, k) => (t[0][k] + t[1][k]) / 2;
+    document.addEventListener('touchstart', e => { if (MEMO_OPEN) return; if (e.touches.length === 2) { y0 = avg(e.touches, 'clientY'); x0 = avg(e.touches, 'clientX'); armed = false; } else if (e.touches.length > 2) { y0 = null; armed = false; } }, { passive: true });
+    document.addEventListener('touchmove', e => {
+      if (MEMO_OPEN || y0 == null || e.touches.length !== 2) return;
+      const dy = avg(e.touches, 'clientY') - y0, dx = Math.abs(avg(e.touches, 'clientX') - x0);
+      if (dy > 60 && dx < dy) { y0 = null; armed = true; try { Input.clear(); } catch (_) {} }
+    }, { passive: true });
+    document.addEventListener('touchend', e => {
+      if (armed && !MEMO_OPEN) { armed = false; open(); try { inp.focus(); } catch (_) {} }
+      if (e.touches.length < 2) y0 = null;
+    }, { passive: true });
+  }
+  return { open, close, setupGesture, load, allText, _save: save, _input: () => inp };
+})();
+
 /* ---------------- 毎フレーム ---------------- */
 let lastT = 0;
 function frame(now) {
+  if (MEMO_OPEN) { lastT = now; requestAnimationFrame(frame); return; }   // テストメモの間は 止める
   const dt = Math.min(0.05, (now - lastT) / 1000 || 0) * T_SPD; lastT = now; G.time += dt; G.dt = dt;
   try {
     if (G.mode === 'field' && G.map) { updateField(dt); renderField(); G.playTime += dt; }
