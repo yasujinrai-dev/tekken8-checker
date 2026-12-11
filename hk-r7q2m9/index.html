@@ -188,7 +188,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-11b';
+const BUILD = '2026-12-11c';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -4374,9 +4374,9 @@ async function tryCapture(dead) {
   const slot = G.party.length < 4 && !hasYokai();   // 2026-12-08 船長：4人目の枠が空いていれば仲間にもできる
   if (!g || (G.flags.hoyo && !slot) || B.boss || B.sim) return;
   const c = dead.filter(e => !e.d.boss && e.id !== 'koganemushi' && !HUMAN_EN.has(e.id) && !DUEL_EN.has(e.id) && !e.d.human);   // 2026-12-08 船長：善玉妖怪も捕らえられる。2026-12-09 船長：浪人や山賊のような 人間は 捕まらない
+  const prev = G.flags.hoyo;   // 2026-12-11 船長「不具合は直して」：前から縄に いる 妖怪は 消さない（仲間に する／しない を 聞く 前に 縄を 上書きしていた）
   for (const e of c.sort(() => rand() - 0.5)) {
     if (rand() >= captureChance(g, e.d)) continue;
-    G.flags.hoyo = e.id;
     if (!B.sim) SND.sfx('chest');
     await out('現八は 倒れた ' + e.d.name + 'に\nすばやく 捕り縄を かけた！', 900);
     if (slot && ykTaken(e.id)) await out('（' + e.d.name + 'は もう 仲間に いる。|二匹目は 仲間に ならない）'.replace('|', '\n'), 900);
@@ -4393,8 +4393,8 @@ async function tryCapture(dead) {
         await out('（戦って レベルが 上がると、\n術も 覚えていく）', 1200);
         return;
       }
-      if (G.flags.hoyo) { await out(e.d.name + 'の 縄を ほどいて 放して やった。', 700); return; }
     }
+    if (prev) { await out(e.d.name + 'の 縄を ほどいて 放して やった。', 700); return; }   // 縄は 前の 妖怪で ふさがっている
     G.flags.hoyo = e.id;
     await out(e.d.name + 'を 捕らえた！\n（現八の わざ「放つ」で 戦わせられる）', 900);
     return;
