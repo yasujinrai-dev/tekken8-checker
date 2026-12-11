@@ -188,7 +188,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-11c';
+const BUILD = '2026-12-11d';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -2367,7 +2367,7 @@ const ITEMS = {
   // 2026-12-05 船長：回復薬を増やす（薬草30／丸薬70／富山の薬150／孔雀液250／麒麟の血 全回復）
   marugan:   { name: '丸薬', kind: 'use', price: 20, target: 'ally', eff: { heal: [64, 76] }, desc: 'HPを70ほど回復する' },
   toyama:    { name: '富山の薬', kind: 'use', price: 50, target: 'ally', eff: { heal: [140, 160] }, desc: 'HPを150ほど回復する。中国の店から売っている' },
-  kujaku:    { name: '孔雀液', kind: 'use', price: 0, sell: 5, target: 'ally', eff: { heal: [240, 260] }, desc: '店では手に入らない霊薬。HPを250ほど回復する' },
+  kujaku:    { name: '孔雀液', kind: 'use', price: 0, sell: 5, target: 'ally', eff: { heal: [240, 260] }, desc: '博多屋にしか置いていない霊薬。HPを250ほど回復する' },
   kirin:     { name: '麒麟の血', kind: 'use', price: 0, sell: 5, target: 'ally', eff: { healFull: true }, desc: '北の果ての妖怪が落とすという血。HPをすべて回復する' },
   // 2026-12-05 船長：「火を嫌う」と聞いた蜘蛛に投げる火。戦闘でだけ使う
   horoku:    { name: '焙烙玉', kind: 'use', price: 30, target: 'enemy', battle: true, eff: { fire: [20, 26] }, desc: '火薬を詰めた焼き玉。敵ひとりを炎で焼く（戦闘中だけ）' },
@@ -3742,7 +3742,7 @@ const UI = (() => {
     '霧島山': 'きりしまやま', '黄泉': 'よみ', '血吸': 'ちすい', '鬼哭': 'きこく', '伏姫': 'ふせひめ', '白露': 'しらつゆ', '真打': 'しんうち', '骸丸': 'むくろまる', '日向村': 'ひゅうがむら', '諸県村': 'もろかたむら', '魔の鏡': 'まのかがみ', '炭俵': 'すみだわら', '砂鉄': 'さてつ', '玉鋼': 'たまはがね', '合鍵': 'あいかぎ', '炭焼き': 'すみやき', '焚き火': 'たきび', '稀': 'まれ', '年貢': 'ねんぐ', '大淀川': 'おおよどがわ', '日向': 'ひゅうが', '豊後': 'ぶんご', '肥後': 'ひご', '府内': 'ふない', '人吉': 'ひとよし', '青島': 'あおしま', '大隅': 'おおすみ', '薩摩': 'さつま', '村雨丸': 'むらさめまる', '村雨': 'むらさめ',
     '八犬士': 'はっけんし', '犬士': 'けんし', '土蜘蛛': 'つちぐも', '怨霊': 'おんりょう', '火遁': 'かとん', '長持': 'ながもち', '牢番': 'ろうばん',
     '番屋': 'ばんや', '河童': 'かっぱ', '鎌鼬': 'かまいたち', '大蝦蟇': 'おおがま', '提灯': 'ちょうちん', '唐傘': 'からかさ', '鬼火': 'おにび',
-    '錠前': 'じょうまえ', '護符': 'ごふ', '解呪': 'かいじゅ', '祟り': 'たたり', '反魂丹': 'はんごんたん', '焙烙玉': 'ほうろくだま', '大焙烙': 'おおほうろく', '焙烙': 'ほうろく', '全体介抱': 'ぜんたいかいほう', '全介抱': 'ぜんかいほう', '大介抱': 'だいかいほう', '介抱': 'かいほう', '孔雀液': 'くじゃくえき', '麒麟': 'きりん', '丸薬': 'がんやく', '富山': 'とやま', '和尚': 'おしょう', '布施': 'ふせ', '蘇生': 'そせい', '犬村大角': 'いぬむらだいかく', '大角': 'だいかく', '鎖帷子': 'くさりかたびら', '脇差': 'わきざし', '簪': 'かんざし', '印籠': 'いんろう',
+    '錠前': 'じょうまえ', '護符': 'ごふ', '解呪': 'かいじゅ', '祟り': 'たたり', '反魂丹': 'はんごんたん', '女房': 'にょうぼう', '焙烙玉': 'ほうろくだま', '大焙烙': 'おおほうろく', '焙烙': 'ほうろく', '全体介抱': 'ぜんたいかいほう', '全介抱': 'ぜんかいほう', '大介抱': 'だいかいほう', '介抱': 'かいほう', '孔雀液': 'くじゃくえき', '麒麟': 'きりん', '丸薬': 'がんやく', '富山': 'とやま', '和尚': 'おしょう', '布施': 'ふせ', '蘇生': 'そせい', '犬村大角': 'いぬむらだいかく', '大角': 'だいかく', '鎖帷子': 'くさりかたびら', '脇差': 'わきざし', '簪': 'かんざし', '印籠': 'いんろう',
     '孝の玉': 'こうのたま', '義の玉': 'ぎのたま', '忠の玉': 'ちゅうのたま', '『孝』': '『こう』', '『義』': '『ぎ』', '『忠』': '『ちゅう』',
     '牡丹': 'ぼたん', '痣': 'あざ', '神足': 'じんそく', '全神速': 'ぜんしんそく', '無刀取り': 'むとうどり', '剣豪': 'けんごう', '剣聖': 'けんせい', '棒術': 'ぼうじゅつ', '苦無': 'くない', '手裏剣': 'しゅりけん', '忍刀': 'にんとう', '風魔': 'ふうま', '瞬足': 'しゅんそく', '忍び': 'しのび',
     '下関': 'しものせき', '示現流': 'じげんりゅう', '蜻蛉': 'とんぼ', '魔人像': 'まじんぞう', '師範代': 'しはんだい', '師範': 'しはん', '門弟': 'もんてい', '高弟': 'こうてい', 'お鈴': 'おすず', '城下': 'じょうか', '大蝦蟇': 'おおがま', '因幡': 'いなば', '鬼子母神': 'きしもじん', '女郎蜘蛛': 'じょろうぐも', 'お駒': 'おこま', '房八': 'ふさはち', '沼藺': 'ぬい', '産婆': 'さんば', '産着': 'うぶぎ', '水子': 'みずこ', '伊右衛門': 'いえもん', '民谷': 'たみや', 'お岩': 'おいわ', '直吉': 'なおきち', '対馬': 'つしま', '唐津': 'からつ', '流刑島': 'るけいじま', '流人': 'るにん', '人吉': 'ひとよし', '抜け荷': 'ぬけに', '身代': 'しんだい', '算盤': 'そろばん', '長船': 'おさふね', '奉行': 'ぶぎょう', '証文': 'しょうもん', '延べ棒': 'のべぼう', '株式会社': 'かぶしきがいしゃ', '里八': 'さとはち', '親兵衛': 'しんべえ', '仁の玉': 'じんのたま', '『仁』': '『じん』', '稲生': 'いのう', '温羅': 'うら', '牛鬼': 'うしおに', '猿神': 'さるがみ', '山ン本五郎左衛門': 'さんもとごろうざえもん', '祠': 'ほこら', '庄屋': 'しょうや', '生贄': 'いけにえ', '輿': 'こし', '長門': 'ながと', '周防': 'すおう', '石見': 'いわみ', '安芸': 'あき', '出雲': 'いずも', '備後': 'びんご', '伯耆': 'ほうき', '美作': 'みまさか', '備前': 'びぜん', '備中': 'びっちゅう', '播磨': 'はりま', '大山': 'だいせん', '鬼封じ': 'おにふうじ', '錫杖': 'しゃくじょう', '野伏せり': 'のぶせり', '山童': 'やまわろ', '大入道': 'おおにゅうどう', '蒼鬼火': 'あおおにび', '具足': 'ぐそく', '渦潮': 'うずしお', '瀬戸内': 'せとうち', '山陽': 'さんよう', '山陰': 'さんいん', '白装束': 'しろしょうぞく', '路銀': 'ろぎん', '曲者': 'くせもの', '拙者': 'せっしゃ', '樫': 'かし', '居合い': 'いあい',
@@ -5493,6 +5493,7 @@ async function shop(list, o = {}) {
 }
 async function shopBuy(list, gp, o) {
   let start = 0;
+  const pr = id => (o.price && o.price[id] != null) ? o.price[id] : ITEMS[id].price;   // 2026-12-11：店ごとの値（博多屋の孔雀液 1000文）
   for (;;) {
     const desc = UI.info({ x: 8, y: 180, w: 224, cls: 'desc' });
     const esc = t => String(t).replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]);
@@ -5502,21 +5503,22 @@ async function shopBuy(list, gp, o) {
       const key = it.kind === 'w' ? 'atk' : 'def';
       return ms.map(m => { const now = stat(m, key), old = m[it.kind]; m[it.kind] = id; const v = stat(m, key); m[it.kind] = old; const d = v - now;
         return esc(mName(m)) + ' <span class="' + (d > 0 ? 'up' : d < 0 ? 'dn' : 'eq') + '">' + (d > 0 ? '↑' + d : d < 0 ? '↓' + (-d) : '＝') + '</span>'; }).join('　'); } return esc(it.desc); };
-    const i = await UI.choose(list.map(id => ({ label: itemName(id), right: ITEMS[id].price })), { x: 104, y: 8, w: 128, rows: 9, start, onMove: k => { const id = list[k]; const it = ITEMS[id]; desc.innerHTML = esc(it.desc + (it.atk ? '（力+' + it.atk + '）' : it.def ? '（守り+' + it.def + '）' : '')) + ((it.kind === 'w' || it.kind === 'a') ? '\n' + who(id) : ''); } });
+    const i = await UI.choose(list.map(id => ({ label: itemName(id), right: pr(id) })), { x: 104, y: 8, w: 128, rows: 9, start, onMove: k => { const id = list[k]; const it = ITEMS[id]; desc.innerHTML = esc(it.desc + (it.atk ? '（力+' + it.atk + '）' : it.def ? '（守り+' + it.def + '）' : '')) + ((it.kind === 'w' || it.kind === 'a') ? '\n' + who(id) : ''); } });
     desc.remove();
     if (i < 0) return; start = i;
     const id = list[i], it = ITEMS[id];
-    if (G.gold < it.price) { await say('お代が たりないようですね。', { name: o.name }); continue; }
+    const price = pr(id);
+    if (G.gold < price) { await say('お代が たりないようですね。', { name: o.name }); continue; }
     // 2026-12-02 船長「薬草はまとめ買いを可能に」：武器・防具・大事な物以外は個数を選んで一度に買える
     let n = 1;
     if (it.kind !== 'w' && it.kind !== 'a' && it.kind !== 'key') {
       const ns = [1, 3, 5, 10, 20];
-      const c = await UI.choose(ns.map(v => ({ label: v + 'こ', right: it.price * v, dis: G.gold < it.price * v })), { x: 104, y: 8, w: 128, rows: 5, title: itemName(id) + '　いくつ？' });
+      const c = await UI.choose(ns.map(v => ({ label: v + 'こ', right: price * v, dis: G.gold < price * v })), { x: 104, y: 8, w: 128, rows: 5, title: itemName(id) + '　いくつ？' });
       if (c < 0) continue; n = ns[c];
     }
-    const k = await ask(itemName(id) + (n > 1 ? 'を ' + n + 'こ' : '') + 'ですね。\n' + it.price * n + '文 ですが よろしいですか？', undefined, { name: o.name });
+    const k = await ask(itemName(id) + (n > 1 ? 'を ' + n + 'こ' : '') + 'ですね。\n' + price * n + '文 ですが よろしいですか？', undefined, { name: o.name });
     if (k !== 0) continue;
-    G.gold -= it.price * n; addItem(id, n); SND.sfx('buy'); gp.redraw();
+    G.gold -= price * n; addItem(id, n); SND.sfx('buy'); gp.redraw();
     if ((it.kind === 'w' || it.kind === 'a') && G.party.some(m => canEquip(m, id))) {
       const e = await ask('毎度あり！\nすぐに そうびしますか？', undefined, { name: o.name });
       if (e === 0) { const m = await pickMember('だれが そうびする？', x => canEquip(x, id)); if (m) { const yk = isYokai(m) && !it.curse; if (await equipTo(m, id) && !yk) await say(mName(m) + 'は ' + itemName(id) + 'を そうびした。'); } }
@@ -6787,7 +6789,17 @@ MAPS.kawara = { name: '夜の川原', kind: 'out', bgm: 'night', night: true, ni
   '~~~~~~~~~~~~~~~~~~~~~~',
   '~~~~~~~~~~~~~~~~~~~~~~'] };
 MAPS.konaya = { name: '古那屋', kind: 'in', bgm: 'village', rows: MAPS.inn.rows };
-MAPS.ogin_mise = { name: 'お銀の店', kind: 'in', bgm: 'village', rows: MAPS.item_shop.rows };
+/* 2026-12-11 船長「博多屋は店構えはデカいのに中は普通の道具屋と一緒だ。だだっ広いカウンターにお客さんも3人ほど」
+   → 店構えに合わせた広い店。端から端まで続く帳場（カウンター）の奥に主人と、手伝いのお銀 */
+MAPS.ogin_mise = { name: 'お銀の店', kind: 'in', bgm: 'village', rows: [
+  'XYYYYY#LLL#YYYYYX',
+  'Xb_____________nX',
+  'XCCCCCCCCCCCCCCCX',
+  'X_______________X',
+  'X_______________X',
+  'XP_____________bX',
+  'X_______________X',
+  'XXXXXXXXEXXXXXXXX'] };
 MAPS.kodera1 = { name: '国東の古寺・本堂', kind: 'in', bgm: 'cave', enc: () => 'kodera', rows: [
   'X#######L#######X',
   'X_______a_______X',
@@ -7363,7 +7375,7 @@ async function giveReishi() {
 STORY.hakata = {
   edges: { s: { to: 'world', x: WP.fukuoka[0], y: WP.fukuoka[1] + 1, dir: 'down' } },
   warps: [
-    { x: 5, y: 3, to: 'ogin_mise', tx: 4, ty: 4, dir: 'up' }, { x: 15, y: 3, to: 'inn_haka', tx: 5, ty: 5, dir: 'up' },
+    { x: 5, y: 3, to: 'ogin_mise', tx: 8, ty: 6, dir: 'up' }, { x: 15, y: 3, to: 'inn_haka', tx: 5, ty: 5, dir: 'up' },
     { x: 4, y: 9, to: 'shop_haka', tx: 4, ty: 4, dir: 'up' }, { x: 17, y: 9, to: 'arms_haka', tx: 4, ty: 4, dir: 'up' },
   ],
   npcs: [
@@ -7374,14 +7386,23 @@ STORY.hakata = {
   objects: [look(13, 6, ['井戸だ。'])],
 };
 STORY.ogin_mise = {
-  warps: [{ x: 4, y: 5, to: 'hakata', tx: 5, ty: 4, dir: 'down' }],
+  warps: [{ x: 8, y: 7, to: 'hakata', tx: 5, ty: 4, dir: 'down' }],
   npcs: [
-    { id: 'yoshiro', sprite: 'dog', name: '与四郎', x: 2, y: 3, wander: true, radius: 1, cond: () => flag('dogOgin') || flag('ch1'), talk: async () => {
+    { id: 'yoshiro', sprite: 'dog', name: '与四郎', x: 2, y: 4, wander: true, radius: 1, cond: () => flag('dogOgin') || flag('ch1'), talk: async () => {
       SND.sfx('bark'); await say('ワン！ ワン！', { name: '与四郎' });
       await say(flag('oginJoin') ? '与四郎は お銀の 足もとで|すっかり くつろいでいる。' : '与四郎は 信乃の 足に|鼻を すりつけた。||元気に して いるようだ。');
-    } },{ id: 'banto', sprite: 'merchant', name: '番頭', x: 4, y: 1, cond: () => flag('ch1'), talk: say1('番頭', 'へい、博多屋で ございます。|あいにく お銀は 留守で……', '対馬へ 商いに 渡ったきり、|ひと月も 戻らないのです。||何事も なければ よいのですが。') }],
-  objects: [look(1, 1, ['異国の 品が 棚に ならんでいる。|どれも 値札が ついていない。']), look(5, 1, ['帳場の 机だ。|大福帳が ひらいたまま に なっている。'])],
+    } },{ id: 'banto', sprite: 'merchant', name: '番頭', x: 8, y: 1, cond: () => flag('ch1'), talk: say1('番頭', 'へい、博多屋で ございます。|あいにく お銀は 留守で……', '対馬へ 商いに 渡ったきり、|ひと月も 戻らないのです。||何事も なければ よいのですが。') }],
+  objects: [look(3, 1, ['異国の 品が 棚に ならんでいる。|どれも 値札が ついていない。']), look(15, 1, ['帳場の 机だ。|大福帳が ひらいたまま に なっている。'])],
 };
+// 2026-12-11 船長「お客さんも3人ほどいて買い物を迷っているという体」「お銀はこの時点ではバイトなので、主人も置く」
+STORY.ogin_mise.npcs.push(
+  { id: 'aruji', sprite: 'oldman', name: '主人', x: 12, y: 1, dir: 'down', talk: say1('主人', () => flag('ch1')
+    ? '手伝いの お銀が 戻らなくてな。|店が 火が 消えたようじゃ。'
+    : '博多屋の 主で ございます。|品の ことは 手伝いの お銀に|お聞きくだされ。||あの子は 商いの 筋が いい。') },
+  { id: 'kyaku1', sprite: 'woman1', name: '町の女', x: 5, y: 4, wander: true, radius: 1, talk: say1('町の女', '孔雀液に しようか、丸薬を|まとめて 買おうか……迷うねえ。') },
+  { id: 'kyaku2', sprite: 'man2', name: '若い商人', x: 11, y: 3, wander: true, radius: 1, talk: say1('若い商人', '南蛮の 鉄の 戦車が 5万文……|女房に なんと 言おうか。') },
+  { id: 'kyaku3', sprite: 'traveler', name: '旅の男', x: 14, y: 5, wander: true, radius: 1, talk: say1('旅の男', '忍刀か、名刀か……|どっちも 目の 毒だ。') },
+);
 townInn('inn_haka', '博多の宿', ['hakata', 15, 4], 12, 'haka');
 townShop('shop_haka', '道具屋', ['hakata', 4, 10], T_ITEMS, '道具屋');
 townShop('arms_haka', '鍛冶屋', ['hakata', 17, 10], T_ARMS3, '鍛冶屋');
@@ -7739,7 +7760,9 @@ Object.assign(ITEMS, {
   leopard: { name: '礼墺覇流斗', kind: 'w', wt: 'karakuri', atk: 72, aoe: true, dur: 40, tank: 6, verb: 'で 砲撃した！', price: 50000, desc: 'レオパルト。南蛮渡りの 鉄の 戦車。敵すべてを 撃ち、乗れば 盾にも なる。6回 攻撃を 受けると 壊れる' },
 });
 WAZA.ochiba = { name: '落葉の舞', need: 4, mult: 2.8 };
-const HAKATAYA = ['yakusou', 'marugan', 'dokukeshi', 'reisui', 'yayoi', 'ochiba', 'leopard'];
+// 2026-12-11 船長「孔雀液なども置こう。1つ1000文」→ 博多屋だけで 孔雀液を 1000文で 売る（ほかの店には 置かない）
+const HAKATAYA = ['yakusou', 'marugan', 'dokukeshi', 'reisui', 'kujaku', 'yayoi', 'ochiba', 'leopard'];
+const HAKATA_PRICE = { kujaku: 1000 };
 async function oginTalk() {
   const O = { name: 'お銀' };
   if (flag('oginLoan') && flag('shoyaDone') && !flag('oginPaid')) {
@@ -7759,10 +7782,10 @@ async function oginTalk() {
     Save.auto(); return;
   }
   const g0 = G.gold;
-  await shop(HAKATAYA, { name: 'お銀', hello: '博多屋へ ようこそ。|値は 張るけど、本物しか|置いてないよ。' });
+  await shop(HAKATAYA, { name: 'お銀', price: HAKATA_PRICE, hello: '博多屋へ ようこそ。|値は 張るけど、本物しか|置いてないよ。' });
   if (G.gold < g0) await say('いい 買い物 してくれたね。|うちの 歩合も 上がって 嬉しいよ。', O);
 }
-STORY.ogin_mise.npcs.push({ id: 'ogin', sprite: 'ogin', name: 'お銀', x: 4, y: 1, dir: 'down', cond: () => !flag('ch1'), talk: oginTalk });
+STORY.ogin_mise.npcs.push({ id: 'ogin', sprite: 'ogin', name: 'お銀', x: 8, y: 1, dir: 'down', cond: () => !flag('ch1'), talk: oginTalk });
 MAPS.ogin_mise.name = '博多屋';
 STORY.hakata.npcs.push({ id: 'rumor', sprite: 'man2', name: '町人', x: 6, y: 11, wander: true, radius: 2, talk: say1('町人', () =>
   flag('oginPaid') ? '門司で 子どもが 神隠しに|遭ったってさ。||母親が 泣いて いるそうだよ。'
@@ -9669,7 +9692,7 @@ async function ch2EndBoat() {
   bantoN.talk = async () => {
     if (!oginOpen()) return banto0();
     await say('お、お武家さま！|お待ちして おりました！', { name: '番頭' });
-    await say('主の お銀が、対馬で 抜け荷の|疑いを かけられ、牢に|入れられたと 知らせが……', { name: '番頭' });
+    await say('うちの お銀が、対馬で 抜け荷の|疑いを かけられ、牢に|入れられたと 知らせが……', { name: '番頭' });
     await say('お銀は 抜け荷など する 人では|ございません！||唐津の 湊から 対馬へ 船が|出ます。どうか お銀を！', { name: '番頭' });
     setFlag('oginNews');
   };
