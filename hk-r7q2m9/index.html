@@ -188,7 +188,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-11d';
+const BUILD = '2026-12-11e';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -7760,9 +7760,9 @@ Object.assign(ITEMS, {
   leopard: { name: '礼墺覇流斗', kind: 'w', wt: 'karakuri', atk: 72, aoe: true, dur: 40, tank: 6, verb: 'で 砲撃した！', price: 50000, desc: 'レオパルト。南蛮渡りの 鉄の 戦車。敵すべてを 撃ち、乗れば 盾にも なる。6回 攻撃を 受けると 壊れる' },
 });
 WAZA.ochiba = { name: '落葉の舞', need: 4, mult: 2.8 };
-// 2026-12-11 船長「孔雀液なども置こう。1つ1000文」→ 博多屋だけで 孔雀液を 1000文で 売る（ほかの店には 置かない）
-const HAKATAYA = ['yakusou', 'marugan', 'dokukeshi', 'reisui', 'kujaku', 'yayoi', 'ochiba', 'leopard'];
-const HAKATA_PRICE = { kujaku: 1000 };
+// 2026-12-11 船長「孔雀液なども置こう。1つ1000文」「麒麟の血は売値は1万」→ 博多屋だけで 孔雀液 1000文・麒麟の血 1万文（ほかの店には 置かない）
+const HAKATAYA = ['yakusou', 'marugan', 'dokukeshi', 'reisui', 'kujaku', 'kirin', 'yayoi', 'ochiba', 'leopard'];
+const HAKATA_PRICE = { kujaku: 1000, kirin: 10000 };
 async function oginTalk() {
   const O = { name: 'お銀' };
   if (flag('oginLoan') && flag('shoyaDone') && !flag('oginPaid')) {
