@@ -178,7 +178,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-10s';
+const BUILD = '2026-12-11a';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -5855,6 +5855,7 @@ async function releaseSosuke() {
   if (G.pl) refreshFollowers();
   SND.stopBgm(); await SND.jingle('join'); SND.bgm('cave');
   await say('犬川荘助が 仲間に くわわった！');
+  await benchPick();
   await say('日南へ 戻り、|権六を 問い詰めましょう！', { name: N.sosuke });
   Save.auto();
 }
@@ -6117,6 +6118,7 @@ async function genHyugaJoin() {
   G.npcs = G.npcs.filter(n => n.id !== 'genwait'); refreshFollowers();
   SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);
   await say('犬飼現八が 仲間に くわわった！');
+  await benchPick();
   await say('（現八は 倒した 妖怪を 一匹 捕らえて|連れ歩く。わざ「放つ」で その 戦いの|あいだ 味方に できる）');
   if (flag('koderaOpen')) {
     await say('国東の 古寺か。||あそこの 塗り壁の 合言葉なら、|家老を 探るうちに つかんだ。', { name: N.gen });
@@ -6928,7 +6930,7 @@ STORY.inn_kuma.onEnter = async () => {
   if (flag('genCarry') && !flag('genInn')) {   // 現八を担いで宿へ（2026-11-30 船長：小文吾はここに出さない）
     setFlag('genInn');
     await say('まあ！ 二人とも ずぶ濡れじゃ ないか。|奥で 寝かせて おやり。', { name: '宿の女将' });
-    G.party = G.party.filter(m => !m.tmp); refreshFollowers();
+    G.party = G.party.filter(m => !m.tmp); if (G.reserve) G.reserve = G.reserve.filter(m => !m.tmp); refreshFollowers();
     { const n = STORY.inn_kuma.npcs.find(d => d.id === 'genz'); G.npcs.push(Object.assign(mkMover(n.sprite, n.x, n.y, n.dir), { def: n, id: n.id, hx: n.x, hy: n.y, wt: 1 })); }
     if (G.flags.stash) {   // 2026-12-07 船長：荘助は宿の中に立っていて、話しかけると会話が始まる
       const n = STORY.inn_kuma.npcs.find(d => d.id === 'soswait'); G.npcs.push(Object.assign(mkMover(n.sprite, n.x, n.y, n.dir), { def: n, id: n.id, hx: n.x, hy: n.y, wt: 99 }));
@@ -7744,6 +7746,7 @@ async function shinbeCell() {
   G.npcs = G.npcs.filter(n => n.id !== 'shinbe_c');
   const m = newMember('shinbe', 1); m.tmp = true; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); G.party.push(m); refreshFollowers();
   await say('（親兵衛を 門司の 母の もとへ|送り届けよう）');
+  await benchPick();   // 2026-12-11 船長：5人目に ならない。4人を 選び直す
   Save.auto();
 }
 /* 門司の母の家。親兵衛を帰した晩、鵺が親兵衛をさらって海を渡る */
@@ -7762,7 +7765,7 @@ async function shinbeMother() {
 async function shinbeHome() {
   const H = { name: '親兵衛の母' };
   await say('親兵衛！ ああ、よかった……！', H);
-  G.party = G.party.filter(m => !(m.id === 'shinbe' && m.tmp)); refreshFollowers();
+  G.party = G.party.filter(m => !(m.id === 'shinbe' && m.tmp)); if (G.reserve) G.reserve = G.reserve.filter(m => !(m.id === 'shinbe' && m.tmp)); refreshFollowers();
   await say('今夜は どうか 泊まって|いって ください。', H);
   await fadeTo(1, 700); healAll(); await sleep(DEBUG.fast ? 0 : 500);
   SND.stopBgm(); SND.sfx('dark'); G.shake = 0.6;
@@ -8590,21 +8593,6 @@ async function yokaiMakeRoom() {   // 2026-12-08 仲間が増えて5人になっ
   const nm = mName(y); G.party.splice(G.party.indexOf(y), 1); if (y.w) addItem(y.w); delete G.flags.ykId; delete G.flags.ykLv0; if (G.pl) refreshFollowers();
   await say(nm + 'は 人が 増えたのを 見て、|山へ 帰っていった。');
 }
-async function benchPick() {
-  await yokaiMakeRoom();
-  while (G.party.length > 4) {
-    await say('連れて 行けるのは 4人までだ。|ひと足 先に 行く 仲間を|えらんでください。');
-    const c = await UI.choose(G.party.map(m => ({ label: mName(m), right: 'Lv' + m.lv })), { x: 60, y: 50, w: 140, cancel: false, start: G.party.length - 1 });
-    const m = G.party[c];
-    if (!m) continue;
-    if (m.id === 'shino' && !flag('loop2')) { await say('信乃は 外せない。'); continue; }
-    const k = await ask(mName(m) + 'を 先に 行かせますか？', ['はい', 'いいえ']);
-    if (k !== 0) continue;
-    G.party.splice(c, 1); (G.reserve || (G.reserve = [])).push(m); refreshFollowers();
-    await say(mName(m) + 'は ひと足 先に|旅立って いった。');
-    await say('では 先で 待っている。|噂を 聞いたら 追いついて こい。', { name: mName(m) });
-  }
-}
 
 /* =====================================================================
    2. 控えの仲間：合流と入れ替え
@@ -8652,13 +8640,14 @@ const isHakken = m => !!(m && MEMBERS[m.id] && MEMBERS[m.id].bead);
 // 2026-12-10 船長：里八株式会社には 妖怪と 八犬士 以外の 仲間を 置く。会社が できたら、八犬士 以外の 控えは 本社で 働く
 const atHonsha = m => flag('kaisha') && !isHakken(m) && !isYokai(m);
 const honshaStaff = () => (G.reserve || []).filter(atHonsha);
-const humanCount = () => G.party.filter(m => !m.fam && !m.tmp && !isYokai(m)).length + (G.reserve || []).length;
+const humanCount = () => G.party.filter(m => !m.fam && !m.tmp && !isYokai(m)).length + (G.reserve || []).filter(m => !m.tmp).length;
 const henseiOn = () => flag('henseiOn') || humanCount() >= 4;
 async function partyForm(o = {}) {
-  const pool = [...G.party.filter(m => !m.fam && !m.tmp), ...(G.reserve || []).filter(m => !atHonsha(m) || o.honsha)];
+  // 2026-12-11 船長：送り届ける途中の 親兵衛など 一時同行（tmp）の 者も 戦いに 出るので、4人の 枠に 数える
+  const pool = [...G.party.filter(m => !m.fam), ...(G.reserve || []).filter(m => !atHonsha(m) || o.honsha)];
   const fixed = m => m.id === 'shino' && !flag('loop2');
-  const on = new Set(G.party.filter(m => !m.fam && !m.tmp).map(m => m.id));
-  if (on.size > 4) { const keep = G.party.filter(m => !m.fam && !m.tmp).slice(0, 4).map(m => m.id); on.clear(); keep.forEach(id => on.add(id)); on.add('shino'); }   // 5人の ときは 前から いた 4人を 選んだ 状態から
+  const on = new Set(G.party.filter(m => !m.fam).map(m => m.id));
+  if (on.size > 4) { const keep = G.party.filter(m => !m.fam).slice(0, 4).map(m => m.id); on.clear(); keep.forEach(id => on.add(id)); on.add('shino'); }   // 5人の ときは 前から いた 4人を 選んだ 状態から
   const e = UI.info({ x: 8, y: 8, w: 224, h: 224, cls: 'form' + (pool.length > 6 ? ' many' : '') });
   e.appendChild(UI.el('div', 'ft', '旅の 編成'));
   e.appendChild(UI.el('div', 'fs', '戦いに 出るのは 4人まで。外した 仲間も 共に 旅を する。'));
@@ -8705,7 +8694,7 @@ async function partyForm(o = {}) {
   e.remove();
   if (!ok) return;
   const gone = pool.filter(m => isYokai(m) && !on.has(m.id));
-  G.party = [...pool.filter(m => on.has(m.id)), ...G.party.filter(m => m.fam || m.tmp)];
+  G.party = [...pool.filter(m => on.has(m.id)), ...G.party.filter(m => m.fam)];
   { const i = G.party.findIndex(m => m.id === 'shino'); if (i > 0 && !flag('loop2')) G.party.unshift(G.party.splice(i, 1)[0]); }   // 信乃は 必ず 先頭
   const toHq = pool.filter(m => !on.has(m.id) && atHonsha(m) && G.party.includes(m));
   G.reserve = [...(G.reserve || []).filter(m => !pool.includes(m)), ...pool.filter(m => !on.has(m.id) && !isYokai(m))];
@@ -8716,11 +8705,10 @@ async function partyForm(o = {}) {
 }
 // 5人目が 加わったとき：連れて 行けるのは 4人まで。編成画面で 選び直す（外した 仲間は 控えに まわる）
 async function benchPick() {
-  if (G.party.filter(m => !m.fam && !m.tmp).length <= 4) return;
+  if (G.party.filter(m => !m.fam).length <= 4) return;
   await say('戦いに 出られるのは 4人までだ。|編成を 決めよう。||（外した 仲間も 一行と 共に いて、|メニューの「編成」で いつでも|入れ替えられる）');
   await partyForm();
 }
-async function benchPick2() { await benchPick(); }
 // 小文吾の 加入で 八犬士が 4人 そろう：文五兵衛が 編成を 教える（2026-12-10 船長）
 async function henseiIntro() {
   if (flag('henseiOn')) return benchPick();
@@ -8729,7 +8717,7 @@ async function henseiIntro() {
   await say('八犬士が 4人 そろったな。||これからは 旅の 支度に|「編成」を 使うと いい。', E);
   await say('戦いに 出るのは 4人まで。|信乃どの 以外は 入れ替えられる。||外した 者も 共に 旅を 続けるが、|戦わねば 腕は 上がらん。', E);
   await say('数を 減らせば、わしが 捕らえた|妖怪を 連れ歩く 枠も 空く。', E);
-  if (G.party.filter(m => !m.fam && !m.tmp).length > 4) { await say('いまは 5人。|ひとり 外して みよう。', E); await partyForm(); }
+  if (G.party.filter(m => !m.fam).length > 4) { await say('いまは 5人。|ひとり 外して みよう。', E); await partyForm(); }
   else await say('（メニューに「編成」が 加わった）');
 }
 
@@ -9495,7 +9483,7 @@ async function oginHonshaTalk() {
   setFlag('oginJoin');
   SND.stopBgm(); await SND.jingle('join'); SND.bgm('village');
   await say('お銀が 仲間に なった！');
-  if (G.party.length > 4) await benchPick2();
+  await benchPick();
   await fadeTo(1, 200); setupHonsha(); loadMap('honsha', ...honshaExitIn(), 'up'); await fadeTo(0, 200);
   Save.auto();
 }
@@ -9534,8 +9522,8 @@ async function ch2EndBoat() {
     STORY[to].edges.s = { to: 'chugoku', ...chuOut(k) };
   }
   for (const id of ['v_inaba', 'vinn_inaba', 'vhouse_inaba', 'koma_house', 'v_inahama', 'shinbe_house', 'vinn_inahama', 'vshop_inahama', 'kumomori1', 'kumomori2']) CH2_MAPS.add(id);
-  // 寺の奥の院：道節が加わったあとの入れ替えも会社に合わせる
-  benchPick = benchPick2;
+  // 2026-12-11：ここで benchPick = benchPick2 と していたため、benchPick2 が benchPick を 呼んで 無限に 回り、
+  // 加入の あとの 編成画面が 出ずに 5人の まま 進んでいた。差し替えは やめた（benchPick 自体が 会社にも 対応済み）
   // 九州の野：唐津は仲間が5人そろってから開く
   const lk = STORY.world.objects.find(o => o.x === WP.karatsu[0] && o.y === WP.karatsu[1]);
   if (lk) lk.cond = () => !oginOpen();
@@ -10453,6 +10441,7 @@ async function continueGame(dd) {
     if (!ok(d.x, d.y)) { let best = null; for (let y = 0; y < G.map.h; y++) for (let x = 0; x < G.map.w; x++) if (ok(x, y)) { const dd = Math.abs(x - d.x) + Math.abs(y - d.y); if (!best || dd < best[0]) best = [dd, x, y]; }
       if (best) placeParty(best[1], best[2], d.dir); } }
   await fadeTo(0, 400);
+  if (G.party.filter(m => !m.fam).length > 4) await benchPick();   // 2026-12-11 前の版で 5人に なった 記録の 救済
 }
 
 /* ---------------- 画面の配置と操作盤 ---------------- */
