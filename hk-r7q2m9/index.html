@@ -188,7 +188,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-11f';
+const BUILD = '2026-12-13a';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -1559,6 +1559,23 @@ const SND = (() => {
   const rep = (s, k) => Array(k).fill(s).join(' | ');
 
   let revIn = null;
+  // 作り込んだ鳴らし方の曲の響き（左右で別、少し遅れて始まり、高い音から消える）。その曲を初めて鳴らすときに作る
+  let rev2 = null, rev2Ctx = null;
+  function richRev() {
+    if (rev2 && rev2Ctx === ctx) return rev2;
+    // 左右で別々の響き、少し遅れて始まり、時間とともに高い音から消える（石造りの広間のような響き）
+    const len = Math.floor(ctx.sampleRate * 2.8), ir = ctx.createBuffer(2, len, ctx.sampleRate), pre = Math.floor(ctx.sampleRate * 0.022);
+    let seed = 777; const R = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x3fffffff - 1;
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); let lp = 0;
+      for (let i = pre; i < len; i++) { const k = (i - pre) / (len - pre), a = 0.35 + 0.6 * k; lp = lp + (1 - a) * (R() - lp);
+        d[i] = lp * Math.exp(-k * 5.2) * (i - pre < 600 ? (i - pre) / 600 : 1) * 1.6; }
+      for (let e = 0; e < 8; e++) { const at = pre + Math.floor((0.008 + R() * 0.004 + e * 0.011) * ctx.sampleRate); if (at < len) d[at] += 0.5 * Math.pow(0.8, e) * (R() > 0 ? 1 : -1); } }
+    const conv = ctx.createConvolver(); conv.buffer = ir;
+    const hp = ctx.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 220;
+    rev2 = ctx.createGain(); rev2.connect(hp); hp.connect(conv);
+    const ret = ctx.createGain(); ret.gain.value = 0.55; conv.connect(ret); ret.connect(bgmBus); rev2Ctx = ctx;
+    return rev2;
+  }
   function buildGraph() {
     const comp = ctx.createDynamicsCompressor();
     comp.threshold.value = -14; comp.knee.value = 10; comp.ratio.value = 3.5; comp.attack.value = 0.004; comp.release.value = 0.2;
@@ -2154,6 +2171,46 @@ const SND = (() => {
     { w: 'drum', v: 0.045, intro: '| D:4 D:4 D:8 | r:16 |', seq: rep('D:4 r:12', 8) + ' | ' + rep('D:4 r:4 D:4 r:4', 8) },
   ]);
 
+  /* 大将戦（重要な大将）boss2：2026-12-13 船長「さもじろうだったり、その豊後の寺にいるお化けのような、その章の中でだいぶ重要なウェイトを占めるボスは…同じ展開のボス曲を差し挟め」。小さい大将は今までの boss のまま。
+     この曲だけ楽器の鳴らし方を作り込んだ版（rich）で鳴らす。ほかの曲の鳴らし方は変えない
+     作り直し3（2026-12-13 船長「これでその展開を活かして、サトハチのオリジナルボス曲作ってみてくれない？」）
+     手本は船長の「マイビデオ」の楽譜の展開の形だけ（旋律・和音の音の並びは新作）：
+     登る低音の4小節 → A 8小節 → A' 8小節（終わりだけ頂点まで）→ 下りのつなぎ2小節 → 登る4小節へ戻ってループ。
+     ニ短調・184。登る4小節は低音がレから1小節に半音2つずつ、ラ（属音）まで休まず登り、最後はラの和音とド#でレへ引っ張る。
+     A：レ→ラ（下がる）→ファ（跳ね上がる）の3音の型。和音 Dm→B♭→Gm→A を2回。4小節目は分散和音で下り、最後2小節で高く駆け上がる。
+     A'：同じ旋律で、終わりだけ一番高いラまで上げる。つなぎ：E♭（曲の外の和音）で一瞬揺れ、低音ラ→ソ→ファ→ミと下りてレの登りへ戻る */
+  {
+    const tr = (s, k) => s.replace(/\b([a-g](?:#|b)?\d)(?=:)/g, n => nm(midi(n) + k));
+    const climb = [['d2', 'eb2'], ['e2', 'f2'], ['f#2', 'g2'], ['g#2', 'a2']];
+    const half = ['Dm', 'Bb', 'Gm', 'A', 'Dm', 'Bb', 'Gm', 'A'];
+    const lead = M(['r:16', 'r:16', 'a4:3 r:5 bb4:3 r:5', 'r:8 a4:4 c#5:4',
+      'd5:4 a4:4 f5:8', 'g5:4 a5:4 bb5:8', 'a5:6 g5:2 f5:8', 'e5:4 c#5:4 a4:8',
+      'd5:4 a4:4 f5:8', 'g5:4 bb5:4 d6:8', 'g5:4 bb5:4 c6:4 d6:4', 'c#6:6 d6:2 e6:8',
+      'd5:4 a4:4 f5:8', 'g5:4 a5:4 bb5:8', 'a5:6 g5:2 f5:8', 'e5:4 c#5:4 a4:8',
+      'd5:4 a4:4 f5:8', 'g5:4 bb5:4 d6:8', 'bb5:4 d6:4 f6:4 g6:4', 'e6:8 a6:8',
+      'g5:4 bb5:4 eb6:8', 'd6:8 c#6:8']);
+    const trem = climb.map(([a, b]) => [a, b].map(n => Array.from({ length: 8 }, (_, k) => nm(midi(n) + 24 + (k % 2 ? 3 : 0)) + ':1').join(' ')).join(' ')).join(' | ');
+    const run = c => Array.from({ length: 16 }, (_, k) => [c.up[[0, 2, 1, 2][k % 4]] + 12, 1]);
+    const gallop = c => { const r = c.root; return [[r, 2], [r, 1], [r, 1], [r + 12, 2], [r, 1], [r, 1], [r, 2], [r, 1], [r, 1], [r + 12, 2], [r + 7, 1], [r, 1]]; };
+    const bassClimb = climb.map(([a, b]) => Array(4).fill(a + ':2').concat(Array(4).fill(b + ':2')).join(' ')).join(' | ');
+    def('boss2', 184, true, [
+      { w: 0.25, v: 0.2, vib: true, seq: lead },
+      // 弦：旋律を1オクターブ下で重ねて太くする
+      { w: 0.125, v: 0.05, seq: tr(lead, -12) },
+      // 弦の16分：登る4小節は短3度の震え、A・A'は分散和音で走る
+      { w: 0.125, v: 0.032, seq: trem + ' | ' + gen(half, run) + ' | ' + gen(half, run) + ' | ' + gen(['Eb'], run) + ' | r:16' },
+      { w: 'dyo', v: 0.06, seq: M(['d3:16', 'd3:16', 'd3:16', 'a2:16', 'd3:16', 'bb2:16', 'g2:16', 'a2:16', 'd3:16', 'bb2:16', 'g2:16', 'a2:16',
+        'd3:16', 'bb2:16', 'g2:16', 'a2:16', 'd3:16', 'bb2:16', 'g2:16', 'a2:16', 'eb3:16', 'a2:16']) },
+      // 低音：登る4小節は8分で半音ずつ、A・A'は「だだっ・だだっ」と駆ける
+      { w: 0.5, v: 0.11, s: 0.3, seq: bassClimb + ' | ' + gen(half, gallop) + ' | ' + gen(half, gallop) + ' | ' + gen(['Eb'], gallop) + ' | a2:4 g2:4 f2:4 e2:4' },
+      { w: 'drum', v: 0.14, seq: 'K:8 K:8 | K:8 K:8 | K:4 K:4 K:4 K:4 | K:4 K:4 K:2 K:2 K:2 K:2 | ' + rep('K:4 r:4 K:4 r:2 K:2', 16) + ' | K:4 K:4 K:4 K:4 | K:4 K:4 K:4 K:4' },
+      { w: 'drum', v: 0.16, seq: 'r:16 | r:16 | r:16 | s:2 s:2 s:2 s:2 s:1 s:1 s:1 s:1 s:1 s:1 s:1 s:1 | ' + rep('r:4 s:4 r:4 s:4', 7) + ' | r:4 s:4 s:2 s:2 s:1 s:1 s:1 s:1 | ' + rep('r:4 s:4 r:4 s:4', 7) + ' | r:4 s:4 s:2 s:2 s:1 s:1 s:1 s:1 | r:4 s:4 r:4 s:4 | s:2 s:2 s:2 s:2 s:1 s:1 s:1 s:1 s:1 s:1 s:1 s:1' },
+      { w: 'drum', v: 0.07, seq: rep('r:16', 4) + ' | ' + rep('r:2 h:2 r:2 h:2 r:2 h:2 r:2 h:2', 16) + ' | r:16 | r:16' },
+      { w: 'drum', v: 0.055, seq: 'D:4 r:12 | D:4 r:12 | D:4 r:4 D:4 r:4 | D:2 D:2 D:2 D:2 D:2 D:2 D:2 D:2 | ' + rep('D:4 r:12', 8) + ' | ' + rep('D:4 r:4 D:4 r:4', 8) + ' | D:4 D:4 D:4 D:4 | D:2 D:2 D:2 D:2 D:2 D:2 D:2 D:2' },
+      { w: 'drum', v: 0.12, seq: rep('r:16', 4) + ' | G:16 | ' + rep('r:16', 7) + ' | G:16 | ' + rep('r:16', 7) + ' | G:16 | r:16' },
+    ]);
+    T.boss2.rich = true;
+  }
   /* ---------------- 楽器の割り当て ---------------- */
   const ORCH = {
     title: ['lead', 'pluck'], night: ['flute', 'epiano'],   // 題名は厚い音色＋残響（2026-11-30 二度目。ファミコンの音色のままだとへぼかった）
@@ -2180,13 +2237,13 @@ const SND = (() => {
      曲の譜面は共通で、パートごとに楽器を割り当てるだけ。楽器の音が読み込めるまではレトロの音で鳴らす */
   const SFC_MAP = {
     title: ['shaku', 'koto', 'fbass', 'strings', 'strings'], village: ['flute', 'koto', 'fbass'], field: ['flute', 'koto', 'fbass'],
-    cave: ['shaku', 'harp', 'harp', 'fbass'], battle: ['brass', 'pizz', 'fbass'], boss: ['brass', 'strings', 'fbass'],
+    cave: ['shaku', 'harp', 'harp', 'fbass'], battle: ['brass', 'pizz', 'fbass'], boss: ['brass', 'strings', 'fbass'], boss2: ['brass', 'strings', 'strings', null, 'fbass'],
     night: ['shaku', 'fbass'], inn: ['flute', 'koto', 'fbass'], victory: ['trumpet', 'brass', 'fbass'], levelup: ['celesta', 'celesta'],
     item: ['harp', 'fbass'], gameover: ['oboe', 'strings'], join: ['trumpet', 'harp', 'fbass'],
     battle2: ['brass', 'strings', 'ep', 'slap'], field2: ['brass', 'strings', 'ep', 'slap'], jigen: ['saw', 'ep', 'slap'],
     castle: ['brass', 'strings', 'fbass'], yfield: ['shami', 'shaku', 'koto', 'fbass'], ybattle: ['shaku', 'shami', 'fbass'],
   };
-  const SONG_G = { castle: 0.68, battle2: 1.28, field2: 1.25, night: 1.35, gameover: 1.2, item: 1.25 };   // 通常の音量を レトロと そろえる
+  const SONG_G = { boss2: 0.9, castle: 0.68, battle2: 1.28, field2: 1.25, night: 1.35, gameover: 1.2, item: 1.25 };   // 通常の音量を レトロと そろえる
   const SUSTAIN = new Set(['shaku', 'flute', 'brass', 'trumpet', 'strings', 'oboe', 'saw']);
   const SFC_GAIN = { brass: 0.85, trumpet: 0.85, strings: 0.8, ep: 0.9, slap: 1.1, fbass: 1.1, celesta: 0.8 };
   for (const id in SFC_MAP) { let k = 0; for (const c of T[id].chans) { if (c.w === 'drum') continue; c.sv = SFC_MAP[id][k++] || null; } }
@@ -2210,7 +2267,47 @@ const SND = (() => {
     return bankLoading;
   }
   // 楽器の音を鳴らす：一番近い高さの録音を選び、再生の速さで高さを合わせる
-  function sample(dest, sv, m, t, dur, v) {
+  // 作り込んだ鳴らし方（今は大将戦 boss2 だけ。2026-12-12 船長「安っぽさは減った」）：楽器ごとの立ち上がり・余韻、弦とエレピの重ね（少し高さをずらした音を左右に置く）、管と弦の揺れ、尺八と笛の息の音、わずかな揺らぎ
+  const TONE = {
+    strings: { a: 0.16, r: 0.6, vib: 0.0035, vd: 0.35, lay: [[-0.55, -9, 0.7], [0, 0, 1], [0.55, 9, 0.7]] },
+    shaku: { a: 0.05, r: 0.32, vib: 0.009, vd: 0.25, br: 0.5 }, flute: { a: 0.04, r: 0.25, vib: 0.006, vd: 0.22, br: 0.3 },
+    oboe: { a: 0.035, r: 0.22, vib: 0.006, vd: 0.25 }, brass: { a: 0.035, r: 0.22, vib: 0.004, vd: 0.3, lay: [[-0.3, -6, 0.8], [0.3, 6, 0.8]] },
+    trumpet: { a: 0.03, r: 0.2, vib: 0.005, vd: 0.3 }, saw: { a: 0.012, r: 0.18, lay: [[-0.4, -8, 0.8], [0.4, 8, 0.8]] },
+    ep: { a: 0.004, r: 0.4, lay: [[-0.35, -5, 0.8], [0.35, 5, 0.8]] }, celesta: { a: 0.003, r: 0.7 }, harp: { a: 0.003, r: 0.6 },
+    koto: { a: 0.002, r: 0.4 }, shami: { a: 0.002, r: 0.25 }, pizz: { a: 0.003, r: 0.22 }, fbass: { a: 0.008, r: 0.09 }, slap: { a: 0.003, r: 0.09 },
+  };
+  let rs = 12345; const rnd = () => (rs = (rs * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+  function sampleRich(dest, sv, m, t, dur, v) {
+    const set = bank && bank[sv]; if (!set) return false;
+    let best = set[0]; for (const x of set) if (Math.abs(x.root - m) < Math.abs(best.root - m)) best = x;
+    const tn = TONE[sv] || { a: 0.006, r: 0.25 }, sus = SUSTAIN.has(sv);
+    t += (rnd() - 0.5) * 0.008; const vel = 1 + (rnd() - 0.5) * 0.14;
+    const vol0 = v * 2.2 * (SFC_GAIN[sv] || 1) * vel, rate = Math.pow(2, (m - best.root) / 12);
+    const endT = t + Math.max(0.03, sus ? dur : Math.min(dur * 1.6, best.b.duration / rate));
+    const lay = tn.lay || [[0, 0, 1]]; const norm = 1 / Math.sqrt(lay.reduce((a, x) => a + x[2] * x[2], 0));
+    for (const [pan, cents, lg] of lay) {
+      const src = ctx.createBufferSource(); src.buffer = best.b; const r = rate * Math.pow(2, cents / 1200);
+      src.playbackRate.setValueAtTime(r, t);
+      if (tn.vib && dur > tn.vd + 0.1) { const l = ctx.createOscillator(), g2 = ctx.createGain(); l.frequency.value = 5.0 + rnd() * 0.6;
+        g2.gain.setValueAtTime(0, t); g2.gain.setValueAtTime(0, t + tn.vd); g2.gain.linearRampToValueAtTime(r * tn.vib, t + tn.vd + 0.4);
+        l.connect(g2); g2.connect(src.playbackRate); l.start(t); l.stop(endT + tn.r + 0.05); }
+      const g = ctx.createGain(), vol = vol0 * lg * norm;
+      g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(vol, t + tn.a);
+      g.gain.setValueAtTime(vol, Math.max(t + tn.a, endT)); g.gain.setTargetAtTime(0.0001, Math.max(t + tn.a, endT), tn.r / 4);
+      let last = g; if (pan && ctx.createStereoPanner) { const pn = ctx.createStereoPanner(); pn.pan.value = pan; g.connect(pn); last = pn; }
+      src.connect(g); last.connect(dest); src.start(t); src.stop(endT + tn.r + 0.05);
+    }
+    if (tn.br && noiseBuf) { // 息の音：吹き始めに短く
+      const n = ctx.createBufferSource(); n.buffer = noiseBuf; const bp = ctx.createBiquadFilter(); bp.type = 'bandpass';
+      bp.frequency.value = Math.min(9000, 440 * Math.pow(2, (m - 69) / 12) * 3); bp.Q.value = 1.2; const ng = ctx.createGain(), nv = vol0 * tn.br * 0.5;
+      ng.gain.setValueAtTime(0.0001, t); ng.gain.linearRampToValueAtTime(nv, t + 0.02); ng.gain.setTargetAtTime(nv * 0.15, t + 0.03, 0.06);
+      ng.gain.setValueAtTime(nv * 0.15, endT); ng.gain.setTargetAtTime(0.0001, endT, 0.05);
+      n.connect(bp); bp.connect(ng); ng.connect(dest); n.start(t); n.stop(endT + 0.3);
+    }
+    return true;
+  }
+  function sample(dest, sv, m, t, dur, v, rich) {
+    if (rich) return sampleRich(dest, sv, m, t, dur, v);
     const set = bank && bank[sv]; if (!set) return false;
     let best = set[0]; for (const x of set) if (Math.abs(x.root - m) < Math.abs(best.root - m)) best = x;
     const src = ctx.createBufferSource(); src.buffer = best.b; src.playbackRate.setValueAtTime(Math.pow(2, (m - best.root) / 12), t);
@@ -2244,7 +2341,8 @@ const SND = (() => {
       if (ctx.createStereoPanner && c.pan) { const p = ctx.createStereoPanner(); p.pan.value = c.pan; o.connect(p); last = p; }
       last.connect(bgmBus);
       const rv = c.rev || (sfcOn() ? (c.w === 'drum' ? 0.1 : 0.22) : 0);
-      if (rv && revIn) { const sg = ctx.createGain(); sg.gain.value = rv; o.connect(sg); sg.connect(revIn); }
+      const ri = tr.rich && sfcOn() ? richRev() : revIn;
+      if (rv && ri) { const sg = ctx.createGain(); sg.gain.value = rv; o.connect(sg); sg.connect(ri); }
       if (c.dly) { const dl = ctx.createDelay(1); dl.delayTime.value = step * 3; const fb = ctx.createGain(); fb.gain.value = 0.28; const wet = ctx.createGain(); wet.gain.value = 0.22; o.connect(dl); dl.connect(fb); fb.connect(dl); dl.connect(wet); wet.connect(last === o ? bgmBus : last); }
       return o;
     };
@@ -2268,7 +2366,7 @@ const SND = (() => {
           const e = st.c.ev[st.i], dur = e.len * step;
           if (e.n) {
             if (st.c.w === 'drum') { if (!(sfcOn() && drumS(st.out, e.n, st.t, st.c.v))) drum(st.out, e.n, st.t, st.c.v); }
-            else if (sfcOn() && st.c.sv && sample(st.out, st.c.sv, midi(e.n), st.t, dur * 0.95, st.c.v)) {}
+            else if (sfcOn() && st.c.sv && sample(st.out, st.c.sv, midi(e.n), st.t, dur * 0.95, st.c.v, tr.rich)) {}
             else if (!inst(st.out, st.c.w, freq(midi(e.n)), st.t, dur * 0.95, st.c.v)) tone(st.out, st.c.w, freq(midi(e.n)), st.t, dur * 0.95, st.c.v, { vib: st.c.vib && dur > 0.3, s: st.c.s ?? 0.6, r: 0.04 });
           }
           st.t += dur; st.i++;
@@ -2345,9 +2443,9 @@ const SND = (() => {
     tr.chans.forEach((c, ci) => {
       if (solo != null && ci !== solo) return;
       const o = ctx.createGain(); o.connect(bgmBus); if (sfcOn()) o.gain.value = SONG_G[id] || 1;
-      const rv = c.rev || (sfcOn() ? (c.w === 'drum' ? 0.1 : 0.22) : 0); if (rv) { const sg = ctx.createGain(); sg.gain.value = rv; o.connect(sg); sg.connect(revIn); }
+      const rv = c.rev || (sfcOn() ? (c.w === 'drum' ? 0.1 : 0.22) : 0); if (rv) { const sg = ctx.createGain(); sg.gain.value = rv; o.connect(sg); sg.connect(tr.rich && sfcOn() ? richRev() : revIn); }
       let t = 0.05, i = 0;
-      while (t < secs - 0.5) { const e = c.ev[i < c.ev.length ? i : (c.ls || 0) + (i - c.ev.length) % (c.ev.length - (c.ls || 0))], dur = e.len * step; if (e.n) { if (c.w === 'drum') { if (!(sfcOn() && drumS(o, e.n, t, c.v))) drum(o, e.n, t, c.v); } else if (sfcOn() && c.sv && sample(o, c.sv, midi(e.n), t, dur * 0.95, c.v)) {} else if (!inst(o, c.w, freq(midi(e.n)), t, dur * 0.95, c.v)) tone(o, c.w, freq(midi(e.n)), t, dur * 0.95, c.v, {}); } t += dur; i++; if (!tr.loop && i >= c.ev.length) break; }
+      while (t < secs - 0.5) { const e = c.ev[i < c.ev.length ? i : (c.ls || 0) + (i - c.ev.length) % (c.ev.length - (c.ls || 0))], dur = e.len * step; if (e.n) { if (c.w === 'drum') { if (!(sfcOn() && drumS(o, e.n, t, c.v))) drum(o, e.n, t, c.v); } else if (sfcOn() && c.sv && sample(o, c.sv, midi(e.n), t, dur * 0.95, c.v, tr.rich)) {} else if (!inst(o, c.w, freq(midi(e.n)), t, dur * 0.95, c.v)) tone(o, c.w, freq(midi(e.n)), t, dur * 0.95, c.v, {}); } t += dur; i++; if (!tr.loop && i >= c.ev.length) break; }
     });
     const buf = await ctx.startRendering(); track = old; SND_LAST = buf;
     Object.assign(waves, save.waves); ctx = save.ctx; master = save.master; bgmBus = save.bgmBus; sfxBus = save.sfxBus; revIn = save.revIn; noiseBuf = save.noiseBuf;
@@ -6532,7 +6630,7 @@ async function summitEvent() {
   await say('左母二郎の ふところで|『孝』の 字の 玉が 赤黒く 光った！');
   await say('この 玉を 持つと 力が みなぎる。||名刀の 斬れ味、|きさまらで 試してくれる！', { name: N.samo });
   await walkNpc('samojiro', ['left', 'down']);
-  const r = await fight(['ronin', 'samojiro'], { boss: true, bg: 'summit', intro: '網乾左母二郎が おそいかかってきた！', winText: '網乾左母二郎を うちやぶった！' });
+  const r = await fight(['ronin', 'samojiro'], { boss: true, bgm: 'boss2', bg: 'summit', intro: '網乾左母二郎が おそいかかってきた！', winText: '網乾左母二郎を うちやぶった！' });
   if (r !== 'win') return;
   setFlag('samojiroDone');
   await say('ば、ばかな……拙者が……|こんな 犬ころどもに……', { name: N.samo });
@@ -7264,7 +7362,7 @@ async function horyuEnter() {
   await genDuel();
 }
 async function genDuel() {
-  const r = await fight(['genpachi'], { boss: true, bg: 'yane', noJingle: true, intro: '犬飼現八が 十手を 構えた！',
+  const r = await fight(['genpachi'], { boss: true, bgm: 'boss2', bg: 'yane', noJingle: true, intro: '犬飼現八が 十手を 構えた！',
     rescue: async () => {
       await out('……二人の 力は 互角だ！', 700);
       SND.sfx('hurt'); await out('足もとの 瓦が 音を 立てて 崩れた！', 800);
@@ -7486,7 +7584,7 @@ async function karo2Retry() {
   await karo2Battle();
 }
 async function karo2Battle() {
-  const r = await fight(['karo2'], { boss: true, bg: 'cave', intro: '化け物と なった 家老が おそいかかってきた！', winText: '化け物を うちたおした！' });
+  const r = await fight(['karo2'], { boss: true, bgm: 'boss2', bg: 'cave', intro: '化け物と なった 家老が おそいかかってきた！', winText: '化け物を うちたおした！' });
   if (r !== 'win') return;
   setFlag('kyuDone');
   await say('化け物は 黒い 煙を 吹いて|くずれ落ちた……');
@@ -8698,7 +8796,7 @@ async function samojiro2Event() {
   await say('左母二郎の 手の中で、『忠』の 字が|浮かぶ 玉が 青白く 燃えあがった！');
   await say('この 火で 壺の 封を 焼き切り、|四匹の 混沌を 手下に したのよ。||それを ことごとく 倒すとは……|やはり 犬は 犬同士 群れるか！', { name: N.samo });
   await say('玉が 二つも あればと 言うたな。|一つで 十分 よ！', { name: N.samo });
-  const r = await fight(['samojiro2'], { boss: true, bg: 'cave', intro: '左母二郎が 青白い 炎を まとって|おそいかかってきた！', winText: '左母二郎を うちやぶった！' });
+  const r = await fight(['samojiro2'], { boss: true, bgm: 'boss2', bg: 'cave', intro: '左母二郎が 青白い 炎を まとって|おそいかかってきた！', winText: '左母二郎を うちやぶった！' });
   if (r !== 'win') return;
   await say('ぐっ……ま、まだだ……|まだ 終わらんぞ……！', { name: N.samo });
   await walkNpc('samo', ['down', 'down'], 0.3);
@@ -9220,7 +9318,7 @@ async function jorogumoEvent(retry) {
   await say('その とき、親兵衛の 体から|やわらかな 光が あふれた！||光は 一行を 包み、傷を いやした。');
   healAll();
   }
-  const r = await fight(['jorogumo'], { boss: true, bg: 'cave', intro: '女郎蜘蛛が 八本の 足を ひろげた！', winText: '女郎蜘蛛を うちたおした！' });
+  const r = await fight(['jorogumo'], { boss: true, bgm: 'boss2', bg: 'cave', intro: '女郎蜘蛛が 八本の 足を ひろげた！', winText: '女郎蜘蛛を うちたおした！' });
   if (r !== 'win') return;
   await say('ぎ……ぎぎ……|玉梓さまに……なんと……', { name: N.jorogumo });
   SND.sfx('shine'); G.whiteFlash = 0.5;
@@ -9488,7 +9586,7 @@ async function iemonEvent() {
   await say('……ここまで 来たか。|しつこい 犬どもめ。', { name: N.iemon });
   await say('伊右衛門！ お岩どのの 恨み、|お銀どのの 苦しみ、|ここで 晴らす！');
   await say('お岩？ ふん、あの 女は 出世の|足かせよ。毒で 片づけて 何が 悪い。||お銀の 身代も わしの 物だ。|おぬしらも ここで 島の 土に なれ！', { name: N.iemon });
-  const r = await fight(['iemonte', 'iemon', 'iemonte'], { boss: true, bg: 'cave', intro: '伊右衛門と 手下どもが|刀を 抜いた！', winText: '伊右衛門たちを うちやぶった！' });
+  const r = await fight(['iemonte', 'iemon', 'iemonte'], { boss: true, bgm: 'boss2', bg: 'cave', intro: '伊右衛門と 手下どもが|刀を 抜いた！', winText: '伊右衛門たちを うちやぶった！' });
   if (r !== 'win') return;
   await say('ぐ……ま、まだ だ……|舟が ある……！', { name: N.iemon });
   await fadeTo(1, 400);
