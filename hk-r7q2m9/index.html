@@ -195,7 +195,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-14b';
+const BUILD = '2026-12-14c';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -5619,7 +5619,7 @@ async function fieldMenu() {
     for (;;) {
       pp.redraw(); gp.redraw();
       const hs = henseiOn();   // 2026-12-10 船長：八犬士が 4人 そろったら「編成」が 現れる
-      const labels = ['どうぐ', 'わざ', 'そうび', 'つよさ', '八犬士', '地図', ...(hs ? ['編成'] : []), ...(tacMembers().length >= 2 ? ['戦術会議'] : []), '相談', '記録', '設定', 'リセット', 'やめる'];   // 2026-12-11 船長「地図のメニューを作れ」
+      const labels = ['どうぐ', '手当て', 'わざ', 'そうび', 'つよさ', '八犬士', '地図', ...(hs ? ['編成'] : []), ...(tacMembers().length >= 2 ? ['戦術会議'] : []), '相談', '記録', '設定', 'リセット', 'やめる'];   // 2026-12-11 船長「地図のメニューを作れ」
       const cr = await UI.choose(labels, { x: 148, y: 8, w: 84, rows: labels.length, start: last });
       if (cr < 0 || labels[cr] === 'やめる') break; last = cr;
       const c = labels[cr];   // 番号ではなく名前で振り分ける（項目を足しても崩れない）
@@ -5630,6 +5630,7 @@ async function fieldMenu() {
       else if (c === '相談') await menuSoudan();
       else if (c === '地図') await menuMap();
       else if (c === 'どうぐ') await menuItems(pp);
+      else if (c === '手当て') await menuTeate(pp);   // 2026-12-14 船長：自動で 回復
       else if (c === 'わざ') await menuSkills(pp);
       else if (c === 'そうび') await menuEquip(pp);
       else if (c === 'つよさ') await menuStatus();
@@ -5767,6 +5768,58 @@ async function menuItems(pp) {
 async function warpHome() {
   const chu = typeof CH2_MAPS !== 'undefined' && CH2_MAPS.has(G.mapId);   // 中国にいるときは下関へ
   await fadeTo(1, 300); G.mode = 'field'; if (chu) loadMap('shimo', 8, 11, 'up'); else loadMap('otsuka', 13, 21, 'up'); await fadeTo(0, 300); Save.auto();
+}
+/* メニューの「手当て」（2026-12-14 船長）：一行の 傷を 自動で 治す。
+   回復の 術を 持つ 仲間が いれば「道具優先」「技優先」を 選べる。いなければ 選ぶ 画面は 出さず 道具で 治す。
+   ・足りない 分を 埋める いちばん 小さい 手（薬・術）から 使う。全員が 傷ついていれば 全体の 術も 使う
+   ・孔雀液・麒麟の血など 店で 買えない 霊薬は 使わない。倒れた 仲間は 生き返らせない */
+const TEATE_ITEMS = ['yakusou', 'marugan', 'toyama'];
+const teateHealers = () => alive().filter(m => skillsOf(m).some(id => SKILLS[id] && SKILLS[id].field && (SKILLS[id].kind === 'heal' || SKILLS[id].kind === 'healall')));
+async function menuTeate(pp) {
+  const hurtList = () => alive().filter(m => m.hp < stat(m, 'hp')).sort((a, b) => a.hp / stat(a, 'hp') - b.hp / stat(b, 'hp'));
+  if (!hurtList().length) { await say('みんな 傷は ない。'); return; }
+  let skillFirst = false;
+  if (teateHealers().length) {
+    const r = await UI.choose([{ label: '道具優先' }, { label: '技優先' }], { x: 148, y: 60, w: 84, cancel: true, title: '手当て', start: G.flags.teateSk ? 1 : 0 });
+    if (r < 0) return;
+    skillFirst = r === 1; G.flags.teateSk = skillFirst;
+  }
+  const used = new Map(), add = (k, n = 1) => used.set(k, (used.get(k) || 0) + n);
+  const before = new Map(alive().map(m => [m, m.hp]));
+  for (let guard = 0; guard < 200; guard++) {
+    const hurt = hurtList(); if (!hurt.length) break;
+    const t = hurt[0], lack = stat(t, 'hp') - t.hp;
+    // 術：足りる いちばん 安い 単体の 術。2人以上 傷ついていて 全体の 術が 足りるなら そちら
+    const casts = [];
+    for (const m of teateHealers()) for (const id of skillsOf(m)) { const s = SKILLS[id]; if (s && s.field && (s.kind === 'heal' || s.kind === 'healall') && m.mp >= s.mp) casts.push({ m, id, s }); }
+    let cast = null;
+    const lackAll = hurt.reduce((a, x) => a + stat(x, 'hp') - x.hp, 0);
+    const all = casts.filter(c => c.s.kind === 'healall').sort((a, b) => a.s.mp - b.s.mp);
+    if (hurt.length >= 2 && all.length && lackAll >= all[0].s.pow[0] * Math.min(hurt.length, 2)) cast = all[0];
+    if (!cast) {
+      const one = casts.filter(c => c.s.kind === 'heal').sort((a, b) => a.s.mp - b.s.mp || b.m.mp - a.m.mp);
+      cast = one.find(c => c.s.pow[0] >= lack * 0.8) || one[one.length - 1] || all[0] || null;
+    }
+    // 薬：足りる いちばん 小さい 薬
+    const ids = TEATE_ITEMS.filter(k => G.bag[k]);
+    const item = ids.find(k => ITEMS[k].eff.heal[0] >= lack * 0.8) || ids[ids.length - 1] || null;
+    const useSkill = cast && (skillFirst || !item);
+    if (useSkill) {
+      cast.m.mp -= cast.s.mp; add(mName(cast.m) + 'の ' + cast.s.name);
+      if (cast.s.kind === 'healall') for (const x of alive()) x.hp = Math.min(stat(x, 'hp'), x.hp + ri(cast.s.pow[0], cast.s.pow[1]));
+      else t.hp = Math.min(stat(t, 'hp'), t.hp + ri(cast.s.pow[0], cast.s.pow[1]));
+    } else if (item) {
+      removeItem(item); add(ITEMS[item].name);
+      t.hp = Math.min(stat(t, 'hp'), t.hp + ri(ITEMS[item].eff.heal[0], ITEMS[item].eff.heal[1]));
+    } else break;
+  }
+  if (!used.size) { await say('手当てに 使える 薬も 術も ない。'); return; }
+  SND.sfx('heal'); if (pp) pp.redraw();
+  const g = alive().filter(m => m.hp > before.get(m)).map(m => mName(m) + ' HP＋' + (m.hp - before.get(m)));
+  const gain = g.map((x, i) => x + (i % 2 ? '|' : '　')).join('').replace(/[|　]$/, '');
+  const what = [...used].map(([k, n]) => k + (n > 1 ? ' ×' + n : '')).join('|');
+  const left = hurtList().length ? '||まだ 傷が 残っているが、|手立てが 尽きた。' : '';
+  await say('手当てを した。|' + what + '||' + gain + left);
 }
 async function menuSkills(pp) {
   const m = await pickMember('だれの わざ？'); if (!m) return;
@@ -11945,7 +11998,7 @@ for (const [town, at] of [['shimo', CP.shimo], ['suo', CP.suo], ['iwami', CP.iwa
 window.__fight = (ids, o) => fight(ids, o || {});
 window.__rf = zone => randomFight(zone);
 window.__T = { openingEvent, bakuchi, hakataLeave, cheatEvent, oginTalk, shoyaEvent, saraiEvent, shinbeCell, shinbeMother, nurikabe, genHyugaJoin, bunbeTalk, karoEvent, karo2Battle, gateHakataOpen, kyuDone, runEvent, genDuel, karoAsk, castleScene, reishiEvent, giveReishi, castleEnter, CHAR, goalNow, sideGoal, menuSoudan, G, DEBUG, SND, tapField, interact, npc, fieldMenu, shop, inn, BUI, get B() { return B; }, MEMBERS, ITEMS, skillsOf, wpick, loadMap, battle, joinParty, newMember, setFlag, flag, stat, gainExp, addItem, Save, compileMap, MAPS, STORY, ENEMIES, ENC, Title, UI, healAll, runEvent, warp, newGame, applySave, resetGame,
-  tacPreset, tacName, tacData, menuTactics, tacPolicy, AUTO, partyForm, tacAfterForm,
+  tacPreset, tacName, tacData, menuTactics, tacPolicy, AUTO, partyForm, tacAfterForm, menuTeate,
   async sim(partyDef, ids, n = 200, seed = 1, bag = { yakusou: 6 }, boss = true, solo = false, auto = null) {
     const save = { party: G.party, bag: G.bag, gold: G.gold }; RNG = seeded(seed);
     let wins = 0, hpLeft = 0, rounds = 0;
