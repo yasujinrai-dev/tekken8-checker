@@ -193,7 +193,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-13h';
+const BUILD = '2026-12-13i';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -2289,6 +2289,41 @@ const SND = (() => {
     ]);
   }
   T.cave.rich = true; T.castle.rich = true;
+  /* ダンジョンその2 dungeon2（2026-12-13 船長「ダンジョンその２はこれを換骨奪胎」、元の曲は船長の dj3.mp4）。2026-12-13 船長「採用」。鳴らす場所は国東の古寺と青島の磯の洞（船長「それはお前に任すわ」）
+     借りたのは骨組みだけ：4小節ずつ同じ和音にとどまる長い和音、短調の和音と半音となりの長7の和音を行き来するA、
+     8分で回る分散和音（いちばん上の音が7度と根音でこすれる）、1拍目と3拍目のキック、32小節で一周。旋律・和音・調は新しく作った。
+     ホ短調・148。イントロ1小節（約1.6秒）。A：Em9 と Fmaj7(#11)（元は半音下、こちらは半音上＝都節の響き）を4小節ずつ×2。
+     B：Am9→B♭maj7→G→B7 で張りつめてAへ戻る。旋律はオーボエ、分散和音は琴、和音は弦、低音はベース */
+  {
+    const AR = { Em: ['e3', 'b3', 'd4', 'f#4'], F: ['f3', 'c4', 'e4', 'b4'], Am: ['a3', 'e4', 'g4', 'b4'], Bb: ['bb3', 'd4', 'f4', 'a4'], G: ['g3', 'b3', 'd4', 'a4'], B7: ['b3', 'd#4', 'a4', 'c5'] };
+    const PAD = { Em: ['e4', 'g4', 'b4'], F: ['e4', 'a4', 'c5'], Am: ['e4', 'a4', 'c5'], Bb: ['f4', 'a4', 'd5'], G: ['d4', 'g4', 'b4'], B7: ['d#4', 'a4', 'b4'] };
+    const R = { Em: 'e2', F: 'f2', Am: 'a1', Bb: 'bb1', G: 'g1', B7: 'b1' };
+    const blocks = ['Em', 'F', 'Em', 'F', 'Am', 'Bb', 'G', 'B7'];
+    const bars = blocks.flatMap(c => [c, c, c, c]);
+    const arpBar = c => { const [a, b, d, e] = AR[c]; return [d, a, b, a, e, b, a, b].map(n => n + ':2').join(' '); };
+    const bassBar = (c, k) => { const r = midi(R[c]); const q = k === 3 ? r + 7 : r;
+      return [[q, 3], [null, 1], [q, 2], [null, 2], [q, 3], [null, 1], [q + 12, 2], [q, 2]].map(([m, l]) => (m == null ? 'r' : nm(m)) + ':' + l).join(' '); };
+    const hat = 'r:2 h:2 r:2 h:2 r:2 h:2 r:2 h:2';
+    const motE = ['e5:6 f5:2 e5:4 b4:4', 'c5:8 b4:8', 'e5:6 f5:2 e5:4 b4:4', 'a4:16'];
+    const motF = ['f5:6 g5:2 f5:4 c5:4', 'e5:8 c5:8', 'f5:6 g5:2 f5:4 c5:4', 'b4:16'];
+    const motF2 = ['f5:6 g5:2 f5:4 c5:4', 'e5:8 f5:8', 'e5:16', 'r:8 b4:4 d5:4'];
+    const lead = M([...motE, ...motF, ...motE, ...motF2,
+      'e5:4 a5:8 g5:4', 'f5:8 e5:8', 'd5:4 e5:4 c5:8', 'a4:16',
+      'd5:4 f5:8 e5:4', 'd5:8 c5:8', 'bb4:4 c5:4 d5:8', 'a4:16',
+      'b4:4 d5:8 c5:4', 'b4:8 a4:8', 'g4:4 a4:4 b4:8', 'd5:16',
+      'd#5:8 e5:4 f#5:4', 'a5:8 g5:4 f#5:4', 'd#5:16', 'r:8 b4:8']);
+    def('dungeon2', 148, true, [
+      { w: 0.25, v: 0.15, vib: true, intro: '| r:16 |', seq: lead },
+      { w: 0.125, v: 0.04, intro: '| r:8 e3:2 b3:2 d4:2 f#4:2 |', seq: bars.map(arpBar).join(' | ') },
+      ...[0, 1, 2].map(k => ({ w: 0.125, v: 0.03, s: 0.8, intro: '| r:16 |', seq: bars.map(c => PAD[c][k] + ':16').join(' | ') })),
+      { w: 0.5, v: 0.12, s: 0.4, intro: '| e2:8 r:4 b1:2 d2:2 |', seq: bars.map((c, i) => bassBar(c, i % 4)).join(' | ') },
+      { w: 'drum', v: 0.13, intro: '| r:12 K:2 K:2 |', seq: rep('K:8 K:8', 32) },
+      { w: 'drum', v: 0.08, intro: '| r:16 |', seq: rep(hat, 32) },
+      { w: 'drum', v: 0.12, intro: '| r:16 |', seq: rep('r:16 | r:16 | r:16 | r:12 S:2 S:2', 8) },
+      { w: 'drum', v: 0.05, intro: '| D:16 |', seq: rep('D:16 | r:16 | r:16 | r:16', 8) },
+    ]);
+  }
+  T.dungeon2.rich = true;
   /* ---------------- 楽器の割り当て ---------------- */
   const ORCH = {
     title: ['lead', 'pluck'], night: ['flute', 'epiano'],   // 題名は厚い音色＋残響（2026-11-30 二度目。ファミコンの音色のままだとへぼかった）
@@ -2319,7 +2354,7 @@ const SND = (() => {
     night: ['shaku', 'fbass'], inn: ['flute', 'koto', 'fbass'], victory: ['trumpet', 'brass', 'fbass'], levelup: ['celesta', 'celesta'],
     item: ['harp', 'fbass'], gameover: ['oboe', 'strings'], join: ['trumpet', 'harp', 'fbass'],
     battle2: ['brass', 'strings', 'ep', 'slap'], field2: ['brass', 'strings', 'ep', 'slap'], jigen: ['saw', 'ep', 'slap'],
-    castle: ['shaku', 'ep', 'ep', 'ep', 'strings', 'fbass'], yfield: ['shami', 'shaku', 'koto', 'fbass'], ybattle: ['shaku', 'shami', 'fbass'],
+    castle: ['shaku', 'ep', 'ep', 'ep', 'strings', 'fbass'], dungeon2: ['oboe', 'koto', 'strings', 'strings', 'strings', 'fbass'], yfield: ['shami', 'shaku', 'koto', 'fbass'], ybattle: ['shaku', 'shami', 'fbass'],
   };
   /* 録音で鳴らす曲（2026-12-13 船長「めちゃくちゃいい」「これはもう反映しよう」）：八剣士集結の戦い battle8
      音楽省で「必殺の一撃」の骨組み（短調・高速・32小節ループ・VI→VII→Iの押し上げ）を借りて新しく作った曲。旋律は新作。
@@ -7037,7 +7072,7 @@ MAPS.ogin_mise = { name: 'お銀の店', kind: 'in', bgm: 'village', rows: [
   'XP_____________bX',
   'X_______________X',
   'XXXXXXXXEXXXXXXXX'] };
-MAPS.kodera1 = { name: '国東の古寺・本堂', kind: 'in', bgm: 'cave', enc: () => 'kodera', rows: [
+MAPS.kodera1 = { name: '国東の古寺・本堂', kind: 'in', bgm: 'dungeon2', enc: () => 'kodera', rows: [
   'X#######L#######X',
   'X_______a_______X',
   'X_______________X',
@@ -7051,7 +7086,7 @@ MAPS.kodera1 = { name: '国東の古寺・本堂', kind: 'in', bgm: 'cave', enc:
   'X#######_#######X',
   'X_______________X',
   'XXXXXXXXEXXXXXXXX'] };
-MAPS.kodera2 = { name: '国東の古寺・床下の洞', kind: 'cave', bgm: 'cave', enc: () => 'kodera', rows: [
+MAPS.kodera2 = { name: '国東の古寺・床下の洞', kind: 'cave', bgm: 'dungeon2', enc: () => 'kodera', rows: [
   '####################',
   '#U.....####.....Z..#',
   '#......####........#',
@@ -7063,7 +7098,7 @@ MAPS.kodera2 = { name: '国東の古寺・床下の洞', kind: 'cave', bgm: 'cav
   '#......#############',
   '#..D...#############',
   '####################'] };
-MAPS.kodera3 = { name: '国東の古寺・奥の院', kind: 'in', bgm: 'cave', rows: [
+MAPS.kodera3 = { name: '国東の古寺・奥の院', kind: 'in', bgm: 'dungeon2', rows: [
   'X###L###L###X',
   'X_____a_____X',
   'X___________X',
@@ -7178,7 +7213,7 @@ Object.assign(ENEMIES, {
   isobozu: { name: '磯坊主', spr: 'isobozu', hp: 230, atk: 34, def: 12, agi: 8, exp: 90, gold: 80, boss: true, weak: ['fire'], resist: ['water'], act: [[4, 'attack'], [1, 'sumo']] },
 });
 Object.assign(YOKAI_VAR, { isobozu: ['kappa', 230, 1.2, 0.6] });
-MAPS.aoshima1 = { name: '青島 磯の洞', kind: 'cave', bgm: 'cave', enc: () => 'cave1', rows: [
+MAPS.aoshima1 = { name: '青島 磯の洞', kind: 'cave', bgm: 'dungeon2', enc: () => 'cave1', rows: [
   '####################',
   '#..........####..D.#',
   '#..####....####....#',
@@ -7193,7 +7228,7 @@ MAPS.aoshima1 = { name: '青島 磯の洞', kind: 'cave', bgm: 'cave', enc: () =
   '#.....###..........#',
   '#####...........####',
   '#########E##########'] };
-MAPS.aoshima2 = { name: '青島 牢の間', kind: 'cave', bgm: 'cave', enc: () => 'cave1', rows: [
+MAPS.aoshima2 = { name: '青島 牢の間', kind: 'cave', bgm: 'dungeon2', enc: () => 'cave1', rows: [
   '####################',
   '#######...##########',
   '#######OOO##########',
@@ -7730,7 +7765,7 @@ async function karo2Battle() {
   await say('祭壇の 刀を 抜くと、|白い 露が 玉と 散った。||まさしく 本物の 村雨丸だ！');
   { const sh = G.party.find(m => m.id === 'shino'); if (sh) { if (sh.w && sh.w !== 'murasame' && sh.w !== 'nisemura') addItem(sh.w); sh.w = 'murasame'; } }
   if (G.bag.nisemura) removeItem('nisemura', G.bag.nisemura);
-  SND.stopBgm(); await SND.jingle('item'); SND.bgm('cave');
+  SND.stopBgm(); await SND.jingle('item'); SND.bgm('dungeon2');   // 国東の古寺・奥の院（化け物の家老を倒した後）
   await say('信乃は 村雨丸を 取りもどした！');
   await say('密書は 熊本へ 早馬で 届ける。|謀反の 疑いも 晴れよう。||閉じていた 博多の 関所も|これで 開くはずだ。', { name: N.gen });
   Save.auto();
