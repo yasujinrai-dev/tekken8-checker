@@ -193,7 +193,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-13i';
+const BUILD = '2026-12-14a';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -2395,7 +2395,9 @@ const SND = (() => {
       src.buffer = b; src.loop = true; src.loopStart = P.s; src.loopEnd = P.e; g.gain.value = REC[id].g;
       src.connect(g); g.connect(bgmBus);
       let off = resume ? (lastPos[id] || 0) : 0; if (off > P.e - P.lag) off = P.s - P.lag + (off - (P.s - P.lag)) % (P.e - P.s);
-      const t = ctx.currentTime + 0.03; src.start(t, P.lag + off); me.src = src; me.t0 = t - off;
+      const t = ctx.currentTime + 0.03; off = Math.max(0, off);
+      try { src.start(t, Math.max(0, P.lag + off)); } catch (e) { trackId = null; track = null; return; }   // 2026-12-14 船長「スタート画面が無音」：続きの位置がマイナスだと鳴らずに「鳴らし中」のまま固まっていた。鳴らせなかったら次の呼び出しで鳴らし直す
+      me.src = src; me.t0 = t - off;
     });
   }
   const SONG_G = { boss2: 0.9, castle: 1.0, battle2: 1.28, field2: 1.25, night: 1.35, gameover: 1.2, item: 1.25 };   // 通常の音量を レトロと そろえる
@@ -2484,7 +2486,7 @@ const SND = (() => {
   /* ---------------- 再生 ---------------- */
   // 止めた曲がどこまで進んでいたかを覚えておく（戦闘のあと野原の曲を続きから鳴らすため）
   const lastPos = {};
-  function stopBgm() { if (track && track.tr.loop && ctx) lastPos[trackId] = ctx.currentTime - track.t0; if (track && track.src) { try { track.src.stop(); } catch (e) {} } if (timer) clearInterval(timer); timer = null; track = null; trackId = null; endCb = null; }
+  function stopBgm() { if (track && track.tr.loop && ctx) lastPos[trackId] = Math.max(0, ctx.currentTime - track.t0); /* 2026-12-14：音が止まったままの時（画面に触れる前）はマイナスになるので0にそろえる */ if (track && track.src) { try { track.src.stop(); } catch (e) {} } if (timer) clearInterval(timer); timer = null; track = null; trackId = null; endCb = null; }
   function play(id, onEnd, resume, noRec) {
     want = id;
     if (REC[id] && !noRec) { if (!init()) return; if (retro) id = REC[id].alt; else { playRec(id, resume); return; } }
