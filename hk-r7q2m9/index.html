@@ -193,7 +193,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-13g';
+const BUILD = '2026-12-13h';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -2220,6 +2220,75 @@ const SND = (() => {
     ]);
     T.boss2.rich = true;
   }
+  /* 洞窟 cave と 城 castle：2026-12-13 船長「よし、どっちも採用」。洞窟は作り直し8（イントロ1小節）、城は作り直し5（R&B）。
+     どちらも boss2 と同じ作り込んだ鳴らし方（rich）で鳴らす。上の古い def('cave') / def('castle') はこの定義で上書きされる */
+  /* 2026-12-12 船長「洞窟はイントロが長すぎる　イントロは3秒以内」→ イントロは1小節（約2.8秒）：半音で這うベースと、しずく、地鳴り、最後にキックの4連打
+     洞窟 作り直し4（2026-12-11 船長「このメロディで逆にダンス調にしよう　イントロをベース音にする　テンポを２割早く」）
+     3つ目の版（深淵）の4音の型（レー・ミ♭・レ・ラーー）と和音・地鳴り・しずくはそのまま。テンポは72の2割増しの86。
+     イントロ4小節：ベースだけが半音で這い回る（闇にうごめく）→3小節目からハイハットとキック。本編にキック・指パッチン・16分のハイハットのダンスの刻み */
+  {
+    const V = { Dm: ['a3', 'd4', 'f4'], EbD: ['bb3', 'eb4', 'g4'], Bbm: ['bb3', 'db4', 'f4'], A: ['a3', 'c#4', 'e4'] };
+    const R = { Dm: 'd2', EbD: 'd2', Bbm: 'bb1', A: 'a1' };
+    const prog = ['Dm', 'EbD', 'Dm', 'A', 'Bbm', 'A', 'Bbm', 'A'];
+    const drip = ['r:6 a6:1 r:9', 'r:10 eb7:1 r:5', 'r:3 d7:1 r:12', 'r:12 g#6:1 r:3'];
+    const bassBar = c => { const r = midi(R[c]); return [[r, 3], [null, 1], [r, 1], [null, 1], [r + 12, 2], [null, 2], [r + 1, 1], [r, 1], [null, 2], [r - 1, 1], [r, 1]].map(([m, l]) => (m == null ? 'r' : nm(m)) + ':' + l).join(' '); };
+    const hat = 'r:2 h:2 r:2 h:2 r:2 h:2 r:2 h:2'; /* 2026-12-12 船長「ちきちーちきちーって聞こえるやつがうるさい」→ 開きハイハットをやめ、裏拍だけの小さな刻みに */
+    def('cave', 86, true, [
+      { w: 0.25, v: 0.15, vib: true, intro: '| r:16 |',
+        seq: M(['d5:8 eb5:4 d5:4', 'a4:16', 'd5:8 eb5:4 d5:4', 'c#5:16', 'f5:8 gb5:4 f5:4', 'e5:16', 'f5:8 gb5:4 f5:4', 'e5:8 a4:8']) },
+      ...[0, 1, 2].map(k => ({ w: 0.125, v: 0.032, s: 0.8, intro: '| r:16 |', seq: prog.map((c, i) => (i < 4 && k === 2 ? 'r' : V[c][k]) + ':16').join(' | ') })),
+      { w: 'tri', v: 0.06, intro: '| ' + drip[0] + ' |', seq: rep(drip.join(' | '), 2) },
+      { w: 'dyo', v: 0.08, intro: '| d3:16 |', seq: M(['d3:16', 'd3:16', 'd3:16', 'a2:16', 'bb2:16', 'a2:16', 'bb2:16', 'a2:16']) },
+      // ベース：イントロは半音ずつ這い上がる低音だけ。本編は和音の根音で跳ね、半音で忍び寄る
+      { w: 0.5, v: 0.12, s: 0.4,
+        intro: '| d2:2 r:2 d2:1 r:1 c3:2 r:2 a2:1 r:1 g#2:2 g2:1 f2:1 |',
+        seq: prog.map(bassBar).join(' | ') },
+      { w: 'drum', v: 0.13, intro: '| r:12 K:1 K:1 K:1 K:1 |', seq: rep('K:3 K:4 r:3 K:6', 7) + ' | K:3 K:4 r:3 K:2 K:1 K:1 K:1 K:1' },
+      { w: 'drum', v: 0.16, intro: '| r:16 |', seq: rep('r:4 c:4 r:4 c:4', 8) },
+      { w: 'drum', v: 0.1, intro: '| r:16 |', seq: rep(hat, 8) },
+      { w: 'drum', v: 0.04, intro: '| r:16 |', seq: rep('D:16', 8) },
+    ]);
+  }
+  /* 城 作り直し2（2026-12-11 船長「さっきの洞窟のテーマはむしろ城のテーマに向く」→「1つ目」。「メロディ数が多くて散りすぎ…単純なループで覚えやすくして」）
+     洞窟の1つ目の版（ニ短調・R&B・尺八）を城に回した。旋律は2つの型だけに減らし、和太鼓の「どん…どこ」と拍子木で城の重みを足した */
+  {
+    const V = { Dm9: ['f4', 'a4', 'c5', 'e5'], Bb: ['f4', 'a4', 'bb4', 'd5'], Gm9: ['bb3', 'd4', 'f4', 'a4'], A7: ['g4', 'bb4', 'c#5', 'e5'], Eb: ['eb4', 'g4', 'bb4', 'd5'] };
+    const R = { Dm9: 'd2', Bb: 'bb1', Gm9: 'g1', A7: 'a1', Eb: 'eb2' };
+    const cA = ['Dm9', 'Bb', 'Gm9', 'A7', 'Dm9', 'Bb', 'Gm9', 'A7'], cB = ['Gm9', 'A7', 'Dm9', 'Dm9', 'Bb', 'Bb', 'Eb', 'A7'];
+    const stab = [[0, 2], [1, 1], [0, 1], [0, 4], [1, 2], [0, 2], [1, 1], [0, 3]];   // R&Bの和音の刻み（1=鳴らす）
+    const chop = (prog, k) => prog.map(c => stab.map(([on, l]) => (on ? V[c][k] : 'r') + ':' + l).join(' ')).join(' | ');
+    const n = s => midi(s), N = m => nm(m);
+    const bassBar = (c, nx) => { const r = n(R[c]); let t = n(R[nx]); while (t > r + 6) t -= 12; while (t < r - 5) t += 12;
+      return [[r, 3], [null, 1], [r, 1], [null, 1], [r + 12, 2], [null, 1], [r + 10, 1], [r + 7, 2], [null, 2], [t - 2, 1], [t - 1, 1]].map(([m, l]) => (m == null ? 'r' : N(m)) + ':' + l).join(' '); };
+    const bass = prog => prog.map((c, i) => bassBar(c, prog[(i + 1) % prog.length] || c)).join(' | ');
+    const hat = 'r:2 h:2 r:2 h:2 r:2 h:2 r:2 h:2'; /* 2026-12-12 船長「ちきちーちきちーって聞こえるやつがうるさい」→ 開きハイハットをやめ、裏拍だけの小さな刻みに */
+    def('castle', 100, true, [
+      // 旋律（尺八）：イントロ3〜4小節で闇の底から這い出す一声
+      { w: 0.25, v: 0.16, vib: true,
+        intro: '| r:16 | r:16 | r:8 d4:2 f4:2 g#4:2 a4:2 | c5:2 r:2 c#5:6 r:6 |',
+        seq: M(['r:2 a4:1 c5:1 d5:4 c5:4 a4:4', 'r:16', 'r:2 g4:1 bb4:1 d5:4 c5:4 bb4:4', 'a4:16',
+          'r:2 a4:1 c5:1 d5:4 c5:4 a4:4', 'r:16', 'r:2 g4:1 bb4:1 d5:4 c5:4 bb4:4', 'c#5:16',
+          'd6:8 c6:4 bb5:4', 'a5:16', 'd6:8 c6:4 a5:4', 'f5:16',
+          'd6:8 c6:4 bb5:4', 'a5:16', 'eb6:8 d6:4 bb5:4', 'c#6:8 e6:8']) },
+      // 和音（エレピ）3本：イントロの後半から入る
+      ...[0, 1, 2].map(k => ({ w: 0.125, v: 0.045, s: 0.5,
+        intro: '| r:16 | r:16 | ' + chop(['Dm9', 'A7'], k + 1) + ' |',
+        seq: chop(cA, k + 1) + ' | ' + chop(cB, k + 1) })),
+      // 弦：Bメロだけ、長い音で闇を厚くする
+      { w: 'tri', v: 0.07, intro: '| r:16 | r:16 | r:16 | r:16 |',
+        seq: rep('r:16', 8) + ' | ' + M(['d5:16', 'c#5:16', 'f5:16', 'e5:16', 'f5:16', 'a5:16', 'g5:16', 'g5:8 e5:8']) },
+      // ベース：イントロは半音ずつ這い上がり、本編は次の和音へ半音で忍び寄る
+      { w: 0.5, v: 0.12, s: 0.4,
+        intro: '| d2:2 r:2 d2:1 r:1 d#2:1 e2:1 f2:2 r:2 g#2:1 a2:1 r:1 c3:1 | d2:2 r:2 d2:1 r:1 c3:2 r:2 a2:1 r:1 g#2:2 g2:1 f2:1 | ' + bassBar('Dm9', 'A7') + ' | a1:3 r:1 a1:1 r:1 a2:2 r:2 g2:1 f2:1 e2:1 d#2:1 d2:1 c#2:1 |',
+        seq: bass(cA) + ' | ' + bass(cB) },
+      { w: 'drum', v: 0.13, intro: '| r:16 | r:16 | K:3 K:4 r:3 K:6 | K:3 K:4 r:3 K:2 K:1 K:1 K:1 K:1 |', seq: rep('K:3 K:4 r:3 K:6', 15) + ' | K:3 K:4 r:3 K:2 K:1 K:1 K:1 K:1' },
+      { w: 'drum', v: 0.17, intro: '| r:4 c:4 r:4 c:4 | r:4 c:4 r:4 c:4 | r:4 c:4 r:4 c:4 | r:4 c:4 r:4 c:2 c:2 |', seq: rep('r:4 c:4 r:4 c:4', 16) },
+      { w: 'drum', v: 0.1, intro: '| ' + [hat, hat, hat, hat].join(' | ') + ' |', seq: rep(hat, 16) },
+      { w: 'drum', v: 0.16, intro: '| r:16 | r:12 B:2 B:2 | r:16 | r:16 |', seq: rep('r:16', 7) + ' | r:12 B:2 B:2 | ' + rep('r:16', 8) },
+      { w: 'drum', v: 0.05, intro: '| D:16 | r:16 | D:16 | r:16 |', seq: rep('D:4 r:8 D:2 D:2', 15) + ' | D:2 D:2 D:2 D:2 D:1 D:1 D:1 D:1 D:4' },
+    ]);
+  }
+  T.cave.rich = true; T.castle.rich = true;
   /* ---------------- 楽器の割り当て ---------------- */
   const ORCH = {
     title: ['lead', 'pluck'], night: ['flute', 'epiano'],   // 題名は厚い音色＋残響（2026-11-30 二度目。ファミコンの音色のままだとへぼかった）
@@ -2246,11 +2315,11 @@ const SND = (() => {
      曲の譜面は共通で、パートごとに楽器を割り当てるだけ。楽器の音が読み込めるまではレトロの音で鳴らす */
   const SFC_MAP = {
     title: ['shaku', 'koto', 'fbass', 'strings', 'strings'], village: ['flute', 'koto', 'fbass'], field: ['flute', 'koto', 'fbass'],
-    cave: ['shaku', 'harp', 'harp', 'fbass'], battle: ['brass', 'pizz', 'fbass'], boss: ['brass', 'strings', 'fbass'], boss2: ['brass', 'strings', 'strings', null, 'fbass'],
+    cave: ['shaku', 'strings', 'strings', 'strings', 'celesta', null, 'fbass'], battle: ['brass', 'pizz', 'fbass'], boss: ['brass', 'strings', 'fbass'], boss2: ['brass', 'strings', 'strings', null, 'fbass'],
     night: ['shaku', 'fbass'], inn: ['flute', 'koto', 'fbass'], victory: ['trumpet', 'brass', 'fbass'], levelup: ['celesta', 'celesta'],
     item: ['harp', 'fbass'], gameover: ['oboe', 'strings'], join: ['trumpet', 'harp', 'fbass'],
     battle2: ['brass', 'strings', 'ep', 'slap'], field2: ['brass', 'strings', 'ep', 'slap'], jigen: ['saw', 'ep', 'slap'],
-    castle: ['brass', 'strings', 'fbass'], yfield: ['shami', 'shaku', 'koto', 'fbass'], ybattle: ['shaku', 'shami', 'fbass'],
+    castle: ['shaku', 'ep', 'ep', 'ep', 'strings', 'fbass'], yfield: ['shami', 'shaku', 'koto', 'fbass'], ybattle: ['shaku', 'shami', 'fbass'],
   };
   /* 録音で鳴らす曲（2026-12-13 船長「めちゃくちゃいい」「これはもう反映しよう」）：八剣士集結の戦い battle8
      音楽省で「必殺の一撃」の骨組み（短調・高速・32小節ループ・VI→VII→Iの押し上げ）を借りて新しく作った曲。旋律は新作。
@@ -2294,7 +2363,7 @@ const SND = (() => {
       const t = ctx.currentTime + 0.03; src.start(t, P.lag + off); me.src = src; me.t0 = t - off;
     });
   }
-  const SONG_G = { boss2: 0.9, castle: 0.68, battle2: 1.28, field2: 1.25, night: 1.35, gameover: 1.2, item: 1.25 };   // 通常の音量を レトロと そろえる
+  const SONG_G = { boss2: 0.9, castle: 1.0, battle2: 1.28, field2: 1.25, night: 1.35, gameover: 1.2, item: 1.25 };   // 通常の音量を レトロと そろえる
   const SUSTAIN = new Set(['shaku', 'flute', 'brass', 'trumpet', 'strings', 'oboe', 'saw']);
   const SFC_GAIN = { brass: 0.85, trumpet: 0.85, strings: 0.8, ep: 0.9, slap: 1.1, fbass: 1.1, celesta: 0.8 };
   for (const id in SFC_MAP) { let k = 0; for (const c of T[id].chans) { if (c.w === 'drum') continue; c.sv = SFC_MAP[id][k++] || null; } }
