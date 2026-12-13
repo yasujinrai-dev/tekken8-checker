@@ -100,6 +100,8 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 @keyframes bblIn{from{opacity:0}to{opacity:1}}
 .blog,.elist{white-space:pre-wrap}
 .bcmd .ttl{color:var(--kin)}
+.autotag{font-size:8rem;line-height:11rem;padding:2rem 5rem;color:var(--kin);pointer-events:none}
+.tacnote{font-size:8rem;line-height:12rem;white-space:pre-wrap}
 .tmenu{background:rgba(12,11,25,.86)}
 .title{position:absolute;inset:0;text-align:center;pointer-events:none}
 .title .logo{font-family:var(--logo);font-size:27rem;line-height:34rem;margin-top:30rem;color:#f7eed6;letter-spacing:1.5rem;
@@ -193,7 +195,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-14a';
+const BUILD = '2026-12-14b';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -3593,7 +3595,7 @@ function fire(k) {
   SND.unlock();
   if (UI.top()) { UI.key(k); return; }
   if (G.mode === 'title' && (k === 'a' || k === 'b')) { Title.key(k); return; }
-  if (G.mode === 'battle') { if (k === 'a' || k === 'b') BUI.skipWait(); return; }
+  if (G.mode === 'battle') { if (B && B.auto && (k === 'a' || k === 'b' || k === 'menu')) B.autoReq = true; if (k === 'a' || k === 'b') BUI.skipWait(); return; }
   if (G.mode !== 'field' || G.lock || G.fade > 0) return;
   if (k === 'a') { G.path = null; if (G.pl.t >= 1) interact(); }
   else if (k === 'b' || k === 'menu') { G.path = null; if (G.pl.t >= 1) runEvent(fieldMenu); }
@@ -4167,9 +4169,10 @@ function physDamage(atk, def, mult = 1) {
   if (v < 1) return rand() < 0.5 ? 0 : 1;
   return Math.round(v);
 }
-const pDef = m => m.fam ? m.d.def : Math.round(stat(m, 'def') * (B.kamae ? 1.4 : 1));
-const bAgi = m => Math.round(stat(m, 'agi') * (B && B.agiUp.has(m) ? 1.5 : 1));
-const bAtk = m => stat(m, 'atk') * (B && B.focus.get(m) === B.round ? 2 : 1) * (B && B.atkUp && !m.fam ? 1.3 : 1);   // 集中：次のターンだけ力が倍。剛力の経：力が1.3倍
+const autoMul = m => B && B.auto && !m.fam ? AUTO.mul : 1;   // 2026-12-14 船長：オート中は 味方全員の 能力が 3割 下がる
+const pDef = m => m.fam ? m.d.def : Math.round(stat(m, 'def') * (B.kamae ? 1.4 : 1) * autoMul(m));
+const bAgi = m => Math.round(stat(m, 'agi') * (B && B.agiUp.has(m) ? 1.5 : 1) * autoMul(m));
+const bAtk = m => stat(m, 'atk') * (B && B.focus.get(m) === B.round ? 2 : 1) * (B && B.atkUp && !m.fam ? 1.3 : 1) * autoMul(m);   // 集中：次のターンだけ力が倍。剛力の経：力が1.3倍
 /* 敵の物理攻撃をかわす率（2026-12-08）：ふつうは 1/28。荘助（swift）は素早さの差で 15〜40% */
 const isSwift = m => !!(MEMBERS[m.id] && MEMBERS[m.id].swift);
 function dodgeRate(t, e) {
@@ -4245,14 +4248,16 @@ async function battle(ids, opt = {}) {
       if (r < pre) { B.first = 'party'; await out('敵は まだ こちらに 気づいていない！', 800); }
       else if (r < pre + amb) { B.first = 'enemy'; SND.sfx('hurt'); await out('不意を つかれた！\n敵が いきなり おそいかかってきた！', 900); }
     }
+    if (opt.autoSim || (!B.sim && tacOn() && !B.boss && canAuto())) B.wantAuto = true;   // 2026-12-14 オート戦闘
     result = await battleLoop();
-  } finally { if (!B.sim) await BUI.leave(result, opt); }
+  } finally { autoTag(null); if (!B.sim) await BUI.leave(result, opt); }
   const sim = B.sim, r = result; B = null;
   if (!sim && r !== 'lose') await ryoCheck(ryo0);
   return r;
 }
 async function battleLoop() {
   for (;;) {
+    if (B.wantAuto) { B.wantAuto = false; if (canAuto()) { const r = await autoLoop(); if (r !== 'manual') return r; } }   // 2026-12-14 オート戦闘
     B.round++; B.guard.clear(); B.parry.clear();
     // コマンド
     const cmds = [];
@@ -4263,10 +4268,12 @@ async function battleLoop() {
       if (m.sleep > 0 || m.curse) { cmds[i] = { who: m, type: 'sleep' }; i++; continue; }   // 呪い：戦闘中は 動けない
       const c = B.sim ? B.policy(m) : DEBUG.autoBattle ? simPolicy(m) : await BUI.command(m, i);
       if (c === 'back') { do { i--; } while (i > 0 && actors[i].sleep > 0); i = Math.max(0, i); continue; }
+      if (c.type === 'auto') { B.wantAuto = true; break; }   // オートに 切り替え（選んだ 指示は 捨てる）
       if (c.type === 'run') { cmds.length = 0; cmds.push({ who: m, type: 'run', sure: c.sure }); break; }
       cmds[i] = { who: m, ...c }; i++;
     }
     if (!B.sim) BUI.hideCmd();
+    if (B.wantAuto) continue;
     // にげる
     if (cmds[0] && cmds[0].type === 'run') {
       if (!B.sim) BUI.clear();
@@ -4528,7 +4535,7 @@ async function partyAct(a) {
     if (s.kind === 'magic') {
       SND.sfx(s.elem === 'fire' ? 'fire' : s.elem === 'water' ? 'water' : 'spell'); await fx(s.fx || (s.elem === 'fire' || s.elem === 'water' ? s.elem : 'spell'), s.target === 'enemy' ? retarget(a.target) : null);
       const ts = s.target === 'enemies' ? liveEn() : [retarget(a.target)].filter(Boolean);
-      for (const t of ts) await damageEnemy(t, Math.round(ri(s.pow[0], s.pow[1]) * elemMul(t.d, s.elem) * (s.zako && t.d.boss ? 0.5 : 1)));   // からくり：大将には効きが半分
+      for (const t of ts) await damageEnemy(t, Math.round(ri(s.pow[0], s.pow[1]) * elemMul(t.d, s.elem) * (s.zako && t.d.boss ? 0.5 : 1) * autoMul(m)));   // からくり：大将には効きが半分
       return;
     }
     if (s.kind === 'heal') {
@@ -4743,6 +4750,286 @@ async function enemyAct(e) {
     G.gold -= v; await out(e.name + 'は ' + v + '文 ぬすみとった！', 600); return;
   }
 }
+/* =====================================================================
+   オート戦闘（2026-12-14 船長）
+   ・オートにすると ターン制ではなくなる：素早さで 溜まる 行動ゲージが 満ちた者から 動く
+   ・戦いの 速さは 1.5倍。そのかわり 味方全員の 力・守り・素早さ・術の 威力が 3割 下がる（雑魚の 殲滅用）
+   ・パターンは 4枠。メニューの「戦術会議」で 組む。名前は 組み合わせで 勝手に つく
+   ・戦闘中は 画面を タップ（ボタン）で 4枠と「自動解除」を いつでも 選べる。
+     自動解除すると 敵の 攻撃を 一方的に 1巡 受けてから 手動に 戻る
+   ・オートは 2人から。戦闘中に 生き残りが 1人に なると（罰なしで）手動に 戻る
+   ・オートでは 蜻蛉など 一度きりの 技、りだつ、はなす は 使わない。善玉が 出ても 止まらない
+   ・毛野の 兵器の 耐久は 手動と 同じに 減る（温存したいなら 回復補助や 防御に する）
+   ===================================================================== */
+const AUTO = { spd: 1.5, mul: 0.7, base: 12 };   // 速さ1.5倍・能力3割減（base は 行動ゲージの 下駄）
+const TAC_CAT = { atk: '攻撃', waza: '技', heal: '回復補助', guard: '防御', sp: '特殊' };
+const TAC_SUP = ['heal', 'healall', 'cure', 'cureall', 'atkup', 'agiup', 'agiupall', 'guard', 'evade', 'evadeall'];
+const tacMembers = () => G.party.filter(m => !m.fam);
+const tacOffSkill = id => { const s = SKILLS[id]; return !!s && !s.once && ['magic', 'phys', 'bind', 'sleepall', 'confuse'].includes(s.kind); };
+function tacSpName(m) {
+  const sk = skillsOf(m);
+  if (sk.includes('kakusei')) return '覚醒';
+  if (sk.includes('hanatsu')) return '放つ';
+  if (MEMBERS[m.id] && MEMBERS[m.id].counter && clsOf(m) >= 1) return 'ためる';
+  return null;
+}
+function tacCats(m) {   // その仲間が 選べる 動き
+  const c = ['atk'];
+  if (skillsOf(m).some(tacOffSkill)) c.push('waza');
+  if (tacSpName(m)) c.push('sp');
+  c.push('heal', 'guard');
+  return c;
+}
+const tacCatLabel = (m, c) => c === 'sp' ? tacSpName(m) || '特殊' : c === 'waza' && m.id === 'daikaku' ? '技（術）' : c === 'waza' && m.id === 'shinbe' ? '技（魔法）' : TAC_CAT[c];
+function tacData() {
+  const t = G.flags.tac || (G.flags.tac = { s: [null, null, null, null], cur: 0, on: false });
+  if (!t.s.some(Boolean) && tacMembers().length >= 2) tacPreset(t);
+  return t;
+}
+function tacCatIn(slot, m) {   // 枠に その仲間の 指示が なければ 攻撃。選べない 指示なら 攻撃に 戻す
+  const c = slot && slot.map && slot.map[m.id];
+  return c && tacCats(m).includes(c) ? c : 'atk';
+}
+function tacName(slot, ms = tacMembers()) {
+  if (!slot) return '（空き）';
+  const cs = ms.map(m => tacCatIn(slot, m)), n = cs.length;
+  const a = cs.filter(c => c === 'atk').length, h = cs.filter(c => c === 'heal').length, g = cs.filter(c => c === 'guard').length;
+  const t = cs.filter((c, i) => c === 'waza' || (c === 'sp' && tacSpName(ms[i]) !== 'ためる')).length;
+  if (a === n) return '全軍突撃';
+  if (h + g === n) return '籠城';
+  if (h >= 2) return '持久戦';
+  if (h === 0 && t >= Math.max(2, n - 1)) return '一斉射撃';
+  if (h === 1) return '戦闘巧者';
+  if (g >= 1) return '攻守兼備';
+  return '波状攻撃';
+}
+/* おまかせ：3枠を 自動で 組む（4枠目は 空き） */
+function tacPreset(t = tacData(), keep4 = false) {
+  const ms = tacMembers();
+  const healPow = m => skillsOf(m).filter(id => SKILLS[id] && (SKILLS[id].kind === 'heal' || SKILLS[id].kind === 'healall')).length;
+  const healer = ms.slice().sort((x, y) => healPow(y) - healPow(x) || stat(x, 'atk') - stat(y, 'atk'))[0];
+  const p1 = {}, p2 = {}, p3 = {};
+  for (const m of ms) {
+    const cs = tacCats(m);
+    p1[m.id] = 'atk';
+    p2[m.id] = m === healer ? 'heal' : cs.includes('waza') && m.id !== 'shino' ? 'waza' : 'atk';
+    p3[m.id] = cs.includes('sp') && tacSpName(m) !== 'ためる' ? 'sp' : cs.includes('waza') ? 'waza' : 'atk';
+  }
+  const same = (a, b) => ms.every(m => a[m.id] === b[m.id]);   // 同じ 組み合わせの 枠は 作らない（空きに する）
+  t.s = [{ map: p1 }, same(p2, p1) ? null : { map: p2 }, same(p3, p1) || same(p3, p2) ? null : { map: p3 }, keep4 ? t.s[3] || null : null];
+  if (!t.s[t.cur]) t.cur = 0;
+}
+const tacOn = () => !!(G.flags.tac && G.flags.tac.on);
+function canAuto() {
+  if (!B || B.opt.rescue || B.opt.onTalk || B.opt.noAuto) return false;
+  if (B.party.filter(m => !m.fam && m.hp > 0).length < 2) return false;
+  if (B.opt.autoSim) return true;
+  const t = tacData(); return !!t.s[t.cur] || t.s.some(Boolean);
+}
+function tacSlotNow() {
+  if (B && B.opt.autoSim) return { map: B.opt.autoSim };
+  const t = tacData(); if (!t.s[t.cur]) t.cur = t.s.findIndex(Boolean);
+  return t.s[t.cur];
+}
+/* オートの 動き方（指示の 種類ごと） */
+function tacPolicy(m) {
+  const cat = tacCatIn(tacSlotNow(), m);
+  const live = liveEn(), en = live.slice().sort((a, b) => a.hp - b.hp)[0];
+  const sk = skillsOf(m).filter(id => SKILLS[id] && !SKILLS[id].once && SKILLS[id].kind !== 'escape' && SKILLS[id].kind !== 'meteor' && m.mp >= SKILLS[id].mp);
+  const ps = liveP().filter(x => !x.fam);
+  const hurt = ps.filter(x => x.hp < stat(x, 'hp') * 0.5).sort((a, b) => a.hp / stat(a, 'hp') - b.hp / stat(b, 'hp'));
+  if (cat === 'guard') return { type: 'guard' };
+  if (cat === 'heal') {
+    const ha = sk.filter(id => SKILLS[id].kind === 'healall');
+    if (hurt.length >= 2 && ha.length) return { type: 'skill', skill: ha[0] };
+    if (hurt.length) {
+      const h1 = sk.filter(id => SKILLS[id].kind === 'heal').sort((a, b) => SKILLS[a].pow[0] - SKILLS[b].pow[0]);
+      const lack = stat(hurt[0], 'hp') - hurt[0].hp;
+      const hs = h1.find(id => SKILLS[id].pow[0] >= lack * 0.8) || h1[h1.length - 1];
+      if (hs) return { type: 'skill', skill: hs, target: hurt[0] };
+      if (ha.length) return { type: 'skill', skill: ha[0] };
+      const ids = ['yakusou', 'marugan', 'toyama', 'kujaku'].filter(k => G.bag[k] && ITEMS[k]);
+      const it = ids.find(k => ITEMS[k].eff.heal[0] >= lack * 0.8) || ids[ids.length - 1];
+      if (it) return { type: 'item', item: it, target: hurt[0] };
+    }
+    const pois = ps.find(x => x.poison), cu = sk.find(id => SKILLS[id].kind === 'cure');
+    if (pois && cu) return { type: 'skill', skill: cu, target: pois };
+    for (const id of sk) {   // 補助は 一度 かければ 十分
+      const k = SKILLS[id].kind;
+      if (k === 'atkup' && !B.atkUp) return { type: 'skill', skill: id };
+      if (k === 'guard' && !B.kamae) return { type: 'skill', skill: id };
+      if (k === 'agiupall' && !ps.every(x => B.agiUp.has(x))) return { type: 'skill', skill: id };
+      if (k === 'evadeall' && !B.kiri) return { type: 'skill', skill: id };
+    }
+    return { type: 'guard' };
+  }
+  if (cat === 'sp') {
+    const sp = tacSpName(m);
+    if (sp === '覚醒' && skillsOf(m).some(id => id !== 'kakusei' && SKILLS[id] && SKILLS[id].kind === 'magic' && SKILLS[id].mp <= m.mp)) return { type: 'skill', skill: 'kakusei' };
+    if (sp === '放つ' && G.flags.hoyo && !B.fam) return { type: 'skill', skill: 'hanatsu' };
+    if (sp === 'ためる' && !B.tame.has(m)) return { type: 'tame' };
+  }
+  if (cat === 'waza' || cat === 'sp') {
+    const val = id => { const s = SKILLS[id]; if (s.kind === 'magic') return (s.pow[0] + s.pow[1]) / 2 * (s.target === 'enemies' ? live.length : 1); if (s.kind === 'phys') return bAtk(m) / 2 * s.mult * (s.target === 'enemies' ? live.length : 1); return 0; };
+    const off = sk.filter(id => ['magic', 'phys'].includes(SKILLS[id].kind)).sort((a, b) => val(b) - val(a))[0];
+    if (off) return { type: 'skill', skill: off, target: SKILLS[off].target === 'enemy' ? en : null };
+    const ctl = sk.find(id => ['sleepall'].includes(SKILLS[id].kind) && live.length >= 3);
+    if (ctl) return { type: 'skill', skill: ctl };
+  }
+  if (wazaReady(m) && live.length) return { type: 'waza', target: live.slice().sort((a, b) => b.hp - a.hp)[0] };
+  return { type: 'attack', target: en };
+}
+/* オートの 札（いま 動いている パターンの 名前） */
+function autoTag(text) {
+  if (B && B.sim) return;
+  if (B && B.autoEl) { B.autoEl.remove(); B.autoEl = null; }
+  if (!text || !B) return;
+  B.autoEl = UI.info({ x: 4, y: 64, w: 150, cls: 'autotag' });   // 仲間の 札の すぐ下
+  B.autoEl.textContent = 'オート　' + text + '　（タップで 指示）';
+}
+/* 戦闘中の 指示：4枠と 自動解除（withRelease=false は 手動から オートに 入るとき） */
+async function autoMenu(withRelease) {
+  const t = tacData();
+  const items = t.s.map((s, i) => ({ label: '枠' + (i + 1) + '　' + tacName(s), right: s && i === t.cur && B.auto ? '●' : '', dis: !s }));
+  if (withRelease) items.push({ label: '自動解除', right: '' });
+  const r = await UI.choose(items, { x: 4, b: 4, w: 150, rows: 5, cancel: true, cls: 'bcmd', title: withRelease ? 'どうする？' : 'オートの 戦術', start: t.cur });
+  if (r < 0) return null;
+  if (withRelease && r === 4) return 'release';
+  return r;
+}
+/* ターンの 終わりに あたる 処理（毒・眠り・メテオ）。勝ち負けが 決まれば その結果を 返す */
+async function autoRoundEnd() {
+  if (!B.sim) BUI.clear();
+  if (B.meteor) {
+    const m = B.meteor; B.meteor = null;
+    if (m.hp > 0 && !m.sleep && !m.curse) {
+      await out('天から 無数の 星が 降りそそいだ！', 500); if (!B.sim) await fx('meteor');
+      for (const t of liveEn()) await damageEnemy(t, 9999);
+    } else await out(mName(m) + 'の 呪文は 消えて しまった……', 500);
+  }
+  for (const m of liveP()) {
+    if (m.poison) { const v = Math.max(2, Math.floor(stat(m, 'hp') / 20)); m.hp = Math.max(0, m.hp - v); await out(mName(m) + 'は 毒で ' + v + 'の ダメージ！', 500); if (m.hp <= 0) await out(mName(m) + 'は 倒れた……', 600); }
+  }
+  for (const e of liveEn()) if (e.poison) { const v = Math.min(Math.max(2, Math.floor(e.max / 16)), e.d.boss ? 30 : 9999); await out(e.name + 'は 毒に 苦しんでいる！', 300); await damageEnemy(e, v); }
+  for (const e of liveEn()) if (e.sleep > 0 && --e.sleep === 0) await out(e.name + 'は 目をさました！', 400);
+  if (!B.sim) BUI.status();
+  if (!liveP().length) return await defeat();
+  if (!evilLeft()) { if (!B.sim) BUI.clear(); return B.en.some(e => e.hp <= 0 && !e.left) ? await victory() : await quietEnd(); }
+  return null;
+}
+/* オートの 戦い：行動ゲージが 満ちた者から 動く。'manual' を 返したら 手動に 戻る */
+async function autoLoop() {
+  B.auto = true; B.autoReq = false;
+  const t0 = tacData();
+  if (!B.sim) { autoTag(tacName(tacSlotNow())); BUI.status(); }
+  const gauge = new Map(), turns = B.turns || (B.turns = new Map());
+  const who = () => [...liveP(), ...liveEn(), ...(B.fam && B.fam.hp > 0 ? [B.fam] : [])];
+  const rate = w => w.d ? (AUTO.base + w.d.agi) * (w.fam ? 1 : (w.d.acts || 1)) : AUTO.base + bAgi(w);
+  for (const w of who()) {
+    let g = rand() * 40;
+    if (B.round <= 1 && B.first === 'party' && !w.d) g += 60;
+    if (B.round <= 1 && B.first === 'enemy' && w.d && !w.fam) g += 60;
+    gauge.set(w, g);
+  }
+  let acted = 0;
+  const leave = r => { B.auto = false; autoTag(null); if (!B.sim) BUI.status(); return r; };
+  try {
+    for (;;) {
+      const ws = who(); if (!ws.length) return leave(await defeat());
+      for (const w of ws) if (!gauge.has(w)) gauge.set(w, 0);
+      let dt = Infinity, next = null;
+      for (const w of ws) { const d = (100 - gauge.get(w)) / rate(w); if (d < dt) { dt = d; next = w; } }
+      dt = Math.max(0, dt);
+      for (const w of ws) gauge.set(w, gauge.get(w) + dt * rate(w));
+      gauge.set(next, 0);
+      if (!B.sim) await sleep(Math.min(360, dt * 55 / AUTO.spd));
+      // 指示（タップ）
+      if (B.autoReq && !B.sim) {
+        B.autoReq = false; BUI.clear();
+        const r = await autoMenu(true); B.autoReq = false;
+        if (r === 'release') {   // 自動解除：敵の 攻撃を 一方的に 受けてから 手動へ
+          t0.on = false; autoTag(null);
+          await out('オートを 解いた！\n敵が すきを ついて おそいかかってきた！', 800);
+          B.auto = false;   // ここからの 被弾は 通常の 守りで 受ける
+          for (const e of liveEn()) { if (!B.sim) BUI.clear(); await enemyAct(e); if (!B.sim) BUI.status(); if (!liveP().length) return leave(await defeat()); }
+          if (!evilLeft()) return leave(B.en.some(e => e.hp <= 0 && !e.left) ? await victory() : await quietEnd());
+          return leave('manual');
+        }
+        if (r != null) { t0.cur = r; autoTag(tacName(tacSlotNow())); SND.sfx('ok'); }
+      }
+      if (next.hp <= 0 || next.left) continue;
+      if (!B.sim) BUI.clear();
+      if (next.d && !next.fam) await enemyAct(next);
+      else if (next.fam) await famAct(next);
+      else {
+        const m = next, tn = (turns.get(m) || 0) + 1; turns.set(m, tn); B.round = tn;
+        B.guard.delete(m); B.parry.delete(m);
+        if (m.sleep > 0 || m.curse) await partyAct({ who: m, type: 'sleep', side: 'p' });
+        else {
+          const c = tacPolicy(m);
+          if (c.type === 'guard' || (c.type === 'skill' && SKILLS[c.skill].kind === 'focus')) B.guard.add(m);
+          if (c.type === 'guard' && MEMBERS[m.id] && MEMBERS[m.id].counter) B.parry.add(m);
+          if (!B.sim) { B.acting = m; BUI.status(); }
+          await partyAct({ who: m, side: 'p', ...c });
+          if (!B.sim) { B.acting = null; }
+        }
+      }
+      if (!B.sim) BUI.status();
+      if (B.talked) { if (!B.sim) { BUI.clear(); SND.stopBgm(); } return leave('talked'); }
+      if (!evilLeft()) return leave(B.en.some(e => e.hp <= 0 && !e.left) ? await victory() : await quietEnd());
+      if (!liveP().length) return leave(await defeat());
+      if (++acted >= ws.length) { acted = 0; const r = await autoRoundEnd(); if (r) return leave(r); }
+      if (liveP().filter(m => !m.fam).length < 2) {   // 生き残りが 1人：罰なしで 手動へ
+        await out('一行は 一人に なった！\n手動に もどる。', 800);
+        return leave('manual');
+      }
+    }
+  } finally { if (B) { B.auto = false; autoTag(null); } }
+}
+/* メニューの「戦術会議」 */
+async function menuTactics() {
+  const t = tacData(), ms = tacMembers();
+  if (ms.length < 2) { await say('戦術会議は 仲間が 2人 以上 いると 開ける。'); return; }
+  const note = UI.info({ x: 8, y: 150, w: 224, cls: 'tacnote' });
+  note.textContent = 'オートでは 戦いが 1.5倍の 速さで 進む。|そのかわり 全員の 力・守り・素早さが 3割 下がる。|雑魚を 片づける ための 戦い方だ。'.replace(/\|/g, '\n');
+  let cur = t.cur;
+  try {
+    for (;;) {
+      const items = t.s.map((s, i) => ({ label: '枠' + (i + 1) + '　' + tacName(s) }));
+      items.push({ label: 'おまかせで 組みなおす' });
+      const r = await UI.choose(items, { x: 8, y: 8, w: 224, rows: 5, cancel: true, title: '戦術会議', start: cur });
+      if (r < 0) break;
+      if (r === 4) { tacPreset(t); SND.sfx('ok'); await say('1〜3枠を おまかせで 組んだ。|（4枠目は 空き）'); cur = 0; continue; }
+      cur = r; await tacEditSlot(t, r);
+    }
+  } finally { note.remove(); }
+}
+async function tacEditSlot(t, i) {
+  const ms = tacMembers();
+  if (!t.s[i]) t.s[i] = { map: Object.fromEntries(ms.map(m => [m.id, 'atk'])) };
+  const slot = t.s[i];
+  let cur = 0;
+  for (;;) {
+    const items = ms.map(m => ({ label: mName(m), right: tacCatLabel(m, tacCatIn(slot, m)) }));
+    items.push({ label: 'この枠を 戦いで 使う', right: t.cur === i ? '●' : '' }, { label: 'この枠を 空にする' });
+    const r = await UI.choose(items, { x: 8, y: 8, w: 224, rows: 7, cancel: true, title: '枠' + (i + 1) + '　' + tacName(slot), start: cur });
+    if (r < 0) return;
+    cur = r;
+    if (r === ms.length) { t.cur = i; SND.sfx('ok'); continue; }
+    if (r === ms.length + 1) { t.s[i] = null; if (t.cur === i) t.cur = Math.max(0, t.s.findIndex(Boolean)); SND.sfx('ok'); return; }
+    const m = ms[r], cs = tacCats(m);
+    const k = await UI.choose(cs.map(c => ({ label: tacCatLabel(m, c) })), { x: 120, y: 40, w: 112, cancel: true, title: mName(m) + 'は', start: Math.max(0, cs.indexOf(tacCatIn(slot, m))) });
+    if (k >= 0) { slot.map[m.id] = cs[k]; SND.sfx('ok'); }
+  }
+}
+/* 編成の あと：「戦術会議を 開きますか？」 */
+async function tacAfterForm() {
+  if (tacMembers().length < 2) return;
+  const r = await ask('戦術会議を 開きますか？', ['はい', 'おまかせ'], { cw: 76, cx: 156 });
+  if (r === 0) await menuTactics();
+  else { tacPreset(tacData()); await say('戦術を おまかせで 組んだ。|（4枠目は 空き。メニューの|「戦術会議」で 組める）'); }
+}
+
 /* -------- 勝ち負け -------- */
 /* 2026-12-02 デバッガ省：侍や山賊の群れを「妖怪たち」と呼ばない。同じ相手なら「〜たち」、人だけなら「敵」 */
 function winLine(dead) {
@@ -4889,7 +5176,7 @@ const BUI = (() => {
   function clearBubbles() { for (const v of bubbles.values()) { clearTimeout(v.t); v.el.remove(); } bubbles.clear(); }
   function wait(ms = 500) {
     if (DEBUG.fast) return Promise.resolve();
-    const k = (G.settings.fastMsg ? 0.5 : 1) / T_SPD;
+    const k = (G.settings.fastMsg ? 0.5 : 1) / T_SPD / (B && B.auto ? AUTO.spd : 1);   // オートは 1.5倍の 速さ
     return new Promise(res => { waitRes = res; waitT = setTimeout(() => { waitRes = null; res(); }, ms * k); });
   }
   let skipHook = null;
@@ -4941,7 +5228,9 @@ const BUI = (() => {
       if (skillsOf(m).includes('kakusei')) opts.push({ label: '覚醒', k: 'awaken' });
       if (MEMBERS[m.id].counter && clsOf(m) >= 1) opts.push({ label: 'ためる', k: 'tame' });
       if (hasSk) opts.push({ label: 'わざ', k: 'skill' });
-      opts.push({ label: 'どうぐ', k: 'item' }, { label: 'はなす', k: 'talk' }, { label: MEMBERS[m.id].counter ? 'まもる' : 'ぼうぎょ', k: 'guard' }, { label: 'にげる', k: 'run' });
+      opts.push({ label: 'どうぐ', k: 'item' }, { label: 'はなす', k: 'talk' }, { label: MEMBERS[m.id].counter ? 'まもる' : 'ぼうぎょ', k: 'guard' });
+      if (canAuto()) opts.push({ label: 'オート', k: 'auto' });   // 2026-12-14 船長：オート戦闘
+      opts.push({ label: 'にげる', k: 'run' });
       const c0 = await UI.choose(opts.map(o => ({ label: o.label, right: o.right })), { x: 4, b: 4, w: 96, rows: 6, cancel: true, cls: 'bcmd' });
       if (c0 < 0) { if (idx > 0) return 'back'; continue; }
       const kk = opts[c0].k;
@@ -4952,6 +5241,7 @@ const BUI = (() => {
       if (kk === 'tame') return { type: 'tame' };
       if (kk === 'guard') return { type: 'guard' };
       if (kk === 'run') return { type: 'run' };
+      if (kk === 'auto') { const r = await sub(() => autoMenu(false)); if (r == null) continue; const t = tacData(); t.cur = r; t.on = true; SND.sfx('ok'); return { type: 'auto' }; }
       const c = kk === 'skill' ? 1 : 2;
       if (c === 1) {
         const sk = skAll;
@@ -4987,6 +5277,7 @@ const BUI = (() => {
     return i < 0 ? null : B.party[i];
   }
   function tap(x, y) {
+    if (B && B.auto) B.autoReq = true;   // オート中の タップ：指示を 出す
     if (bindTap) { const e = liveEn().find(e => x >= e.x && x <= e.x + e.w && y >= e.y && y <= e.y + e.h); if (e) { bindTap(e); return true; } }
     skipWait(); return false;
   }
@@ -5249,6 +5540,7 @@ function joinParty(id, lv) {
   if (hit >= stat(m, 'hp')) m.hpFloor = Math.ceil(hit * 1.2) + 1;
   m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp');
   if (G.pl) refreshFollowers();
+  if (tacMembers().length >= 2) tacPreset(G.flags.tac || (G.flags.tac = { s: [null, null, null, null], cur: 0, on: false }), true);   // 2026-12-14 仲間が 加わると 3枠を 組みなおす
   return m;
 }
 const alive = () => G.party.filter(m => m.hp > 0);
@@ -5327,12 +5619,13 @@ async function fieldMenu() {
     for (;;) {
       pp.redraw(); gp.redraw();
       const hs = henseiOn();   // 2026-12-10 船長：八犬士が 4人 そろったら「編成」が 現れる
-      const labels = ['どうぐ', 'わざ', 'そうび', 'つよさ', '八犬士', '地図', ...(hs ? ['編成'] : []), '相談', '記録', '設定', 'リセット', 'やめる'];   // 2026-12-11 船長「地図のメニューを作れ」
+      const labels = ['どうぐ', 'わざ', 'そうび', 'つよさ', '八犬士', '地図', ...(hs ? ['編成'] : []), ...(tacMembers().length >= 2 ? ['戦術会議'] : []), '相談', '記録', '設定', 'リセット', 'やめる'];   // 2026-12-11 船長「地図のメニューを作れ」
       const cr = await UI.choose(labels, { x: 148, y: 8, w: 84, rows: labels.length, start: last });
       if (cr < 0 || labels[cr] === 'やめる') break; last = cr;
       const c = labels[cr];   // 番号ではなく名前で振り分ける（項目を足しても崩れない）
       pp.style.display = gp.style.display = 'none';
       if (c === '編成') await partyForm({ menu: true });
+      else if (c === '戦術会議') await menuTactics();   // 2026-12-14 船長：オート戦闘の パターン
       else if (c === 'リセット') await menuReset();   // 2026-12-02 船長「リセットを作れ」
       else if (c === '相談') await menuSoudan();
       else if (c === '地図') await menuMap();
@@ -9128,6 +9421,7 @@ async function partyForm(o = {}) {
   // 2026-12-10 船長：名前は 去る前に 取る（ykLeave の後だと 鎌鼬と 出ていた）
   for (const y of gone) { const nm = mName(y), lost = ykLeave(y); refreshFollowers(); await say(nm + 'は 山へ 帰っていった。' + (lost ? '||' + lost + 'も、|闇に 溶けるように 消えた。' : '')); }
   refreshFollowers();
+  await tacAfterForm();   // 2026-12-14 船長：編成すると「戦術会議を 開きますか？」
 }
 // 5人目が 加わったとき：連れて 行けるのは 4人まで。編成画面で 選び直す（外した 仲間は 控えに まわる）
 async function benchPick() {
@@ -11651,13 +11945,14 @@ for (const [town, at] of [['shimo', CP.shimo], ['suo', CP.suo], ['iwami', CP.iwa
 window.__fight = (ids, o) => fight(ids, o || {});
 window.__rf = zone => randomFight(zone);
 window.__T = { openingEvent, bakuchi, hakataLeave, cheatEvent, oginTalk, shoyaEvent, saraiEvent, shinbeCell, shinbeMother, nurikabe, genHyugaJoin, bunbeTalk, karoEvent, karo2Battle, gateHakataOpen, kyuDone, runEvent, genDuel, karoAsk, castleScene, reishiEvent, giveReishi, castleEnter, CHAR, goalNow, sideGoal, menuSoudan, G, DEBUG, SND, tapField, interact, npc, fieldMenu, shop, inn, BUI, get B() { return B; }, MEMBERS, ITEMS, skillsOf, wpick, loadMap, battle, joinParty, newMember, setFlag, flag, stat, gainExp, addItem, Save, compileMap, MAPS, STORY, ENEMIES, ENC, Title, UI, healAll, runEvent, warp, newGame, applySave, resetGame,
-  async sim(partyDef, ids, n = 200, seed = 1, bag = { yakusou: 6 }, boss = true, solo = false) {
+  tacPreset, tacName, tacData, menuTactics, tacPolicy, AUTO, partyForm, tacAfterForm,
+  async sim(partyDef, ids, n = 200, seed = 1, bag = { yakusou: 6 }, boss = true, solo = false, auto = null) {
     const save = { party: G.party, bag: G.bag, gold: G.gold }; RNG = seeded(seed);
     let wins = 0, hpLeft = 0, rounds = 0;
     for (let i = 0; i < n; i++) {
       G.party = partyDef.map(([id, lv, w, a, extra]) => { const m = newMember(id, lv); m.w = w; m.a = a; if (extra) Object.assign(m.bonus, extra); m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); return m; });
       G.bag = { ...bag }; G.gold = 100;
-      let rr = 0; const res = await battle(ids, { sim: true, boss, solo, policy: m => { rr = B.round; return simPolicy(m); } });
+      let rr = 0; const res = await battle(ids, { sim: true, boss, solo, autoSim: auto, policy: m => { rr = B.round; return simPolicy(m); } });
       rounds += rr;
       if (res === 'win') { wins++; hpLeft += G.party.reduce((s, m) => s + m.hp / stat(m, 'hp'), 0) / G.party.length; }
     }
