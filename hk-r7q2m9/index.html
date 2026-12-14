@@ -195,7 +195,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-14d';
+const BUILD = '2026-12-14e';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -2327,6 +2327,21 @@ const SND = (() => {
   }
   T.dungeon2.rich = true;
   /* ---------------- 楽器の割り当て ---------------- */
+
+  /* 山賊の山道 sanmichi（2026-12-14 船長「山賊の山道には怪しく勇ましいBGMが必要」）。新作。
+     ニ短調・140。イントロ2小節（法螺貝の呼び声と太鼓）→A 8小節（Dm-Dm-B♭-C-Dm-Dm-B♭-A：のし歩く行進）→B 8小節（Gm-Gm-Dm-Dm-B♭-C-A-A：上へ駆けあがる）→Aへ。
+     低音は旋律より小さく。軽快さを残すため、旋律は四分と八分の歯切れで刻む */
+  def('sanmichi', 140, true, [
+    { w: 0.25, v: 0.21, intro: '| d5:4 r:2 d5:2 a5:6 r:2 | bb5:4 a5:2 g5:2 a5:8 |',
+      seq: '| d5:4 d5:2 f5:2 a5:4 g5:2 f5:2 | g5:2 f5:2 e5:2 f5:2 d5:8 | bb4:4 d5:2 f5:2 bb5:4 a5:2 g5:2 | a5:2 g5:2 e5:2 g5:2 c6:8 | d6:4 c6:2 a5:2 c6:4 a5:2 g5:2 | a5:4 f5:2 e5:2 d5:8 | bb4:4 d5:2 f5:2 g5:4 f5:2 d5:2 | e5:4 c#5:4 a4:8 | g5:6 a5:2 bb5:4 a5:4 | g5:2 f5:2 g5:2 a5:2 d5:8 | a5:6 bb5:2 a5:4 f5:4 | e5:2 f5:2 g5:2 f5:2 d5:8 | f5:4 bb5:4 d6:4 bb5:4 | c6:4 e6:2 d6:2 c6:4 g5:4 | a5:4 c#6:4 e6:4 c#6:4 | d6:4 e6:2 c#6:2 a5:8 |' },
+    { w: 0.125, v: 0.06, intro: '| r:16 | r:16 |',
+      seq: ['a4', 'a4', 'bb4', 'c5', 'a4', 'a4', 'bb4', 'c#5', 'bb4', 'bb4', 'a4', 'a4', 'bb4', 'c5', 'c#5', 'c#5'].map(n => '| r:2 ' + n + ':2 r:2 ' + n + ':2 r:2 ' + n + ':2 ' + n + ':2 ' + n + ':2 ').join('') + '|' },
+    { w: 'tri', v: 0.1, intro: '| d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 d2:2 d3:2 | d2:2 d3:2 d2:2 d3:2 a1:2 a2:2 a1:2 a2:2 |',
+      seq: ['d2', 'd2', 'bb1', 'c2', 'd2', 'd2', 'bb1', 'a1', 'g1', 'g1', 'd2', 'd2', 'bb1', 'c2', 'a1', 'a1'].map(n => { const o = n.replace(/\d/, k => +k + 1); return '| ' + [n, o, n, o, n, o, n, o].map(x => x + ':2').join(' ') + ' '; }).join('') + '|' },
+    { w: 'drum', v: 0.26, intro: '| B:4 B:4 B:2 B:2 B:4 | B:1 B:1 B:1 B:1 B:2 B:2 B:2 B:2 B:4 |', seq: rep('B:4 r:2 B:2 r:4 B:2 B:2', 7) + ' | B:2 B:2 B:2 B:2 B:1 B:1 B:1 B:1 B:4 | ' + rep('B:4 r:2 B:2 r:4 B:2 B:2', 7) + ' | B:2 B:2 B:2 B:2 B:1 B:1 B:1 B:1 B:4' },
+    { w: 'drum', v: 0.18, intro: '| r:16 | r:16 |', seq: rep('r:4 S:4 r:4 S:4', 16) },
+    { w: 'drum', v: 0.35, intro: '| r:16 | r:16 |', seq: rep('h:4 h:4 h:4 h:4', 16) },
+  ]);
   const ORCH = {
     title: ['lead', 'pluck'], night: ['flute', 'epiano'],   // 題名は厚い音色＋残響（2026-11-30 二度目。ファミコンの音色のままだとへぼかった）
     item: ['pluck'], gameover: ['flute'], join: ['lead'], jigen: ['lead', 'pluck'],   // 村・野原・洞窟・大将戦・勝利・レベルアップ・宿は戦闘曲と同じファミコンの音色のまま
@@ -2356,7 +2371,7 @@ const SND = (() => {
     night: ['shaku', 'fbass'], inn: ['flute', 'koto', 'fbass'], victory: ['trumpet', 'brass', 'fbass'], levelup: ['celesta', 'celesta'],
     item: ['harp', 'fbass'], gameover: ['oboe', 'strings'], join: ['trumpet', 'harp', 'fbass'],
     battle2: ['brass', 'strings', 'ep', 'slap'], field2: ['brass', 'strings', 'ep', 'slap'], jigen: ['saw', 'ep', 'slap'],
-    castle: ['shaku', 'ep', 'ep', 'ep', 'strings', 'fbass'], dungeon2: ['oboe', 'koto', 'strings', 'strings', 'strings', 'fbass'], yfield: ['shami', 'shaku', 'koto', 'fbass'], ybattle: ['shaku', 'shami', 'fbass'],
+    castle: ['shaku', 'ep', 'ep', 'ep', 'strings', 'fbass'], sanmichi: ['brass', 'koto', 'fbass'], dungeon2: ['oboe', 'koto', 'strings', 'strings', 'strings', 'fbass'], yfield: ['shami', 'shaku', 'koto', 'fbass'], ybattle: ['shaku', 'shami', 'fbass'],
   };
   /* 録音で鳴らす曲（2026-12-13 船長「めちゃくちゃいい」「これはもう反映しよう」）：八剣士集結の戦い battle8
      音楽省で「必殺の一撃」の骨組み（短調・高速・32小節ループ・VI→VII→Iの押し上げ）を借りて新しく作った曲。旋律は新作。
@@ -2909,6 +2924,7 @@ const ENC = {
   far:   { bg: 'field', rate: 10, groups: [[3, ['chochin', 'onibi']], [3, ['tanuki']], [2, ['kappa']], [2, ['chochin', 'karakasa']], [2, ['kamaitachi']], [2, ['sanzoku', 'sanzoku']], [1, ['kamaitachi', 'chochin']], [1, ['karakasa', 'chochin', 'karakasa']]] },
   wood:  { bg: 'forest', rate: 8, groups: [[3, ['tanuki']], [3, ['kamaitachi']], [2, ['chochin', 'chochin']], [1, ['tanuki', 'kamaitachi']], [2, ['karakasa', 'karakasa', 'onibi']]] },
   river: { bg: 'field', rate: 10, groups: [[4, ['kappa']], [2, ['kappa', 'onibi']], [2, ['chochin']]] },
+  aoshima: { bg: 'cave', rate: 12, groups: [[3, ['hitotsume']], [3, ['uramibi', 'chochin']], [2, ['kamaitachi', 'kamaitachi']], [2, ['chochin', 'uramibi', 'chochin']], [1, ['ronin']], [2, ['hitotsume', 'kamaitachi']]] },   /* 2026-12-14 船長「出現率やや高い」：島と日向の往復があるので 霧島山より 出にくく */
   cave1: { bg: 'cave', rate: 8, groups: [[3, ['hitotsume']], [3, ['uramibi', 'chochin']], [2, ['kamaitachi', 'kamaitachi']], [2, ['chochin', 'uramibi', 'chochin']], [1, ['ronin']], [2, ['hitotsume', 'kamaitachi']]] },
   // 今は用のない場所：強い妖怪が群れで出る（一人旅でも数を減らさない）
   yami:  { bg: 'forest', rate: 6, full: true, groups: [[3, ['hitotsume', 'hitotsume']], [3, ['ogama', 'kamaitachi']], [2, ['uramibi', 'uramibi', 'uramibi']], [1, ['ronin', 'hitotsume']]] },
@@ -3154,7 +3170,7 @@ MAPS.cave0 = { name: '霧島山 洞窟・地底', kind: 'cave', bgm: 'cave', row
   '#######...S...##',
   '#######.......##',
   '################'] };
-MAPS.sanmichi = { name: '山賊の 山道', kind: 'out', bgm: 'field', enc: (x, y) => y < 19 ? 'sanmichi' : null, rows: [
+MAPS.sanmichi = { name: '山賊の 山道', kind: 'out', bgm: 'sanmichi', enc: (x, y) => y < 19 ? 'sanmichi' : null, rows: [
   'MMMMMMMMMMMMMMMMMMMMMMMM',
   'MMMMMMMMMMMCMMMMMMMMMMMM',
   'MMMMMMMMMT.=.TMMMMMMMMMM',
@@ -3296,7 +3312,7 @@ const kuni = (x, y) => { const r = KYU[Math.floor(y / KS)]; return r ? (r[Math.f
 const WP = {
   village: [136, 83], gate: [136, 78], town: [136, 72],          // 日向村・豊後の関所・府内の町
   doso: [134, 92], tea: [124, 100], cave: [112, 104],             // 道祖神の辻・峠の茶屋・霧島山の洞窟
-  pine: [146, 86], sign: [149, 96], castle: [153, 96],            // 浜の一本松・青島の立て札・青島
+  pine: [146, 86], sign: [148, 95], castle: [153, 96], dock: [150, 96],   /* 2026-12-14 船長：山賊が仕切る船着場。立て札は手前へ */            // 浜の一本松・青島の立て札・青島
   temple: [118, 85], shrine: [122, 116],
   warnW: [116, 107], warnS: [124, 108], warnF: [125, 84],          // 強い妖怪の立て看板（薩摩・大隅・妖の森の手前）                          // 妖の森の荒れ寺・大隅の沼の祠
   gate2: [98, 96], town2: [98, 91], gate3: [136, 55],   // gate3：豊前と豊後のさかいの関所（2026-12-07）
@@ -3463,6 +3479,7 @@ function buildWorldRows() {
   // 関所の両わきは山（すり抜け防止）
   for (const [gx, gy] of [WP.gate, WP.gate2, WP.gate3, WP.gateH]) for (let dx = -3; dx <= 3; dx++) for (let dy = -1; dy <= 1; dy++) if (dx || dy) set(gx + dx, gy + dy, dx ? 'M' : '=');
   for (let y = 115; y <= 117; y++) for (let x = 120; x <= 124; x++) if (get(x, y) !== 'S') set(x, y, 's');
+  set(WP.dock[0] - 1, WP.dock[1], '='); set(WP.dock[0], WP.dock[1], 'H');   /* 山賊の船着場：道から桟橋へ */
   return g.map(r => r.join(''));
 }
 MAPS.world = { name: '九州', kind: 'world', bgm: 'field', rows: buildWorldRows(),
@@ -3685,7 +3702,10 @@ async function runEvent(fn, ...a) {
   G.lock++; Input.clear();
   try { return await fn(...a); }
   catch (e) { console.error(e); }
-  finally { G.lock = Math.max(0, G.lock - 1); if (!G.lock && G.mode === 'field' && G.pl) Save.auto(); }
+  finally {
+    if (G.npcs && G.mode === 'field') G.npcs = G.npcs.filter(n => !n.def || !n.def.cond || n.def.cond());   /* 2026-12-14 船長「山賊を倒したあとシンボルに話しかけるとまた戦闘になる。同様の抜けがないかチェック」：出来事の あと 条件の 切れた 人物は その場で 消す */
+    G.lock = Math.max(0, G.lock - 1); if (!G.lock && G.mode === 'field' && G.pl) Save.auto();
+  }
 }
 async function fadeTo(v, ms = 220) {
   const s = G.fade, t0 = performance.now();
@@ -3942,6 +3962,14 @@ function renderField() {
       cx.fillStyle = '#2a1d16'; cx.fillRect(ox + 3, oy + 1, 10, 14); cx.fillStyle = '#c9a24e'; cx.fillRect(ox + 4, oy + 2, 8, 12);
       const k = G.time * 2.5; for (let i = 0; i < 10; i++) { const v = 0.5 + 0.5 * Math.sin(k + i * 0.7); cx.fillStyle = 'rgb(' + (90 + v * 80 | 0) + ',' + (40 + v * 30 | 0) + ',' + (140 + v * 90 | 0) + ')'; cx.fillRect(ox + 5, oy + 3 + i, 6, 1); }
       cx.fillStyle = 'rgba(255,255,255,0.6)'; cx.fillRect(ox + 6, oy + 4 + ((G.time * 4) % 8 | 0), 1, 2);
+    }
+    else if (o.type === 'boat') {   // 山賊の船：波に ゆれる 小舟に 帆と 黒い 印
+      const b = Math.round(Math.sin(G.time * 2.2));
+      cx.fillStyle = '#3d2814'; cx.fillRect(ox, oy + 10 + b, 16, 3); cx.fillRect(ox + 2, oy + 13 + b, 12, 1);
+      cx.fillStyle = '#7a5230'; cx.fillRect(ox, oy + 9 + b, 16, 1);
+      cx.fillStyle = '#2a1d12'; cx.fillRect(ox + 7, oy + b, 1, 10);
+      cx.fillStyle = '#e6dcc4'; cx.fillRect(ox + 2, oy + 1 + b, 11, 7);
+      cx.fillStyle = '#2a2233'; cx.fillRect(ox + 6, oy + 3 + b, 3, 3);
     }
     else if (o.type === 'boss' && ESPR[o.spr]) { const im = ESPR[o.spr], sc = o.scale || 0.5, bw = im.width * sc, bh = im.height * sc; cx.drawImage(im, Math.round(ox + 8 - bw / 2), Math.round(oy + 16 - bh + Math.sin(G.time * 3) * 1), Math.round(bw), Math.round(bh)); }
   }
@@ -4707,7 +4735,7 @@ async function enemyAct(e) {
   // 2026-12-04 船長：力の差があると逃げる。道中の戦いで、一行の平均レベルが敵より5以上高いと、敵の番ごとに逃げることがある（善玉も同じ）
   if (B.opt.mixGood && !B.boss && !e.d.boss && !B.sim) {
     const ps = B.party.filter(m => !m.fam), gap = ps.reduce((a, m) => a + m.lv, 0) / ps.length - enemyLv(e.d);
-    if (gap >= 5 && rand() < Math.min(0.35, 0.05 + (gap - 5) * 0.03)) { e.left = true; SND.sfx('run'); await fx('edie', e); await out(e.name + 'は かなわないと みて 逃げだした！', 600); return; }
+    if (gap >= 5 && rand() < Math.min(0.35, 0.05 + (gap - 5) * 0.03)) { e.left = true; SND.sfx('run'); await fx('edie', e); await out(e.name + 'は かなわぬと みて 逃げだした！', 600); return; }
   }
   if (e.conf > 0) {   // 2026-12-09 大角の 惑わしの経：混乱した 敵は 仲間を 襲う
     e.conf--;
@@ -4824,7 +4852,7 @@ function tacPreset(t = tacData(), keep4 = false) {
 const tacOn = () => !!(G.flags.tac && G.flags.tac.on);
 /* 2026-12-14 船長：オートは 手の内を 知っている 敵（一度 決着を つけた 敵）だけの 戦いで 使える。
    初めての 敵は 非日常として 手動で 味わう。使えない ときは プレイヤーに その わけを 伝える */
-const AUTO_NG = '手の内を 知らない 敵が いる！\nオートは 使えない。';
+const AUTO_NG = '手の内を 知らない 敵が いる！\n戦術は 使えない。';
 function unknownFoe() { const k = G.flags.known || {}; return !!B && !B.opt.autoSim && B.en.some(e => !e.left && e.hp > 0 && !k[e.id]); }
 function canAuto() {
   if (!B || B.opt.rescue || B.opt.onTalk || B.opt.noAuto) return false;
@@ -4890,15 +4918,15 @@ function autoTag(text) {
   if (B && B.sim) return;
   if (B && B.autoEl) { B.autoEl.remove(); B.autoEl = null; }
   if (!text || !B) return;
-  B.autoEl = UI.info({ x: 4, y: 64, w: 150, cls: 'autotag' });   // 仲間の 札の すぐ下
-  B.autoEl.textContent = 'オート　' + text + '　（タップで 指示）';
+  B.autoEl = UI.info({ x: 4, y: 150, w: 168, cls: 'autotag' });   /* 2026-12-14 船長「主人公たちのウインドウにオートの作戦が重なって見えづらい」：文の 窓の すぐ上へ */
+  B.autoEl.textContent = '戦術　' + text + '　（Bで 指示）';
 }
 /* 戦闘中の 指示：4枠と 自動解除（withRelease=false は 手動から オートに 入るとき） */
 async function autoMenu(withRelease) {
   const t = tacData();
   const items = t.s.map((s, i) => ({ label: '枠' + (i + 1) + '　' + tacName(s), right: s && i === t.cur && B.auto ? '●' : '', dis: !s }));
   if (withRelease) items.push({ label: '自動解除', right: '' });
-  const r = await UI.choose(items, { x: 4, b: 4, w: 150, rows: 5, cancel: true, cls: 'bcmd', title: withRelease ? 'どうする？' : 'オートの 戦術', start: t.cur });
+  const r = await UI.choose(items, { x: 4, b: 4, w: 150, rows: 5, cancel: true, cls: 'bcmd', title: withRelease ? 'どうする？' : '戦術を 選ぶ', start: t.cur });
   if (r < 0) return null;
   if (withRelease && r === 4) return 'release';
   return r;
@@ -4955,7 +4983,7 @@ async function autoLoop() {
         const r = await autoMenu(true); B.autoReq = false;
         if (r === 'release') {   // 自動解除：敵の 攻撃を 一方的に 受けてから 手動へ
           t0.on = false; autoTag(null);
-          await out('オートを 解いた！\n敵が すきを ついて おそいかかってきた！', 800);
+          await out('戦術を 解いた！\n敵が すきを ついて おそいかかってきた！', 800);
           B.auto = false;   // ここからの 被弾は 通常の 守りで 受ける
           for (const e of liveEn()) { if (!B.sim) BUI.clear(); await enemyAct(e); if (!B.sim) BUI.status(); if (!liveP().length) return leave(await defeat()); }
           if (!evilLeft()) return leave(B.en.some(e => e.hp <= 0 && !e.left) ? await victory() : await quietEnd());
@@ -4997,7 +5025,7 @@ async function menuTactics() {
   const t = tacData(), ms = tacMembers();
   if (ms.length < 2) { await say('戦術会議は 仲間が 2人 以上 いると 開ける。'); return; }
   const note = UI.info({ x: 8, y: 150, w: 224, cls: 'tacnote' });
-  note.textContent = 'オートでは 戦いが 1.5倍の 速さで 進む。|そのかわり 全員の 力・守り・素早さが 3割 下がる。|一度 決着を つけた 敵だけの 戦いで 使える。'.replace(/\|/g, '\n');
+  note.textContent = '戦術に まかせると 戦いが 1.5倍の 速さで 進む。|そのかわり 全員の 力・守り・素早さが 3割 下がる。|一度 決着を つけた 敵だけの 戦いで 使える。'.replace(/\|/g, '\n');
   let cur = t.cur;
   try {
     for (;;) {
@@ -5162,6 +5190,7 @@ const BUI = (() => {
   }
   function log(text) {
     if (!logEl) return; const lines = (logEl._lines || []).concat(text.split('\n')); logEl._lines = lines.slice(-4); logEl.innerHTML = UI.ruby(logEl._lines.join('\n')); logEl.style.display = 'block';
+    while (logEl._lines.length > 1 && logEl.scrollHeight > logEl.clientHeight + 1) { logEl._lines.shift(); logEl.innerHTML = UI.ruby(logEl._lines.join('\n')); }   /* 2026-12-14 船長「戦闘のウインドウでまだ字がはみ出る」：ふりがな・折り返しで 枠を 越えたら 古い 行を 押し出す */
     if (DEBUG.measure) { const probe = UI.info({ x: 4, y: 0, w: 232, cls: 'blog' }); probe.style.visibility = 'hidden'; for (const ln of text.split('\n')) { probe.textContent = ln; const lh = parseFloat(getComputedStyle(probe).lineHeight); const n = Math.round((probe.getBoundingClientRect().height - 13 * S_PX()) / lh); if (n > 1) DEBUG.overflow.push('battle ' + n + ': ' + ln); } probe.remove(); }
   }
   function clear() { if (logEl) { logEl._lines = []; logEl.textContent = ''; } }
@@ -5235,7 +5264,7 @@ const BUI = (() => {
       if (MEMBERS[m.id].counter && clsOf(m) >= 1) opts.push({ label: 'ためる', k: 'tame' });
       if (hasSk) opts.push({ label: 'わざ', k: 'skill' });
       opts.push({ label: 'どうぐ', k: 'item' }, { label: 'はなす', k: 'talk' }, { label: MEMBERS[m.id].counter ? 'まもる' : 'ぼうぎょ', k: 'guard' });
-      if (canAuto()) opts.push({ label: 'オート', k: 'auto' });   // 2026-12-14 船長：オート戦闘
+      if (canAuto()) opts.push({ label: '戦術', k: 'auto' });   /* 2026-12-14 船長「オートではなんか味気ないな。『戦術』にしよう」 */   // 2026-12-14 船長：オート戦闘
       opts.push({ label: 'にげる', k: 'run' });
       const c0 = await UI.choose(opts.map(o => ({ label: o.label, right: o.right })), { x: 4, b: 4, w: 96, rows: 6, cancel: true, cls: 'bcmd' });
       if (c0 < 0) { if (idx > 0) return 'back'; continue; }
@@ -5687,10 +5716,10 @@ function goalNow() {
     if (f('tegata')) return '通行手形が あれば|肥後の 関所を 通れる。||熊本の 城へ 行こう。';
     if (f('samojiroDone')) return '左母二郎を 討った。||ひとまず 日向村の|信乃の 家へ 帰ろう。';
     if (f('rock')) return '霧島山の 頂に 左母二郎が いる。||洞窟を 登りきり、|浜路さまと 村雨丸を 取り返そう。';
-    if (f('caveKnown') && f('sosuke')) return '山頂へは、洞窟の 下の 広間から|左の 細い 道を 北へ。||大岩も 二人なら 動かせる。';
+    if ((f('caveKnown') || f('caveIn')) && f('sosuke')) return '山頂へは、洞窟の 下の 広間から|左の 細い 道を 北へ。||大岩も 二人なら 動かせる。';
     if (f('gonConfess')) return '左母二郎の 居場所を|諸県村で 聞こう。';
     if (f('sosuke')) return '日南の 庄屋屋敷へ 戻り、|権六を 問い詰めよう。';
-    if (f('kagiDone')) return f('umiboDone') ? '合鍵で 青島の 牢を 開けよう。' : '合鍵が できた。||浜の 渡しから 青島へ 渡り、|荘助の 牢を 開けに 行こう。';
+    if (f('kagiDone')) return f('umiboDone') ? '合鍵で 青島の 牢を 開けよう。' : '合鍵が できた。||船着場から 青島へ 渡り、|荘助の 牢を 開けに 行こう。';
     if (f('kagiOrder')) return '合鍵は 打ち上がるまで|日を 置くらしい。||宿で ひと晩 休むか、|ひと回り してから 鍛冶屋へ。';
     if (f('smithAsk')) {
       const t = [];
@@ -5699,7 +5728,7 @@ function goalNow() {
       return t.length ? t.slice(0, 2).join('||') : '炭と 砂鉄が そろった。|日向村の 鍛冶屋へ 持っていこう。';
     }
     if (f('cellTalk')) return '牢は からくり錠だ。||日向村の 鍛冶屋に|合鍵を 頼もう。';
-    if (f('boat')) return '浜の 渡しから|山賊の 船で 青島へ 渡ろう。';
+    if (f('boat')) return '日南の 北の 船着場から|山賊の 船で 青島へ 渡ろう。';
     if (f('neguroKnown')) return '山賊の ねぐらは 諸県村の 東の 山。|山道を 登った 先だ。||頭から 船を 手に入れよう。';
     if (f('izaNichinan')) return '山賊が 船を 持って いるらしい。||諸県村で 山賊の|居場所を 聞こう。';
     if (f('nichinanIn')) return '権六は とぼけている。||日南の 村の 噂を 集めよう。|居酒屋なら 何か 聞けるかも。';
@@ -6514,7 +6543,7 @@ async function openingEvent() {
 MAPS.shoya = { name: '庄屋屋敷', kind: 'in', bgm: 'village', rows: MAPS.hikiroku_house.rows };
 MAPS.hamaji_house = { name: '浜路の家', kind: 'in', bgm: 'village', rows: MAPS.hikiroku_house.rows };
 STORY.shoya = {
-  warps: [{ x: 5, y: 6, to: 'nichinan', tx: 4, ty: 10, dir: 'down' }],
+  warps: [{ x: 5, y: 6, to: 'nichinan', tx: 4, ty: 11, dir: 'down' }],
   npcs: [
     { id: 'hiki', sprite: 'hikiroku', name: N.hiki, x: 6, y: 2, talk: async () => {
       if (flag('gonConfess')) await say('……すまなんだ。|村雨丸に 目が くらんで おった。', { name: N.hiki });
@@ -6545,7 +6574,9 @@ async function gonConfront() {
   if (r !== 'win') return;
   setFlag('gonConfess');
   await say('ま、参った！||村雨丸も 二つの 玉も、|浪人の 左母二郎に 売り払うた。', { name: N.hiki });
-  await say('左母二郎の 居場所は|諸県村で 聞きましょう。', { name: N.sosuke });
+  if (flag('samojiroDone')) { /* 左母二郎を 先に 討っていた */ }
+  else if (flag('moroTalk') || flag('caveIn')) { setFlag('caveKnown'); await say('左母二郎……諸県村で 聞いた|霧島山の 浪人です！|霧島山の 洞窟へ まいりましょう。', { name: N.sosuke }); }   /* 2026-12-14 船長「諸県村で情報を得るのが先になってもスイッチは入るように」 */
+  else await say('左母二郎の 居場所は|諸県村で 聞きましょう。', { name: N.sosuke });
   Save.auto();
 }
 STORY.hamaji_house = {
@@ -6596,7 +6627,7 @@ async function kashiraFight() {
   const r = await fight(['sanzoku', 'kashira'], { boss: true, bg: 'cave', solo: G.party.length === 1, intro: '山賊の頭が おそいかかってきた！', winText: '山賊の頭を たおした！' });
   if (r !== 'win') return;
   setFlag('kashira'); setFlag('boat');
-  await say('ま、参った……|あんた 強えな。||強え 奴は 嫌いじゃねえ。|青島へ 渡りてえなら、|浜の 渡しで 船を 出してやる。', { name: '山賊の頭' });
+  await say('ま、参った……|あんた 強えな。||強え 奴は 嫌いじゃねえ。|日南の 北の 船着場の 船番に|話を 通して おいてやる。', { name: '山賊の頭' });
   Save.auto();
 }
 async function releaseSosuke() {
@@ -6735,7 +6766,7 @@ STORY.teahouse = {
 STORY.world = {
   // 洞窟と山賊のねぐらの入口は、話を聞くまで岩山・森にしか見えない
   tile: (n, p, x, y) => {
-    if (n === 'fCave' && x === WP.cave[0] && y === WP.cave[1] && !flag('caveKnown') && !flag('caveIn')) return ['mount', 0];
+    /* 2026-12-14 船長「さもじろうの山はそもそもスイッチ関係なく入れていい」：霧島山の 洞窟は はじめから 見えて 入れる */
     if (n === 'fGate') { const open = x === WP.gate2[0] && y === WP.gate2[1] ? gateHigoOpen() : x === WP.gateH[0] && y === WP.gateH[1] ? gateHakataOpen() : gateBungoOpen(); return open ? ['fGate', 1] : n; }
     if (n === 'fTown' && OPEN_TOWNS.some(k => WP[k][0] === x && WP[k][1] === y)) return ['fTown', 1];
     if (n === 'fTemple' && x === WP.kodera[0] && y === WP.kodera[1]) return ['fTemple', 1];
@@ -6743,6 +6774,15 @@ STORY.world = {
   },
   // 隠し仲間・巴の顔見せ（今は仲間にならない。中盤に薩摩へ戻ると話が進む）
   npcs: [
+    /* 2026-12-14 船長「ちゃんと船着場を用意して山賊が管理している。親分の許可があったら船が島に向かう」 */
+    { id: 'funaban', sprite: 'bandit', name: '船番', x: WP.dock[0], y: WP.dock[1], dir: 'left', talk: async () => {
+      const F = { name: '船番' };
+      if (!flag('boat')) { await say('ここは 山賊の 船着場だ。|頭の お許しが なけりゃ、|船は 一艘も 出さねえよ。' + (flag('izaNichinan') ? '||頭の ねぐらは 諸県村の|東の 山よ。……会えるもんならな。' : ''), F); return; }
+      const c = await ask(flag('sosuke') ? '頭の 客人だ。|青島へ 出すかい？' : '頭から 話は 聞いてるぜ。|青島へ 出すかい？', ['渡る', 'やめる'], F);
+      if (c !== 0) return;
+      await say('船番が 櫓を こぎ、|船は 青島へ 向かった。');
+      await warp('aoshima1', 9, 12, 'up', { sfx: 'water' });
+    } },
     { id: 'tomoe', sprite: 'woman2', name: '女剣士', x: 97, y: 109, dir: 'down', talk: async () => {
       if (!flag('met_tomoe')) {
         setFlag('met_tomoe');
@@ -6821,12 +6861,8 @@ STORY.world = {
     look(...WP.warnHz, ['立て札だ。||『これより 西 肥前|妖怪 一段と 強し|諸富の 鍛冶にて 備えを 固めよ』']),
     look(...WP.warnBz, ['立て札だ。||『これより 東 豊前・豊後|妖怪 さらに 強し|門司の 鍛冶にて 備えを 固めよ』']),
     look(...WP.warnF, ['立て札だ。|『これより 西 妖の森|一つ目小僧 出る　入るべからず』']),
-    look(...WP.sign, async () => {
-      if (!flag('boat')) { await say('立て札だ。|『青島 渡し舟|波 荒きにつき 休み』||沖の 小さな 島に|鳥居が かすんで 見える。'); return; }
-      const c = await ask(flag('sosuke') ? '山賊の 船が つないである。|青島へ 渡りますか？' : '山賊の 船が 待っている。|青島へ 渡りますか？');
-      if (c !== 0) return;
-      await warp('aoshima1', 9, 12, 'up', { sfx: 'water' });
-    }),
+    look(...WP.sign, ['立て札だ。|『この 先 山賊の 船着場|近づく者 容赦せず』||沖の 小さな 島に|鳥居が かすんで 見える。']),
+    { type: 'boat', x: WP.dock[0] + 1, y: WP.dock[1], block: true },
   ],
 };
 
@@ -7054,6 +7090,9 @@ STORY.morokata = {
       await say('浪人に 斧を 取り上げられて、|炭が 焼けん。||浪人は 毎日 取り立てに 来る。|斧さえ 取り返せれば のう。', N1);
       setFlag('sumiTalk');
     } },
+    /* 2026-12-14 船長：道を 教える 町人と、戦術（Bで 指示・自動解除）を 教える 町人 */
+    { id: 'wakashu', sprite: 'man1', name: '若い衆', x: 11, y: 4, dir: 'down', talk: async () => { for (const t of ['霧島山は 村の 西に そびえる 山だ。|南の ふもとに 洞窟が あるって 話だぜ。', '日南の 村は 東の 海ぞい。|鹿児島の 城下は ずっと 西だ。']) await say(t, { name: '若い衆' }); } },
+    { id: 'samurai', sprite: 'man2', name: '旅の侍', x: 7, y: 6, dir: 'down', talk: async () => { for (const t of ['仲間が 二人 そろえば、|戦いを「戦術」に まかせられる。|一度 倒した 相手に 限るがな。', '戦術の 最中は Bボタンか|画面を たたけば 指示が 出せる。|「自動解除」で 手で 戦えるぞ。']) await say(t, { name: '旅の侍' }); } },
     { id: 'kid', sprite: 'child', name: '子ども', x: 15, y: 10, wander: true, radius: 2, talk: async () => {
       if (flag('samojiroDone')) await say('今日は ひさしぶりに|白い ごはんが 食べられるんだ！', { name: '子ども' });
       else await say('おなか すいた……|もう ずっと うすい おかゆ ばっかり。', { name: '子ども' });
@@ -7533,12 +7572,26 @@ function izakayaMap(id, back) {
   STORY[id] = { warps: [{ x: 4, y: 5, to: back[0], tx: back[1], ty: back[2], dir: 'down' }], npcs: [], objects: [look(1, 1, ['酒樽が ならんでいる。']), look(5, 1, ['徳利と 盃が 並んでいる。'])] };
   return STORY[id];
 }
-MAPS.nichinan = { name: '日南の村', kind: 'out', bgm: 'village', rows: ROWS_SMALL };
+MAPS.nichinan = { name: '日南の村', kind: 'out', bgm: 'village', rows: [   /* 2026-12-14 船長「庄屋は庄屋とわかる家に」：塀で囲んだ 瓦屋根の 屋敷と 大きな 門 */
+  'TTTTTTTTTTTTTTTTTTTT',
+  'T.KKKK....;...KKKK.T',
+  'T.KKKK........KKKK.T',
+  'T.WNWW..,.....WWIW.T',
+  'T..=............=..T',
+  'T..==============..T',
+  'T.######=.o........T',
+  'T.#KKKK#=....KKKK..T',
+  'T.#KKKK#=....KKKK..T',
+  'T.#KKKK#=....WWAW..T',
+  'T.#WBWW#=......=...T',
+  'T.##=###========...T',
+  'TT.s=====........TTT',
+  'TTTTTTTT=TTTTTTTTTTT'] };
 STORY.nichinan = {
   edges: { s: { to: 'world', x: WP.nichinan[0], y: WP.nichinan[1] + 1, dir: 'down' } },
   warps: [
     { x: 3, y: 3, to: 'inn_nichi', tx: 5, ty: 5, dir: 'up' }, { x: 16, y: 3, to: 'iza_nichi', tx: 4, ty: 4, dir: 'up' },
-    { x: 4, y: 9, to: 'shoya', tx: 5, ty: 5, dir: 'up' }, { x: 15, y: 9, to: 'arms_nichi', tx: 4, ty: 4, dir: 'up' },
+    { x: 4, y: 10, to: 'shoya', tx: 5, ty: 5, dir: 'up' }, { x: 15, y: 9, to: 'arms_nichi', tx: 4, ty: 4, dir: 'up' },
   ],
   npcs: [
     { id: 'musume', sprite: 'woman1', name: '村の娘', x: 9, y: 7, wander: true, radius: 3, talk: say1('村の娘', () => flag('sosuke')
@@ -7550,8 +7603,11 @@ STORY.nichinan = {
     { id: 'ryoshi', sprite: 'man2', name: '漁師', x: 11, y: 5, dir: 'down', talk: say1('漁師', () => flag('umiboDone')
       ? '海が 静まったぞ！||これで また 青島へ|漁に 出られる。ありがてえ。'
       : '青島への 漁が できねえ。|海が 荒れっぱなしでな。||島の 洞窟に 人が おったのを|見たって 者も おるが……') },
+    /* 2026-12-14 船長「手当てなどの説明が町人などからいるほか、街や洞窟の位置情報を教える町民も必要」 */
+    { id: 'tabi', sprite: 'man1', name: '旅の男', x: 13, y: 4, dir: 'down', talk: say1('旅の男', 'この あたりの 道かい？|日向村は 北、道祖神の 辻の 先。|諸県村は 西の 山すそだ。', '青島へ 渡る 船着場は|村の 北の 浜に ある。|山賊どもが 見張ってるがな。') },
+    { id: 'kusuri', sprite: 'man2', name: '薬売り', x: 11, y: 10, dir: 'down', talk: say1('薬売り', '旅の 傷は メニューの|「手当て」で まとめて 治せるよ。', '薬草を 持っていれば|勝手に 使って 治して くれる。|術を 使える 仲間が いれば 術でも な。') },
   ],
-  objects: [look(10, 6, ['井戸だ。|潮の においが する。'])],
+  objects: [look(10, 6, ['井戸だ。|潮の においが する。']), look(3, 12, ['立て札だ。|『庄屋 権六 屋敷』'])],
   onEnter: async () => { setFlag('nichinanIn'); },
 };
 townInn('inn_nichi', '日南の宿', ['nichinan', 3, 4], 6, 'nichi');
@@ -7572,7 +7628,7 @@ Object.assign(ENEMIES, {
   isobozu: { name: '磯坊主', spr: 'isobozu', hp: 230, atk: 34, def: 12, agi: 8, exp: 90, gold: 80, boss: true, weak: ['fire'], resist: ['water'], act: [[4, 'attack'], [1, 'sumo']] },
 });
 Object.assign(YOKAI_VAR, { isobozu: ['kappa', 230, 1.2, 0.6] });
-MAPS.aoshima1 = { name: '青島 磯の洞', kind: 'cave', bgm: 'dungeon2', enc: () => 'cave1', rows: [
+MAPS.aoshima1 = { name: '青島 磯の洞', kind: 'cave', bgm: 'dungeon2', enc: () => 'aoshima', rows: [
   '####################',
   '#..........####..D.#',
   '#..####....####....#',
@@ -7587,7 +7643,7 @@ MAPS.aoshima1 = { name: '青島 磯の洞', kind: 'cave', bgm: 'dungeon2', enc: 
   '#.....###..........#',
   '#####...........####',
   '#########E##########'] };
-MAPS.aoshima2 = { name: '青島 牢の間', kind: 'cave', bgm: 'dungeon2', enc: () => 'cave1', rows: [
+MAPS.aoshima2 = { name: '青島 牢の間', kind: 'cave', bgm: 'dungeon2', enc: () => 'aoshima', rows: [
   '####################',
   '#######...##########',
   '#######OOO##########',
@@ -7604,7 +7660,7 @@ MAPS.aoshima2 = { name: '青島 牢の間', kind: 'cave', bgm: 'dungeon2', enc: 
   '####################'] };
 STORY.aoshima1 = {
   warps: [
-    { x: 9, y: 13, to: 'world', tx: WP.sign[0] - 1, ty: WP.sign[1], dir: 'left', sfx: 'water' },
+    { x: 9, y: 13, to: 'world', tx: WP.dock[0] - 1, ty: WP.dock[1], dir: 'left', sfx: 'water' },
     { x: 17, y: 1, to: 'aoshima2', tx: 2, ty: 9, dir: 'down', sfx: 'stairs' },
   ],
   objects: [chest('c_ao1a', 4, 3, { item: 'marugan', n: 2 }), chest('c_ao1b', 16, 6, { gold: 60 })],
@@ -8550,11 +8606,17 @@ async function shinbeHome() {
   await say('親兵衛！ ああ、よかった……！', H);
   G.party = G.party.filter(m => !(m.id === 'shinbe' && m.tmp)); if (G.reserve) G.reserve = G.reserve.filter(m => !(m.id === 'shinbe' && m.tmp)); refreshFollowers();
   await say('今夜は どうか 泊まって|いって ください。', H);
-  await fadeTo(1, 700); healAll(); await sleep(DEBUG.fast ? 0 : 500);
-  SND.stopBgm(); SND.sfx('dark'); G.shake = 0.6;
+  /* 2026-12-14 船長「鵺が攫う時にグラフィック出ないのダメ」：寝ている親兵衛と、窓から入る鵺の姿を見せる */
+  const kid = Object.assign(mkMover('shinbe', 4, 2, 'down'), { id: 'shinbeNight', def: {}, hx: 4, hy: 2, wt: 99 });
+  await fadeTo(1, 700); healAll(); G.npcs.push(kid); await sleep(DEBUG.fast ? 0 : 500);
+  SND.stopBgm(); G.tint = { c: 'rgba(30,20,80,0.55)' };
   await fadeTo(0, 500);
   await say('真夜中。||ヒョーー……ヒョーー……と、|不気味な 鳴き声が 響いた！');
+  const nue = { type: 'boss', spr: 'nue', x: 5, y: 2, scale: 0.55 };
+  G.map.objects.push(nue); G.tint = null; SND.sfx('dark'); G.shake = 0.6; G.flash = 0.25;   /* 鵺の姿は 夜の 色を かぶせずに はっきり 見せる */
   await say('黒い 雲が 窓から 吹きこみ、|親兵衛を 包んで さらって いった！');
+  G.npcs = G.npcs.filter(n => n !== kid); G.whiteFlash = 0.3; SND.sfx('dark');
+  G.map.objects = G.map.objects.filter(o => o !== nue); G.tint = null;
   await say('親兵衛！！', H);
   await say('雲の 中に 猿の 顔……|あれは 鵺だ！||海を 越えて 北へ 飛んだぞ！', { name: N.gen });
   await say('玉梓の 手の 者か……！|追うなら 船だ。', { name: N.kobun });
@@ -11887,7 +11949,7 @@ function caveMonTile(c, r, open) {
   STORY.world.tile = (n, p, x, y) => {
     const c = x - (ox - 1), r = y - (oy - 1);
     if (c < 0 || c > 1 || r < 0 || r > 1) return t0(n, p, x, y);
-    const open = flag('caveKnown') || flag('caveIn');
+    const open = true;
     if (c === 1 && r === 1) { const t = t0(n, p, x, y); return [caveMonTile(1, 1, open), Array.isArray(t) ? t[1] : 1]; }
     return [caveMonTile(c, r, open), 0];
   };
