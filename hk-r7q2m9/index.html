@@ -195,7 +195,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-14c';
+const BUILD = '2026-12-14d';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -4248,8 +4248,9 @@ async function battle(ids, opt = {}) {
       if (r < pre) { B.first = 'party'; await out('敵は まだ こちらに 気づいていない！', 800); }
       else if (r < pre + amb) { B.first = 'enemy'; SND.sfx('hurt'); await out('不意を つかれた！\n敵が いきなり おそいかかってきた！', 900); }
     }
-    if (opt.autoSim || (!B.sim && tacOn() && !B.boss && canAuto())) B.wantAuto = true;   // 2026-12-14 オート戦闘
+    if (opt.autoSim || (!B.sim && tacOn() && !B.boss && canAuto())) { if (unknownFoe()) B.autoNg = true; else B.wantAuto = true; }   // 2026-12-14 オート戦闘
     result = await battleLoop();
+    if (!B.sim && (result === 'win' || result === 'talked')) { const k = G.flags.known || (G.flags.known = {}); for (const e of B.en) k[e.id] = 1; }   // 決着を つけた 敵は オートで 戦える
   } finally { autoTag(null); if (!B.sim) await BUI.leave(result, opt); }
   const sim = B.sim, r = result; B = null;
   if (!sim && r !== 'lose') await ryoCheck(ryo0);
@@ -4257,6 +4258,7 @@ async function battle(ids, opt = {}) {
 }
 async function battleLoop() {
   for (;;) {
+    if (B.autoNg) { B.autoNg = false; if (!B.sim) BUI.clear(); await out(AUTO_NG, 300); if (!B.sim) await BUI.waitA(); }   // オートで 始まる はずが 初めての 敵が いた
     if (B.wantAuto) { B.wantAuto = false; if (canAuto()) { const r = await autoLoop(); if (r !== 'manual') return r; } }   // 2026-12-14 オート戦闘
     B.round++; B.guard.clear(); B.parry.clear();
     // コマンド
@@ -4820,6 +4822,10 @@ function tacPreset(t = tacData(), keep4 = false) {
   if (!t.s[t.cur]) t.cur = 0;
 }
 const tacOn = () => !!(G.flags.tac && G.flags.tac.on);
+/* 2026-12-14 船長：オートは 手の内を 知っている 敵（一度 決着を つけた 敵）だけの 戦いで 使える。
+   初めての 敵は 非日常として 手動で 味わう。使えない ときは プレイヤーに その わけを 伝える */
+const AUTO_NG = '手の内を 知らない 敵が いる！\nオートは 使えない。';
+function unknownFoe() { const k = G.flags.known || {}; return !!B && !B.opt.autoSim && B.en.some(e => !e.left && e.hp > 0 && !k[e.id]); }
 function canAuto() {
   if (!B || B.opt.rescue || B.opt.onTalk || B.opt.noAuto) return false;
   if (B.party.filter(m => !m.fam && m.hp > 0).length < 2) return false;
@@ -4991,7 +4997,7 @@ async function menuTactics() {
   const t = tacData(), ms = tacMembers();
   if (ms.length < 2) { await say('戦術会議は 仲間が 2人 以上 いると 開ける。'); return; }
   const note = UI.info({ x: 8, y: 150, w: 224, cls: 'tacnote' });
-  note.textContent = 'オートでは 戦いが 1.5倍の 速さで 進む。|そのかわり 全員の 力・守り・素早さが 3割 下がる。|雑魚を 片づける ための 戦い方だ。'.replace(/\|/g, '\n');
+  note.textContent = 'オートでは 戦いが 1.5倍の 速さで 進む。|そのかわり 全員の 力・守り・素早さが 3割 下がる。|一度 決着を つけた 敵だけの 戦いで 使える。'.replace(/\|/g, '\n');
   let cur = t.cur;
   try {
     for (;;) {
@@ -5241,6 +5247,11 @@ const BUI = (() => {
       if (kk === 'tame') return { type: 'tame' };
       if (kk === 'guard') return { type: 'guard' };
       if (kk === 'run') return { type: 'run' };
+      if (kk === 'auto' && unknownFoe()) {   // 使えない わけを 窓に 出し、Aで 閉じる
+        if (logEl) logEl.style.display = 'block'; if (enemyListEl) enemyListEl.style.visibility = 'hidden';
+        clear(); await out(AUTO_NG + '\n（一度 決着を つけた 敵なら 使える）', 300); await waitA();
+        if (logEl) logEl.style.display = 'none'; if (enemyListEl) enemyListEl.style.visibility = ''; continue;
+      }
       if (kk === 'auto') { const r = await sub(() => autoMenu(false)); if (r == null) continue; const t = tacData(); t.cur = r; t.on = true; SND.sfx('ok'); return { type: 'auto' }; }
       const c = kk === 'skill' ? 1 : 2;
       if (c === 1) {
