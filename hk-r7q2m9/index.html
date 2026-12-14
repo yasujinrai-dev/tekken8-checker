@@ -195,7 +195,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-14f';
+const BUILD = '2026-12-15a';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -2921,7 +2921,7 @@ const EN_SKILLS = {
 /* 出現表：場所ごと */
 const ENC = {
   near:  { bg: 'field', rate: 13, groups: [[5, ['onibi']], [4, ['onibi', 'onibi']], [4, ['karakasa']], [2, ['onibi', 'karakasa']], [1, ['sanzoku']]] },
-  far:   { bg: 'field', rate: 10, groups: [[3, ['chochin', 'onibi']], [3, ['tanuki']], [2, ['kappa']], [2, ['chochin', 'karakasa']], [2, ['kamaitachi']], [2, ['sanzoku', 'sanzoku']], [1, ['kamaitachi', 'chochin']], [1, ['karakasa', 'chochin', 'karakasa']]] },
+  far:   { bg: 'field', rate: 13, /* 2026-12-15 船長「敵の出現率が高い」（九州 124,96）：10→13 */ groups: [[3, ['chochin', 'onibi']], [3, ['tanuki']], [2, ['kappa']], [2, ['chochin', 'karakasa']], [2, ['kamaitachi']], [2, ['sanzoku', 'sanzoku']], [1, ['kamaitachi', 'chochin']], [1, ['karakasa', 'chochin', 'karakasa']]] },
   wood:  { bg: 'forest', rate: 8, groups: [[3, ['tanuki']], [3, ['kamaitachi']], [2, ['chochin', 'chochin']], [1, ['tanuki', 'kamaitachi']], [2, ['karakasa', 'karakasa', 'onibi']]] },
   river: { bg: 'field', rate: 10, groups: [[4, ['kappa']], [2, ['kappa', 'onibi']], [2, ['chochin']]] },
   aoshima: { bg: 'cave', rate: 12, groups: [[3, ['hitotsume']], [3, ['uramibi', 'chochin']], [2, ['kamaitachi', 'kamaitachi']], [2, ['chochin', 'uramibi', 'chochin']], [1, ['ronin']], [2, ['hitotsume', 'kamaitachi']]] },   /* 2026-12-14 船長「出現率やや高い」：島と日向の往復があるので 霧島山より 出にくく */
@@ -3725,6 +3725,7 @@ async function warp(to, x, y, dir, opt = {}) {
   const S = STORY[to]; if (S && S.onEnter) await S.onEnter();
 }
 function loadMap(id, x, y, dir) {
+  if (id === 'world' && G.flags && G.flags.genInn && !G.flags.genGone) G.flags.genOut = true;   // 2026-12-15 船長：現八を宿に寝かせたあと 一度 村を出たら、次に宿へ来た時は もう出立している
   G.mapId = id; G.map = compileMap(id);
   placeParty(x, y, dir);
   const S = STORY[id] || {};
@@ -3933,7 +3934,14 @@ function drawSprite(m, camX, camY) {
   const s = CHAR[m.sprite]; if (!s) return;
   if (m.def && m.def.lying) {   // 寝ている人は布団の上に横にして描く（2026-12-02 デバッガ省：「深く眠っている」のに立っていた）
     const im = s.down[0], x = Math.round(m.x * TS - camX), y = Math.round(m.y * TS - camY);
-    cx.save(); cx.translate(x + 8, y + 9); cx.rotate(-Math.PI / 2); cx.drawImage(im, -(im.width >> 1), -(im.height >> 1)); cx.restore(); return;
+    /* 2026-12-15 船長「現八を宿で寝かせる。そのグラフィックが必要」：床に転がした絵をやめ、布団に寝かせて 掛け布団を かける */
+    const fu = TILE.futon[0], ow = im.width, hy = ow > 16 ? 1 : 0;
+    cx.drawImage(fu, x, y);
+    cx.drawImage(im, (ow - 16) >> 1, hy, 16, 9, x, y - 2, 16, 9);   // 頭だけを 枕の 上に
+    cx.drawImage(fu, 0, 6, 16, 9, x, y + 6, 16, 9);                  // 掛け布団
+    const zt = (G.time * 0.8 + m.phase) % 2;                         // 寝息の「z」
+    if (zt < 1.4) { cx.fillStyle = 'rgba(255,255,255,' + (1 - zt / 1.4).toFixed(2) + ')'; cx.font = '7px sans-serif'; cx.fillText('z', x + 12 + zt * 2, y - 2 - zt * 4); }
+    return;
   }
   const fr = Math.floor(G.time * 3.2 + m.phase) % 4;
   const x = Math.round((m.fx + (m.x - m.fx) * m.t) * TS - camX), y = Math.round((m.fy + (m.y - m.fy) * m.t) * TS - camY);
@@ -4833,7 +4841,7 @@ function tacName(slot, ms = tacMembers()) {
   if (g >= 1) return '攻守兼備';
   return '波状攻撃';
 }
-/* おまかせ：3枠を 自動で 組む（4枠目は 空き） */
+/* おまかせ：3枠を 自動で 組む（4枠目は 空き）。画面では 枠1が「逐次指示」なので 枠2〜4に あたる */
 function tacPreset(t = tacData(), keep4 = false) {
   const ms = tacMembers();
   const healPow = m => skillsOf(m).filter(id => SKILLS[id] && (SKILLS[id].kind === 'heal' || SKILLS[id].kind === 'healall')).length;
@@ -4923,13 +4931,13 @@ function autoTag(text) {
 }
 /* 戦闘中の 指示：4枠と 自動解除（withRelease=false は 手動から オートに 入るとき） */
 async function autoMenu(withRelease) {
+  /* 2026-12-15 船長「戦術の1枠目は『逐次指示』でマニュアルがデフォ。2枠目以下を初期値にすることでオートになる」 */
   const t = tacData();
-  const items = t.s.map((s, i) => ({ label: '枠' + (i + 1) + '　' + tacName(s), right: s && i === t.cur && B.auto ? '●' : '', dis: !s }));
-  if (withRelease) items.push({ label: '自動解除', right: '' });
-  const r = await UI.choose(items, { x: 4, b: 4, w: 150, rows: 5, cancel: true, cls: 'bcmd', title: withRelease ? 'どうする？' : '戦術を 選ぶ', start: t.cur });
+  const items = [{ label: '枠1　逐次指示', right: B.auto ? '' : '●' }, ...t.s.map((s, i) => ({ label: '枠' + (i + 2) + '　' + tacName(s), right: s && i === t.cur && B.auto ? '●' : '', dis: !s }))];
+  const r = await UI.choose(items, { x: 4, b: 4, w: 150, rows: 5, cancel: true, cls: 'bcmd', title: withRelease ? 'どうする？' : '戦術を 選ぶ', start: B.auto ? t.cur + 1 : 0 });
   if (r < 0) return null;
-  if (withRelease && r === 4) return 'release';
-  return r;
+  if (r === 0) return withRelease ? 'release' : null;
+  return r - 1;
 }
 /* ターンの 終わりに あたる 処理（毒・眠り・メテオ）。勝ち負けが 決まれば その結果を 返す */
 async function autoRoundEnd() {
@@ -5028,13 +5036,14 @@ async function menuTactics() {
   note.textContent = '戦術に まかせると 戦いが 1.5倍の 速さで 進む。|そのかわり 全員の 力・守り・素早さが 3割 下がる。|一度 決着を つけた 敵だけの 戦いで 使える。'.replace(/\|/g, '\n');
   let cur = t.cur;
   try {
-    for (;;) {
-      const items = t.s.map((s, i) => ({ label: '枠' + (i + 1) + '　' + tacName(s) }));
+    for (;;) {   // 枠1は「逐次指示」（手で 戦う。はじめは これ）。枠2〜5を 戦いで 使う 枠に すると、戦いが 戦術で 始まる
+      const items = [{ label: '枠1　逐次指示', right: t.on ? '' : '●' }, ...t.s.map((s, i) => ({ label: '枠' + (i + 2) + '　' + tacName(s), right: t.on && i === t.cur ? '●' : '' }))];
       items.push({ label: 'おまかせで 組みなおす' });
-      const r = await UI.choose(items, { x: 8, y: 8, w: 224, rows: 5, cancel: true, title: '戦術会議', start: cur });
+      const r = await UI.choose(items, { x: 8, y: 8, w: 224, rows: 6, cancel: true, title: '戦術会議', start: cur });
       if (r < 0) break;
-      if (r === 4) { tacPreset(t); SND.sfx('ok'); await say('1〜3枠を おまかせで 組んだ。|（4枠目は 空き）'); cur = 0; continue; }
-      cur = r; await tacEditSlot(t, r);
+      if (r === 0) { t.on = false; SND.sfx('ok'); await say('戦いは 逐次指示で 始める。|（一人ずつ 手で 指示を 出す）'); cur = 0; continue; }
+      if (r === 5) { tacPreset(t); SND.sfx('ok'); await say('2〜4枠を おまかせで 組んだ。|（5枠目は 空き）'); cur = 1; continue; }
+      cur = r; await tacEditSlot(t, r - 1);
     }
   } finally { note.remove(); }
 }
@@ -5045,12 +5054,12 @@ async function tacEditSlot(t, i) {
   let cur = 0;
   for (;;) {
     const items = ms.map(m => ({ label: mName(m), right: tacCatLabel(m, tacCatIn(slot, m)) }));
-    items.push({ label: 'この枠を 戦いで 使う', right: t.cur === i ? '●' : '' }, { label: 'この枠を 空にする' });
-    const r = await UI.choose(items, { x: 8, y: 8, w: 224, rows: 7, cancel: true, title: '枠' + (i + 1) + '　' + tacName(slot), start: cur });
+    items.push({ label: 'この枠を 戦いで 使う', right: t.on && t.cur === i ? '●' : '' }, { label: 'この枠を 空にする' });
+    const r = await UI.choose(items, { x: 8, y: 8, w: 224, rows: 7, cancel: true, title: '枠' + (i + 2) + '　' + tacName(slot), start: cur });
     if (r < 0) return;
     cur = r;
-    if (r === ms.length) { t.cur = i; SND.sfx('ok'); continue; }
-    if (r === ms.length + 1) { t.s[i] = null; if (t.cur === i) t.cur = Math.max(0, t.s.findIndex(Boolean)); SND.sfx('ok'); return; }
+    if (r === ms.length) { t.cur = i; t.on = true; SND.sfx('ok'); await say('戦いは この 戦術で 始める。|（枠1の 逐次指示に すれば 手で 戦う）'); continue; }
+    if (r === ms.length + 1) { t.s[i] = null; if (t.cur === i) { t.cur = Math.max(0, t.s.findIndex(Boolean)); t.on = false; } SND.sfx('ok'); return; }
     const m = ms[r], cs = tacCats(m);
     const k = await UI.choose(cs.map(c => ({ label: tacCatLabel(m, c) })), { x: 120, y: 40, w: 112, cancel: true, title: mName(m) + 'は', start: Math.max(0, cs.indexOf(tacCatIn(slot, m))) });
     if (k >= 0) { slot.map[m.id] = cs[k]; SND.sfx('ok'); }
@@ -5061,7 +5070,7 @@ async function tacAfterForm() {
   if (tacMembers().length < 2) return;
   const r = await ask('戦術会議を 開きますか？', ['はい', 'おまかせ'], { cw: 76, cx: 156 });
   if (r === 0) await menuTactics();
-  else { tacPreset(tacData()); await say('戦術を おまかせで 組んだ。|（4枠目は 空き。メニューの|「戦術会議」で 組める）'); }
+  else { tacPreset(tacData()); await say('戦術を おまかせで 組んだ。|はじめは 枠1の 逐次指示で 戦う。|（メニューの「戦術会議」で 変えられる）'); }
 }
 
 /* -------- 勝ち負け -------- */
@@ -7092,7 +7101,7 @@ STORY.morokata = {
     } },
     /* 2026-12-14 船長：道を 教える 町人と、戦術（Bで 指示・自動解除）を 教える 町人 */
     { id: 'wakashu', sprite: 'man1', name: '若い衆', x: 11, y: 4, dir: 'down', talk: async () => { for (const t of ['霧島山は 村の 西に そびえる 山だ。|南の ふもとに 洞窟が あるって 話だぜ。', '日南の 村は 東の 海ぞい。|鹿児島の 城下は ずっと 西だ。']) await say(t, { name: '若い衆' }); } },
-    { id: 'samurai', sprite: 'man2', name: '旅の侍', x: 7, y: 6, dir: 'down', talk: async () => { for (const t of ['仲間が 二人 そろえば、|戦いを「戦術」に まかせられる。|一度 倒した 相手に 限るがな。', '戦術の 最中は Bボタンか|画面を たたけば 指示が 出せる。|「自動解除」で 手で 戦えるぞ。']) await say(t, { name: '旅の侍' }); } },
+    { id: 'samurai', sprite: 'man2', name: '旅の侍', x: 7, y: 6, dir: 'down', talk: async () => { for (const t of ['仲間が 二人 そろえば、|戦いを「戦術」に まかせられる。|一度 倒した 相手に 限るがな。', '戦術の 最中は Bボタンか|画面を たたけば 指示が 出せる。|「逐次指示」で 手で 戦えるぞ。']) await say(t, { name: '旅の侍' }); } },
     { id: 'kid', sprite: 'child', name: '子ども', x: 15, y: 10, wander: true, radius: 2, talk: async () => {
       if (flag('samojiroDone')) await say('今日は ひさしぶりに|白い ごはんが 食べられるんだ！', { name: '子ども' });
       else await say('おなか すいた……|もう ずっと うすい おかゆ ばっかり。', { name: '子ども' });
@@ -7767,9 +7776,10 @@ STORY.inn_kuma.onEnter = async () => {
     Save.auto();
     return;
   }
-  if (flag('genInn') && flag('gateTurned') && !flag('genGone') && !flag('genJoin')) {
+  if (flag('genInn') && flag('genOut') && !flag('genGone') && !flag('genJoin')) {   /* 2026-12-15 船長：一度 村を出て 宿へ戻ると、女将が 一度だけ こう言う */
     setFlag('genGone'); G.npcs = G.npcs.filter(n => n.id !== 'genz');
-    await say('あの お侍さん、目を さまして|あんたを 探すって 出ていったよ。', { name: '宿の女将' });
+    await say('あの ガタイの いい お兄さんなら|今朝 出て いったよ。', { name: '宿の女将' });
+    await say('それにしても あんた、|いい 男だねえ。', { name: '宿の女将' });
   }
 };
 
@@ -11393,23 +11403,32 @@ const Memo = (() => {
       + '#memo .mr{display:flex;gap:8px}#memo button{flex:1;font-size:15px;padding:10px 4px;background:#2c2640;color:#eee;border:1px solid #4a4266;touch-action:manipulation}'
       + '#memo button.pri{background:#c9a23a;color:#1b1726;border-color:#c9a23a}#memo button.dng{color:#f08080}'
       + '#memoList{overflow-y:auto;-webkit-overflow-scrolling:touch;touch-action:pan-y;font-size:13px;white-space:pre-wrap;border-top:1px solid #4a4266;padding-top:6px;min-height:40px;-webkit-user-select:text;user-select:text}'
-      + '#memoList div{padding:4px 0;border-bottom:1px solid #2c2640}';
+      + '#memoList div{padding:4px 0;border-bottom:1px solid #2c2640;cursor:pointer}#memoList div.ed{background:#3a3150;outline:1px solid #c9a23a}#memo .hint{font-size:12px;color:#8f88a8}';
     document.head.appendChild(st);
     el = document.createElement('div'); el.id = 'memo';
     el.innerHTML = '<div class="mb"><div class="mh"></div><input type="text" enterkeyhint="done" placeholder="気付いたことを 1行で" autocomplete="off">'
       + '<div class="mr"><button class="pri" data-k="save">保存して戻る</button><button data-k="close">閉じる</button></div>'
-      + '<div class="mr"><button data-k="copy">全部コピー</button><button class="dng" data-k="kill">全部消す</button></div><div id="memoList"></div></div>';
+      + '<div class="mr"><button data-k="copy">全部コピー</button><button class="dng" data-k="kill">全部消す</button></div><div class="hint">一覧の メモを たたくと 直せます（空にして 保存すると そのメモを 消す）</div><div id="memoList"></div></div>';
     document.body.appendChild(el);
     info = el.querySelector('.mh'); inp = el.querySelector('input'); list = el.querySelector('#memoList');
     for (const ev of ['pointerdown', 'pointerup', 'click', 'touchstart', 'touchend']) el.addEventListener(ev, e => e.stopPropagation());
     inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); save(); } else if (e.key === 'Escape') { e.preventDefault(); close(); } });
-    el.addEventListener('click', e => { const k = e.target.dataset && e.target.dataset.k; if (k === 'save') save(); else if (k === 'close') close(); else if (k === 'copy') copy(e.target); else if (k === 'kill') kill(e.target); });
+    el.addEventListener('click', e => { const it = e.target.closest && e.target.closest('#memoList div[data-i]'); if (it) { edit(+it.dataset.i); return; } const k = e.target.dataset && e.target.dataset.k; if (k === 'save') save(); else if (k === 'close') close(); else if (k === 'copy') copy(e.target); else if (k === 'kill') kill(e.target); });
   }
   function draw() {
     const a = load();
     list.innerHTML = '';
     if (!a.length) { list.textContent = 'まだ メモは ありません'; return; }
-    a.map((m, i) => [m, i]).reverse().forEach(([m, i]) => { const d = document.createElement('div'); d.textContent = lineOf(m, i); list.appendChild(d); });
+    a.map((m, i) => [m, i]).reverse().forEach(([m, i]) => { const d = document.createElement('div'); d.textContent = lineOf(m, i); d.dataset.i = i; if (i === editIdx) d.className = 'ed'; list.appendChild(d); });
+  }
+  /* 2026-12-15 船長「メモを編集出来るようにする」：一覧の メモを たたくと 入力欄に 出て、直して 保存できる。空にして 保存すると 消える */
+  let editIdx = -1;
+  function edit(i) {
+    const a = load(); if (!a[i]) return;
+    editIdx = i; inp.value = a[i].x;
+    info.textContent = (i + 1) + '番の メモを 直す\n' + a[i].t + '　' + a[i].w;
+    el.querySelector('[data-k=save]').textContent = '直して保存';
+    draw(); setTimeout(() => { try { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); } catch (e) {} }, 30);
   }
   let ctx = null;
   function open() {
@@ -11417,7 +11436,7 @@ const Memo = (() => {
     build(); try { Input.clear(); G.path = null; } catch (e) {}   // 二本指の 1本目で 画面を 押して 歩き出しても 止める
     ctx = { t: stamp(new Date()), b: BUILD, w: where(), s: stage() };
     info.textContent = ctx.t + '　版 ' + ctx.b + '\n' + ctx.w + '　' + ctx.s; info.style.whiteSpace = 'pre-wrap';
-    MEMO_OPEN = true; killArm = false; el.querySelector('[data-k=kill]').textContent = '全部消す'; el.querySelector('[data-k=copy]').textContent = '全部コピー';
+    MEMO_OPEN = true; killArm = false; editIdx = -1; el.querySelector('[data-k=save]').textContent = '保存して戻る'; el.querySelector('[data-k=kill]').textContent = '全部消す'; el.querySelector('[data-k=copy]').textContent = '全部コピー';
     inp.value = ''; draw(); el.style.display = 'block';
     setTimeout(() => { try { inp.focus(); } catch (e) {} }, 30);
   }
@@ -11429,6 +11448,11 @@ const Memo = (() => {
   }
   function save() {
     const x = inp.value.trim();
+    if (editIdx >= 0) {   // 直す：日時・場所は 書いた時のまま、中身だけ 差し替える
+      const a = load();
+      if (a[editIdx]) { if (x) a[editIdx].x = x; else a.splice(editIdx, 1); store(a); }
+      editIdx = -1; close(); return;
+    }
     if (x) { const a = load(); a.push(Object.assign({}, ctx, { x })); store(a); }
     close();
   }
@@ -11441,7 +11465,7 @@ const Memo = (() => {
   }
   function kill(btn) {
     if (!killArm) { killArm = true; btn.textContent = 'もう一度 押すと 全部消す'; return; }
-    store([]); killArm = false; btn.textContent = '全部 消しました'; draw();
+    store([]); killArm = false; editIdx = -1; btn.textContent = '全部 消しました'; draw();
   }
   // 二本指で 下へ なぞる（指の平均が 60ドット以上 下へ、横には あまり ずれない）。
   // iPhoneは 指を離した瞬間でないと 文字盤が出ないので、なぞりを 見届けたら 指を離したときに 開く
@@ -11459,7 +11483,7 @@ const Memo = (() => {
       if (e.touches.length < 2) y0 = null;
     }, { passive: true });
   }
-  return { open, close, setupGesture, load, allText, _save: save, _input: () => inp };
+  return { open, close, setupGesture, load, allText, _save: save, _input: () => inp, _edit: edit };
 })();
 
 /* ---------------- 毎フレーム ---------------- */
