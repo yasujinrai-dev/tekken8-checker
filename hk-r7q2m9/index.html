@@ -195,7 +195,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-14e';
+const BUILD = '2026-12-14f';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -3612,7 +3612,7 @@ function fire(k) {
   SND.unlock();
   if (UI.top()) { UI.key(k); return; }
   if (G.mode === 'title' && (k === 'a' || k === 'b')) { Title.key(k); return; }
-  if (G.mode === 'battle') { if (B && B.auto && (k === 'a' || k === 'b' || k === 'menu')) B.autoReq = true; if (k === 'a' || k === 'b') BUI.skipWait(); return; }
+  if (G.mode === 'battle') { if (B && B.auto && (k === 'b' || k === 'menu')) B.autoReq = true;   /* 2026-12-14 船長「戦闘解除がまだAボタンで出来てしまう」：戦術の 指示は Bだけ（Aは 文送りのみ） */ if (k === 'a' || k === 'b') BUI.skipWait(); return; }
   if (G.mode !== 'field' || G.lock || G.fade > 0) return;
   if (k === 'a') { G.path = null; if (G.pl.t >= 1) interact(); }
   else if (k === 'b' || k === 'menu') { G.path = null; if (G.pl.t >= 1) runEvent(fieldMenu); }
