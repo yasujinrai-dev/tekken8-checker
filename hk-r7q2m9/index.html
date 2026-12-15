@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-16c';
+const BUILD = '2026-12-16d';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -4149,7 +4149,7 @@ const UI = (() => {
   let root, stack = [], bannerEl, catcher, msg = null, msgHideT = null;
   /* 読みにくい名前にはいつもルビを振る */
   const RUBY = {
-    '舵輪': 'だりん', '治癒': 'ちゆ', '水流': 'すいりゅう', '不知火': 'しらぬい', '焔': 'ほむら', '雷切': 'らいきり', '鳴神': 'なるかみ', '稲妻': 'いなずま', '火柱': 'ひばしら', '屋号': 'やごう', '相場台': 'そうばだい', '札所': 'ふだしょ', '納め札': 'おさめふだ', '遍路': 'へんろ', '住職': 'じゅうしょく', 'お弓': 'おゆみ', '小太郎': 'こたろう', '悌の玉': 'ていのたま', '『悌』': '『てい』', '智の玉': 'ちのたま', '『智』': '『ち』', '『仁』': '『じん』', '仁の玉': 'じんのたま', '木仏': 'きぼとけ',   // 2026-12-15 第三章〜第六章
+    '舵輪': 'だりん', '治癒': 'ちゆ', '早縄': 'はやなわ', '妖縛り': 'あやかししばり', '居合い': 'いあい', '袈裟斬り': 'けさぎり', '連斬': 'れんざん', '猿叫': 'えんきょう', '吸魂': 'きゅうこん', '灰吹雪': 'はいふぶき', '祟り': 'たたり', '帆柱': 'ほばしら', '吉祥': 'きっしょう', '水流': 'すいりゅう', '不知火': 'しらぬい', '焔': 'ほむら', '雷切': 'らいきり', '鳴神': 'なるかみ', '稲妻': 'いなずま', '火柱': 'ひばしら', '屋号': 'やごう', '相場台': 'そうばだい', '札所': 'ふだしょ', '納め札': 'おさめふだ', '遍路': 'へんろ', '住職': 'じゅうしょく', 'お弓': 'おゆみ', '小太郎': 'こたろう', '悌の玉': 'ていのたま', '『悌』': '『てい』', '智の玉': 'ちのたま', '『智』': '『ち』', '『仁』': '『じん』', '仁の玉': 'じんのたま', '木仏': 'きぼとけ',   // 2026-12-15 第三章〜第六章
     '讃岐': 'さぬき', '阿波': 'あわ', '土佐': 'とさ', '伊予': 'いよ', '難波': 'なにわ', '紀伊国屋': 'きのくにや', '紀伊': 'きい', '紀州': 'きしゅう', '近江': 'おうみ', '尾張': 'おわり', '美濃': 'みの', '三河': 'みかわ', '駿府': 'すんぷ', '上州': 'じょうしゅう', '小田原': 'おだわら', '遠州灘': 'えんしゅうなだ', '陸奥': 'むつ', '白河': 'しらかわ',
     '頼政': 'よりまさ', '源左衛門': 'げんざえもん', '御所': 'ごしょ', '草履番': 'ぞうりばん', '天邪鬼': 'あまのじゃく', 'お勢': 'おせい', 'お袖': 'おそで', '佐吉': 'さきち', '与兵衛': 'よへえ', '清之助': 'せいのすけ', '吉祥天': 'きっしょうてん', '御寮人': 'ごりょうにん', '姥捨': 'うばすて', '祝言': 'しゅうげん', '掛け取り': 'かけとり',
     '越後屋': 'えちごや', '毛野': 'けの', '犬坂': 'いぬさか', '犬江': 'いぬえ', '問屋': 'とんや', '廻船': 'かいせん', '薬種': 'やくしゅ', '金座': 'きんざ', '算盤': 'そろばん', '生糸': 'きいと', '用心棒': 'ようじんぼう', '丁稚': 'でっち', '飛脚': 'ひきゃく', '番士': 'ばんし', '鳴門': 'なると', '藍': 'あい', '辻斬り': 'つじぎり', '経立': 'ふったち', '飯綱': 'いづな', '山姥': 'やまんば', '犬神': 'いぬがみ', '楔': 'くさび', '粥': 'かゆ',
@@ -4594,11 +4594,11 @@ async function kFire(m, target, w) {
 async function hitEnemy(m, t, mult, opt = {}) {
   t = retarget(t); if (!t) return;
   const crit = !opt.noCrit && rand() < 1 / 24;
-  const weakHit = !!opt.elem && (t.d.weak || []).includes(opt.elem), kill = weakHit && !opt.noCrit && !t.d.boss && !B.boss && rand() < 1 / 8;   // 弱点を 突くと まれに 即死（大将は しない）
+  const weakHit = !!opt.elem && !opt.sk && (t.d.weak || []).includes(opt.elem), kill = weakHit && !opt.noCrit && !t.d.boss && !B.boss && rand() < 1 / 8;   // 弱点を 突くと まれに 即死（大将は しない）
   const miss = !crit && !kill && !isSwift(m) && rand() < (opt.acc ? 1 - opt.acc : 1 / 30);   // 荘助は空振りしない
   if (miss) { SND.sfx('miss'); await out('ミス！ ' + t.name + 'は ひらりと かわした！', 600); return; }
   let v = crit ? Math.round(bAtk(m) * mult * (0.9 + rand() * 0.2) * 0.72) : physDamage(bAtk(m), opt.pierce ? 0 : t.d.def, mult);
-  v = Math.round(v * elemMulW(t.d, opt.elem));
+  v = Math.round(v * (opt.sk ? elemMul : elemMulW)(t.d, opt.elem));
   if (kill) { v = Math.max(v, t.hp); SND.sfx('crit'); await fx('crit'); await out('弱点を 突いた！\n会心の一撃！', 400); }
   else if (crit) { SND.sfx('crit'); await fx('crit'); await out('会心の一撃！', 300); }
   else SND.sfx(opt.elem === 'water' ? 'water' : 'hit');
@@ -4687,6 +4687,7 @@ async function partyAct(a) {
     }
     const verb = s.verb ? s.verb : s.kind === 'magic' ? 'を となえた！' : s.kind === 'heal' || s.kind === 'healall' ? 'を ささげた！' : s.kind === 'guard' ? 'を とった！' : s.kind === 'agiup' || s.kind === 'agiupall' || s.kind === 'focus' || s.kind === 'bind' || s.kind === 'evade' || s.kind === 'evadeall' ? '！' : s.kind === 'cure' ? 'を ほどこした！' : 'を はなった！';
     await out(s.kind === 'release' ? mName(m) + 'は 捕り縄を ほどいた！' : mName(m) + 'は ' + s.name + verb, 450);
+    if (s.tek) { await tekAct(m, s, a); return; }
     if (s.kind === 'phys' && s.target === 'enemy') { await hitEnemy(m, a.target, s.mult, { acc: s.acc, elem: s.elem }); return; }
     if (s.weap && s.target === 'enemies') { SND.sfx(s.elem === 'water' || s.elem === 'fire' ? s.elem : 'spell'); await fx(s.fx); for (const t of liveEn().filter(e => !e.left)) if (t.hp > 0) await hitEnemy(m, t, 1, { elem: s.elem }); return; }
     if (s.kind === 'phys' && s.target === 'enemies') {
@@ -5037,7 +5038,7 @@ function tacPolicy(m) {
   }
   if (cat === 'waza' || cat === 'sp') {
     const val = id => { const s = SKILLS[id]; if (s.kind === 'magic') return (s.pow[0] + s.pow[1]) / 2 * (s.target === 'enemies' ? live.length : 1); if (s.kind === 'phys') return bAtk(m) / 2 * s.mult * (s.target === 'enemies' ? live.length : 1); return 0; };
-    const off = sk.filter(id => ['magic', 'phys'].includes(SKILLS[id].kind) && !(SKILLS[id].weap && live.length < 2)).sort((a, b) => val(b) - val(a))[0];
+    const off = sk.filter(id => ['magic', 'phys'].includes(SKILLS[id].kind) && !((SKILLS[id].weap || SKILLS[id].tek) && SKILLS[id].target === 'enemies' && live.length < 2)).sort((a, b) => val(b) - val(a))[0];
     if (off) return { type: 'skill', skill: off, target: SKILLS[off].target === 'enemy' ? en : null };
     const ctl = sk.find(id => ['sleepall'].includes(SKILLS[id].kind) && live.length >= 3);
     if (ctl) return { type: 'skill', skill: ctl };
@@ -5218,7 +5219,7 @@ async function victory() {
   const ms = liveP();   // 2026-12-09 船長：妖怪の仲間もレベルが上がる
   const expMsg = (ms.length > 1 ? 'それぞれ ' : '') + '経験値を ' + exp + ' かくとく！';
   // リーチバー：経験値がバーに注がれ、満たされたらレベルアップ。余りはまた0から注がれる
-  const r0 = ms.map(m => ({ m, lv: m.lv, f: expFrac(m) }));
+  const r0 = ms.map(m => ({ m, lv: m.lv, f: expFrac(m) })), cls0 = new Map(ms.map(m => [m, clsOf(m)]));
   const ups = ms.map(m => gainExp(m, exp));
   const learnedAll = [];   // 2026-12-09 船長「術を覚えたは戦闘終了時に言ってくれんと」：覚えた技は戦いの最後にまとめて窓で見せる
   if (exp > 0 && !B.sim) {
@@ -5274,6 +5275,7 @@ async function victory() {
   }
   if (vj) { await vj; BUI.setSkipHook(null); if (cut && !DEBUG.fast) await sleep(800); }
   for (const [m, k] of learnedAll) await learnWin(m, k);
+  await tekAfter(dead, cls0);
   return 'win';
 }
 async function defeat() {
@@ -5606,7 +5608,7 @@ function setCls(m, n) {
   if (m.hp > 0) { m.hp += stat(m, 'hp') - before.hp; m.mp = Math.min(m.mp + stat(m, 'mp') - before.mp, stat(m, 'mp')); }
 }
 function stat(m, k) {
-  if (k === 'mp') { const c = MEMBERS[m.id].cls; if (c && c[Math.min(clsOf(m), c.length - 1)].noMp && !wpSk(m).length) return 0; }   // 技を持たないうちは気が無い
+  if (k === 'mp') { const c = MEMBERS[m.id].cls; if (c && c[Math.min(clsOf(m), c.length - 1)].noMp && !wpSk(m).length && !tekOf(m).length) return 0; }   // 技を持たないうちは気が無い
   let v = baseStat(m, k) + (m.bonus[k] || 0) + clsBonus(m, k);
   if (k === 'atk' && m.w) v += (ITEMS[m.w].atk || 0) + (ITEMS[m.w].agiAtk ? Math.floor((baseStat(m, 'agi') + (m.bonus.agi || 0) + clsBonus(m, 'agi')) * ITEMS[m.w].agiAtk) : 0);   // 素早さで威力が上がる棒
   if (k === 'def' && m.a) v += ITEMS[m.a].def || 0;
@@ -6021,10 +6023,11 @@ async function menuSkills(pp) {
   for (;;) {
     const sk = skillsOf(m);
     const desc = UI.info({ x: 8, y: 180, w: 224, cls: 'desc' });
-    const i = await UI.choose(sk.map(s => ({ label: SKILLS[s].name, right: skRight(s, m), dis: !SKILLS[s].field })), { x: 8, y: 8, w: 224, title: mName(m) + (m.id === 'ogin' ? '　銭 ' + G.gold : '　気 ' + m.mp), empty: 'わざを もたない', onMove: k => { desc.textContent = sk[k] ? SKILLS[sk[k]].desc + (sk[k] === 'hanatsu' ? '\n縄に いる 妖怪：' + (hoyoName() || 'なし') : '') : ''; } });
+    const i = await UI.choose(sk.map(s => ({ label: SKILLS[s].name, right: (tekKeep(m, s) ? '保護　' : '') + skRight(s, m), dis: !SKILLS[s].field && !SKILLS[s].tek })), { x: 8, y: 8, w: 224, title: mName(m) + (m.id === 'ogin' ? '　銭 ' + G.gold : '　気 ' + m.mp) + (tekSlots(m) ? '　枠 ' + tekOf(m).length + '/' + tekSlots(m) : ''), empty: 'わざを もたない', onMove: k => { desc.textContent = sk[k] ? SKILLS[sk[k]].desc + (sk[k] === 'hanatsu' ? '\n縄に いる 妖怪：' + (hoyoName() || 'なし') : '') : ''; } });
     desc.remove();
     if (i < 0) return;
     const s = SKILLS[sk[i]];
+    if (s.tek) { await tekMenu(m, sk[i]); continue; }
     if (m.hp <= 0) { await say(mName(m) + 'は 倒れている。'); continue; }
     if (!canPay(m, s)) { await say((s.zeni ? '銭' : '気') + 'が たりない！'); continue; }
     if (s.kind === 'heal' || s.kind === 'cure' || s.kind === 'uncurse') {
@@ -13621,6 +13624,97 @@ function mpSwap(m, fn) { const a = stat(m, 'mp'); fn(); const b = stat(m, 'mp');
 { const h0 = healAll, l0 = healLiving, all = () => [...G.party, ...(G.reserve || [])]; healAll = function () { h0(); for (const m of all()) delete m.mpK; }; healLiving = function () { l0(); for (const m of all()) if (m.hp > 0) delete m.mpK; }; }
 { const a0 = applySave; applySave = function (d) { a0(d); if (!G.flags.wpMp) { G.flags.wpMp = true; for (const m of [...G.party, ...(G.reserve || [])]) if (wpSk(m).length && m.mp === 0) m.mp = stat(m, 'mp'); } }; }   // もう 村雨丸を 持っている 記録
 
+/* =====================================================================
+   敵から 技を 覚える（2026-12-16 船長）
+   現八：倒した 敵の 技を 覚える。枠は 1つから 始まり、クラスが 上がるたびに 1つずつ 増えて 4つまで
+   自来也・大蛇丸（まだ 加わる 場面が ない）：はじめから 8つ。覚えた 技の 組み合わせで 能力が 上下する（加わる 章で 足す）
+   枠が いっぱいなら いちばん 古い 技を 忘れる。メニューの「わざ」で 保護した 技は 忘れない。みな 保護していれば 覚えない
+   技の 威力は 持ち主の 力で 決まる（どの 章で 覚えても 使える）
+   ===================================================================== */
+const TEK_SLOTS = { genpachi: m => Math.min(4, 1 + clsOf(m)), jiraiya: () => 8, orochimaru: () => 8 };
+const TEK = {   // 敵の技: [気, 全体か, 倍率, その他, 名前の 言いかえ]
+  hinoko: [3, 0, 1.3], nameru: [3, 0, 1.1, { stun: 0.3 }], nusumu: [2, 0, 1, { steal: 1 }], ayashi: [4, 0, 0, { stun: 0.65 }], sumo: [4, 0, 1.6],
+  haratsuzumi: [5, 1, 0.75], renzan: [5, 0, 0.95, { hits: 2 }], niramu: [3, 0, 0, { stun: 0.6 }], tatari: [5, 0, 1.7, { stun: 0.25 }], noroiuta: [7, 1, 0.7, { stun: 0.2 }],
+  onnen: [4, 0, 1.6], dokugiri: [5, 1, 0, { poison: 0.7 }], iai: [4, 0, 1.7], dokuga: [4, 0, 1.35, { poison: 0.7 }], ito: [6, 1, 0, { stun: 0.45 }],
+  iaigiri: [6, 0, 2], shibuki: [6, 1, 0.85], onnenhono: [8, 1, 0.9, {}, '怨念の大火'], noroi: [6, 1, 0, { stun: 0.4 }], jittedori: [3, 0, 0, { stun: 0.7 }],
+  raiun: [9, 1, 0.95, { elem: 'thunder' }], raiun2: [9, 1, 0.95, { as: 'raiun' }], nakigoe: [7, 1, 0, { stun: 0.5 }], kyukon: [6, 0, 1.3, { drain: 0.5 }],
+  hyakki: [10, 1, 1.05], sarunaki: [6, 1, 0, { stun: 0.45 }], oninage: [7, 0, 2.2], chuen: [8, 1, 0.95], kijonotsume: [7, 0, 2.1], nakigoe2: [7, 1, 0.85],
+  yoshibari: [7, 1, 0, { stun: 0.55 }], jorodoku: [4, 0, 1, { poison: 1 }], dokushu: [4, 0, 1, { poison: 0.9 }], namiuchi: [6, 1, 0.8], kesagiri: [6, 0, 1.9],
+  kaenguruma: [7, 1, 0.85], haifubuki: [6, 1, 0, { stun: 0.4 }], dokueki: [3, 0, 1.1, { poison: 0.8 }], gyakumawari: [7, 1, 0, { stun: 0.5 }], aojirohi: [10, 1, 1.05],
+  hanashiuta: [8, 1, 0, { stun: 0.6 }], obiuchi: [9, 1, 1.05], ukareonna: [12, 1, 1.2], oonami: [12, 1, 1.2, {}, '大津波'], hobashira: [9, 0, 2.5],
+  koban: [11, 1, 1.1, { steal: 1 }], senju: [10, 0, 0.75, { hits: 4 }], harite: [6, 0, 1.8, { stun: 0.25 }],
+};
+{ const EL = { fire: '火の 力。', water: '水の 力。', thunder: '雷の 力。' };
+  for (const [k, [mp, all, mult, o = {}, nm]] of Object.entries(TEK)) {
+    const e = EN_SKILLS[k], elem = o.elem || e.elem, who = all ? '敵すべて' : '敵ひとり';
+    if (o.as) continue;
+    const d = [EL[elem] || '', mult ? who + (o.hits ? 'を ' + o.hits + '回 打つ' : mult >= 1.9 ? 'に 大きな 一撃' : 'を 打つ') : '', o.poison ? (mult ? '。毒を 与える' : who + 'を 毒に する') : '', o.stun ? (mult ? '。動きを 止めることが ある' : who + 'の 動きを 止める。大将には 効かない') : '', o.drain ? '。与えた 傷の 半分 回復' : '', o.steal ? '。銭も 奪う' : ''].join('');
+    SKILLS['t_' + k] = { name: nm || e.name, mp, target: all ? 'enemies' : 'enemy', kind: mult ? 'phys' : o.poison ? 'poison' : all ? 'sleepall' : 'bind', mult: mult * (o.hits || 1), one: mult, elem, tek: true, noJutsu: true, verb: '！', sfx: e.sfx, desc: d, ...o };
+  } }
+const tekOf = m => (m && m.tek) || [];
+const tekSlots = m => (m && TEK_SLOTS[m.id] ? TEK_SLOTS[m.id](m) : 0);
+const tekKeep = (m, id) => tekOf(m).some(t => t.id === id && t.keep);
+{ const s0 = skillsOf; skillsOf = function (m) { return tekSlots(m) ? [...s0(m), ...tekOf(m).map(t => t.id)] : s0(m); }; }
+/* 現八の クラス。信の玉を 取り返す 場面が できるまでは 仮に レベルで 上がる（小文吾と 同じ） */
+Object.assign(MEMBERS.genpachi, {
+  base: { ...MEMBERS.genpachi.base, mp: 10 }, grow: { ...MEMBERS.genpachi.grow, mp: 1.3 },
+  cls: [{ name: '捕手', noMp: true }, { name: '早縄の捕手', noMp: true, bonus: { hp: 6, atk: 2 } }, { name: '妖縛りの捕手', noMp: true, bonus: { hp: 8, atk: 2, def: 2 } }, { name: '信の捕手', noMp: true, bonus: { hp: 10, atk: 3, def: 2, agi: 2 } }],
+  clsDef: m => flag('shinBack') || (m && m.lv >= 32) ? 3 : m && m.lv >= 22 ? 2 : m && m.lv >= 12 ? 1 : 0,
+});
+async function tekAct(m, s, a) {
+  const all = s.target === 'enemies', ts = (all ? liveEn().filter(e => !e.left) : [retarget(a.target)]).filter(Boolean);
+  if (all || !s.mult || s.elem) { SND.sfx(s.elem === 'fire' || s.elem === 'water' ? s.elem : s.sfx || 'spell'); await fx(s.elem === 'fire' || s.elem === 'water' ? s.elem : 'spell', all ? null : ts[0]); }
+  let tot = 0, got = 0;
+  for (const t of ts) {
+    let hit = !s.mult;
+    if (s.mult) for (let h = 0; h < (s.hits || 1) && t.hp > 0; h++) { const v = await hitEnemy(m, t, s.one, { elem: s.elem, sk: true }); if (v) { tot += v; hit = true; } }
+    if (!hit) continue;
+    if (s.steal) got += Math.max(3, Math.round((t.d.gold || 0) * 0.3));
+    if (t.hp <= 0) continue;
+    if (s.poison) { if (!t.poison && rand() < s.poison) { t.poison = true; SND.sfx('poison'); await out(t.name + 'は 毒に おかされた！', 450); } else if (!s.mult) await out(t.name + 'には 効かなかった！', 400); }
+    if (s.stun) { if (!t.d.boss && rand() < s.stun) { t.sleep = 2; await out(t.name + 'は 動けなく なった！', 450); } else if (!s.mult) await out(t.name + 'には 効かなかった！', 400); }
+  }
+  if (s.drain && tot && m.hp > 0) { const h = Math.min(stat(m, 'hp') - m.hp, Math.ceil(tot * s.drain)); if (h > 0) { m.hp += h; SND.sfx('heal'); await out(mName(m) + 'の HPが ' + h + ' 回復した！', 450); } }
+  if (got && !B.sim) { G.gold += got; await out(got + '文 くすねた！', 450); }
+}
+async function tekWin(head, name, tail, desc) {
+  const e = UI.el('div', 'w learnw');
+  e.innerHTML = '<div class="lh">' + head[0] + '</div><div class="lw">' + UI.ruby(head[1]) + '</div><div class="ln">' + UI.ruby(name) + '</div><div class="lw r">' + UI.ruby(tail) + '</div>' + (desc ? '<div class="ld">' + UI.ruby(desc) + '</div>' : '');
+  SND.sfx('learn'); const t0 = performance.now();
+  await new Promise(res => { const w = { el: e, catchTaps: true, onKey: k => { if ((k === 'a' || k === 'b') && (DEBUG.auto || performance.now() - t0 > 400)) { UI.remove(w); res(); } } }; UI.push(w); if (DEBUG.auto || DEBUG.fast) { UI.remove(w); res(); } });
+}
+/* 覚える。返り値：null＝覚えない、'full'＝みな 保護、それ以外は { id, lost } */
+function tekLearn(m, id) {
+  const L = m.tek || (m.tek = []), first = !L.length;
+  if (L.some(t => t.id === id)) return null;
+  let lost = null;
+  if (L.length >= tekSlots(m)) { const i = L.findIndex(t => !t.keep); if (i < 0) return 'full'; lost = L.splice(i, 1)[0].id; }
+  L.push({ id }); if (first) m.mp = stat(m, 'mp');
+  return { id, lost };
+}
+/* 倒した 敵の 技：大将は 必ず、ほかは 枠が 空いていれば 4回に 1回、いっぱいなら 10回に 1回 */
+async function tekAfter(dead, cls0) {
+  if (B.sim) return;
+  for (const m of B.party) {
+    if (m.fam || !tekSlots(m) || m.hp <= 0) continue;
+    if (cls0.has(m) && clsOf(m) > cls0.get(m)) await tekWin(['クラスチェンジ', mName(m) + 'は'], clsName(m), 'に なった！', '敵から 覚える 技の 枠が ' + tekSlots(m) + 'つに 増えた');
+    const have = new Set(tekOf(m).map(t => t.id)), cand = es => [...new Set(es.flatMap(e => e.d.act.map(([, k]) => TEK[k] && 't_' + ((TEK[k][3] || {}).as || k))).filter(k => k && !have.has(k)))];
+    const bo = cand(dead.filter(e => e.d.boss)), zk = cand(dead.filter(e => !e.d.boss));
+    const id = bo.length ? pick(bo) : zk.length && rand() < (have.size < tekSlots(m) ? 1 / 4 : 1 / 10) ? pick(zk) : null;
+    if (!id) continue;
+    const r = tekLearn(m, id), s = SKILLS[id];
+    if (!r) continue;
+    if (r === 'full') { if (bo.length) await out(mName(m) + 'の 技は みな 保護して いる。\n「' + s.name + '」は 覚えなかった。', 900); continue; }
+    await tekWin(['敵の技', mName(m) + 'は' + (r.lost ? ' ' + SKILLS[r.lost].name + 'を 忘れたが' : '')], s.name, 'を 覚えた！', s.desc);
+    if (!G.flags.tekTip) { G.flags.tekTip = true; await tekWin(['技の保護', '枠が いっぱいで 覚えると'], '古い技を 忘れる', '', 'メニューの「わざ」で 保護できる'); }
+  }
+}
+async function tekMenu(m, id) {
+  const t = tekOf(m).find(x => x.id === id); if (!t) return;
+  const c = await ask(SKILLS[id].name + 'を ' + (t.keep ? '保護して いる。' : '保護しますか？\n（保護した 技は 忘れない）'), t.keep ? ['保護を やめる', 'このまま'] : ['保護する', 'やめる'], { cw: 100, cx: 132 });
+  if (c === 0) { t.keep = !t.keep; SND.sfx('ok'); }
+}
+
 lateMapsDone();
 
 /* 試験用の入口（遊ぶ人には関係なし） */
@@ -13661,6 +13755,7 @@ function simPolicy(m) {
   if (sk.includes('kamae') && !B.kamae && B.boss && m.mp >= 3) return { type: 'skill', skill: 'kamae' };
   { const fe = liveEn().find(e => (e.d.weak || []).includes('fire')), hk = ['oohoroku', 'horoku'].find(k => G.bag[k]);   // 火を嫌う相手には焼き玉
     if (fe && hk && B.boss) return { type: 'item', item: hk, target: fe }; }
+  { const n = liveEn().length, w = sk.filter(id => SKILLS[id].tek && SKILLS[id].kind === 'phys' && m.mp >= SKILLS[id].mp && SKILLS[id].mult * (SKILLS[id].target === 'enemies' ? n : 1) > 1.2).sort((a, b) => SKILLS[b].mult * (SKILLS[b].target === 'enemies' ? n : 1) - SKILLS[a].mult * (SKILLS[a].target === 'enemies' ? n : 1))[0]; if (w) return { type: 'skill', skill: w, target: en }; }
   { const w = sk.find(id => SKILLS[id].weap && SKILLS[id].target === 'enemies'); if (w && liveEn().length > 1 && m.mp >= 4) return { type: 'skill', skill: w }; }
   if (sk.includes('murasame') && liveEn().length > 1 && m.mp >= 6) return { type: 'skill', skill: 'murasame' };
   if (sk.includes('murasame') && en && (en.d.weak || []).includes('water') && m.mp >= 6) return { type: 'skill', skill: 'murasame' };
