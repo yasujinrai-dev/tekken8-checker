@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-15m';
+const BUILD = '2026-12-16a';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -4544,7 +4544,7 @@ const WAZA = {
   kuromura:   { name: '黒露', need: 5, mult: 2.0, all: true, elem: 'dark', drain: true, dew: '露' },
   mukuro:     { name: '骸', need: 5, mult: 2.4, all: true, elem: 'dark' },
 };
-const swordWaza = m => { if (!m || m.id !== 'shino' || !m.w || m.w === 'nisemura' || !ITEMS[m.w] || ITEMS[m.w].wt !== 'sword') return null; return WAZA[m.w] || WAZA_DEF; };
+const swordWaza = m => { if (!m || m.id !== 'shino' || clsOf(m) < 1 || !m.w || m.w === 'nisemura' || !ITEMS[m.w] || ITEMS[m.w].wt !== 'sword') return null; return WAZA[m.w] || WAZA_DEF; };
 const dewOf = m => (B && B.dew.get(m)) || 0;
 const dewCap = m => { const z = swordWaza(m); return z ? z.need * (clsOf(m) >= 3 ? 2 : 1) : 0; };
 const wazaReady = m => { const z = swordWaza(m); return !!z && dewOf(m) >= z.need; };
@@ -7407,6 +7407,7 @@ async function regainBead(id, item, text, line, who) {
   SND.stopBgm(); await SND.jingle('item');
   await say(mName(m) + 'は 「' + c[n].name + '」に なった！');
   await learnWins(m, skillsOf(m).filter(s => !sk0.includes(s)));
+  if (id === 'shino') await say('斬るたびに 刃に 気が 溜まり、|満ちると「刀技」を|放てるように なった！');
 }
 async function summitEvent() {
   await walkParty(['up']);
@@ -13573,6 +13574,11 @@ function sceneApply() {
 function sceneClose() { delete G.flags.scene; loadMap(G.mapId, G.pl.x, G.pl.y, G.pl.dir); G.banner = null; }
 { const lm0 = loadMap; loadMap = function (id, x, y, dir) { lm0(id, x, y, dir); if (G.flags && G.flags.scene) sceneApply(); }; }
 { const g0 = goalNow; goalNow = function () { const s = G.flags && SCENES[G.flags.scene]; return s ? s.goal : g0(); }; }
+
+/* 2026-12-16 船長「信乃の 溜め剣技は、孝の 玉を 取り返して クラスが 上がってから。その代わり 武器を 強く」
+   九州の 刀を 強め、後の 地域の 刀も 順番が 逆に ならないように 少しずつ 上げる */
+for (const [k, a] of Object.entries({ bokuto: 6, wakizashi: 13, uchigatana: 21, tachi: 28, kurouchi: 29, kazenoha: 32, dotanuki: 34, satsumato: 36, murasame: 36, yukihira: 38, chisui: 42,
+  nodachi: 41, bizenosafune: 45, kujirato: 47, ochiba: 50, kyogatana: 51, magoroku: 55, edotou: 60 })) ITEMS[k].atk = a;
 
 lateMapsDone();
 
