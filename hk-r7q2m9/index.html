@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-16e';
+const BUILD = '2026-12-16f';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -612,6 +612,9 @@ function buildTiles() {
   defTile('doorWeapon', (p) => door(p, 'R', q => { q.line(5, 7, 10, 3, 'w'); q.set(6, 5, 'y'); }));            // 刀
   defTile('doorInn', (p) => door(p, 'B', q => { q.ell(7.5, 5, 1.6, 1.6, 'w'); }));
   defTile('doorSake', (p) => door(p, 'u', q => { q.hl(6, 3, 4, 'W'); q.rect(7, 4, 2, 2, 'w'); q.hl(6, 6, 4, 'w'); q.rect(5, 7, 6, 4, 'w'); q.hl(6, 11, 4, 'w'); q.vl(10, 7, 4, 'W'); q.set(9, 11, 'W'); q.set(6, 8, 'C'); }));   // 2026-12-10 船長：居酒屋は徳利の暖簾（民家と見分ける）
+  /* 2026-12-16 船長「博多の賭場は それと わかるように 大きな 施設で」：朱塗りの 壁に 赤提灯、賽の 目の 暖簾 */
+  defTile('bakuWall', (p) => { p.fill('#8e2a22'); p.hl(0, 0, 16, 'k'); p.rect(0, 1, 16, 2, '#d9a62e'); p.hl(0, 3, 16, 'k'); p.vl(0, 4, 11, '#5d1813'); p.vl(15, 4, 11, '#b23a2e'); p.vl(7, 4, 2, 'k'); p.ell(7.5, 8.5, 3.4, 3.8, 'k'); p.ell(7.5, 8.5, 2.6, 3, '#ff5a36'); p.vl(7, 6, 5, '#ffd86a'); p.vl(8, 6, 5, '#ffd86a'); p.rect(0, 13, 16, 3, '#3a1512'); p.hl(0, 13, 16, '#d9a62e'); });
+  defTile('doorBaku', (p) => door(p, '#b3231c', q => { q.rect(5, 3, 6, 6, 'w'); q.set(6, 4, 'k'); q.set(9, 4, 'k'); q.set(6, 7, 'k'); q.set(9, 7, 'k'); q.rect(7, 5, 2, 2, '#b3231c'); }));
   defTile('teraWall', (p) => { p.fill('w'); p.hl(0, 0, 16, 'R'); p.hl(0, 1, 16, 'R'); p.hl(0, 2, 16, 'k'); p.rect(0, 0, 3, 16, 'R'); p.vl(3, 0, 16, 'k'); p.hl(0, 14, 16, 'N'); p.hl(0, 15, 16, 'k'); p.rect(7, 6, 5, 5, 'N'); p.rect(8, 7, 3, 3, 'n'); });   // 2026-12-06 寺の壁：朱の柱と白壁、格子窓
   defTile('doorTera', (p) => door(p, 'k', q => { q.ell(7.5, 5.5, 1.4, 1.4, 'y'); q.set(7, 3, 'y'); q.set(8, 3, 'y'); }));   // 寺：墨の暖簾に金の宝珠                             // 丸
   defTile('doorBig', (p) => { door(p, null); p.rect(3, 2, 10, 14, 'N'); p.rect(4, 3, 4, 12, 'n'); p.rect(8, 3, 4, 12, 'n'); p.vl(8, 3, 12, 'k'); p.set(6, 9, 'y'); p.set(9, 9, 'y'); p.hl(4, 5, 8, 'k'); p.hl(4, 12, 8, 'k'); });
@@ -694,6 +697,23 @@ function buildTiles() {
     p.fill('W'); p.rect(0, 0, 16, 2, 'N'); p.hl(0, 2, 16, 'k'); p.rect(2, 3, 12, 13, 'k'); p.rect(3, 4, 10, 11, 'N'); p.rect(4, 5, 8, 6, 'K');
     p.rect(7, 6, 2, 4, 'Y'); p.hl(6, 10, 4, 'y'); p.rect(4, 12, 8, 2, 'R'); p.set(5, 11, 'o'); p.set(10, 11, 'o'); p.set(5, 10, 'y'); p.set(10, 10, 'y');
   });
+  /* 2026-12-16 博多の 大賭場の 中：緋毛氈、金屏風、赤提灯、緑の 羅紗を 張った 長い 卓（札と 木札が 並ぶ） */
+  defTile('hiMo', (p, r) => { p.fill('#9c1f24'); p.speck('#86181d', 10, r); p.speck('#b22d30', 6, r); });
+  defTile('hiMoL', (p, r) => { p.fill('#9c1f24'); p.speck('#86181d', 8, r); p.vl(0, 0, 16, '#5d1013'); p.vl(1, 0, 16, '#e0b040'); p.vl(2, 0, 16, '#e0b040'); });
+  defTile('hiMoR', (p, r) => { p.fill('#9c1f24'); p.speck('#86181d', 8, r); p.vl(15, 0, 16, '#5d1013'); p.vl(14, 0, 16, '#e0b040'); p.vl(13, 0, 16, '#e0b040'); });
+  defTile('kinWall', (p, r) => { p.fill('#d9ab3a'); p.speck('#f0cd66', 14, r); p.speck('#b98a24', 8, r); p.hl(0, 0, 16, 'k'); p.rect(0, 1, 16, 2, '#7a1f1a'); p.vl(0, 3, 11, '#7a1f1a'); p.ell(5, 11, 4, 2, '#2f6b4a'); p.ell(10, 9, 4, 2, '#3f8560'); p.vl(8, 10, 4, '#5a3a22'); p.rect(0, 13, 16, 3, '#3a1512'); });
+  defTile('chochinWall', (p) => { p.fill('#7a1f1a'); p.hl(0, 0, 16, 'k'); p.rect(0, 1, 16, 2, '#d9a62e'); p.vl(7, 3, 2, 'k'); p.ell(7.5, 8, 4, 4.4, 'k'); p.ell(7.5, 8, 3.2, 3.6, '#ff5a36'); p.ell(7.5, 8, 1.6, 2.6, '#ffd86a'); p.hl(5, 4, 6, 'k'); p.hl(5, 12, 6, 'k'); p.rect(0, 14, 16, 2, '#3a1512'); });
+  const bonTable = (p, r, side, wood) => {
+    if (wood) woodFloor(p, r); else p.fill('#9c1f24');
+    const x0 = side === 'L' ? 2 : 0, x1 = side === 'R' ? 14 : 16, w = x1 - x0;
+    p.rect(x0, 1, w, 14, 'k'); p.rect(x0 + (side === 'L' ? 1 : 0), 2, w - (side ? 1 : 0), 9, '#e0b040');
+    p.rect(x0 + (side === 'L' ? 2 : 0), 3, w - (side ? 2 : 0), 7, '#1f7a4c'); p.rect(x0 + (side === 'L' ? 1 : 0), 11, w - (side ? 1 : 0), 3, '#6a2417'); p.hl(x0 + (side === 'L' ? 1 : 0), 11, w - (side ? 1 : 0), '#a04028');
+    if (!side) { p.rect(3, 4, 3, 4, 'w'); p.set(4, 5, '#c02020'); p.rect(7, 4, 3, 4, 'w'); p.set(8, 6, 'k'); p.rect(12, 6, 3, 2, '#f0cd66'); p.hl(12, 8, 3, '#8a6420'); }
+    else { const c = side === 'L' ? 6 : 5; p.rect(c, 5, 3, 1, '#e8503a'); p.rect(c, 6, 3, 1, 'w'); p.rect(c, 7, 3, 1, '#e8503a'); p.rect(c + 4, 6, 2, 2, '#f0cd66'); }
+  };
+  defTile('bonL', (p, r) => bonTable(p, r, 'L')); defTile('bonM', (p, r) => bonTable(p, r, '')); defTile('bonR', (p, r) => bonTable(p, r, 'R'));
+  defTile('bonLw', (p, r) => bonTable(p, r, 'L', true)); defTile('bonMw', (p, r) => bonTable(p, r, '', true)); defTile('bonRw', (p, r) => bonTable(p, r, 'R', true));
+  defTile('bonT', (p, r) => { bonTable(p, r, ''); p.rect(1, 3, 14, 7, '#1f7a4c'); p.rect(5, 3, 6, 6, 'k'); p.rect(6, 3, 4, 5, '#c89a5a'); p.hl(6, 4, 4, '#8a6230'); p.rect(12, 5, 3, 3, 'w'); p.set(13, 6, '#c02020'); p.rect(1, 6, 3, 3, 'w'); p.set(1, 6, 'k'); p.set(3, 8, 'k'); });
   defTile('zabuton', (p, r) => { p.fill('#c9c27c'); for (let y = 1; y < 16; y += 2) p.hl(0, y, 16, '#bdb46e'); p.rect(3, 4, 10, 9, 'k'); p.rect(4, 5, 8, 7, 'P'); p.rect(5, 6, 6, 5, 'p'); p.set(7, 8, 'y'); p.set(8, 8, 'y'); });
   defTile('shelfItem', (p, r) => {
     p.fill('W'); p.rect(0, 0, 16, 2, 'N'); p.hl(0, 2, 16, 'k'); p.rect(0, 3, 16, 13, 'N'); p.rect(1, 4, 14, 5, 'K'); p.rect(1, 10, 14, 5, 'K');
@@ -2782,7 +2802,7 @@ const ITEMS = {
   shuriken:  { name: '手裏剣', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 20, twice: 0.65, price: 0, sell: 5, desc: '二枚 続けて 放つ 手裏剣' },   // 2026-12-09 船長：荘助は 術を 使えるので 全体攻撃は 持たない
   ninjato:   { name: '忍刀', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 30, twice: 0.85, price: 0, sell: 5, desc: '反りの浅い忍びの刀。目にも止まらず 二度 斬る' },
   fuma:      { name: '風魔手裏剣', kind: 'w', wt: 'ninja', who: ['sosuke'], atk: 34, agiAtk: 0.4, price: 0, sell: 5, desc: '大きな 四枚刃の 手裏剣。使い手が 速いほど 深く 刺さる' },
-  kama:      { name: 'かま', kind: 'w', wt: 'sickle', who: ['sosuke'], atk: 13, price: 0, sell: 5, desc: '鎌鼬の前足のような鋭い鎌。荘助が使える' },
+  kama:      { name: 'かま', kind: 'w', wt: 'sickle', who: ['sosuke'], atk: 18, price: 0, sell: 5, desc: '鎌鼬の前足のような鋭い鎌。荘助が使える' },
   // 呪われた武器（良心が曇った者だけ装備できる。代償はない）
   chisui:    { name: '妖刀 血吸', kind: 'w', wt: 'sword', atk: 36, curse: true, price: 0, sell: 5, desc: '血を吸うたびに 刃が赤く光る妖刀' },
   kikoku:    { name: '鬼哭の棒', kind: 'w', wt: 'staff', atk: 27, curse: true, price: 0, sell: 5, desc: '振るたびに 鬼の泣き声が聞こえる棒' },
@@ -2814,9 +2834,9 @@ const ITEMS = {
   // 大事なもの
   kibutsu:   { name: '木仏', kind: 'key', desc: '信乃が 生まれた時から 持つ、懐に 入る 大きさの 木の 仏。目から 地図を 映す' },
   kou:       { name: '孝の玉', kind: 'key', desc: '「孝」の字が浮かぶ霊玉。信乃の玉' },
-  kaneG:     { name: 'ギヤマンの鐘', kind: 'key', desc: '透きとおった ビイドロの 鐘。国東の 古寺の 山門を 開ける 三つの 鐘の 一つ' },
-  kaneB:     { name: 'ベルマンの鐘', kind: 'key', desc: '南蛮渡りの 真鍮の 鐘。国東の 古寺の 山門を 開ける 三つの 鐘の 一つ' },
-  kaneD:     { name: 'ドーマンの鐘', kind: 'key', desc: '陰陽の 印が 刻まれた 黒い 鐘。国東の 古寺の 山門を 開ける 三つの 鐘の 一つ' },
+  kaneG:     { name: 'ギヤマンの鐘', kind: 'key', desc: '透きとおった ビイドロの 鐘。左母二郎が 隠し持って いた' },
+  kaneB:     { name: 'ベルマンの鐘', kind: 'key', desc: '南蛮渡りの 真鍮の 鐘。賭場の 庄屋が 預かって いた' },
+  kaneD:     { name: 'ドーマンの鐘', kind: 'key', desc: '陰陽の 印が 刻まれた 黒い 鐘。人さらいの 頭が 落とした' },
   gi:        { name: '義の玉', kind: 'key', desc: '「義」の字が浮かぶ霊玉。荘助の玉' },
   chu:       { name: '忠の玉', kind: 'key', desc: '「忠」の字が浮かぶ霊玉。道節の玉' },
   kashiraKagi: { name: '牢の鍵', kind: 'key', desc: '山賊の頭が持っていた鍵束。洞窟の牢の鍵らしい' },
@@ -3065,12 +3085,14 @@ const LEGENDS = {
     'M': ['mount', 0], 'f': ['pyre', 0], 'C': 'yamaAna',
     'Q': 'mRoad', 'G': ['mGlass', 0], 'X': ['mWall', 0], 'E': ['mDoor', 0], 'Y': ['mLamp', 0], 'U': ['mTree', 0], 'J': ['rift', 0], 'n': ['cSky', 0], 'a': ['cSpire', 0], 'b': ['cShaft', 0], 'c': ['cBody', 0], 'd': ['cBody2', 0], 'q': ['cCrown', 0], 'e': ['cTer0', 0], 'i': ['cTer1', 0], 'k': ['cTer2', 0], 'm': ['cGrove', 0], '4': ['cFar0', 0], '5': ['cFar1', 0], '6': ['cFar2', 0], 'Z': ['CHEST', 0], '1': ['mShopW', 0], '2': ['mShopI', 0], '3': ['mShopN', 0],
     'R': ['ROOF_th', 0], 'K': ['ROOF_kw', 0], 'W': ['WALL', 0], 'D': 'doorPlain', 'I': 'doorItem', 'A': 'doorWeapon', 'N': 'doorInn', '7': 'doorSake', 'B': 'doorBig', 'L': 'doorTera', 'O': ['ROOF_tr', 0], 'u': ['teraWall', 0],
+    'v': ['bakuWall', 0], 'r': 'doorBaku',   // 博多の 大賭場（2026-12-16）
     'P': 'jPave', '0': ['jCas', 0], '9': 'jGate',   // 鹿児島の城下（2026-11-29）：石畳と天守
   },
   in: {
     '#': ['wallIn', 0], 'S': ['wallShoji', 0], 'L': ['wallScroll', 0], 'Y': ['shelfItem', 0], 'Q': ['rackWeapon', 0], 'a': ['altar', 0],
     '_': 'wood', ':': 'tatami', 'd': 'doma', 'X': ['void', 0], 'E': 'exitMat', 'C': ['counter', 0], 'O': ['koshi', 0], 'Z': ['CHEST', 0], 'f': ['futon', 0],
     'i': ['irori', 0], 'n': ['tansu', 0], 'P': ['pot', 0], 'b': ['barrel', 0], 'z': 'zabuton', 'k': ['katanaStand', 0], 'm': ['kamado', 0],
+    'r': 'hiMo', '(': 'hiMoL', ')': 'hiMoR', 'G': ['kinWall', 0], 'B': ['chochinWall', 0], '<': ['bonL', 0], '-': ['bonM', 0], '>': ['bonR', 0], '+': ['bonT', 0], '[': ['bonLw', 0], '=': ['bonMw', 0], ']': ['bonRw', 0],   // 博多の 大賭場
     'U': 'stairsUp', 'D': 'stairsDn',   // 城の中の階段（2026-11-29 鹿児島城）
   },
   cave: {
@@ -3900,7 +3922,7 @@ async function afterStep() {
     }
   }
 }
-const ACROSS_T = new Set(['counter', 'koshi']);
+const ACROSS_T = new Set(['counter', 'bonL', 'bonM', 'bonR', 'bonT', 'bonLw', 'bonMw', 'bonRw', 'koshi']);
 function frontTile() { const [dx, dy] = DIRS[G.pl.dir]; return [G.pl.x + dx, G.pl.y + dy]; }
 async function interact() {
   const [fx, fy] = frontTile();
@@ -4897,7 +4919,7 @@ async function enemyAct(e) {
   const targets = s.target === 'all' ? liveP() : [t1];
   if (s.kind === 'phys') { if (await tryDodge(t1, e)) return; if (s.sfx) SND.sfx(s.sfx); const v = physDamage(e.atk, pDef(t1), s.mult); await hurtMember(t1, v); if (s.curse && t1.hp > 0 && rand() < s.curse && !t1.curse) { t1.curse = true; SND.sfx('dark'); await out(mName(t1) + 'は 呪われた！', 500); } if (s.poison && t1.hp > 0 && rand() < s.poison && !t1.poison) { t1.poison = true; SND.sfx('poison'); await out(mName(t1) + 'は 毒に おかされた！', 500); } return; }
   if (s.kind === 'multi') { for (let k = 0; k < s.hits && t1.hp > 0; k++) { if (await tryDodge(t1, e)) continue; await hurtMember(t1, physDamage(e.atk, pDef(t1), s.mult)); } await counterHit(t1, e); return; }
-  if (s.kind === 'magic') { await fx(s.elem === 'water' ? 'pwater' : 'pfire'); for (const t of targets) await hurtMember(t, Math.round(ri(s.pow[0], s.pow[1]) * e.mul)); return; }
+  if (s.kind === 'magic') { await fx(s.elem === 'water' ? 'pwater' : 'pfire', s.elem === 'water' ? e : null); for (const t of targets) await hurtMember(t, Math.round(ri(s.pow[0], s.pow[1]) * e.mul)); return; }
   if (s.kind === 'cursesong') { await fx('pfire'); for (const t of targets) { await hurtMember(t, Math.round(ri(s.pow[0], s.pow[1]) * e.mul)); if (t.hp > 0 && !t.curse && rand() < s.chance) { t.curse = true; await out(mName(t) + 'は 呪われた！', 450); } } return; }   // 2026-12-08 呪いの歌
   if (s.kind === 'drain') { const v = Math.min(t1.hp, ri(s.pow[0], s.pow[1])); await hurtMember(t1, v); e.hp = Math.min(e.max, e.hp + v); await out(e.name + 'の 傷が いえていく……', 500); return; }
   if (s.kind === 'sleep') {
@@ -4954,18 +4976,22 @@ function tacCatIn(slot, m) {   // 枠に その仲間の 指示が なければ 
   const c = slot && slot.map && slot.map[m.id];
   return c && tacCats(m).includes(c) ? c : 'atk';
 }
+/* 2026-12-16 船長「戦術の 名前は 少しでも パターンが 違うと 名前が 変わる」：前の 二人で 上の 二字、後ろの 二人で 下の 二字。
+   4人なら 625通り すべて 違う 名に なる（船長が 決めた 三つの 名は そのまま） */
+const TAC_IX = { atk: 0, waza: 1, sp: 2, heal: 3, guard: 4 };   // 先頭から 順に [攻撃, 技, 特殊, 回復, 防御]
+const TAC_P = [['怒涛', '疾風', '電光', '剛柔', '攻防'], ['烈火', '万雷', '百花', '水火', '陰陽'], ['奇策', '千変', '神出', '起死', '虚実'], ['仁勇', '慈雨', '妙手', '不滅', '安泰'], ['鉄壁', '堅陣', '深謀', '不動', '金城']];
+const TAC_Q = [['進撃', '迅雷', '石火', '一体', '自在'], ['燎原', '乱舞', '繚乱', '流転', '和合'], ['縦横', '万化', '鬼没', '回生', '変幻'], ['果断', '潤沢', '仁術', '長命', '息災'], ['反攻', '重厚', '遠慮', '明王', '湯池']];
+const TAC_R = ['一閃', '連環', '無双', '養生', '堅守'];
+const TAC_FIX = { '0301': '戦闘巧者', '0121': '一斉射撃' };
 function tacName(slot, ms = tacMembers()) {
   if (!slot) return '（空き）';
   const cs = ms.map(m => tacCatIn(slot, m)), n = cs.length;
-  const a = cs.filter(c => c === 'atk').length, h = cs.filter(c => c === 'heal').length, g = cs.filter(c => c === 'guard').length;
-  const t = cs.filter((c, i) => c === 'waza' || (c === 'sp' && tacSpName(ms[i]) !== 'ためる')).length;
-  if (a === n) return '全軍突撃';
-  if (h + g === n) return '籠城';
-  if (h >= 2) return '持久戦';
-  if (h === 0 && t >= Math.max(2, n - 1)) return '一斉射撃';
-  if (h === 1) return '戦闘巧者';
-  if (g >= 1) return '攻守兼備';
-  return '波状攻撃';
+  if (cs.every(c => c === 'atk')) return '全軍突撃';
+  const k = cs.map(c => TAC_IX[c]);
+  if (n === 4 && TAC_FIX[k.join('')]) return TAC_FIX[k.join('')];
+  if (n < 2) return ['突撃', '妙技', '秘策', '養生', '守勢'][k[0] || 0] + 'の構え';
+  const p = TAC_P[k[0]][k[1]];
+  return p + (n === 2 ? 'の構え' : n === 3 ? TAC_R[k[2]] : TAC_Q[k[2]][k[3]]);
 }
 /* おまかせ：3枠を 自動で 組む（4枠目は 空き）。画面では 枠1が「逐次指示」なので 枠2〜4に あたる */
 function tacPreset(t = tacData(), keep4 = false) {
@@ -5497,6 +5523,14 @@ const BUI = (() => {
       SND.sfx('dark');
       await sleep(2500); G.whiteFlash = 0.5; eff = null; shakeT = 0.4; await sleep(300);
     }
+    else if (kind === 'pwater' && a && a.d) {   // 2026-12-16 船長「左母二郎の 村雨丸が こっちの 攻撃に 見える」：使った 敵が 光って 踏みこみ、水が 敵から 画面の 手前へ 大きく 迫り、味方の 札に 当たる
+      a.flash = 0.25; a.lunge = 1; await sleep(DEBUG.fast ? 0 : 260);
+      const sx = a.x + a.w / 2, sy = a.y + a.h * 0.5, drops = [];
+      for (let i = 0; i < 44; i++) { const an = i * 2.4 + rand(), d = 50 + rand() * 170; drops.push({ t0: rand() * 0.26, dur: 0.3 + rand() * 0.14, tx: sx + Math.cos(an) * d, ty: sy + Math.sin(an) * d * 0.6, r: 3 + rand() * 6 }); }
+      eff = { kind: 'pwater', t: 0, from: [sx, sy], drops };
+      setTimeout(() => { shakeT = 0.35; G.flash = 0.1; if (statusEl && statusEl.animate) statusEl.animate([{ transform: 'translateY(0)', filter: 'none' }, { transform: 'translateY(-5px)', filter: 'brightness(1.5) drop-shadow(0 0 8px #58b4ff)', offset: 0.2 }, { transform: 'translateY(4px)', filter: 'brightness(1.4) drop-shadow(0 0 8px #58b4ff)', offset: 0.5 }, { transform: 'translateY(0)', filter: 'none' }], { duration: 420 }); }, 430);
+      await sleep(820); eff = null; a.lunge = 0;
+    }
     else { FX.burst(kind, a); eff = { kind, t: 0, tgt: a }; await sleep(kind === 'heal' ? 380 : 520); eff = null; }
   }
   function render(dt) {
@@ -5506,7 +5540,7 @@ const BUI = (() => {
     for (const e of B.en) {
       if (e.alpha <= 0) continue;
       let ex = e.x + ox; if (e.shake > 0) { e.shake -= dt; ex += Math.round(Math.sin(G.time * 70) * 2); }
-      const bob = e.d.spr === 'onibi' || e.d.spr === 'uramibi' || e.d.spr === 'tamazusa' ? Math.round(Math.sin(G.time * 3 + e.x) * 2) : 0;
+      const bob = (e.lunge ? 8 : 0) + (e.d.spr === 'onibi' || e.d.spr === 'uramibi' || e.d.spr === 'tamazusa' ? Math.round(Math.sin(G.time * 3 + e.x) * 2) : 0);
       cx.globalAlpha = e.alpha * 0.35; cx.fillStyle = '#000'; cx.beginPath(); cx.ellipse(ex + e.w / 2, 161, e.w * 0.38, 4, 0, 0, Math.PI * 2); cx.fill();
       cx.globalAlpha = e.alpha;
       if (e.flash > 0) { e.flash -= dt; if (Math.floor(e.flash * 20) % 2 === 0) { cx.globalAlpha = 1; continue; } }
@@ -5542,6 +5576,19 @@ const BUI = (() => {
       else if (eff.kind === 'water') { for (let i = 0; i < 5; i++) { const y = 70 + i * 22 + Math.sin(k * 10 + i) * 4; cx.fillStyle = 'rgba(160,220,255,0.7)'; cx.fillRect(((k * 600 + i * 50) % (VW + 80)) - 80, y | 0, 80, 2); } for (let i = 0; i < 30; i++) { cx.fillStyle = '#e6f6ff'; cx.fillRect(rand() * VW | 0, 60 + rand() * 110 | 0, 2, 2); } }
       else if (eff.kind === 'wind') { const f = Math.min(1, k / 0.15); cx.fillStyle = 'rgba(90,190,255,' + 0.16 * f + ')'; cx.fillRect(0, 0, VW, VH); for (let i = 0; i < 26; i++) { const len = 40 + (i * 37) % 70, y = 62 + (i * 53) % 104, x = VW + 20 - ((k * (520 + (i * 71) % 380) + i * 61) % (VW + len + 40)); cx.fillStyle = i % 3 ? 'rgba(200,240,255,' + 0.75 * f + ')' : 'rgba(255,255,255,' + 0.95 * f + ')'; cx.fillRect(x | 0, y, len, i % 4 ? 1 : 2); } }
       else if (eff.kind === 'pfire') { cx.fillStyle = 'rgba(200,60,255,' + (0.3 - k * 0.35) + ')'; cx.fillRect(0, 0, VW, VH); }
+      else if (eff.kind === 'pwater' && eff.from) {
+        const [sx, sy] = eff.from, q = Math.min(1, k / 0.3);
+        cx.lineCap = 'round';   // 敵の 手もとの 横なぎの 太刀筋
+        if (k < 0.4) { cx.strokeStyle = 'rgba(235,248,255,' + (1 - k / 0.4) + ')'; cx.lineWidth = 3; cx.beginPath(); cx.ellipse(sx, sy + 8, 38, 12, 0, Math.PI * (1 - q), Math.PI); cx.stroke(); }
+        for (const r of eff.drops) {
+          const p = (k - r.t0) / r.dur; if (p < 0) continue;
+          if (p > 1) { const a2 = 1 - (p - 1) / 0.8; if (a2 <= 0) continue; cx.strokeStyle = 'rgba(210,240,255,' + a2 * 0.8 + ')'; cx.lineWidth = 1.5; cx.beginPath(); cx.arc(r.tx, r.ty, r.r * (1.2 + (p - 1) * 1.6), 0, 7); cx.stroke(); continue; }
+          const u = p * p, X = v => sx + (r.tx - sx) * v, Y = v => sy + (r.ty - sy) * v, v0 = Math.max(0, u - 0.16);
+          cx.strokeStyle = 'rgba(110,190,255,0.75)'; cx.lineWidth = 1 + r.r * u; cx.beginPath(); cx.moveTo(X(v0), Y(v0)); cx.lineTo(X(u), Y(u)); cx.stroke();
+          cx.fillStyle = '#eefaff'; cx.beginPath(); cx.arc(X(u), Y(u), 1 + r.r * u, 0, 7); cx.fill();
+        }
+        if (k > 0.4) { cx.fillStyle = 'rgba(80,160,255,' + Math.max(0, 0.38 - (k - 0.4)) + ')'; cx.fillRect(0, 0, VW, VH); }
+      }
       else if (eff.kind === 'pwater') { cx.fillStyle = 'rgba(80,160,255,' + (0.3 - k * 0.35) + ')'; cx.fillRect(0, 0, VW, VH); }
       else if (eff.kind === 'heal') { for (let i = 0; i < 24; i++) { cx.fillStyle = pick(['#bff7c9', '#fff6c8', '#9be7ff']); cx.fillRect(rand() * VW | 0, (VH - (k * 300 + i * 13) % VH) | 0, 2, 2); } }
       else if (eff.kind === 'spell') { cx.fillStyle = 'rgba(255,255,255,' + (0.3 - k * 0.5) + ')'; cx.fillRect(0, 0, VW, VH); }
@@ -5847,7 +5894,7 @@ function goalNow() {
   if (!f('ch1')) {   // 後の段階から順に見る（先に進んだ目印があれば、それより前の目的は出さない）
     if (f('karoDone') && !f('kyuDone')) return '古寺の 奥の 院で、|豊後の 蜘蛛を 倒し、|孝の 玉と 村雨丸を 取り返そう。';
     if (f('nueTook') && f('kyuDone')) return '親兵衛を さらった 鵺は|海の 向こうへ 飛んだ。||門司の 港から 船で|本州へ 渡ろう。';
-    if (f('nueTook')) return f('koderaMon') ? '国東の 古寺の 奥へ 進もう。|本物の 村雨丸が ある。' : '三つの 鐘が そろった。||府内から 東の 国東の 古寺へ。|鐘で 山門を 開けよう。';
+    if (f('nueTook')) return f('koderaMon') ? '国東の 古寺の 奥へ 進もう。|本物の 村雨丸が ある。' : !f('kaneSeen') ? '本物の 村雨丸は 国東の 古寺。||府内から 東の 半島だ。' : '三つの 鐘が そろった。||府内から 東の 国東の 古寺へ。|鐘で 山門を 開けよう。';
     if (f('shinbeSaved')) return '親兵衛を 門司の 母の もとへ|送り届けよう。';
     if (f('kamiKnown')) return f('saraiDone') ? '奥の 牢の 親兵衛を|助け出そう。' : '親兵衛は 門司の 東の 山の|洞窟に いるらしい。||助けに 行こう。';
     if (f('oginPaid')) return '門司で 子どもが 神隠しに|遭ったと 聞いた。||門司の 港へ 行こう。';
@@ -5857,7 +5904,7 @@ function goalNow() {
     if (f('kobunBeat')) return '賭場の 様子が おかしい。||博多屋の 看板娘、お銀が|何か 知って いそうだ。';
     if (f('yojinHint') || f('joren') || f('haka1000')) return '賭場の 用心棒は ただ者では ない。||' + (f('haka1000') ? '1000文 勝った。|賭場を 出れば 現れる はずだ。' : f('joren') ? '賭場で 1000文を 張って 勝ち、|帰ろうと して みよう。' : '賭場で 500文を 張って|二度 勝とう。');
     if (f('kyuDone')) return '謀反の 疑いは 晴れた。||博多へ 行って みよう。';
-    if (f('genJoin') && f('koderaOpen')) return '古寺の 山門を 開ける|鐘が 二つ 足りない。||一つは 博多の 賭場の 庄屋が|持っているらしい。';
+    if (f('genJoin') && f('koderaOpen')) return f('kaneSeen') ? '古寺の 山門は 開かない。||博多の 関所なら、現八の|十手で 通れる。' : '本物の 村雨丸は 国東の 古寺。||府内から 東の 半島だ。|合言葉は 現八が 知っている。';
     if (f('genRumor')) return '現八は 日向村で|待っているらしい。||会いに 行こう。';
     if (f('koderaOpen')) return '本物の 村雨丸は 国東の 古寺。|府内から 東の 半島だ。||先に 現八を 探そう。|居酒屋で 噂を 集めよう。';
     if (f('bunbeAsk')) return b.reishi
@@ -5865,7 +5912,7 @@ function goalNow() {
       : '文五兵衛どのに 赤い 霊芝が いる。||霊芝は 日向の 西、妖の森の 奥。|豊後回りで 日向へ 行こう。';
     if (f('gateTurned')) return '城には 入れない。||城下の 居酒屋で|手がかりを 探そう。';
     if (f('genInn')) return '村雨丸を 取り返さねば。||熊本の 城へ 行こう。';
-    if (f('genFight')) return f('genCarry') ? '現八を 担いで、城下の|宿へ 運ぼう。' : '川原の どこかに|現八が 流れついている はずだ。';
+    if (f('genFight')) return f('genCarry') ? '現八を 担いで、城下の|宿の 女将に 頼もう。' : '川原の どこかに|現八が 流れついている はずだ。';
     if (f('surikae')) return '廊下を 走れ！ 足を 止めるな。||上へ 逃げる 階段を 探せ！';
     if (f('swordGiven')) return '家老に 刀を 預けた。||奥の 御殿へ 上がろう。|殿が お待ちだ。';
     if (f('tegata')) return '通行手形が あれば|肥後の 関所を 通れる。||熊本の 城へ 行こう。';
@@ -6862,7 +6909,7 @@ async function releaseSosuke() {
   removeItem('rouKey'); setFlag('sosuke');
   leaveNpcs(gks);
   if (G.pl) refreshFollowers();
-  SND.stopBgm(); await SND.jingle('join'); SND.bgm('cave');
+  SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);   /* 2026-12-16 船長：荘助が 加わると 洞窟の 曲が 変わっていた */
   await say('犬川荘助が 仲間に くわわった！');
   await benchPick();
   await say('日南へ 戻り、|権六を 問い詰めましょう！', { name: N.sosuke });
@@ -7141,11 +7188,12 @@ async function genHyugaJoin() {
    ギヤマンの鐘＝左母二郎（浜路から）、ベルマンの鐘＝博多の賭場の庄屋、ドーマンの鐘＝門司の人さらい */
 const KANE = [['kaneG', 'ギヤマン'], ['kaneB', 'ベルマン'], ['kaneD', 'ドーマン']];
 const kaneAll = () => KANE.every(([k]) => G.bag[k]);
+/* 2026-12-16 船長「源八が 鐘のことを 言うのは 過剰。木仏も。基本は 寺で 気付く」：鐘の ことは 誰も 先に 言わない。
+   山門の くぼみを 見た あとで、現八が 関所を 通れる ことだけ 言う */
 async function kaneHint() {
-  if (kyuDone() || flag('koderaMon') || flag('kaneHint')) return;
+  if (kyuDone() || flag('koderaMon') || flag('kaneHint') || !flag('kaneSeen') || !flag('genJoin')) return;
   setFlag('kaneHint');
-  await say('家老は 国東の 古寺に おる。|山門を 開けるには、|三つの 鐘が いる。', { name: N.gen });
-  await say((G.bag.kaneG ? '一つは 浜路どのの 鐘だな。||' : '') + '次の 一つは、博多の|賭場の 庄屋が 持って おる。|わしの 十手で 関所を 通ろう。', { name: N.gen });
+  await say('わしの 十手が あれば、|博多の 関所を 通れる。||あちらも 当たって みよう。', { name: N.gen });
 }
 /* ---------------- 霧島山 洞窟 ---------------- */
 STORY.cave1 = {
@@ -7770,9 +7818,10 @@ async function izakaya(cost, lineOf, who = '居酒屋の女将') {
   const c = await ask('いらっしゃい。|一杯 ' + cost + '文 だよ。', ['飲む', 'やめる'], W);
   if (c !== 0) { await say('また おいで。', W); return; }
   if (G.gold < cost) { await say('お足が 足りないね。', W); return; }
+  const t = lineOf();   // 2026-12-16 船長「居酒屋は 言う事が 変化しなくていい。最終的なことのみ」：一軒に 話は 一つ。まだ 話が ない 時は お代を 取らない
+  if (!t) { await say('今日は 話の 種も ないねえ。||お代は いいから、|ゆっくり して いきな。', W); return; }
   G.gold -= cost; SND.sfx('buy');
-  const t = lineOf();
-  await say(t || 'このところ 静かな もんさ。|ゆっくり して いきな。', W);
+  await say(t, W);
   Save.auto();
 }
 function izakayaMap(id, back) {
@@ -7822,10 +7871,7 @@ STORY.nichinan = {
 };
 townInn('inn_nichi', '日南の宿', ['nichinan', 3, 4], 6, 'nichi');
 izakayaMap('iza_nichi', ['nichinan', 16, 4]).npcs.push({ id: 'okami', sprite: 'woman2', name: '居酒屋の女将', x: 4, y: 1, pic: ['bg_iza', 'p_izaokami'], talk: () => izakaya(50, () => {
-  if (!flag('kashira')) { setFlag('izaNichinan'); return '青島へ 渡る 船かい？||山賊どもが 船を|持ってるって 話だよ。'; }
-  if (!flag('sosuke')) return '青島の 牢の 錠前は|からくり錠だってさ。||日向村の 鍛冶屋なら|何とか するかもね。';
-  if (!flag('gonConfess')) return '庄屋さまの 屋敷には|このところ 柄の 悪い|浪人が 出入りしてるよ。';
-  return null;
+  setFlag('izaNichinan'); return '青島へ 渡る 船かい？||山賊どもが 船を|持ってるって 話だよ。';
 }) });
 MAPS.arms_nichi = { name: '鍛冶屋', kind: 'in', bgm: 'village', rows: MAPS.weapon_shop.rows };
 STORY.arms_nichi = { warps: [{ x: 4, y: 5, to: 'nichinan', tx: 15, ty: 10, dir: 'down' }],
@@ -7964,25 +8010,37 @@ async function swapFakeSword() {
     await say('信乃は ' + ITEMS[sw].name + 'に 持ち替えた。');
   } else await say('その 錆びた 刀では 戦えません。|城下の 鍛冶屋で 刀を 求めましょう。', { name: N.sosuke });
 }
-STORY.inn_kuma.onEnter = async () => {
-  if (flag('genCarry') && !flag('genInn')) {   // 現八を担いで宿へ（2026-11-30 船長：小文吾はここに出さない）
-    setFlag('genInn');
-    await say('まあ！ 二人とも ずぶ濡れじゃ ないか。|奥で 寝かせて おやり。', { name: '宿の女将' });
-    G.party = G.party.filter(m => !m.tmp); if (G.reserve) G.reserve = G.reserve.filter(m => !m.tmp); refreshFollowers();
-    { const n = STORY.inn_kuma.npcs.find(d => d.id === 'genz'); G.npcs.push(Object.assign(mkMover(n.sprite, n.x, n.y, n.dir), { def: n, id: n.id, hx: n.x, hy: n.y, wt: 1 })); }
-    if (G.flags.stash) {   // 2026-12-07 船長：荘助は宿の中に立っていて、話しかけると会話が始まる
-      const n = STORY.inn_kuma.npcs.find(d => d.id === 'soswait'); G.npcs.push(Object.assign(mkMover(n.sprite, n.x, n.y, n.dir), { def: n, id: n.id, hx: n.x, hy: n.y, wt: 99 }));
-      await say('（奥に いるのは……荘助だ！）');
-    } else await say('（村雨丸は すり替えられた。|取り返さねば……）');
+/* 2026-12-16 船長：宿へ 着いた 途端に 寝ているのは 変。女将に 話しかけて 一泊 頼み、朝に なると 現八が 寝ている */
+async function genStay() {
+  const W = { name: '宿の女将' }, cost = 24;
+  await Pic.scene('bg_inn', 'p_okami');
+  const gp = goldPanel(Pic.has('bg_inn') ? 136 : 8);
+  try {
+    await say('まあ！ 二人とも ずぶ濡れじゃ|ないか。', W);
+    if (await ask('お二人 ひと晩 ' + cost + '文だよ。\n泊まって いくかい？', undefined, W) !== 0) { await say('そっちの 人、顔が 真っ青だよ。|早く 休ませて おやり。', W); return; }
+    if (G.gold >= cost) { G.gold -= cost; gp.redraw(); await say('奥に 布団を 敷いたよ。|ゆっくり 寝かせて おやり。', W); }
+    else await say('お代は あとで いいさ。|奥に 布団を 敷いたよ。', W);
+    await fadeTo(1, 500); Pic.hide(); gp.remove(); SND.stopBgm(); await SND.jingle('inn');
+    setFlag('genInn'); G.lastInn = 'kuma';
+    G.party = G.party.filter(m => !m.tmp); if (G.reserve) G.reserve = G.reserve.filter(m => !m.tmp);
+    healLiving(); refreshFollowers();
+    const put = (id, wt) => { const n = STORY.inn_kuma.npcs.find(d => d.id === id); G.npcs.push(Object.assign(mkMover(n.sprite, n.x, n.y, n.dir), { def: n, id: n.id, hx: n.x, hy: n.y, wt })); };
+    put('genz', 1); if (G.flags.stash) put('soswait', 99);   // 2026-12-07 船長：荘助は宿の中に立っていて、話しかけると会話が始まる
+    await sleep(200); await fadeTo(0, 500); SND.bgm(G.map.def.bgm);
+    await say('おはよう。お連れさんは|まだ 眠って いるよ。', W);
+    await say(G.flags.stash ? '（奥に いるのは……荘助だ！）' : '（村雨丸は すり替えられた。|取り返さねば……）');
     Save.auto();
-    return;
-  }
-  if (flag('genInn') && flag('genOut') && !flag('genGone') && !flag('genJoin')) {   /* 2026-12-15 船長：一度 村を出て 宿へ戻ると、女将が 一度だけ こう言う */
-    setFlag('genGone'); G.npcs = G.npcs.filter(n => n.id !== 'genz');
-    await say('あの ガタイの いい お兄さんなら|今朝 出て いったよ。', { name: '宿の女将' });
-    await say('それにしても あんた、|いい 男だねえ。', { name: '宿の女将' });
-  }
-};
+  } finally { gp.remove(); Pic.hide(); }
+}
+/* 現八が 出て いった 知らせ。2026-12-16 船長「女将が その 台詞を 言わない」：城下を 出ずに 文五兵衛に 会うと 先に 出立した ことに なり、台詞が 飛んでいた */
+const genByeDue = () => flag('genInn') && (flag('genOut') || flag('genGone')) && !flag('genBye') && !flag('genJoin');
+async function genBye() {
+  setFlag('genBye'); setFlag('genGone'); G.npcs = G.npcs.filter(n => n.id !== 'genz');
+  await say('あの ガタイの いい お兄さんなら|今朝 出て いったよ。', { name: '宿の女将' });
+  await say('それにしても あんた、|いい 男だねえ。', { name: '宿の女将' });
+}
+{ const o = STORY.inn_kuma.npcs.find(n => n.id === 'okami'), t0 = o.talk; o.talk = async () => { if (flag('genCarry') && !flag('genInn')) return genStay(); if (genByeDue()) await genBye(); return t0(); }; }
+STORY.inn_kuma.onEnter = async () => { if (genByeDue()) await genBye(); };
 
 /* 小文吾と病床の文五兵衛の家（熊本の城下の南西。2026-11-30 船長：古那屋から移す） */
 MAPS.house_kobun = { name: '文五兵衛の家', kind: 'in', bgm: 'village', rows: [
@@ -8262,7 +8320,6 @@ async function giveReishi() {
   SND.sfx('shine'); G.whiteFlash = 0.2;
   await say('その 刀こそ 本物の 村雨丸だ！', { name: N.shino });
   setFlag('koderaOpen');
-  await say('その 古寺の 山門には、|鐘の 形の くぼみが 三つ|あるそうじゃ。', { name: N.bunbe });
   await say('古寺は 府内から 東の 半島じゃ。|気を つけて 行きなされ。', { name: N.bunbe });
   Save.auto();
 }
@@ -8276,7 +8333,7 @@ STORY.hakata = {
   ],
   npcs: [
     { id: 'm1', sprite: 'merchant', name: '商人', x: 8, y: 7, wander: true, radius: 3, talk: say1('商人', () => flag('ch1') ? 'お銀ちゃん、近ごろ 顔を|とんと 見ないね。' : '博多屋の 看板娘の お銀ちゃんは、|商売上手で 評判さ。') },
-    { id: 'w1', sprite: 'woman1', name: '町の女', x: 16, y: 11, wander: true, radius: 2, talk: say1('町の女', () => kyuDone() ? '空の 色が 明るく なった 気が するよ。|妖気が 晴れたって 本当かね。' : '門司の 港は 妖気が 濃くて|このところ 船が 出ないんだって。') },
+    { id: 'w1', sprite: 'woman1', name: '町の女', x: 16, y: 11, wander: true, radius: 2, talk: say1('町の女', () => kyuDone() ? '空の 色が 明るく なった 気が するよ。|妖気が 晴れたって 本当かね。' : flag('kaneSeen') && !flag('shoyaDone') ? '賭場の 庄屋は、南蛮渡りの|鐘を 自慢して いるそうだよ。' : '門司の 港は 妖気が 濃くて|このところ 船が 出ないんだって。') },
     { id: 'tr', sprite: 'traveler', name: '旅の男', x: 12, y: 4, wander: true, radius: 2, talk: say1('旅の男', '門司へは 南の 関所を 出て、|東の 街道を まっすぐ。||豊後の 府内へは 門司から|南へ 下る 道が ある。') },
   ],
   objects: [look(13, 6, ['井戸だ。'])],
@@ -8328,9 +8385,10 @@ townHouse('house_funa', '民家', ['funai', 4, 10], [{ id: 'oba', sprite: 'kamez
 async function koderaEnter() {
   if (flag('koderaMon') || kyuDone()) return true;
   await say('荒れはてた 古寺だ。|山門は かたく 閉ざされている。||山門の 柱に、鐘の 形の|くぼみが 三つ ある……');
+  setFlag('kaneSeen');
   if (!flag('koderaOpen')) { await say('（今は 入れない）'); return false; }
-  const no = KANE.filter(([k]) => !G.bag[k]).map(([, n]) => n + 'の鐘');
-  if (no.length) { await say('（まだ ' + no.join('と|') + 'が 足りない）'); return false; }
+  const has = KANE.filter(([k]) => G.bag[k]).map(([, n]) => n + 'の鐘'), left = 3 - has.length;
+  if (left) { await say((has.length ? '（' + has.join('と|') + 'が|ぴたりと はまりそうだ。||' : '（') + '鐘が あと ' + ['', '一つ', '二つ', '三つ'][left] + ' 足りない）'); await kaneHint(); return false; }
   await say('信乃は 三つの 鐘を|くぼみに はめた。');
   for (const [k, n] of KANE) { SND.sfx('shine'); G.whiteFlash = 0.15; await say(n + 'の鐘が 鳴った……！'); }
   SND.sfx('door'); G.shake = 0.6;
@@ -8511,21 +8569,17 @@ function izakayaAt(id, back, cost, who, lineOf) {
   izakayaMap(id, back).npcs.push({ id: 'okami', sprite: who === '居酒屋の 姉ちゃん' ? 'woman1' : 'woman2', name: who, x: 4, y: 1, pic: ['bg_iza', who === '居酒屋の 姉ちゃん' ? 'p_izanee' : 'p_izaokami'], talk: () => izakaya(cost, lineOf, who) });
 }
 izakayaAt('iza_kuma', ['kumamoto', 4, 20], 100, '居酒屋の女将', () => {
-  if (flag('surikae') && !flag('bunbeAsk')) { setFlag('izaKuma'); return '城の 騒ぎかい？||城下の 外れの 一軒家の 爺さんが、|あの晩の 騒ぎを 見て いたそうだよ。'; }
-  if (flag('bunbeAsk') && !flag('bunbeOk')) return '妖の森の 霊芝かい？||日向の 西の 深い 森の|いちばん 奥だってさ。';
-  if (flag('genGone') && !flag('genJoin')) return '十手を 下げた お侍が、|人を 探して 飲みに 来たよ。';
-  return null;
+  if (!flag('surikae')) return null;
+  setFlag('izaKuma'); return '城の 騒ぎかい？||城下の 外れの 一軒家の 爺さんが、|あの晩の 騒ぎを 見て いたそうだよ。';
 });
 izakayaAt('iza_moro', ['morodomi', 9, 4], 100, '居酒屋の 姉ちゃん', () => {
-  if (flag('koderaOpen') && !flag('genJoin')) { setFlag('aikoHint'); return '古寺の 塗り壁かい？||あの 合言葉は、捕手の|現八って 人が 知ってるそうよ。'; }
-  if (flag('genGone') && !flag('genJoin')) return '十手の お侍が この湊まで|人を 探しに 来てたよ。';
+  if (flag('koderaOpen')) { setFlag('aikoHint'); return '古寺の 塗り壁かい？||あの 合言葉は、捕手の|現八って 人が 知ってるそうよ。'; }
   return '妖怪が 悪くて 人間が いいとは|限らないよ。||あたしは 人間の 欲の 方が|よっぽど 怖いね。';
 });
 izakayaAt('iza_funa', ['funai', 10, 4], 100, '居酒屋の女将', () => {
-  if (flag('koderaOpen') && !flag('genJoin')) { setFlag('genRumor'); return '現八って 捕手かい？||日向の 村へ 戻って、|そこで 待つと 言ってたよ。'; }
-  if (flag('bunbeAsk') && !flag('bunbeOk') && !G.bag.reishi) return '妖の森の 霊芝かい？||日向の 西の 深い 森の|いちばん 奥だってさ。';   // 2026-12-10 船長：霊芝を取りに行く途中で寄ると何も聞けず100文損だった
-  if (flag('kobunBeat') && !flag('kobunJoin')) return '博多の 賭場で 家を 取られた 男が|府内にも 流れて きたよ。';
-  return null;
+  if (!flag('koderaOpen')) return null;
+  if (!flag('genJoin')) setFlag('genRumor');
+  return '現八って 捕手かい？||日向の 村へ 戻って、|そこで 待つと 言ってたよ。';
 });
 
 /* 賭場：丁半。当たれば 張った額の 2倍が 戻る。博多だけは 大博打 */
@@ -8588,7 +8642,7 @@ async function hakataLeave() {
   await say('お客さん、荒らして もらっちゃ|困るな。', { name: '用心棒' });
   if (n) { n.dir = 'down'; G.pl.dir = 'up'; }
   const r = await fight(['yojinbo'], { boss: true, bg: 'rouka', intro: '賭場の 用心棒が 立ちはだかった！', winText: '用心棒を うちまかした！' });
-  G.pl.y = 4; G.pl.fy = 4; G.pl.dir = 'up';
+  G.pl.y = G.pl.fy = STORY.baku_haka.warps[0].y - 1; G.pl.dir = 'up';
   if (r !== 'win') return false;
   setFlag('kobunBeat');
   await say('お前 強いな。||その 眼光には ただならぬ ものを|感じる。また 会おう。', { name: '用心棒' });
@@ -8625,7 +8679,39 @@ STORY.kumamoto.warps.push({ x: 4, y: 19, to: 'iza_kuma', tx: 4, ty: 4, dir: 'up'
 STORY.funai.warps.push({ x: 10, y: 3, to: 'iza_funa', tx: 4, ty: 4, dir: 'up' }, { x: 11, y: 9, to: 'baku_funa', tx: 4, ty: 4, dir: 'up' });
 STORY.morodomi.warps.push({ x: 9, y: 3, to: 'iza_moro', tx: 4, ty: 4, dir: 'up' });
 STORY.moji.warps.push({ x: 9, y: 3, to: 'baku_moji', tx: 4, ty: 4, dir: 'up' });
-STORY.hakata.warps.push({ x: 8, y: 9, to: 'baku_haka', tx: 4, ty: 4, dir: 'up' });
+STORY.hakata.warps.push({ x: 8, y: 9, to: 'baku_haka', tx: 9, ty: 10, dir: 'up' });
+/* 2026-12-16 船長「博多の賭場は それとわかるように 大きな施設で。お客も 張り子も 何人も。バカラのような 雰囲気」 */
+MAPS.baku_haka = { name: '博多の大賭場', kind: 'in', bgm: 'village', rows: [
+  'XBGGBGGBGGGBGGBGGBX',
+  'Xb______(r)______bX',
+  'X_______(r)_______X',
+  'X_[===]_(r)_[===]_X',
+  'X_______(r)_______X',
+  'X(((((((rrr)))))))X'.replace(/[()]/g, 'r'),
+  'Xrrr<----+---->rrrX',
+  'XrrrrrrrrrrrrrrrrrX',
+  'X_______(r)_______X',
+  'X_[===]_(r)_[===]_X',
+  'X_______(r)_______X',
+  'XXXXXXXXXEXXXXXXXXX'] };
+{
+  const S = STORY.baku_haka, open = () => !flag('kobunJoin'), T = S.npcs.find(n => n.id === 'tsubo'), Y = S.npcs.find(n => n.id === 'yojin');
+  Object.assign(S.warps[0], { x: 9, y: 11 }); Object.assign(T, { x: 9, y: 5 }); Object.assign(Y, { x: 11, y: 10, dir: 'left' });
+  S.objects = [look(1, 1, ['上客に ふるまう 酒樽だ。']), look(17, 1, ['上客に ふるまう 酒樽だ。']), look(9, 0, ['金の 壁だ。|提灯の 明かりで まぶしい。'])];
+  const P = (id, sprite, name, x, y, dir, f, g) => S.npcs.push({ id, sprite, name, x, y, dir, cond: open, talk: say1(name, () => cheatOn() && g ? g : f) });
+  // 卓の 張り子（壺や 札を あつかう 者）
+  const side = 'この 卓は 満席で ございやす。||真ん中の 大卓へ どうぞ。';
+  P('hk1', 'man1', '張り子', 4, 2, 'down', side); P('hk2', 'man2', '張り子', 14, 2, 'down', side); P('hk3', 'woman2', '張り子', 4, 8, 'down', side); P('hk4', 'man1', '張り子', 14, 8, 'down', side);
+  // 客
+  P('kq1', 'merchant', '豪商', 3, 4, 'up', 'ここの 張りは 百文からだ。|よその 賭場とは 桁が 違う。', 'おかしい……。|近ごろ 一度も 勝てぬ。');
+  P('kq2', 'woman1', '町の女', 5, 4, 'up', '丁！ 丁よ！|お願い、丁！', '家まで 取られちまった……');
+  P('kq3', 'traveler', '旅の男', 13, 4, 'up', '門司で 稼いだ 金が|半刻で 消えた……。', '門司で 稼いだ 金が|四半刻で 消えた……。');
+  P('kq4', 'man2', '若旦那', 15, 4, 'up', '次で 取り返す。|次こそ 取り返す！', '勝ちそうに なると、なぜか|必ず 目が ひっくり返るんだ。');
+  P('kq5', 'merchant', '唐物屋', 6, 7, 'up', '静かに。いま 大事な|勝負どころ なのだ。', '……また 負けだ。');
+  P('kq6', 'woman1', '芸者', 12, 7, 'up', '大きく 張る お人は|粋だねえ。', '用心棒の 兄さんが いた|ころは、良かったねえ。');
+  P('kq7', 'oldman', 'ご隠居', 3, 10, 'up', 'わしは 見て いるだけじゃ。|これが いちばん 儲かる。', '見て おると 分かるぞ。|近ごろの 目は 妙じゃ。');
+  P('kq8', 'man2', '漁師', 15, 10, 'up', 'ひと月ぶんの 魚が|一晩で 銭に 化けたぜ！', 'ひと月ぶんの 魚が|一晩で 消えちまった……');
+}
 
 /* 新しい敵（色違い）。人の敵は肌の色を残す */
 Object.assign(YOKAI_VAR, {
@@ -8676,6 +8762,11 @@ async function oginTalk() {
     G.gold += 1000; setFlag('oginTip'); setFlag('oginLoan'); SND.sfx('item');
     await say('（お銀から 1000文 借りた。|残りの 500文は 自分で 用意しよう）');
     Save.auto(); return;
+  }
+  if (!flag('kobunBeat') && !flag('oginUwasa')) {   // 2026-12-16 船長
+    setFlag('oginUwasa');
+    await say('博多では 賭場が 賑わってるが、|良くない 噂も 聞くねえ。', O);
+    await say('あんたら、よそから 来たのかい。|遊び方には 気を つけなよ。', O);
   }
   const g0 = G.gold;
   await shop(HAKATAYA, { name: 'お銀', price: HAKATA_PRICE, hello: '博多屋へ ようこそ。|値は 張るけど、本物しか|置いてないよ。' });
@@ -8837,7 +8928,7 @@ async function shinbeHome() {
   G.map.objects = G.map.objects.filter(o => o !== nue); G.tint = null;
   await say('親兵衛！！', H);
   await say('あれは 鵺だ！|海を 越えて|東へ 飛んだぞ！', { name: N.gen });
-  await say(kyuDone() ? '追うなら 船だ。|船頭に 頼もう。' : '海は 古寺の 妖気で|荒れて いる。' + (kaneAll() ? '||鐘は 三つ そろった。|まず 国東の 古寺だ！' : ''), { name: N.shino });
+  await say(kyuDone() ? '追うなら 船だ。|船頭に 頼もう。' : '海は 古寺の 妖気で|荒れて いる。' + (kaneAll() && flag('kaneSeen') ? '||鐘は 三つ そろった。|まず 国東の 古寺だ！' : ''), { name: N.shino });
   setFlag('nueTook'); SND.bgm(G.map.def.bgm);
   Save.auto();
 }
@@ -10758,6 +10849,7 @@ function zashikiHint() {
   if (flag('koderaMon') && !flag('kyuDone')) return '古寺の 化け物はね、火が\n大きらいなんだって。';
   if (!flag('kobunJoin')) return '博多屋の お銀さんは\n賭場の 秘密を 知ってるよ。';
   if (!flag('nueTook')) return '門司の 東の 山に、\n悪い 人たちが 住んでるよ。';
+  if (!flag('kyuDone') && !flag('kaneSeen')) return '国東の 古寺は\n府内から 東の 半島だよ。';
   if (!flag('kyuDone')) return '鐘が 三つ そろうと、\n古寺の 門が 開くんだって。';
   if (flag('suigunHint') && !flag('rashinGot')) return '諸富の 沖の 沈んだ 船、\n大潮の 夜なら 歩いて 行けるよ。';
   return '博多屋の お銀さん、\n大の 犬好きなんだって。';
@@ -11923,7 +12015,7 @@ function bigMove(town, room, roof = 'K', door = 'B') {
      下の2マスが山門で、踏むと寺の中へ。寺を出ると山門の前の野原に戻る。
      対馬は野原が無い（船でしか行けない）ので寺は置かない。道場・お銀の店・対馬の館は町の中の大きな建物のまま */
 growTown('kagoshima', [bigMove('kagoshima', 'dojo')]);
-growTown('hakata', [bigMove('hakata', 'ogin_mise')]);
+growTown('hakata', [bigMove('hakata', 'ogin_mise'), { ...bigMove('hakata', 'baku_haka', 'K', 'r'), wall: 'v' }]);
 growTown('tsushima', [bigMove('tsushima', 'tsu_yakata')]);
 
 /* 2026-12-06 船長「城や寺のグラフィックがあまりにもへぼい。リアル志向でいこう。bing（絵師）に描かせろ」
@@ -12115,7 +12207,7 @@ STORY.cave15 = {
   ],
   objects: [
     chest('c_cave15a', 3, 2, { item: 'uchigatana' }),
-    chest('c_cave15b', 27, 14, { item: 'tetsubo' }),
+    chest('c_cave15b', 27, 14, { item: 'chikara' }),
     chest('c_cave15c', 3, 11, { item: 'marugan', n: 3 }),
     chest('c_cave15d', 27, 18, { item: 'yakusou', n: 4 }),
     look(18, 7, ['山へ 登った 者の 骨だ……|刀が 折れて いる。'], { block: false }),
@@ -13495,6 +13587,8 @@ async function openingEvent2() {
   setFlag('opening'); sceneClose(); refreshFollowers(); Save.auto();
 }
 async function summitTama() {
+  await say('玉は 返して もらうぞ、|左母二郎。', { name: N.shino });   // 2026-12-16 船長
+  G.map.objects = G.map.objects.filter(o => o.type !== 'tama');
   await say('『孝』の 玉だ！||信乃が 拾い上げると――'); SND.sfx('dark'); G.shake = 0.2;
   await say('玉は さらさらと、|砂に なって こぼれ落ちた。');
   await say('な……なんだと！？', { name: N.samo });
@@ -13507,7 +13601,6 @@ async function summitTama() {
 async function summitHamaji() {
   await say('信乃さま、これを。|左母二郎が わたしの 帯に|隠して いた 物です。', { name: N.hamaji });
   await getItem('kaneG', 'ギヤマンの鐘を 受け取った！');
-  await say('「三つ そろうと 困る」と|申して おりました。', { name: N.hamaji });
   SND.stopBgm(); SND.sfx('dark'); setFlag('purpleFire'); G.whiteFlash = 0.3;
   await say('ゴウッ！|焚き火の 炎が|紫色に 変わった！');
   await say('ほほほ……|まことの 玉は、わらわ|玉梓の 手の者が 握っておる。', { name: N.tama });
@@ -13565,7 +13658,7 @@ async function genzaGive() {
 }
 const SCENES = {
   op1: { map: 'shino_house', goal: '爺やに 声を かけよう。', hide: '*', npcs: [['jiiya', 'oldman', () => N.jiiya, 3, 3, 'right', () => openingEvent2()]] },
-  sum1: { map: 'summit', goal: '転がった 玉を 拾おう。', hide: '*', objs: [[9, 7, 'tama', () => summitTama()]],
+  sum1: { map: 'summit', goal: '転がった 玉を 拾おう。', hide: '*', objs: [[9, 7, 'tama', () => summitTama(), { block: true }]],
     npcs: [['samojiro', 'samojiro', () => N.samo, 10, 7, 'left', say7('ぐっ……|こんな 犬ころどもに……', '左母二郎')], ['hamaji', 'hamaji', () => N.hamaji, 8, 5, 'down', say7('信乃さま、玉が……！', '浜路')]] },
   sum2: { map: 'summit', goal: '浜路に 声を かけよう。', hide: '*', npcs: [['hamaji', 'hamaji', () => N.hamaji, 8, 5, 'down', () => summitHamaji()]] },
   doset1: { map: 'onitera2', goal: '白装束の 男に|声を かけよう。', hide: '*', npcs: [['dosetsu', 'dosetsu', () => '白装束の男', 8, 6, 'left', () => dosetsuTalk1()]] },
@@ -13578,11 +13671,12 @@ const SCENES = {
 function scenePause(k) { G.flags.scene = k; sceneApply(); Save.auto(); }
 function sceneApply() {
   const s = SCENES[G.flags.scene]; if (!s || s.map !== G.mapId) return;
+  G.map.objects = G.map.objects.filter(o => !o.sceneObj);   // 前の 場面の 物は 片づける（2026-12-16 船長：拾った 玉が 残っていた）
   G.npcs = s.hide === '*' ? [] : G.npcs.filter(n => !s.hide.includes(n.id) && !s.npcs.some(q => q[0] === n.id));
   const busy = (x, y) => !passable(x, y) || (G.pl.x === x && G.pl.y === y) || G.npcs.some(n => n.x === x && n.y === y);
   for (const [id, sprite, name, x0, y0, dir, talk] of s.npcs) { let x = x0, y = y0; if (busy(x, y)) for (const [a, b] of [[1, 0], [-1, 0], [0, -1], [0, 1], [2, 0], [-2, 0]]) if (!busy(x0 + a, y0 + b)) { x = x0 + a; y = y0 + b; break; }
     G.npcs.push(Object.assign(mkMover(sprite, x, y, dir), { id, def: { id, sprite, name: name(), talk, noFright: true }, hx: x, hy: y, wt: 99 })); }
-  for (const [x, y, type, run, o] of s.objs || []) G.map.objects.push({ x, y, type, run, ...(o || {}) });
+  for (const [x, y, type, run, o] of s.objs || []) G.map.objects.push({ x, y, type, run, sceneObj: true, ...(o || {}) });
   // 続きを 聞くまで 外へは 出られず、敵も 出ない
   const stay = async () => { await say('（' + s.goal + '）'); return false; };
   G.map.triggers = []; G.map.warps = G.map.warps.map(w => ({ ...w, cond: stay })); G.map.edges = Object.fromEntries(Object.entries(G.map.edges).map(([k, e]) => [k, { ...e, cond: stay }])); G.map.def = { ...G.map.def, enc: null };
