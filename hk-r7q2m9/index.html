@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-15k';
+const BUILD = '2026-12-15l';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -13540,6 +13540,57 @@ async function akichi() {
   await say('里八株式会社が 建った！');
   await Z(O, '……おや？||オランダの 図面で 頼んだら、|船の 図面だった らしいね。'); Save.auto();
 }
+
+/* =====================================================================
+   2026-12-15 船長「お銀が2人いるレベルのバグが めちゃくちゃ ありそう」→ 話の 段階ごとに 全員へ 話しかけて 洗い出した 直し
+   ===================================================================== */
+/* 仲間に なった 者・控えの 者が、町に もう 一人 立たないように する（どの 地図でも） */
+const DUP_HERO = new Set(['shino', 'sosuke', 'genpachi', 'kobungo', 'dosetsu', 'shinbe', 'keno', 'ogin']);
+{ const lm0 = loadMap; loadMap = function (id, x, y, dir) { lm0(id, x, y, dir);
+  const on = new Set([...partySprites(), ...G.party.map(m => MEMBERS[m.id].sprite), ...(id === 'honsha' ? [] : (G.reserve || []).map(m => MEMBERS[m.id].sprite))]);
+  G.npcs = G.npcs.filter(n => !(DUP_HERO.has(n.sprite) && on.has(n.sprite))); }; }
+/* 出来事の 後の 言葉：[地図, 人, [条件, 台詞…], …]。先に 書いた 条件が 優先 */
+for (const [m, id, ...rs] of [
+  ['shino_house', 'jiiya', [() => kyuDone(), '村雨丸と『孝』の 玉が|戻ったな。|父上も 喜んで おろう。||残る 犬士を 探すのじゃ。|体を 大事にな。']],
+  ['teahouse', 'tabi', [() => flag('samojiroDone'), '霧島山の 浪人が|討たれたって？||これで 峠道も 安心だ。']],
+  ['teahouse', 'ronin1', [() => flag('samojiroDone') && !flag('samo2Done'), '左母二郎が 討たれた？||あの 居合いを 破るとは、|大した 腕だ。'], [() => flag('samo2Done'), '左母二郎の やつ、備中で|坊主に 化けて いたそうだ。||悪運も 尽きたな。']],
+  ['nichinan', 'tabi', [() => flag('boat'), '日向村は 北、道祖神の 辻の 先。|諸県村は 西の 山すそだ。||浜の 山賊も おとなしく|なったよ。']],
+  ['hitoyoshi', 'w1', [() => kyuDone(), '殿さまは 刀 集めを|ぷっつり やめたそうよ。||家老に だまされて、|こりたのね。']],
+  ['house_hito', 'oji', [() => kyuDone(), '家老さまが 妖怪の|手先だったとはのう……||夜ふけに 通って おったのは、|あの 古寺じゃったか。']],
+  ['house_funa', 'oba', [() => kyuDone(), '古寺が 静かに なって、|夜も よう 眠れるよ。']],
+  ['house_moji', 'haha', [() => flag('shinbeJoin'), '親兵衛を 助けて くださって、|ありがとう ございます……！||あの子を どうか|よろしく お願いします。']],
+  ['hakata', 'rumor', [() => flag('shinbeJoin'), '門司の 親兵衛って 子、|鵺から 助け出された|そうだよ。よかったねえ。'], [() => flag('nueTook'), '門司の 子を、黒い 雲が|さらって いったんだって。||海の 向こうへ|飛んで いったそうだよ。'], [() => flag('shinbeSaved'), '神隠しの 子が|見つかったって？||早く 母親に|会わせて やりなよ。']],
+  ['hakata', 'm1', [() => flag('kaisha'), 'お銀ちゃん、江戸で|えらい 評判らしいね！'], [() => iemonDone(), 'お銀ちゃん、無事だって？||旅に 出ちまって、|店の 前が 寂しいよ。']],
+  ['ogin_mise', 'aruji', [() => flag('kaisha'), 'お銀が 江戸に 店を|出したそうだ。||あの子らしいのう。'], [() => iemonDone(), 'お銀が 無事と 聞いて、|ようやく 飯が のどを|通るように なったよ。']],
+  ['ogin_mise', 'banto', [() => flag('kaisha'), '江戸の 里八株式会社の 噂は、|博多まで 届いて おります！||さすがは お銀で ございます。'], [() => iemonDone(), 'お銀を 助けて くださり、|ありがとう ございました！||旅の 間、お銀を どうか|よろしく お願いします。']],
+  ['karatsu', 'w1', [() => iemonDone(), '博多の お銀さん、|疑いが 晴れたんですって！||よかった……！'], [() => !tsuOpen(), '沖の 霧が 深くて、|対馬へ 船が 出ないの。|こんなに 続くのは 初めてよ。']],
+  ['tosa', 'm1', [() => flag('idoTsuna') || G.bag.kujirazuna, '鯨捕りの 親方が、あんたらの|話ばかり してるよ。||綱は 役に 立ったかい？']],
+  ['iyo', 'm1', [() => flag('teiBack'), '東の 町で、子どもの 声が|するように なったよ。||湯に つかって いると、|風に のって 聞こえるんだ。']],
+  ['idosoko', 'chichi', [() => flag('idoDone'), '助かった……！|ありがとうよ。||もう この子らを、こんな|暗い 所へ 隠さずに すむ。']],
+  ['iyo_house', 'o', [() => flag('osamefudaGot'), '岩屋の 追いはぎを|こらしめて くれたのか！||お遍路も 安心して|歩けるわい。']],
+  ['sanuki', 'w1', [() => flag('teiBack'), '山の 向こうの 町の 戸が|開いたんですって！']],
+  ['sanuki_house', 'oba', [() => flag('teiBack'), '山の 向こうの 町も、また|お接待を 始めたそうじゃ。||よい ことじゃのう。']],
+  ['awa_house', 'a', [() => flag('ch5'), '尾張の 呉服屋も、近ごろは|急かさなく なったよ。||おかげで いい 藍が|染められる。']],
+  ['naniwa', 'm2', [() => flag('funeDone'), '紀伊の みかんが 江戸で|飛ぶように 売れたんやて！||嵐の 中を 運ぶとは、|えらい 度胸や。']],
+  ['mino', 'm1', [() => flag('ch5'), '尾張の 城下も、近ごろは|ずいぶん のんびり したそうだ。']],
+  ['mino', 'w1', [() => flag('ch5'), '尾張では、山へ 送られた|人たちが 帰って|きてるんですって！']],
+  ['mikawa', 'h', [() => ntCount() === 3, 'からくりの 中継所が|ぜんぶ 止まった！||また おれたち 飛脚の|出番だぜ。']],
+  ['mikawa', 'm', [() => flag('funeDone'), '遠州灘の 嵐の 中を、|みかん船が 江戸へ|渡ったそうだ！']],
+  ['sagami', 'm1', [() => flag('nt1Done'), '箱根の からくりが|止まったって！||街道に 人が|戻って きたよ。']],
+  ['sunpu', 'm1', [() => flag('nt2Done'), '中継所が 止まったって？|町じゅう 大喜びさ！']],
+  ['joshu', 'm1', [() => flag('nt3Done'), '中継所が 止まって、生糸の|値も ようやく まともに|なったよ。']],
+  ['edo', 'w1', [() => flag('ch6'), '裏長屋の 兄ちゃん、旅に|出たんだってね。||目が 生き生き してたよ。']],
+  ['edo_h2', 'f', [() => flag('ch6'), '越後屋の のれんが 下りて、|魚の 値も 落ち着いたよ。']],
+]) { const n = STORY[m] && STORY[m].npcs.find(n => n.id === id); if (!n) { console.error('late6: ' + m + '/' + id + ' が いない'); continue; }
+  const t0 = n.talk; n.talk = async () => { const r = rs.find(r => r[0]()); if (!r) return t0(); for (const p of r.slice(1)) await say(p, { name: n.name }); }; }
+/* 対馬へは、番頭から お銀の 知らせを 聞くまで 渡れない（一章の うちに 渡れて、お銀が 博多と 対馬の 両方に いた） */
+function tsuOpen() { return flag('oginNews') || flag('tsuIn') || iemonDone(); }
+{ const s = STORY.karatsu.npcs.find(n => n.id === 'sendo'), t0 = s.talk; s.talk = async () => tsuOpen() ? t0() : say('沖の 霧が ひどくてな。|いまは 対馬へ|船を 出せねえんだ。', { name: '船頭' }); }
+/* 屋根や 木の 上に 立って いた 人 */
+Object.assign(STORY.hakata.npcs.find(n => n.id === 'm1'), { x: 11, y: 6 });
+Object.assign(STORY.otsuka.npcs.find(n => n.id === 'child'), { x: 16, y: 19 });
+/* 井戸の 底の 男は、子どもたちが 助かったら 町へ 戻る */
+for (const n of STORY.idosoko.npcs) { const c0 = n.cond; n.cond = () => !flag('teiBack') && (!c0 || c0()); }
 
 lateMapsDone();
 
