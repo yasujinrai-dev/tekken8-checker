@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-15l';
+const BUILD = '2026-12-15m';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -3895,8 +3895,8 @@ async function afterStep() {
       G.flags.lastZone = zone;   // 仲間が加わるときの体力の下限に使う
       G.encSteps++;
       if (G.mayoke > 0) { G.mayoke--; if (G.mayoke === 0) runEvent(() => say('魔除けの香の 効き目が きれた。')); return; }
-      let rate = ENC[zone].rate * 1.15; /* 2026-12-04 船長「出現率が気持ち高い」：全地域で少しだけ出にくく */ if (tileAt(p.x, p.y) === 'road') rate *= 1.6; if (G.party.length === 1) rate *= 1.3;
-      if (G.encSteps > 3 && !DEBUG.noEnc && !(TEST_START && G.settings.tNoEnc) && rand() < 1 / rate) { G.path = null; G.encSteps = 0; await runEvent(randomFight, zone); }
+      let rate = ENC[zone].rate * 1.6; /* 2026-12-15 船長「敵の出現率は そもそも 高かった」：1.15→1.6、戦いの 直後に 出ない 歩数も 3→8 */ if (tileAt(p.x, p.y) === 'road') rate *= 1.6; if (G.party.length === 1) rate *= 1.3;
+      if (G.encSteps > 8 && !DEBUG.noEnc && !(TEST_START && G.settings.tNoEnc) && rand() < 1 / rate) { G.path = null; G.encSteps = 0; await runEvent(randomFight, zone); }
     }
   }
 }
@@ -4079,6 +4079,7 @@ function renderField() {
     if (o.cond && !o.cond()) continue;
     const ox = o.x * TS - camX, oy = o.y * TS - camY;
     if (o.type === 'chest') cx.drawImage(TILE[G.opened[o.id] ? 'chestO' : 'chestC'][0], ox, oy);
+    else if (o.type === 'tama') { const g = 5 + Math.sin(G.time * 4) * 1.5; cx.fillStyle = 'rgba(255,120,80,0.35)'; cx.beginPath(); cx.arc(ox + 8, oy + 10, g, 0, 7); cx.fill(); cx.fillStyle = '#d8402f'; cx.beginPath(); cx.arc(ox + 8, oy + 10, 3, 0, 7); cx.fill(); cx.fillStyle = '#ffe9c8'; cx.fillRect(ox + 6, oy + 8, 2, 1); }   // 転がった 玉
     else if (o.type === 'sparkle') { const k = Math.floor(G.time * 6) % 4; cx.fillStyle = '#fff6c8'; const s = [1, 2, 3, 2][k]; cx.fillRect(ox + 8 - s, oy + 8, s * 2 - 1, 1); cx.fillRect(ox + 8 - 1 + 0.5, oy + 8 - s + 1, 1, s * 2 - 1); }
     else if (o.type === 'spring') { const t = TILE.spring; cx.drawImage(t[fr % t.length], ox, oy); }
     else if (o.type === 'mirror') {   // 魔の鏡：黒い枠に紫のゆらめき
@@ -5202,7 +5203,8 @@ function winLine(dead) {
 }
 async function victory() {
   const dead = B.en.filter(e => e.hp <= 0 && !e.left);
-  const exp = dead.reduce((s, e) => s + e.d.exp, 0), gold = dead.reduce((s, e) => s + e.d.gold, 0);
+  const rk = B.opt.mixGood && !B.sim ? 1.5 : 1;   // 出会いを 減らした ぶん、道中の 敵の 経験値と 銭を 増やす
+  const exp = Math.round(dead.reduce((s, e) => s + e.d.exp, 0) * rk), gold = Math.round(dead.reduce((s, e) => s + e.d.gold, 0) * rk);
   if (!B.sim) { BUI.clear(); SND.stopBgm(); }
   let vj = (!B.sim && !B.opt.noJingle) ? SND.jingle('victory') : null;
   // 勝利の曲：鳴り始めて1秒たてばAで切れる。切ったときは0.8秒の間（切れない）を置く
@@ -6730,32 +6732,15 @@ STORY.shino_house = {
   ],
 };
 async function openingEvent() {
-  // 2026-12-10 船長「一人が一度に喋るのは窓2つまで」「目的は村雨丸と玉を取り返す、の一本に」
-  // 2026-12-10 船長「爺やの説明が短い」→ 村雨丸と玉の由来、犯人、行き先まで
-  await say('信乃！ 起きたか。||えらい ことに なった……。', { name: N.jiiya });
-  await say('爺や、何が あったのです？', { name: N.shino });
-  await say('わしが 留守に して いた 間に、|この 家に 盗っ人が 入った。||村雨丸と、お前の『孝』の 玉が|盗まれて しもうた。', { name: N.jiiya });
-  await say('父上の 形見の 刀と、|あの 玉が……！', { name: N.shino });
-  await Pic.show('kami3');
-  await say('村雨丸は、抜けば 刃に 露が 宿る 名刀。||古河の 公方さまへ 届けると、|お前の 父上が 約束した 刀じゃ。', { name: N.jiiya });
-  await Pic.show('pro7');
-  await say('玉は 伏姫さまの 数珠の 一つ。|家に 伝わる 宝じゃ。||あれが 戻れば、お前の 中に|眠る 力が 目を 覚ます。', { name: N.jiiya });
-  Pic.hide();
-  await say('盗んだ 者に 心当たりは？', { name: N.shino });
-  await Pic.show('kami4');
-  await say('日南の 庄屋、権六じゃ。|前から 村雨丸を 欲しがって おった。||じゃが 証拠が ない。|問い詰めても とぼけるじゃろう。', { name: N.jiiya });
-  await say('日南の 村は、大淀川を 渡って|浜ぞいを 南じゃ。||村雨丸と 玉を、取り返して こい。', { name: N.jiiya });
-  Pic.hide();
-  // 2026-12-15 船長：地図で 次の 目標を 教えるのは 木仏
-  await Pic.show('kib1');
-  await say('迷うたら、お前が 握って|生まれた 木仏を 見よ。||目から 地図を 映して、|行く先を 示して くれる。', { name: N.jiiya });
-  Pic.hide();
-  addItem('kibutsu');
-  await say('（メニューの「地図」を 開くと|木仏が 行く先を 示します）');
-  G.gold += 60; addItem('yakusou', 2);
-  await say('（爺やから 60文と 薬草2つを 受けとった）');
-  SND.sfx('bark'); await say('ワン！', { name: '与四郎' });
-  setFlag('opening');
+  // 2026-12-15 船長「人が 一気に 受け取れる 情報は 非常に 少ない」→ 盗まれた・誰が、で 一度 区切り、玉と 木仏は 話しかけてから
+  const J = { name: N.jiiya };
+  await say('信乃！ 起きたか。|えらい ことに なった。', J);
+  await say('村雨丸と、お前の|『孝』の 玉が 盗まれた！', J);
+  await say('父上の 形見の 刀が……！', { name: N.shino });
+  await Pic.show('kami3'); await say('古河の 公方さまへ 届けると、|父上が 約束した 名刀じゃ。', J);
+  await Pic.show('kami4'); await say('日南の 庄屋、権六が|前から 欲しがって おった。', J); Pic.hide();
+  await say('旅の 支度を して やろう。|用意が できたら|声を かけるのじゃ。', J);
+  scenePause('op1');
 }
 
 /* ---------------- 日南の庄屋屋敷（権六）。2026-12-10 船長：権六は日南の庄屋。爺やの留守中に村雨丸と玉を盗んだ ---------------- */
@@ -7126,21 +7111,17 @@ async function arriveNpcs(list) {
 const leaveNpcs = mvs => { G.npcs = G.npcs.filter(n => !mvs.includes(n)); };
 /* 2026-12-10 船長：現八は信乃を追ってすれ違い続け、最後は日向村で待っている。府内の居酒屋で聞いて、会いに行くと仲間になる */
 async function genHyugaJoin() {
-  await say('信乃どの、ようやく 会えたな。||あちこち 追ったが、|すれ違って ばかりだった。', { name: N.gen });
-  await say('川原で おぬしに 担がれながら、|おぬしの 肩の 痣を 見た。', { name: N.gen });
+  await say('信乃どの、探したぞ。', { name: N.gen });
+  await say('川原で 担がれた とき、|おぬしの 肩の 痣を 見た。', { name: N.gen });
   SND.sfx('shine'); G.whiteFlash = 0.3;
   await say('現八の 頬に 牡丹の 痣が 浮かび、|信乃の 痣と 光りあう！');
-  await say('わしも 同じ 星の 下の 者。||『信』の 玉は 生まれた 夜に|奪われた。命の 借りは 返す。', { name: N.gen });
+  await say('わしも 同じ 星の 下の 者。|奪われた『信』の 玉を|探して おる。', { name: N.gen });
   joinParty('genpachi', 1); setFlag('genJoin'); setFlag('genGone');
   G.npcs = G.npcs.filter(n => n.id !== 'genwait'); refreshFollowers();
   SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);
   await say('犬飼現八が 仲間に くわわった！');
   await benchPick();
-  await say('（現八は 倒した 妖怪を 一匹 捕らえて|連れ歩く。わざ「放つ」で その 戦いの|あいだ 味方に できる）');
-  if (flag('koderaOpen')) {
-    await say('国東の 古寺か。||あそこの 塗り壁の 合言葉なら、|家老を 探るうちに つかんだ。', { name: N.gen });
-    setFlag('aikotoba');
-  }
+  if (flag('koderaOpen')) setFlag('aikotoba');
   await kaneHint();
   Save.auto();
 }
@@ -7151,10 +7132,8 @@ const kaneAll = () => KANE.every(([k]) => G.bag[k]);
 async function kaneHint() {
   if (kyuDone() || flag('koderaMon') || flag('kaneHint')) return;
   setFlag('kaneHint');
-  await say('古寺の 山門は、三つの 鐘が|そろわねば 開かぬ。||ギヤマンの鐘、ベルマンの鐘、|ドーマンの鐘だ。', { name: N.gen });
-  if (G.bag.kaneG) await say('ギヤマンの鐘なら ここに ある。|浜路どのが 持って いた。', { name: N.shino });
-  await say('残る 二つの うち 一つは、|博多の 賭場の 庄屋が|持って いると つかんだ。', { name: N.gen });
-  await say('わしの 十手が あれば|博多の 関所は 通れる。||行こう、信乃どの。', { name: N.gen });
+  await say('家老は 国東の 古寺に おる。|山門を 開けるには、|三つの 鐘が いる。', { name: N.gen });
+  await say((G.bag.kaneG ? '一つは 浜路どのの 鐘だな。||' : '') + '次の 一つは、博多の|賭場の 庄屋が 持って おる。|わしの 十手で 関所を 通ろう。', { name: N.gen });
 }
 /* ---------------- 霧島山 洞窟 ---------------- */
 STORY.cave1 = {
@@ -7432,48 +7411,20 @@ async function regainBead(id, item, text, line, who) {
 async function summitEvent() {
   await walkParty(['up']);
   await say('信乃さま……！', { name: N.hamaji });
-  await say('ほう、来たか 信乃。|それに 島へ 流された 下男まで。', { name: N.samo });
   await say('左母二郎！|村雨丸と 玉を 返せ！', { name: N.sosuke });
   SND.sfx('dark'); G.whiteFlash = 0.15;
-  await say('左母二郎の ふところで|『孝』の 字の 玉が 赤黒く 光った！');
-  await say('この 玉を 持つと 力が みなぎる。||名刀の 斬れ味、|きさまらで 試してくれる！', { name: N.samo });
+  await say('この 玉が あれば|力が みなぎる。|きさまらで 試してくれる！', { name: N.samo });
   await walkNpc('samojiro', ['left', 'down']);
   const r = await fight(['ronin', 'samojiro'], { boss: true, bgm: 'boss2', bg: 'summit', intro: '網乾左母二郎が おそいかかってきた！', winText: '網乾左母二郎を うちやぶった！' });
   if (r !== 'win') return;
   setFlag('samojiroDone');
-  await say('ば、ばかな……拙者が……|こんな 犬ころどもに……', { name: N.samo });
   { const sh = G.party.find(m => m.id === 'shino'); if (sh) { if (sh.w && sh.w !== 'murasame') addItem(sh.w); sh.w = 'murasame'; } }
   SND.stopBgm(); await SND.jingle('item');
   await say('信乃は 村雨丸を 取りもどした！');
-  G.whiteFlash = 0.2; SND.sfx('water');
-  setFlag('murasameSkill');
-  await say('刃を 抜くと、白い 露が 玉と 散った。||村雨丸で 斬りつけると|刃の露が 水の力と なって 走る！');
-
-  await say('左母二郎の ふところから|『孝』の 玉が 転がり出た！||信乃が 拾い上げると――');
-  SND.sfx('dark'); G.shake = 0.2;
-  await say('玉は さらさらと 砂に なって|指の あいだから こぼれ落ちた。');
-  await say('な……なんだと！？', { name: N.samo });
-  await say('左母二郎、貴様の ボスに|偽物を 掴まされて|しまったようだな。', { name: N.sosuke });
-  await say('おのれ、あの 古狸め……！|本物なら 負けなかったのに！', { name: N.samo });
-  SND.sfx('run');
-  await say('左母二郎は 崖の下へ 身を 躍らせ、|闇の 中へ 消えた。');
-  { const sm = npc('samojiro'); if (sm) sm.visible = false; }
-  SND.bgm('night');
-  await say('信乃さま、これを。||左母二郎が わたしの 帯に|隠して いた 物です。', { name: N.hamaji });
-  await getItem('kaneG', 'ギヤマンの鐘を 受け取った！');
-  await say('「これが 三つ そろうと 困る」と|左母二郎が 申して おりました。', { name: N.hamaji });
-  await say('左母二郎を 操る 者が いる。|わたしの 玉も、信乃さまの 玉も|その 者の 手に……。', { name: N.sosuke });
-  // 玉梓の影：一言だけ
-  SND.stopBgm(); SND.sfx('dark'); setFlag('purpleFire'); G.whiteFlash = 0.3;
-  await say('ゴウッ！|焚き火の 炎が とつぜん 紫色に 変わった！');
-  await say('ほほほ……|砂を つかんだか、犬の 子よ。||まことの 玉は わらわ 玉梓の|手の者が 握っておる……', { name: N.tama });
-  G.flags.purpleFire = false; setFlag('pyreOut');
-  await say('紫の 炎は 夜空へ ほどけるように|消えていった。');
-  await fadeTo(1, 600);
-  loadMap('hamaji_house', 5, 4, 'up');
-  await fadeTo(0, 600);
-  await say('浜路！ よう 無事で……！||信乃さん、荘助さん、|ありがとうよ……', { name: '浜路の母' });
-  Save.auto();
+  G.whiteFlash = 0.2; SND.sfx('water'); setFlag('murasameSkill');
+  await say('刃を 抜くと、白い 露が 散った。|斬れば、水の力が 走る！');
+  SND.bgm('night'); await say('左母二郎の ふところから、|玉が 一つ 転がり落ちた。');
+  scenePause('sum1');
 }
 
 /* =====================================================================
@@ -8110,23 +8061,20 @@ STORY.kumamoto_jo = {
   onEnter: async () => { if (!flag('surikae')) await castleScene(); },
 };
 async function castleScene() {
-  await say('よう まいった、犬塚信乃。', { name: N.tono });
-  await say('お預かりした 名刀 村雨丸に ござる。', { name: N.karo });
-  await say('おお、待ちかねたぞ。|どれ、抜いて みせよう。', { name: N.tono });
+  await say('よう まいった、犬塚信乃。|どれ、村雨丸を|抜いて みせよう。', { name: N.tono });
   SND.stopBgm(); SND.sfx('hit'); G.shake = 0.4;
-  await say('殿が 刀を 抜くと……|刃は 赤茶けた 錆に おおわれ、|露の 一滴も 宿って いない！');
-  await say('な、なんじゃ これは！|錆びた なまくらでは ないか！', { name: N.tono });
-  await say('殿！ 偽の 名刀で 殿を たばかる|謀反に 相違 ござらぬ！', { name: N.karo });
-  await say('おのれ、わしを たばかったか！|者ども、その 者を 引っとらえい！', { name: N.tono });
+  await say('殿が 刀を 抜くと……|刃は 赤茶けた 錆に|おおわれて いた！');
+  await say('な、なんじゃ これは！', { name: N.tono });
+  await say('偽の 刀で 殿を たばかるとは、|謀反に 相違 ござらぬ！', { name: N.karo });
+  await say('者ども、引っとらえい！', { name: N.tono });
   const sh = G.party.find(m => m.id === 'shino');
   if (sh) sh.w = 'nisemura';
   setFlag('surikae');
   SND.sfx('crit'); G.whiteFlash = 0.3;
-  await say('信乃は 殿の 手から 刀を 奪い返し、|ふすまを 蹴破った！');
+  await say('信乃は 刀を 奪い返し、|ふすまを 蹴破った！');
   await fadeTo(1, 400);
   loadMap('kumamoto_rouka', 2, 21, 'up'); G.chaseIdle = 0;
   await fadeTo(0, 400);
-  await say('であえ、であえーっ！|謀反人を 逃がすな！', { name: '侍' });
   await say('（足を 止めたら 追っ手に 囲まれる。|上へ 逃げる 階段を 探せ！）');
 }
 /* 逃げる廊下：足を止めると追っ手に追いつかれる。階段を登りきるまで終わらない */
@@ -8403,23 +8351,19 @@ STORY.kodera3 = {
   triggers: [{ area: [1, 4, 11, 7], cond: () => !flag('karoDone'), run: karoEvent }],
 };
 async function karoEvent() {
-  await say('……三つの 鐘を 集めおったか。|左母二郎も 庄屋も 人さらいも、|使えぬ 奴らよ。', { name: N.karo });
-  await say('家老！|村雨丸を 返して もらう！');
-  await say('この 刀は 玉梓さまへの みやげよ。||肥後を 骨抜きに して、九州を|妖の 国に する 手はずだった。', { name: N.karo });
+  await say('三つの 鐘を 集めおったか。|使えぬ 手下どもよ。', { name: N.karo });
+  await say('村雨丸を 返して もらう！', { name: N.shino });
+  await say('この 刀は、玉梓さまへの|みやげよ！', { name: N.karo });
   const r = await fight(['karo', 'oogumo'], { boss: true, bg: 'cave', intro: '家老と 大蜘蛛が おそいかかってきた！', winText: '家老を うちやぶった！' });
   if (r !== 'win') return;
   setFlag('karoDone');
-  await getItem('karoFumi', '家老の 落とした 書状を 拾った！');
-  await say('……玉梓の 手の 者との 密書だ。|これで 殿の 目も さめよう。', { name: N.gen });
-  await say('ふ……ふふふ……||まことの 家老など、とうの 昔に|喰うて しもうたわ。', { name: N.karo });
-  SND.stopBgm(); SND.sfx('shine'); G.whiteFlash = 0.3;
-  await say('家老の 胸もとで『孝』の 玉が|鈍く 光った！');
-  SND.sfx('dark'); G.shake = 0.6;
+  await getItem('karoFumi', '家老の 密書を 拾った！');
+  await say('ふふふ……|まことの 家老など、とうに|喰うて しもうたわ。', { name: N.karo });
+  SND.stopBgm(); SND.sfx('dark'); G.shake = 0.6;
   await say('家老の 背中が 裂け、|八本の 脚が 伸びて くる！');
-  await say('わらわは 豊後の 蜘蛛。||左母二郎に 持たせた 玉は|砂で こねた 偽物よ！', { name: '豊後の蜘蛛' });
-  await say('おれの 玉を 返せ！', { name: N.shino });
+  await say('わらわは 豊後の 蜘蛛。|左母二郎の 玉は、|砂で こねた 偽物よ！', { name: '豊後の蜘蛛' });
   SND.sfx('heal'); healLiving(); G.whiteFlash = 0.2;
-  await say('祭壇の 刀から 白い 露が|霧と なって 降りそそぎ、|みんなの 傷が いえた！');
+  await say('祭壇の 村雨丸から 露が 降り、|みんなの 傷が いえた！');
   await karo2Battle();
 }
 async function karo2Retry() {
@@ -8430,18 +8374,14 @@ async function karo2Retry() {
 async function karo2Battle() {
   const r = await fight(['karo2'], { boss: true, bgm: 'boss2', bg: 'cave', intro: '豊後の 蜘蛛が おそいかかってきた！', winText: '豊後の 蜘蛛を うちたおした！' });
   if (r !== 'win') return;
-  setFlag('kyuDone');
-  await say('化け物は 黒い 煙を 吹いて|くずれ落ちた……');
-  setFlag('kouBack');
-  await regainBead('shino', 'kou', 'くずれた 骸の あとに|『孝』の 字が 浮かぶ 玉が 残された！||信乃の 手の中で 玉は 砂に ならず、|あたたかく 光った。', 'これが おれの 玉だ……！', N.shino);
-  await say('わたしの 玉は ここにも|ありませんか……。||いいえ、必ず どこかに|あるはずです。', { name: N.sosuke });
-  SND.sfx('water'); G.whiteFlash = 0.2;
-  await say('祭壇の 刀を 抜くと、|白い 露が 玉と 散った。||まさしく 本物の 村雨丸だ！');
+  setFlag('kyuDone'); setFlag('kouBack');
+  await regainBead('shino', 'kou', 'くずれた 骸の あとに、|まことの『孝』の 玉が|残された！', 'これが おれの 玉だ……！', N.shino);
   { const sh = G.party.find(m => m.id === 'shino'); if (sh) { if (sh.w && sh.w !== 'murasame' && sh.w !== 'nisemura') addItem(sh.w); sh.w = 'murasame'; } }
   if (G.bag.nisemura) removeItem('nisemura', G.bag.nisemura);
-  SND.stopBgm(); await SND.jingle('item'); SND.bgm('dungeon2');   // 国東の古寺・奥の院（化け物の家老を倒した後）
-  await say('信乃は 村雨丸を 取りもどした！');
-  await say('密書は 熊本へ 早馬で 届ける。|謀反の 疑いも 晴れよう。||海の 妖気も 消えた。|門司から 船が 出るぞ。', { name: N.gen });
+  SND.sfx('water'); G.whiteFlash = 0.2; SND.stopBgm(); await SND.jingle('item'); SND.bgm('dungeon2');   // 国東の古寺・奥の院（化け物の家老を倒した後）
+  await say('信乃は 本物の 村雨丸を|取りもどした！');
+  await say('わたしの 玉は……|ここには ありませんか。', { name: N.sosuke });
+  await say('海の 妖気が 消えた。|門司から 船が 出るぞ。', { name: N.gen });
   Save.auto();
 }
 
@@ -8520,15 +8460,12 @@ async function shinbeTalk() {
 async function yoshiroStays() {   // 与四郎は海を怖がって船に乗らない → お銀の店（博多）が引き取る
   const N1 = { name: '与四郎' }, T = { name: '博多屋の手代' };
   SND.sfx('bark'); await say('クゥーン……', N1);
-  await say('与四郎は 桟橋の 手前で|四つ足を ふんばった。||波の 音に しっぽを 巻いて、|一歩も 動こうと しない。');
-  await say('与四郎……|海が 怖いのか。', { name: N.shino });
+  await say('与四郎は 桟橋の 手前で|動かなく なった。|海が 怖いようだ。');
   const tedai = Object.assign(mkMover('merchant', G.pl.x - 1, G.pl.y + 1, 'up'), { id: 'tedai', def: { name: '博多屋の手代' } });
   G.npcs.push(tedai);
-  await say('もし、お侍さま。|博多屋の 者で ございます。||荷の 積み出しで|門司に 来て おりました。', T);
-  await say('うちの 看板娘の お銀が|大の 犬好きで して。||その 子、店で お預かり|いたしましょう。', T);
-  await say('……すまぬ。|頼む。||与四郎、達者でな。|必ず 迎えに 来る。', { name: N.shino });
+  await say('博多屋の 者で ございます。|犬好きの お銀が、店で|お預かり いたしましょう。', T);
+  await say('与四郎、達者でな。|必ず 迎えに 来る。', { name: N.shino });
   SND.sfx('bark'); await say('ワン！', N1);
-  await say('与四郎は 手代に 連れられ、|何度も ふり返りながら|博多へ 帰って いった。');
   G.npcs = G.npcs.filter(n => n !== tedai);
   setFlag('dogOgin');
   // 後の章で回収（船長の設計）：本州編で「匂いに気づく」ことが鍵になる出来事がある。
@@ -8649,26 +8586,22 @@ async function hakataLeave() {
 }
 /* 500文を3回つづけて張って負けたら、床をめくる */
 async function cheatEvent() {
-  await say('待て！||三度 続けて 外れるとは、|この 賭場、イカサマか！', { name: N.shino });
-  await say('な、何を 証拠に！', { name: '壺振り' });
+  await say('三度 続けて 外れるとは、|この 賭場、イカサマか！', { name: N.shino });
   SND.sfx('hit'); G.shake = 0.4;
-  await say('信乃は 盆茣蓙の 下の 床板を|はがした！||床下に 男が 隠れていた！');
+  await say('床板を はがすと、|男が 隠れていた！');
   const r = await fight(['bakuto', 'bakuto', 'bakuto'], { bg: 'rouka', intro: '賭場の 連中が おそいかかってきた！', winText: '賭場の 連中を 追い払った！' });
   if (r !== 'win') return;
-  await say('お、覚えてろ！', { name: '賭場の 子分' });
   const ms = await arriveNpcs([{ sprite: 'kobungo', name: N.kobun }]);
-  await say('さっきの 剣士か。|イカサマを 見破ったな。', { name: N.kobun });
-  await say('おれは 犬田小文吾。||この 賭場の 庄屋に|玉を 取られた。', { name: N.kobun });
-  await say('証拠が なくてな。|用心棒を して 様子を 見ていた。||庄屋の 隠し洞窟に 金品と|おれの 玉が ある はずだ。', { name: N.kobun });
+  await say('イカサマを 見破ったな。|おれは 犬田小文吾。', { name: N.kobun });
+  await say('庄屋に 玉を 取られた。|用心棒に 化けて、|証拠を 探って いたんだ。', { name: N.kobun });
   SND.sfx('shine'); G.whiteFlash = 0.3;
   await say('小文吾の 腕に 牡丹の 痣が 浮かび、|信乃たちの 痣と 光りあう！');
-  await say('今こそ 庄屋を 突き止める 時だ。|おれも 行くぞ！', { name: N.kobun });
   leaveNpcs(ms);
   joinParty('kobungo', 1); setFlag('kobungo'); setFlag('kobunJoin');
   SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm);
   await say('犬田小文吾が 仲間に くわわった！');
-  await say('庄屋の 隠し洞窟は、|博多の 町の 北西の 岩山だ。', { name: N.kobun });
   await henseiIntro();
+  await say('庄屋の 隠し洞窟は、|町の 北西の 岩山だ。', { name: N.kobun });
   Save.auto();
 }
 bakuchiMap('baku_kuma', ['kumamoto', 19, 20], [10, 50]);
@@ -8872,24 +8805,22 @@ async function shinbeMother() {
 }
 async function shinbeHome() {
   const H = { name: '親兵衛の母' };
-  await say('親兵衛！ ああ、よかった……！', H);
+  await say('親兵衛！ ああ、よかった！|今夜は 泊まって|いって ください。', H);
   G.party = G.party.filter(m => !(m.id === 'shinbe' && m.tmp)); if (G.reserve) G.reserve = G.reserve.filter(m => !(m.id === 'shinbe' && m.tmp)); refreshFollowers();
-  await say('今夜は どうか 泊まって|いって ください。', H);
   /* 2026-12-14 船長「鵺が攫う時にグラフィック出ないのダメ」：寝ている親兵衛と、窓から入る鵺の姿を見せる */
   const kid = Object.assign(mkMover('shinbe', 4, 2, 'down'), { id: 'shinbeNight', def: {}, hx: 4, hy: 2, wt: 99 });
   await fadeTo(1, 700); healAll(); G.npcs.push(kid); await sleep(DEBUG.fast ? 0 : 500);
   SND.stopBgm(); G.tint = { c: 'rgba(30,20,80,0.55)' };
   await fadeTo(0, 500);
-  await say('真夜中。||ヒョーー……ヒョーー……と、|不気味な 鳴き声が 響いた！');
+  await say('真夜中。||ヒョーー……ヒョーー……');
   const nue = { type: 'boss', spr: 'nue', x: 5, y: 2, scale: 0.55 };
   G.map.objects.push(nue); G.tint = null; SND.sfx('dark'); G.shake = 0.6; G.flash = 0.25;   /* 鵺の姿は 夜の 色を かぶせずに はっきり 見せる */
-  await say('黒い 雲が 窓から 吹きこみ、|親兵衛を 包んで さらって いった！');
+  await say('黒い 雲が 窓から 吹きこみ、|親兵衛を さらって いった！');
   G.npcs = G.npcs.filter(n => n !== kid); G.whiteFlash = 0.3; SND.sfx('dark');
   G.map.objects = G.map.objects.filter(o => o !== nue); G.tint = null;
   await say('親兵衛！！', H);
-  await say('雲の 中に 猿の 顔……|あれは 鵺だ！||海を 越えて 東へ 飛んだぞ！', { name: N.gen });
-  await say(kyuDone() ? '玉梓の 手の 者か……！|追うなら 船だ。' : '玉梓の 手の 者か……！||船で 追いたいが、海の 上は|古寺の 妖気で 荒れて いる。', { name: N.kobun });
-  if (!kyuDone() && kaneAll()) await say('鐘は 三つ そろった。||まず 国東の 古寺で|妖気の もとを 断とう！', { name: N.shino });
+  await say('あれは 鵺だ！|海を 越えて|東へ 飛んだぞ！', { name: N.gen });
+  await say(kyuDone() ? '追うなら 船だ。|船頭に 頼もう。' : '海は 古寺の 妖気で|荒れて いる。' + (kaneAll() ? '||鐘は 三つ そろった。|まず 国東の 古寺だ！' : ''), { name: N.shino });
   setFlag('nueTook'); SND.bgm(G.map.def.bgm);
   Save.auto();
 }
@@ -9647,49 +9578,31 @@ STORY.onitera2 = {
   triggers: [{ area: [1, 4, 11, 7], cond: () => !flag('samo2Done'), run: samojiro2Event }],
 };
 async function samojiro2Event() {
-  await say('……ようやく 来たか、犬ども。|待ちくたびれたぞ。', { name: N.samo });
-  await say('左母二郎！|寺で 何を していた！');
-  await say('改心して 仏門に 入ったのよ。|ありがたい 寺で、ありがたい 壺を|見つけてな。', { name: N.samo });
-  await say('……ふふ、うそじゃ。||偽の 玉を つかまされて|ただの 浪人に 戻った わしが、|行者から 奪った この 玉よ！', { name: N.samo });
+  await say('ようやく 来たか、犬ども。', { name: N.samo });
+  await say('行者から 奪った この 玉で、|四匹の 混沌を|手下に したのよ。', { name: N.samo });
   SND.sfx('fire'); G.whiteFlash = 0.3;
-  await say('左母二郎の 手の中で、『忠』の 字が|浮かぶ 玉が 青白く 燃えあがった！');
-  await say('この 火で 壺の 封を 焼き切り、|四匹の 混沌を 手下に したのよ。||それを ことごとく 倒すとは……|やはり 犬は 犬同士 群れるか！', { name: N.samo });
-  await say('玉が 二つも あればと 言うたな。|一つで 十分 よ！', { name: N.samo });
+  await say('左母二郎の 手の 中で、|『忠』の 玉が|青白く 燃えあがった！');
+  await say('今度の 玉は 本物よ！', { name: N.samo });
   const r = await fight(['samojiro2'], { boss: true, bgm: 'boss2', bg: 'cave', intro: '左母二郎が 青白い 炎を まとって|おそいかかってきた！', winText: '左母二郎を うちやぶった！' });
   if (r !== 'win') return;
-  await say('ぐっ……ま、まだだ……|まだ 終わらんぞ……！', { name: N.samo });
+  await say('ま、まだ|終わらんぞ……！', { name: N.samo });
   await walkNpc('samo', ['down', 'down'], 0.3);
   SND.sfx('door');
   {   // 2026-12-07：声だけ先に出さず、姿を出してから叫ばせる
-  const s = npc('samo'); const d = Object.assign(mkMover('dosetsu', 8, 6, 'left'), { id: 'dosetsu', def: {}, hx: 8, hy: 6, wt: 1 }); G.npcs.push(d); }
+  const d = Object.assign(mkMover('dosetsu', 8, 6, 'left'), { id: 'dosetsu', def: {}, hx: 8, hy: 6, wt: 1 }); G.npcs.push(d); }
   await say('待て、網乾 左母二郎！', { name: '白装束の男' });
-  await say('階段から 白装束の 男が|駆け上がってきた！');
-  await say('き、きさまは……|あの 行者……！', { name: N.samo });
-  await say('わが 玉、わが 忠義、|もはや 許さん！', { name: '白装束の男' });
+  await say('き、きさまは……！', { name: N.samo });
   SND.sfx('crit'); G.whiteFlash = 0.5; G.shake = 0.5;
-  await say('一閃！||左母二郎は 声も なく|その場に 崩れ落ちた……');
-  { const s = npc('samo'); if (s) s.visible = false; G.npcs = G.npcs.filter(n => n.id !== 'samo'); }
-  setFlag('samo2Done');
-  await say('……九州で 浜路どのを 救った|犬塚信乃どのと お見受けする。', { name: '白装束の男' });
-  await say('それがしは 犬山道節。|この 男に 忠の 玉を 奪われ、|ここまで 追って まいった。', { name: N.dosetsu });
-  await say('四匹の 混沌を 倒したのは|貴殿らで あろう。||玉なき それがしには、|あやつらに 太刀打ち できなんだ。', { name: N.dosetsu });
-  await say('道節どの……！|では、あなたも 玉の 剣士！');
-  setFlag('chuBack');
-  /* 2026-12-02 デバッガ省：登場・左母二郎の最期・加入・仲間の入れかえが一場面に詰まっていた（船長は現八・小文吾で場面を分けさせた）→ 加入は安芸の港で */
-  SND.sfx('shine'); G.whiteFlash = 0.3;
-  await say('道節が 床の 玉を 拾うと、|『忠』の 字が 赤く 輝いた！');
-  await say('この 火こそ、わが 火遁の 源。|……礼を 言う。', { name: N.dosetsu });
-  await say('それがしは 先に 安芸の 港へ 下りて、|海の 様子を 見て おく。||四国へ 渡るなら、|港で 声を かけて くれ。', { name: N.dosetsu });
-  await walkNpc('dosetsu', ['down', 'down'], 0.3);
-  G.npcs = G.npcs.filter(n => n.id !== 'dosetsu');
-  SND.sfx('door');
-  Save.auto();
+  await say('一閃！||左母二郎は 声も なく|崩れ落ちた……');
+  G.npcs = G.npcs.filter(n => n.id !== 'samo');
+  setFlag('samo2Done'); setFlag('chuBack');
+  scenePause('doset1');
 }
 const hasMember = id => G.party.some(m => m.id === id) || (G.reserve || []).some(m => m.id === id);
 /* 安芸の港で道節が仲間になる */
 async function dosetsuAkiJoin() {
-  await say('来たか、信乃どの。||四匹の 混沌が 消えて、|渦潮も 静まりつつ ある。', { name: N.dosetsu });
-  await say('玉を 狙って 妖怪どもが|ますます 集まって こよう。||それがしも 同行 いたす。', { name: N.dosetsu });
+  await say('来たか、信乃どの。|渦潮が 静まりつつ ある。', { name: N.dosetsu });
+  await say('それがしも 同行 いたす。', { name: N.dosetsu });
   const lv = Math.round(G.party.reduce((s, m) => s + m.lv, 0) / G.party.length);
   const m = joinParty('dosetsu', lv);
   if (m) { await regainBead('dosetsu', 'chu', null, null, N.dosetsu, true); }
@@ -9826,12 +9739,9 @@ async function benchPick() {
 async function henseiIntro() {
   if (flag('henseiOn')) return benchPick();
   setFlag('henseiOn');
-  const E = { name: hasMember('genpachi') ? N.gen : N.shino };   // 2026-12-10 文五兵衛は小文吾の父でなくなったので、説明は現八
-  await say('八犬士が 4人 そろったな。||これからは 旅の 支度に|「編成」を 使うと いい。', E);
-  await say('戦いに 出るのは 4人まで。|信乃どの 以外は 入れ替えられる。||外した 者も 共に 旅を 続けるが、|戦わねば 腕は 上がらん。', E);
-  await say('数を 減らせば、わしが 捕らえた|妖怪を 連れ歩く 枠も 空く。', E);
+  const E = { name: hasMember('genpachi') ? N.gen : N.shino };
+  await say('戦いに 出るのは 4人まで。|メニューの「編成」で|いつでも 入れ替えられる。', E);
   if (G.party.filter(m => !m.fam).length > 4) { await say('いまは 5人。|ひとり 外して みよう。', E); await partyForm(); }
-  else await say('（メニューに「編成」が 加わった）');
 }
 
 /* =====================================================================
@@ -10296,15 +10206,14 @@ async function tsuSendo() {
 }
 async function oiwaTalk() {
   if (flag('oiwaTalk')) {
-    await say(G.bag.dokucho ? '……その 帳面を お殿さまに。|伊右衛門の 罪を……' : '肥後の 人吉……|庄屋の 家の 下男……|左の 頬に 薬の やけどの 痕……', { name: N.oiwa }); return;
+    if (!G.bag.dokucho) await say('お銀さんの 罪も、|伊右衛門の 罠です……', { name: N.oiwa });
+    await say(G.bag.dokucho ? '……その 帳面を お殿さまに。|伊右衛門の 罪を……' : '肥後の 人吉で、|左の 頬に やけどの 痕の ある|下男を 探して……', { name: N.oiwa }); return;
   }
-  await say('……旅の お方……|わたしが 見えるのですね……', { name: '？？？' });
-  await say('白い 着物の 女だ。|顔の 半分が 赤黒く はれあがり、|片方の 目が ふさがっている……');
-  await say('わたしは 岩。|お奉行 民谷伊右衛門の 妻でした。', { name: N.oiwa });
-  await say('伊右衛門は 出世の ために、|わたしに 毒を 盛りました。||「血の 道の 薬だ」と 言って……|この 顔は、その 毒の ため。', { name: N.oiwa });
-  await say('いま 牢に いる お銀さんも、|伊右衛門の 罠です。||抜け荷の 濡れ衣を 着せて、|お店の 財を 奪う つもり……', { name: N.oiwa });
-  await say('毒を 売った 薬屋の 直吉は、|口を 封じられるのを 恐れて|九州へ 逃げました。', { name: N.oiwa });
-  await say('肥後の 人吉……|庄屋の 家の 下男……|左の 頬に 薬の やけどの 痕……||あの 人の 売り帳が あれば、|伊右衛門の 罪が 明らかに……', { name: N.oiwa });
+  await say('白い 着物の 女だ。|顔の 半分が|赤黒く はれあがっている。');
+  await say('わたしは 岩。|奉行 伊右衛門の 妻でした。', { name: N.oiwa });
+  await say('夫は 出世の ために、|わたしに 毒を 盛りました。', { name: N.oiwa });
+  await say('牢の お銀さんも、|夫の 罠に かかったのです。', { name: N.oiwa });
+  await say('毒を 売った 直吉が、|肥後の 人吉に 隠れて います。|左の 頬に、やけどの 痕……', { name: N.oiwa });
   setFlag('oiwaTalk');
   { const n = npc('oiwa'); if (n) n.def.name = N.oiwa; }
 }
@@ -10376,21 +10285,16 @@ async function naokichiTalk() {
       await say('御武家さま、怪我してるでねか。|ほら、これで 治るだよ。', { name: '下男' });
       SND.sfx('heal'); for (const m of G.party) if (m.hp > 0) m.hp = Math.min(stat(m, 'hp'), m.hp + Math.round(stat(m, 'hp') * 0.3));
       await say('下男は 手早く 薬草を もみ、|傷口に 当てて くれた。');
-      await say('……お主は？');
-      await say('いえ、以前に してた|生業の 癖で ついね。', { name: '下男' });
+      await say('以前の 生業の 癖で ついね。', { name: '下男' });
     } else await say('庄屋さまの 使いで|薬草を 摘みに 行くとこだよ。', { name: '下男' });
     return;
   }
-  await say('男の 左の 頬に、薬で 焼けたような|古い 痕が ある……');
-  await say('お主、対馬の 薬屋|直吉では ないか。');
-  await say('…………！|な、何の ことだか……', { name: N.nao });
-  await say('対馬で お岩どのに 会った。|伊右衛門が 毒を 盛った ことも、|お主が 毒を 売った ことも 聞いた。');
-  await say('……お岩さまの 幽霊に？||あ、あっしは 知らなかったんだ！|鼠を 殺す 毒だと 言われて……', { name: N.nao });
-  await say('伊右衛門は 必ず おれが 始末する。||お主の 毒で 罪なき おなごが|非業の 死を 遂げたのだ。');
-  await say('少しでも 罪を 滅ぼし、|今度こそ 真っ当な 薬売りとして|人助けに 生きてみよ。');
-  await say('…………。||……へい。|これが、あっしの 売り帳で ござんす。', { name: N.nao });
+  await say('男の 左の 頬に、|やけどの 痕が ある……');
+  await say('対馬の 薬屋、直吉だな。', { name: N.shino });
+  await say('あ、あっしは 知らなかったんだ！|鼠を 殺す 毒だと 言われて……', { name: N.nao });
+  await say('その 罪は、これから|薬で 人を 助けて 償え。', { name: N.shino });
+  await say('……へい。|これが、あっしの|売り帳で ござんす。', { name: N.nao });
   await getItem('dokucho', '毒の売り帳を 手に入れた！');
-  await say('お岩さま……|どうか 成仏 なすって ください……', { name: N.nao });
 }
 
 // 流刑島：浜と牢屋敷
@@ -10444,33 +10348,29 @@ STORY.rukei_ro = {
   triggers: [{ area: [1, 3, 6, 3], cond: () => !iemonDone(), run: () => iemonEvent() }, { area: [5, 1, 6, 2], cond: () => !iemonDone(), run: () => iemonEvent() }],
 };
 async function iemonEvent() {
-  await say('……ここまで 来たか。|しつこい 犬どもめ。', { name: N.iemon });
-  await say('伊右衛門！ お岩どのの 恨み、|お銀どのの 苦しみ、|ここで 晴らす！');
-  await say('お岩？ ふん、あの 女は 出世の|足かせよ。毒で 片づけて 何が 悪い。||お銀の 身代も わしの 物だ。|おぬしらも ここで 島の 土に なれ！', { name: N.iemon });
+  await say('しつこい 犬どもめ。', { name: N.iemon });
+  await say('お岩どのの 恨み、|ここで 晴らす！', { name: N.shino });
+  await say('お岩？ ふん、あの 女は|出世の 足かせよ！', { name: N.iemon });
   const r = await fight(['iemonte', 'iemon', 'iemonte'], { boss: true, bgm: 'boss2', bg: 'cave', intro: '伊右衛門と 手下どもが|刀を 抜いた！', winText: '伊右衛門たちを うちやぶった！' });
   if (r !== 'win') return;
-  await say('ぐ……ま、まだ だ……|舟が ある……！', { name: N.iemon });
   await fadeTo(1, 400);
   loadMap('rukei', 10, 8, 'down');
   G.npcs.push(Object.assign(mkMover('iemon', 10, 11, 'down'), { id: 'iemon2', def: {}, hx: 10, hy: 11, wt: 1 }));
   G.npcs = G.npcs.filter(n => n.id !== 'sendo');
   await fadeTo(0, 400);
-  await say('伊右衛門は 牢番の 舟に|飛び乗った！');
-  await say('あばよ、犬ども！|身代は 無くとも、命あっての|物種よ！', { name: N.iemon });
+  await say('伊右衛門は 舟に 飛び乗った！');
+  await say('あばよ、犬ども！|命あっての 物種よ！', { name: N.iemon });
   SND.sfx('water'); G.shake = 0.3;
-  await say('……その とき。||舟べりの 海の 中から、|白い 手が すうっと 伸びた。');
+  await say('……その とき。|海の 中から、白い 手が|すうっと 伸びた。');
   await say('……伊右衛門どの……', { name: N.oiwa });
-  await say('ひっ……！ お、お岩……！|はなせ、はなせええ！', { name: N.iemon });
+  await say('ひっ……！ お、お岩……！', { name: N.iemon });
   SND.sfx('water'); G.whiteFlash = 0.4;
-  await say('白い 手は 伊右衛門の 足を つかみ、|舟は 大きく かたむいて――||伊右衛門は 霧の 海へ|引きずりこまれて いった。');
+  await say('伊右衛門は 霧の 海へ|引きずりこまれて いった。');
   G.npcs = G.npcs.filter(n => n.id !== 'iemon2');
   await sleep(DEBUG.fast ? 0 : 600);
   SND.sfx('shine');
-  await say('霧の 上に、白い 着物の 女が|ぼうっと 浮かんだ。');
-  await say('……ありがとう ございました。|これで、ようやく……', { name: N.oiwa });
-  await say('お岩の 姿は 朝日に 溶けるように|消えていった。');
+  await say('ありがとう……|ございました……', { name: N.oiwa });
   setFlag('iemonDone'); G.tint = null;
-  await say('霧が 晴れていく……！');
   await fadeTo(1, 400); loadMap('rukei', G.pl.x, G.pl.y, G.pl.dir); await fadeTo(0, 400); Save.auto();
 }
 async function oginTasukari() {
@@ -12823,18 +12723,15 @@ STORY.idosoko = {
 };
 async function idoNight() {
   const M = '町の 男';
-  await Z(M, '……話そう。もう 隠しても|しかたが ねえ。||あの 女は、飢えて この 町に|たどり着いたんだ。', '流行り病が 怖くてな。|わしらは 戸を 閉めた。||湯の 一杯も、|出して やらなかった……');
-  await Z(M, '女は 峠で 死んだ。||それから 毎月、死んだ 晩に|子どもを 連れて いこうと|するんだ……！');
+  await Z(M, 'あの 女は、飢えて この 町に|たどり着いたんだ。||わしらは 流行り病が 怖くて、|戸を 閉めた……'); await Z(M, '女は 峠で 死んだ。||それから 毎月、|子どもを 連れに 来る！');
   G.tint = { c: 'rgba(30,20,80,0.5)' }; SND.stopBgm(); SND.sfx('dark');
-  await Z(null, 'チリーン……　チリーン……||鈴の 音が 井戸の 上で|ぴたりと 止まった。');
-  await Z(N.shinbe, 'おいらは ここだよ！|こっちへ おいで！'); SND.sfx('dark'); G.shake = 0.5;
-  await Z(null, '井戸の 壁を つたって、|濡れた 白装束の 女たちが|下りてくる！');
-  const r = await fight(['moja', 'moja', 'moja', 'moja'], { boss: true, bg: 'cave', intro: 'お遍路の 亡者たちが|子どもたちに 手を 伸ばした！'.replace('|', '\n'), winText: '亡者たちを 追い払った！' });
+  await Z(null, 'チリーン……　チリーン……'); await Z(N.shinbe, 'おいらは ここだよ！|こっちへ おいで！'); SND.sfx('dark'); G.shake = 0.5;
+  await Z(null, '濡れた 白装束の 女たちが、|井戸の 壁を 下りてくる！');
+  const r = await fight(['moja', 'moja', 'moja', 'moja'], { boss: true, bg: 'cave', intro: 'お遍路の 亡者たちが\n子どもたちに 手を 伸ばした！', winText: '亡者たちを 追い払った！' });
   G.tint = null; if (r !== 'win') return;
   setFlag('idoDone'); SND.bgm('night');
-  await Z('町の 子ども', 'あの 女の 人、親兵衛に|「こたろう」って 言ったよ。', '連れて いこうと したんじゃ|ないよ。弟を 探して|いるんだよ……');
-  if (hasMember('dosetsu')) await Z(N.dosetsu, '怨みだけの 霊では ないな。||まことの 名で 呼んで やれば、|声は 届こう。');
-  await Z(M, '女の 荷は 峠の 追いはぎが|はいで いった。||納め札に 名が 書いて|ある はずだ。伊予の 東の|岩屋に いる。');
+  await Z('町の 子ども', 'あの 女の 人、「こたろう」って|呼んでた。||弟を 探して いるんだよ……');
+  await Z(M, '女の 納め札は、追いはぎが|持って いった。||札に 名が あるはずだ。|伊予の 東の 岩屋へ 行け。');
   Save.auto();
 }
 /* 追いはぎの岩屋 */
@@ -12859,17 +12756,17 @@ STORY.shikoku.warps.push({ x: REG.shikoku.P.toge[0], y: REG.shikoku.P.toge[1], t
 { const t0 = STORY.shikoku.tile; STORY.shikoku.tile = (n, p, x, y) => (n === 'fTemple' && x === REG.shikoku.P.toge[0] && y === REG.shikoku.P.toge[1]) ? ['fTemple', 1] : t0(n, p, x, y); }
 async function yumiEvent() {
   const Y = '白装束の 女', k = hasMember('shinbe');
-  await Z(Y, '……こたろう……||……どこ……？　姉ちゃん、|ちゃんと 巡って いるよ……'); SND.sfx('shine'); G.whiteFlash = 0.3;
-  await Z(null, '女の 胸もとで『悌』の 玉が|青白く 光っている！'); if (hasMember('kobungo')) await Z(N.kobun, 'おれの 玉だ……！||倒れた 道ばたで 拾ったのか。|握りしめた まま……');
+  await Z(Y, '……こたろう……|どこ……？'); SND.sfx('shine'); G.whiteFlash = 0.3;
+  await Z(null, '女の 胸もとで『悌』の 玉が|青白く 光っている！'); if (hasMember('kobungo')) await Z(N.kobun, 'おれの 玉だ……！');
   if (k) await Z(N.shinbe, 'お弓さん！|お弓さん なんでしょ！'); else await Z(N.shino, 'お弓どの！|もう 戸は 開いて いる！');
-  await Z(Y, '…………！||……わたしの 名……|戸を 閉めた 者が|呼ぶなァァ！');
+  await Z(Y, 'わたしの 名……|戸を 閉めた 者が|呼ぶなァァ！');
   const r = await fight(['henroon'], { boss: true, bgm: 'boss2', bg: 'cave', intro: 'お弓の 怨霊が おそいかかってきた！', winText: 'お弓の 怨霊は 膝を ついた！' }); if (r !== 'win') return;
   SND.stopBgm(); await sleep(DEBUG.fast ? 0 : 500); SND.bgm('night');
-  await Z(N.yumi, 'こたろう……？'); if (k) await Z(N.shinbe, '姉ちゃん。||もう、歩かなくて いいよ。'); else await Z(N.shino, 'もう 歩かずとも よい。||弟御の 札は、かならず|納めて おく。');
-  await Z(null, '女は 小さく うなずき、|はじめて 笑った。||白い 姿は 朝の 光に|ほどけて いった……'); SND.sfx('shine');
+  await Z(N.yumi, 'こたろう……？'); if (k) await Z(N.shinbe, '姉ちゃん。||もう、歩かなくて いいよ。'); else await Z(N.shino, 'もう 歩かずとも よい。');
+  await Z(null, '女は はじめて 笑い、|朝の 光に|ほどけて いった……'); SND.sfx('shine');
   setFlag('teiBack'); removeItem('osamefuda');
   await regainBead('kobungo', 'tei', 'あとに『悌』の 玉が 残された！', hasMember('kobungo') ? '……ああ、あったけえ。|あの 女が 抱いてた ぬくもりだ。' : null, N.kobun);
-  await Z(null, '（戸閉めの町に 子どもたちの|声が 戻った）'); Save.auto();
+  Save.auto();
 }
 
 /* =====================================================================
@@ -12934,12 +12831,7 @@ async function dojoFight(n) {
   if (!flag('dojo2')) { await Z(N.zori, 'ほっほ、わしに 挑むなら|まず 師範代を 倒して まいれ。'); return; }
   await Z(N.zori, 'わしは 鵺を 退治した|天下の 剣豪なるぞ！'); await Z(N.shino, 'ならば 聞こう。||夜ごと 御所に 出る|あの 黒い 雲は 何だ。'); await Z(N.zori, 'う、うるさい！|者ども、こやつを 黙らせろ！');
   const r = await fight(['monte_e', 'nisetoshu', 'monte_e'], { boss: true, bgm: 'boss2', bg: 'rouka', intro: '当主が 二本の 木刀を 抜いた！', winText: '偽の 当主を うちやぶった！' }); if (r !== 'win') return;
-  await Z('草履番', 'ひいい、お許しを！||わしは ただの 草履番ですう！'); await Z('草履番', '黒い 雲が ひと晩 出なかった 朝、|「わしが 退治した」と|言うて みたら……', '皆が 頭を 下げて くれた。||……気持ち よかったんじゃあ。');
-  setFlag('toshuDone'); await fadeTo(1, 400); G.npcs = G.npcs.filter(x => x.id !== 'zori' && x.id !== 'kou'); await fadeTo(0, 400);
-  const ms = await arriveNpcs([{ sprite: 'oldman', name: '箒の 男' }]);
-  await Z('箒の 男', '……見事な 太刀筋じゃ。||わしは 吉岡 源左衛門。|この 道場の まことの 当主じゃ。'); await Z(N.gen2, '帝が あの男の 嘘を 信じられてな。||わしは 追われ、門の 前を|掃いて 暮らして おった。');
-  await Z(N.gen2, '鵺は まだ 生きて おる。||蔵の 家宝を 持って いきなされ。|昔、鵺を 射落とした 矢じゃ。'); await getItem('yorimasa', '頼政の矢を 受け取った！'); setFlag('yaGot');
-  await Z(N.gen2, '鵺は 今宵も 御所に 出る。||黒い 雲を この 矢で 射れば、|地に 落ちる はずじゃ。'); leaveNpcs(ms); healLiving(); Save.auto();
+  await Z('草履番', 'ひいい、お許しを！|わしは ただの 草履番ですう！'); await Z('草履番', '「わしが 鵺を 退治した」と|言うて みたら、皆が|頭を 下げて くれて……'); setFlag('toshuDone'); await fadeTo(1, 400); healLiving(); scenePause('dojo1'); await fadeTo(0, 400);
 }
 async function genzTalk() {
   if (flag('ch4')) { await Z(N.gen2, 'ここを 掃くのが すっかり|癖に なって しもうてな。'); return; }
@@ -12957,27 +12849,17 @@ STORY.kinki.warps.push({ x: 42, y: 17, to: 'gosho', tx: 9, ty: 10, dir: 'up', sf
   await say('京の 御所だ。|屋根の 上に 黒い 雲が|渦を 巻いている……||（雲の 上までは 手が 届かない）'); return false; } });
 async function nueEvent() {
   SND.stopBgm(); SND.sfx('dark'); G.shake = 0.4;
-  await Z(null, 'ヒョーー……　ヒョーー……||御所の 屋根に 黒い 雲が|渦を 巻いた！'); await Z(null, '雲の 中から、子どもの|笑い声が 聞こえる……'); await Z(N.shinbe, 'あははは！|もっと 高く、もっと 高く！');
-  await Z(N.shino, '親兵衛……！？||……源 頼政の 矢よ、|力を 貸して くれ！'); SND.sfx('crit'); G.whiteFlash = 0.5; G.shake = 0.6; removeItem('yorimasa');
-  await Z(null, '矢は 光の 尾を 引いて|黒い 雲を つらぬいた！'); const nue = { type: 'boss', spr: 'nue', x: 9, y: 4, scale: 0.6 }; G.map.objects.push(nue);
+  await Z(null, 'ヒョーー……　ヒョーー……|御所の 屋根に 黒い 雲が|渦を 巻いた！'); await Z(N.shinbe, 'あははは！|もっと 高く、もっと 高く！');
+  await Z(N.shino, '親兵衛……！？||……頼政の 矢よ、|力を 貸して くれ！'); SND.sfx('crit'); G.whiteFlash = 0.5; G.shake = 0.6; removeItem('yorimasa');
+  const nue = { type: 'boss', spr: 'nue', x: 9, y: 4, scale: 0.6 }; G.map.objects.push(nue);
   const kid = Object.assign(mkMover('shinbe', 11, 5, 'left'), { id: 'kidN', def: { name: N.shinbe }, hx: 11, hy: 5, wt: 99 }); G.npcs.push(kid);
-  await Z(null, '鵺が 地に 落ち、|親兵衛が 転がり出た！'); await Z(N.shinbe, 'あっ、信乃の おじちゃん！'); await Z('鵺', '……ヒョー……！|この子は わたさぬ……！');
+  await Z(null, '鵺が 地に 落ち、|親兵衛が 転がり出た！'); await Z('鵺', '……ヒョー……！|この子は わたさぬ……！');
   const r = await fight(['nue2'], { boss: true, bgm: 'boss2', bg: 'field', intro: '鵺が おそいかかってきた！', winText: '鵺を うちたおした！' });
   if (r !== 'win') { addItem('yorimasa'); G.map.objects = G.map.objects.filter(o => o !== nue); G.npcs = G.npcs.filter(n => n !== kid); SND.bgm('night'); return; }
-  await Z(N.shinbe, 'やめて！ もう やめてよ！||鵺は おいらに ごはんを|くれたんだ。夜は 羽で|くるんで くれたんだ！');
-  await Z('鵺', '……玉梓さまは この子を|喰らえと 命じられた。||だが この子は、わしの 顔を|見て 笑うたのだ……', '化け物と 呼ばれて 千年。|笑われたのは、|はじめて じゃった……');
-  if (hasMember('genpachi')) await Z(N.gen, '……妖怪にも 情は 湧く、か。'); SND.sfx('shine'); G.whiteFlash = 0.3;
-  await Z(null, '親兵衛の 胸もとで|『仁』の 玉が 光っている！'); await Z(N.shinbe, 'これ、生まれた ときから|おいらの 手の 中に あったんだ。||空の 飛びかたも 術も、|この 玉が 教えて くれたんだよ。');
-  await Z(N.shinbe, '姫さまが 夢で 言ってた。||「八つの 光と 共に|行きなさい」って。|おいらも いっしょに 行く！');
-  G.npcs = G.npcs.filter(n => n !== kid); setFlag('ch4'); setFlag('shinbeJoin'); setFlag('shinbeBack');
-  const m = joinParty('shinbe', 1); if (m) { m.w = 'henrozue'; m.a = 'kusari'; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); } refreshFollowers();
-  SND.stopBgm(); await SND.jingle('join'); await Z(null, '犬江親兵衛が 仲間に くわわった！'); if (!G.bag.jin) addItem('jin'); SND.sfx('shine'); await kibutsuShine(); await benchPick();
-  if (G.party.some(x => x.id === 'genpachi') && !hasYokai() && G.party.filter(x => !x.fam).length < 4) {
-    await Z('鵺', '……わしも 行こう。||この子の 背丈が 伸びるのを、|もう 少し 見て いたい。');
-    addYokai('nue'); SND.stopBgm(); await SND.jingle('join'); await Z(null, '鵺が 仲間に くわわった！');
-  } else await Z('鵺', '……達者でな、小さき 者よ。||さみしく なったら 夜の 空を|見上げて 鳴け。'), await Z(N.shinbe, 'ヒョー！ ……うん、|ぜったい 忘れないよ！');
-  G.map.objects = G.map.objects.filter(o => o !== nue); G.tint = null; SND.bgm('night');
-  await Z(N.ogin, '近江の 関所も 開くだろうよ。||尾張は 今、日の本一の|景気だって 話さ。|見に 行かない 手は ないね！'); Save.auto();
+  await Z(N.shinbe, 'もう やめてよ！|鵺は おいらに ごはんを|くれたんだ！');
+  await Z('鵺', '……喰らえと 命じられた。||だが この子は、わしの 顔を|見て 笑うたのだ……');
+  if (hasMember('genpachi')) await Z(N.gen, '……妖怪にも 情は 湧く、か。');
+  G.map.objects = G.map.objects.filter(o => o !== nue); G.npcs = G.npcs.filter(n => n !== kid); SND.bgm('night'); scenePause('nue1');
 }
 lateTown('kinki', 'kii', 'kii', '紀伊の湊', { w: 23, h: 15, sea: 5, entry: 9, streets: [5, 11], ex: 16, pier: [17, 20, 11], price: 24, arms: L_ARMS4, armsHello: 'みかんより 刀を 買って くれ。',
   b: [['shop', 2, 1, 4, 'I'], ['inn', 8, 1, 5, 'N', 'R'], ['house', 2, 7, 5, 'D', 'R'], ['arms', 12, 7, 4, 'A']], deco: [[14, 2, 'T'], [15, 3, 'T'], [7, 13, 'p'], [6, 13, 'p'], [10, 8, 'o']], looks: [[10, 8, ['井戸だ。|みかんの 皮が 浮いている。']]],
@@ -13056,11 +12938,10 @@ async function owariTest() {
   setFlag('owariOk'); await Z(B1, '……すばらしい。|四人とも「優」だ。||城下に とどまる ことを|許す。ようこそ、尾張へ！'); await Z(null, '（うしろで、負けた 番士が|連れて いかれた。||「一度でも 負けた 者は|足手まといだ」……）'); Save.auto();
 }
 async function osodeTalk() {
-  const O = N.osode; if (flag('ch5')) { await Z(O, 'あの 晴れ着は、お勢さまの|お墓に 納めました。||今は 佐吉さんの 染めた 糸で、|誰でも 着られる 布を|織って います。'); return; }
+  const O = N.osode; if (flag('ch5')) { await Z(O, 'いまは 佐吉さんの 染めた 糸で、|誰でも 着られる 布を|織って います。'); return; }
   if (flag('yamaDone')) { await Z(O, '佐吉さんに 会えたのですね！'); return; }
   if (hasItem('osodefumi')) { await Z(O, '佐吉さんは 町の 東の 改め所から|山へ 送られました。||どうか、その 手紙を……'); return; }
-  await Z(null, '都一の 織り手だと いう 娘が、|機の 前で 泣いている。'); await Z(O, '……すみません。|手を 休めたら いけないのに。||佐吉さんは 染め師でした。|川で 布を さらう 仕事です。', '去年の 冬、足を 悪くして、|川に 入れなく なりました。||それだけで「足手まとい」と、|山へ 捨てられたのです……');
-  await Z(null, '機には、小さな 子供の|晴れ着が 掛かっている。'); await Z(O, 'これは お勢さまの ご注文です。||毎年 一枚、誰にも 内緒で|織るように と……|着る お子は いないのに。'); await Z(N.ogin, '……妙な 話だねえ。'); await Z(O, 'お願いです。この 手紙を、|佐吉さんに……！'); await getItem('osodefumi', 'お袖の手紙を 預かった。'); Save.auto();
+  await Z(null, '娘が 機の 前で 泣いている。|機には 小さな 子供の|晴れ着が 掛かっている。'); await Z(O, 'お勢さまの ご注文です。|着る お子は いないのに……'); await Z(O, '佐吉さんは 足を 悪くして、|「足手まとい」と|山へ 捨てられました。'); await Z(O, 'この 手紙を、|佐吉さんに……！'); await getItem('osodefumi', 'お袖の手紙を 預かった。'); Save.auto();
 }
 async function aratameTalk() {
   const Y = '改め所の 役人'; if (flag('ch5')) { await Z(Y, '改め所は 店じまいだ。||わたしも 改められる 側に|なって、ようやく 目が 覚めた。'); return; }
@@ -13086,18 +12967,17 @@ STORY.yamasato = { edges: { s: { to: 'yama1', x: MAPS.yama1.goal[0], y: MAPS.yam
     { id: 'b2', sprite: 'oldman', name: 'じいさま', x: 14, y: 10, wander: true, radius: 1, talk: say1('じいさま', '与兵衛さんが 毎朝、|山に 捨てられた 者を|迎えに 行くんじゃ。||食い物も、寝床も、|みんな あの人が こさえた。') },
   ] };
 async function yoheiTalk() {
-  const Y = N.yohei, S = N.saki; if (flag('yamaDone')) { await Z(Y, 'わしは 愚かな 男です。||掛け取りに 行っては、相手が|気の毒に なって、手ぶらで|帰って きた……', 'それで 店を 潰し、女房と 子を|のたれ死にさせました。||せめて 捨てられた 人だけは、|もう 死なせたくない。'); return; }
-  await Z('世話役の 男', 'ようこそ、お疲れでしょう。||ここは 足手まといと 言われた|者の 里です。わしは 与兵衛。'); await Z(null, '信乃は お袖の 手紙を|佐吉に 渡した。'); removeItem('osodefumi');
-  await Z(S, 'お袖……。|字が 震えてる。||おれは この 足だ。戻ったって|あいつの 足手まといに|なるだけだ……'); await Z(Y, '佐吉さん。それを 決めるのは|あんたじゃ ない。|お袖さんだよ。');
-  await Z(Y, '……旦那がた。お勢さまに|会ったら、伝えて くれますか。||「取り立ては、まだ|済んで いません」と。'); await Z(N.ogin, '取り立て……？'); setFlag('yamaDone'); await Z(null, '（尾張の 城下へ 戻り、|お袖に 知らせよう）'); Save.auto();
+  const Y = N.yohei, S = N.saki; if (flag('yamaDone')) { await Z(Y, 'わしは 掛け取りの 下手な|商人でした。||店を 潰し、女房と 子を|のたれ死にさせたのです。'); await Z(Y, 'せめて 捨てられた 人だけは、|もう 死なせたくない。'); return; }
+  await Z(Y, 'ここは 足手まといと 言われた|者の 里です。|わしは 与兵衛。'); removeItem('osodefumi'); await Z(S, 'お袖の 手紙……。||おれが 戻ったって、|足手まといに なるだけだ。'); await Z(Y, '佐吉さん。それを 決めるのは|お袖さんだよ。');
+  await Z(Y, '旦那がた。お勢さまに|会ったら、お伝えを。||「取り立ては、まだ|済んで いません」と。'); setFlag('yamaDone'); await Z(null, '（尾張の 城下へ 戻り、|お袖に 知らせよう）'); Save.auto();
 }
 STORY.chubu.warps.push({ x: 63, y: 27, to: 'yamasato', tx: 9, ty: 12, dir: 'up', sfx: 'step', cond: async () => { if (flag('yamaDone')) return true; await say('山へ 登る 細い 道だ。|番士が 道を 見張っている。||「ここは 足手まといの 山だ。|優れた 方は お戻りを」'); return false; } });
 STORY.yamasato.objects.push(look(9, 4, async () => { if (!flag('yamaDone')) { await say('ふもとへ 下りる 道だ。|下で 番士が 見張っている。'); return; } if ((await ask('ふもとへ 下りますか？', ['下りる', 'やめる'])) === 0) await warp('chubu', 63, 28, 'down', { sfx: 'step' }); }));
 { const R = MAPS.yamasato.rows; R[4] = R[4].slice(0, 9) + 's' + R[4].slice(10); R[5] = R[5].slice(0, 9) + '=' + R[5].slice(10); }
 async function shugenEvent() {
-  setFlag('shugen'); SND.sfx('run'); await Z('町人たち', '都一の 織り手 お袖と、|帳付けの 清之助の 祝言だ！||優れた 者 同士、お勢さまの|お決めに なった ことだ！');
-  const ms = await arriveNpcs([{ sprite: 'sakichi', name: N.saki }]); await Z(N.saki, '旦那！ 山から 追って きたんだ。||……祝言？ お袖が……？'); await Z(N.saki, 'すまねえ、旦那。||この 玉が あれば、おれだって|優れた 者に なれるんだろ……！'); SND.sfx('dark'); G.shake = 0.3;
-  if (G.bag.kou) removeItem('kou'); setFlag('kouStolen'); await Z(null, '佐吉は 信乃の『孝』の 玉を|ひったくり、お勢の 大店へ|走り去った！'); leaveNpcs(ms); await Z(N.sosuke, '足を 引きずって、|あの 速さで……！||玉の 力です。|追いましょう！'); Save.auto();
+  setFlag('shugen'); SND.sfx('run'); await Z('町人たち', 'お袖と 清之助の 祝言だ！|お勢さまの|お決めに なった ことだ！');
+  const ms = await arriveNpcs([{ sprite: 'sakichi', name: N.saki }]); await Z(N.saki, '……祝言？ お袖が……？'); await Z(N.saki, 'この 玉が あれば、おれだって|優れた 者に なれるんだろ……！'); SND.sfx('dark'); G.shake = 0.3;
+  if (G.bag.kou) removeItem('kou'); setFlag('kouStolen'); await Z(null, '佐吉は『孝』の 玉を|ひったくり、お勢の 大店へ|走り去った！'); leaveNpcs(ms); Save.auto();
 }
 /* お勢の 大店 */
 MAPS.osei_mise = { name: 'お勢の 呉服店', kind: 'in', bgm: 'castle', rows: ['X#L##S#####S##L#X', 'X:::::_____:::::X', 'X:::::_____:::::X', 'X_______________X', 'X_n_z_______z_n_X', 'X_______________X', 'XCCCCC_____CCCCCX', 'X_______________X', 'X_b___________b_X', 'X_______________X', 'XXXXXXXXEXXXXXXXX'] };
@@ -13110,21 +12990,13 @@ STORY.osei_mise = { warps: [{ x: 8, y: 10, to: 'owari', tx: STORY.owari.doors.mi
   ], objects: [],
   triggers: [{ area: [6, 4, 10, 5], cond: () => flag('shugen') && !flag('ch5'), run: () => oseiEvent() }] };
 async function oseiEvent() {
-  const S = N.saki, O = N.osode, E = N.osei;
-  if (!flag('sakiDone')) {
-    const s = Object.assign(mkMover('sakichi', 8, 4, 'up'), { id: 'sakiB', def: { name: S }, hx: 8, hy: 4, wt: 99 }); G.npcs.push(s); await Z(S, 'お勢さま！ おれを 見ろ！||この 玉が あれば、おれは|誰よりも 優れている！|お袖を 返して くれ！'); await Z(O, '佐吉さん……！'); await Z(E, 'まあ。足手まといが 玉を 持てば|優れた 者に なれると？||お武家さま、その 者を|片づけて くださいまし。'); s.dir = 'down'; await Z(S, 'じゃまを するなァ！');
-    const r = await fight(['sakichi_e'], { boss: true, bg: 'rouka', intro: '孝の 玉を 握った 佐吉が|おそいかかってきた！'.replace('|', '\n'), winText: '佐吉を 止めた！' }); G.npcs = G.npcs.filter(n => n !== s); if (r !== 'win') { G.pl.y = G.pl.fy = 8; return; }
-    G.npcs.push(Object.assign(mkMover('sakichi', 7, 4, 'up'), { id: 'sakiB', def: { name: S }, hx: 7, hy: 4, wt: 99 })); setFlag('sakiDone'); await Z(S, '……だめだ。玉を 持っても、|おれは おれだ……。||返すよ、旦那。|盗んで すまなかった。'); delete G.flags.kouStolen; if (!G.bag.kou) addItem('kou'); SND.sfx('shine'); await Z(null, '『孝』の 玉が 戻った！'); healLiving();
-  }
-  await Z(O, 'お勢さま！　私も|ここを 出て 山へ 行きます！'); await Z(E, 'なりません。あなたは 都一の|織り手。優れた 者の そばに|いて こそ――'); await Z(O, 'あなたは 本当は|引け目が あるのよ。||そんな 一人の 女の|卑屈な 心に、振り回されて|たまるもんですか！'.replace('心に、振り', '心に、|振り').replace('卑屈な 心に、|振り回されて|たまる', '卑屈な 心に、|振り回されて たまる'));
-  SND.stopBgm(); SND.sfx('dark'); G.shake = 0.5; G.whiteFlash = 0.2; await Z(E, 'お前たちも、わたしを|裏切ると 言うのですか！'); await Z(null, 'お勢の 衣が 炎の ように 広がり、|額から 角が 伸びた！||胸の 奥で『義』の 玉が|赤く 光っている！'); await Z(N.sosuke, 'わたしの 玉……！'); await Z(N.shino, 'お勢さん、あんたも|苦しんだんだ。||俺たちが 解放して やるよ。');
-  const r = await fight(['osei'], { boss: true, bgm: 'boss2', bg: 'rouka', intro: '吉祥天 お勢が おそいかかってきた！', winText: 'お勢は 膝を ついた！' }); if (r !== 'win') { G.pl.y = G.pl.fy = 8; return; }
-  const sh = G.party.find(m => m.id === 'shino'), q = sh ? sh.hp / stat(sh, 'hp') : 1;   // 船長：信乃の 残りの 体力で 台詞が 変わる
-  if (sh && sh.hp <= 0) await Z(hasMember('sosuke') ? N.sosuke : N.ogin, '信乃、しっかりしろ！||……終わったぞ。'); else await Z(N.shino, q > 0.3 ? '片付いたな。' : '危なかったな。'); SND.bgm('night');
-  await Z(null, 'お勢は、床に 落ちた|子供の 晴れ着を 拾い、|胸に 抱きしめた。'); await Z(E, 'この子は……||足手まといなんかじゃ|ない……'); await Z(N.sosuke, 'ああ。||その子が 足手まといじゃねえなら、|誰も 足手まといじゃねえよ。');
-  const y = Object.assign(mkMover('yohei', 8, 6, 'up'), { id: 'yoheiB', def: { name: N.yohei }, hx: 8, hy: 6, wt: 99 }); SND.sfx('door'); G.npcs.push(y); await Z(E, '……あなた……？'); await Z(N.yohei, '待たせて すまなかった。||やっと、取り立てて きたよ。'); await Z(null, '与兵衛の 手には、古びた|掛け取りの 銭袋が あった。||あの冬、この子の 粥を|買う はずだった 銭だ。'); await Z(E, '……おそい。||ほんとうに、|足の おそい 人……'); SND.sfx('shine'); G.whiteFlash = 0.4;
-  await Z(null, 'お勢は 笑って、|晴れ着と ともに|光の 中へ 消えて いった。'); setFlag('ch5'); setFlag('giBack'); await regainBead('sosuke', 'gi', 'あとに『義』の 玉が 残された！', hasMember('sosuke') ? 'ずいぶん 遠くまで|来て いたのですね、|わたしの 玉は。' : null, N.sosuke); G.npcs = G.npcs.filter(n => !n.def.cond || n.def.cond()).filter(n => n !== y && n.id !== 'sakiB');
-  await Z(N.ogin, '……商いってのは、人を|幸せに する ための もんだよ。||順番を まちがえちゃ いけないね。'); await Z(N.ogin, 'さて！ 紀州で みかんが 腐ってて、|江戸じゃ 高値。覚えてるかい？||紀伊の 湊へ 戻ろう。でかい|商いの 匂いが するんだよ！'); Save.auto();
+  const S = N.saki, E = N.osei;
+  if (flag('sakiDone')) return oseiPart2();
+  const s = Object.assign(mkMover('sakichi', 8, 4, 'up'), { id: 'sakiB', def: { name: S }, hx: 8, hy: 4, wt: 99 }); G.npcs.push(s);
+  await Z(S, 'お勢さま！ この 玉が あれば、|おれは 誰よりも 優れている！|お袖を 返して くれ！'); await Z(E, 'お武家さま、その 者を|片づけて くださいまし。'); s.dir = 'down'; await Z(S, 'じゃまを するなァ！');
+  const r = await fight(['sakichi_e'], { boss: true, bg: 'rouka', intro: '孝の 玉を 握った 佐吉が\nおそいかかってきた！', winText: '佐吉を 止めた！' }); G.npcs = G.npcs.filter(n => n !== s); if (r !== 'win') { G.pl.y = G.pl.fy = 8; return; }
+  setFlag('sakiDone'); await Z(S, '……玉を 持っても、|おれは おれだ……。||返すよ、旦那。|すまなかった。'); delete G.flags.kouStolen; if (!G.bag.kou) addItem('kou'); SND.sfx('shine'); await Z(null, '『孝』の 玉が 戻った！'); healLiving();
+  scenePause('osei1');
 }
 lateTown('chubu', 'mikawa', 'mikawa', '三河の宿', { w: 22, h: 13, entry: 11, streets: [5, 9], price: 28, arms: L_ARMS5, armsHello: '東海道の 旅の 支度なら|うちで どうぞ。',
   b: [['inn', 2, 1, 5, 'N'], ['shop', 9, 1, 4, 'I', 'R'], ['arms', 15, 1, 5, 'A']], deco: [[6, 7, 'o'], [13, 7, 'j']], looks: [[6, 7, ['街道の 井戸だ。']], [13, 7, ['道中安全の お地蔵さまだ。']]],
@@ -13141,9 +13013,9 @@ STORY.fune1 = { tile: (n, p, x, y) => n === 'well' ? ['barrel', 0] : n === 'door
 mkHall('fune3', 'みかん船の 船底', 'kinki', { from: 'fune2', objects: [look(6, 1, async () => { if (flag('funeAna')) { await say('板で ふさいだ 穴だ。'); return; }
   await Z(null, '船底の 穴から 海水が|噴き出している！|海入道が 這い上がってくる！'); const r = await fight(['umibo2', 'umibo2'], { boss: true, bg: 'cave', intro: '海入道が おそいかかってきた！', winText: '海入道を 追い払った！' }); if (r !== 'win') return; setFlag('funeAna'); SND.sfx('ok'); await Z(null, '信乃たちは 板を 打ちつけ、|穴を ふさいだ！||甲板の 方で、船が|大きく かたむいた……！'); })] });
 async function kinoTalk() {
-  const K = N.kino; await Z(null, '白装束の 男たちが、船に|みかんを 山と 積んでいる。'); await Z(K, '手前は 紀伊国屋。||紀州では みかんが 山で 腐り、|江戸では 一つが 米 一升。|越後屋が 買い占めて おるのさ。', '遠州灘は 大しけ。|誰も 船を 出さねえ。||だから こそ 行くのよ！|この 白装束は 死に装束だ。');
-  await Z(N.ogin, '……惚れた！|その 商い、あたしも 乗るよ！||この人たちは 腕が 立つ。|用心棒に どうだい？'); if ((await ask('用心棒を 引き受けて くれるかい？|嵐の 海だ。支度は いいな？', ['乗る', 'まだ'], { name: K })) !== 0) return;
-  await fadeTo(1, 600); loadMap('fune1', 8, 9, 'up'); SND.sfx('water'); await fadeTo(0, 600); await Z(null, '船は 紀伊の 湊を 離れ、|真っ黒な 遠州灘へ 乗り出した。'); SND.sfx('thunder' in SND ? 'dark' : 'dark'); G.shake = 0.8; setFlag('funeArashi'); await Z(K, '来たぞ、嵐だ！||船倉に 水が 入ってる！|信乃さん、底を 見て くれ！'); Save.auto();
+  const K = N.kino; await Z(null, '白装束の 男たちが、船に|みかんを 積んでいる。'); await Z(K, '江戸では みかん 一つが|米 一升の 値だ。||嵐の 海を 越えて、|江戸へ 運ぶのよ！'); await Z(N.ogin, '……惚れた！|その 商い、あたしも 乗るよ！');
+  if ((await ask('用心棒を 引き受けて くれるかい？|嵐の 海だ。支度は いいな？', ['乗る', 'まだ'], { name: K })) !== 0) return;
+  await fadeTo(1, 600); loadMap('fune1', 8, 9, 'up'); SND.sfx('water'); await fadeTo(0, 600); SND.sfx('dark'); G.shake = 0.8; setFlag('funeArashi'); await Z(K, '来たぞ、嵐だ！||船倉に 水が 入ってる！|信乃さん、底を 見て くれ！'); Save.auto();
 }
 async function kinoFune() {
   const K = N.kino; if (!flag('funeAna')) { await Z(K, '船底の 穴を ふさいで くれ！|船倉の 階段は 甲板の|真ん中だ！'); return; }
@@ -13211,11 +13083,11 @@ async function ntEvent(i) {
 async function kenoTalk() {
   const K = '長屋の 兄ちゃん', M = N.keno;
   if (!flag('kenoMet')) {
-    if (akiOwn() < 2) { await Z(K, 'あん？ 見せもんじゃ ねえぞ。||……ったく、世の中|銭、銭、銭ときた もんだ。'); return; }
-    await Z(K, '越後屋と 商いで やりあってる？||はっ、やめとけ やめとけ。|勝てっこ ねえよ。'); await Z(N.ogin, 'どうして 言い切れるんだい。'); await Z(K, 'あの からくり飛脚網は|おれが 作ったからさ。||大坂の 米の 値が、|まばたき 一つで 届く。'); await Z(K, '千両 払うって 話だった。||作り終えたら「代金は 網の|使い賃で 差し引きだ」とよ。|一文も 払いやしねえ。'.replace('差し引きだ」とよ。|一文', '差し引きだ」とよ。||一文')); await Z(N.shino, '銭が 惜しいのか。'); await Z(K, '金なんざ どうでも いい。||ナメられた まま 黙ってんのが|性に 合わねえだけさ。');
-    await Z(N.ogin, 'なら 話は 早い。||うちと 組んで、越後屋に|落とし前 つけさせな！'); await Z(K, '……へっ、言うじゃ ねえか。||おれは 犬坂 毛野。|網の 継ぎ目は 三つ。|箱根、駿府、上州だ。'.replace('毛野。|網の', '毛野。||網の')); setFlag('kenoMet'); await Z(M, 'そいつを 壊しゃ、知らせは|届かなく なる。||問屋を 六軒とも 剥がして、|あいつを 裸に して やれ。|本体は おれが 止める。'.replace('剥がして、|あいつを', '剥がして、||あいつを')); Save.auto(); return; }
-  if (akiOwn() < 6) { const l = NT.filter(n => !flag(n[2])).map(n => n[1]); await Z(M, (l.length ? '残りの 中継所は ' + l.join('、') + 'だ。' : '網は 全部 止まったぜ。') + '||問屋は あと ' + (6 - akiOwn()) + '軒か。|のんびり やんな。おれは|ここで 飲んでるからよ。'.replace('おれは|ここで 飲んで', 'おれは|ここで 飲んで')); return; }
-  if (!flag('echiOpen')) { await Z(M, '六軒とも 剥がしたって？||はははは！ こいつは いい！|丸裸じゃ ねえか！'); await Z(M, '今夜、越後屋の 蔵に 入る。||おれが 先に 行って、|からくりの 本体を 止める。|あんたらは 正面から 来な。'.replace('行って、|からくりの', '行って、||からくりの')); setFlag('echiOpen'); G.npcs = G.npcs.filter(n => n.id !== 'keno' || !n.def.cond || n.def.cond()); Save.auto(); return; }
+    if (akiOwn() < 2) { await Z(K, 'あん？ 見せもんじゃ ねえぞ。'); return; }
+    await Z(K, '越後屋に 勝てっこ ねえよ。|あの からくり網は、|おれが 作ったんだからな。'); await Z(K, '千両の 約束が、|一文も 払いやしねえ。||金は どうでも いい。|ナメられたまま 黙ってられるか。');
+    await Z(N.ogin, 'なら、うちと 組みな！|越後屋に 落とし前|つけさせるよ！'); await Z(M, 'へっ、言うじゃ ねえか。|おれは 犬坂 毛野だ。'); setFlag('kenoMet'); await Z(M, '網の 継ぎ目は 三つ。|箱根、駿府、上州だ。||そこを 止めりゃ、問屋を|六軒とも 買い取れるぜ。'); Save.auto(); return; }
+  if (akiOwn() < 6) { const l = NT.filter(n => !flag(n[2])).map(n => n[1]); await Z(M, l.length ? '残りの 中継所は|' + l.join('、') + 'だ。' : '網は 全部 止まったぜ。||問屋は あと ' + (6 - akiOwn()) + '軒だな。'); return; }
+  if (!flag('echiOpen')) { await Z(M, '六軒とも 剥がしたって？|はははは！|丸裸じゃ ねえか！'); await Z(M, '今夜、越後屋の 蔵に 入る。|あんたらは 正面から 来な。'); setFlag('echiOpen'); G.npcs = G.npcs.filter(n => n.id !== 'keno' || !n.def.cond || n.def.cond()); Save.auto(); return; }
   await Z(M, 'おう、支度が できたら|越後屋の 正面から 来な。|先に 行ってるぜ。');
 }
 /* 越後屋 */
@@ -13223,11 +13095,10 @@ mkMaze('echi1', '越後屋の 蔵', 'kanto', { cw: 10, ch: 7, seed: 5, kind: 'in
 STORY.edo.warps.find(w => w.to === 'echi1').tx = MAPS.echi1.entry[0]; STORY.edo.warps.find(w => w.to === 'echi1').ty = MAPS.echi1.entry[1];
 mkHall('echi2', '越後屋の からくり蔵', 'kanto', { from: 'echi1', kind: 'in', bgm: 'dungeon2', npcs: [{ id: 'echi', sprite: 'echigo', name: N.echi, x: 6, y: 2, dir: 'down', cond: () => !flag('ch6'), talk: () => echiEvent() }], objects: [look(6, 0, () => say(flag('ch6') ? '止まった 大からくりだ。' : '壁 いっぱいの 大からくりが|うなりを 上げている……')), look(8, 0, async () => { if (flag('echiKai') && !flag('echiTakara')) { setFlag('echiTakara'); await Z(null, '蔵の 奥の 隠し戸が 開いた！'); await getItem('echisoroban', '越後屋の大算盤を 手に入れた！'); G.gold += 30000; SND.sfx('buy'); await Z(null, '三万文の 千両箱も あった！'); Save.auto(); return; } await say(flag('echiTakara') ? 'からっぽの 隠し戸だ。' : '固く 閉じた 隠し戸だ。||（越後屋の 店そのものを|買い取らない かぎり|開きそうに ない）'); })], triggers: [{ area: [3, 4, 9, 5], cond: () => !flag('ch6'), run: () => echiEvent() }] });
 async function echiEvent() {
-  const E = N.echi, M = N.keno; await Z(E, '問屋は 一軒 残らず|取られたか……。||だが わしには これが ある。|日の本じゅうの 値を 知る|千の 手がな！'.replace('これが ある。|日の本', 'これが ある。||日の本')); SND.sfx('door'); const s = Object.assign(mkMover('keno', 9, 3, 'left'), { id: 'kenoB', def: { name: M }, hx: 9, hy: 3, wt: 99 }); G.npcs.push(s); await Z(M, 'よう、旦那。|手間賃、取りに 来たぜ。'); SND.sfx('crit'); G.shake = 0.6; await Z(null, '毛野が 楔を 打ちこむと、|大からくりが きしみ、|……止まった。'); await Z(E, 'き、貴様……！ 値が……|値が 見えぬ……！'); await Z(E, 'わしは 丁稚の ころ、|一文 ごまかしたと 言われて|三日 飯を 抜かれた。||値さえ 握れば、もう 誰にも|ひもじい 目には……！'); SND.stopBgm(); SND.sfx('dark'); G.shake = 0.8; G.whiteFlash = 0.3; await Z(null, '越後屋の 胸で『智』の 玉が 光り、|からくりの 腕が 千本、|背中に 食らいついた！');
+  const E = N.echi, M = N.keno; await Z(E, 'わしには これが ある。|日の本じゅうの 値を 知る、|千の 手がな！'); SND.sfx('door'); const s = Object.assign(mkMover('keno', 9, 3, 'left'), { id: 'kenoB', def: { name: M }, hx: 9, hy: 3, wt: 99 }); G.npcs.push(s); await Z(M, 'よう、旦那。|手間賃、取りに 来たぜ。'); SND.sfx('crit'); G.shake = 0.6; await Z(null, '毛野が 楔を 打ちこむと、|大からくりが 止まった。'); await Z(E, '値が……|値が 見えぬ……！'); SND.stopBgm(); SND.sfx('dark'); G.shake = 0.8; G.whiteFlash = 0.3; await Z(null, '越後屋の 胸で『智』の 玉が 光り、|からくりの 腕が 千本、|背中に 食らいついた！');
   const r = await fight(['echigoya'], { boss: true, bgm: 'boss2', bg: 'rouka', intro: '越後屋の 千の 手が おそってくる！', winText: '越後屋の からくりは 砕け散った！' }); if (r !== 'win') { G.npcs = G.npcs.filter(n => n !== s); G.pl.y = G.pl.fy = 7; return; }
-  SND.bgm('night'); await Z(E, '…………。|みかんが、食いたいな。||丁稚の ころ、一度だけ|おかみさんが くれたんだ。|一文も 取らずに……'.replace('くれたんだ。|一文', 'くれたんだ。||一文')); await Z(N.ogin, '……ほら。||うちの みかんだよ。|お代は いらない。'); await Z(null, '越後屋は みかんを 一房 食べ、|声を 上げて 泣いた。'); SND.sfx('shine'); G.whiteFlash = 0.3; setFlag('ch6'); setFlag('chiBack');
-  await Z(null, '越後屋の 胸から 落ちた|『智』の 玉が、毛野の 手の 中で|青く 輝いた！'); await Z(M, 'なんだ こりゃ。|……あったけえな。||手間賃に しちゃ、|ちっと 上等 すぎらあ。'); if (!G.bag.chi) addItem('chi'); await kibutsuShine(); await Z(N.shino, '毛野。おれたちと 来い。'); await Z(M, 'あんたら、危なっかしくて|見てらんねえしな。||いいぜ。世の中 斜めに 見る|やつも、一人 くらい|要るだろ。'.replace('いいぜ。世の中', 'いいぜ。世の中'));
-  G.npcs = G.npcs.filter(n => n !== s && n.id !== 'echi'); const m = joinParty('keno', 1); if (m) { kOff(m); m.w = 'tanzutsu'; kOn(m); m.a = 'hotokedo'; m.hp = stat(m, 'hp'); } refreshFollowers(); SND.stopBgm(); await SND.jingle('join'); await Z(null, '犬坂毛野が 仲間に くわわった！'); await benchPick(); await ch6End();
+  SND.bgm('night'); await Z(E, '…………。|みかんが、食いたいな。||丁稚の ころ、おかみさんが|一度だけ くれたんだ。|一文も 取らずに……'); await Z(N.ogin, '……ほら、うちの みかんだよ。|お代は いらない。'); await Z(null, '越後屋は みかんを 一房 食べ、|声を 上げて 泣いた。');
+  G.npcs = G.npcs.filter(n => n !== s); scenePause('echi1');
 }
 async function ch6End() {
   Save.auto(); await fadeTo(1, 800); SND.stopBgm(); G.mode = 'ending'; const n = beadState().hand.length;
@@ -13591,6 +13462,117 @@ Object.assign(STORY.hakata.npcs.find(n => n.id === 'm1'), { x: 11, y: 6 });
 Object.assign(STORY.otsuka.npcs.find(n => n.id === 'child'), { x: 16, y: 19 });
 /* 井戸の 底の 男は、子どもたちが 助かったら 町へ 戻る */
 for (const n of STORY.idosoko.npcs) { const c0 = n.cond; n.cond = () => !flag('teiBack') && (!c0 || c0()); }
+
+/* =====================================================================
+   2026-12-15 船長「人が 一気に 受け取れる 情報は 非常に 少ない」
+   場面の 途中で 手を 止め、プレイヤーが 歩いて 話しかけたら 続きが 始まる。途中で やめても 続きから
+   ===================================================================== */
+const say7 = (t, name) => () => say(t, { name });
+async function openingEvent2() {
+  const J = { name: N.jiiya };
+  await Pic.show('pro7'); await say('『孝』の 玉は、伏姫さまの|数珠の 一つじゃ。||玉が 戻れば、お前の 中に|眠る 力が 目を 覚ます。', J);
+  await Pic.show('kib1'); await say('迷うたら、この 木仏を 見よ。|目から 地図を|映して くれる。', J); Pic.hide(); addItem('kibutsu');
+  G.gold += 60; addItem('yakusou', 2); await say('木仏と 60文、薬草 2つを|受けとった。||（メニューの「地図」で|行く先が 分かります）');
+  await say('日南の 村は、大淀川を|渡って 浜ぞいを 南じゃ。', J);
+  SND.sfx('bark'); await say('ワン！', { name: '与四郎' });
+  setFlag('opening'); sceneClose(); refreshFollowers(); Save.auto();
+}
+async function summitTama() {
+  await say('『孝』の 玉だ！||信乃が 拾い上げると――'); SND.sfx('dark'); G.shake = 0.2;
+  await say('玉は さらさらと、|砂に なって こぼれ落ちた。');
+  await say('な……なんだと！？', { name: N.samo });
+  await say('偽物を つかまされたな、|左母二郎。', { name: N.sosuke });
+  await say('おのれ、あの 古狸め……！', { name: N.samo }); SND.sfx('run');
+  { const sm = npc('samojiro'); if (sm) sm.visible = false; }
+  await say('左母二郎は 崖の下へ|身を 躍らせて 消えた。');
+  scenePause('sum2');
+}
+async function summitHamaji() {
+  await say('信乃さま、これを。|左母二郎が わたしの 帯に|隠して いた 物です。', { name: N.hamaji });
+  await getItem('kaneG', 'ギヤマンの鐘を 受け取った！');
+  await say('「三つ そろうと 困る」と|申して おりました。', { name: N.hamaji });
+  SND.stopBgm(); SND.sfx('dark'); setFlag('purpleFire'); G.whiteFlash = 0.3;
+  await say('ゴウッ！|焚き火の 炎が|紫色に 変わった！');
+  await say('ほほほ……|まことの 玉は、わらわ|玉梓の 手の者が 握っておる。', { name: N.tama });
+  G.flags.purpleFire = false; setFlag('pyreOut'); delete G.flags.scene;
+  await fadeTo(1, 600); loadMap('hamaji_house', 5, 4, 'up'); await fadeTo(0, 600);
+  await say('浜路！ よう 無事で……！', { name: '浜路の母' });
+  Save.auto();
+}
+async function dosetsuTalk1() {
+  await say('それがしは 犬山道節。|この 男に『忠』の 玉を|奪われて おった。', { name: N.dosetsu });
+  SND.sfx('shine'); G.whiteFlash = 0.3;
+  await say('道節が 床の 玉を 拾うと、|『忠』の 字が 赤く 輝いた！');
+  await say('四国へ 渡るなら、|安芸の 港で 待つ。', { name: N.dosetsu });
+  await walkNpc('dosetsu', ['down', 'down'], 0.3);
+  SND.sfx('door'); sceneClose();
+  Save.auto();
+}
+async function nueJoin() {
+  SND.sfx('shine'); G.whiteFlash = 0.3;
+  await Z(null, '親兵衛の 胸もとで|『仁』の 玉が 光っている！'); await Z(N.shinbe, 'これ、生まれた ときから|手の 中に あったんだ。||空の 飛びかたも、|この 玉が 教えて くれたよ。');
+  await Z(N.shinbe, 'おいらも いっしょに 行く！');
+  G.npcs = G.npcs.filter(n => n.id !== 'kidN'); setFlag('ch4'); setFlag('shinbeJoin'); setFlag('shinbeBack');
+  const m = joinParty('shinbe', 1); if (m) { m.w = 'henrozue'; m.a = 'kusari'; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); } refreshFollowers();
+  SND.stopBgm(); await SND.jingle('join'); await Z(null, '犬江親兵衛が 仲間に くわわった！'); if (!G.bag.jin) addItem('jin'); SND.sfx('shine'); await kibutsuShine(); await benchPick();
+  if (G.party.some(x => x.id === 'genpachi') && !hasYokai() && G.party.filter(x => !x.fam).length < 4) {
+    await Z('鵺', '……わしも 行こう。|この子の 背丈が 伸びるのを、|見て いたい。');
+    addYokai('nue'); SND.stopBgm(); await SND.jingle('join'); await Z(null, '鵺が 仲間に くわわった！');
+  } else await Z('鵺', '……達者でな、小さき 者よ。||さみしく なったら 夜の 空を|見上げて 鳴け。'), await Z(N.shinbe, 'ヒョー！');
+  G.tint = null; sceneClose();
+  await Z(N.ogin, '近江の 関所が 開くよ。|尾張は いま、日の本一の|景気だって さ！'); Save.auto();
+}
+async function oseiPart2() {
+  const O = N.osode, E = N.osei;
+  await Z(O, 'お勢さま！　私も|ここを 出て 山へ 行きます！'); await Z(E, 'なりません。||優れた 者は、優れた 者の|そばに いて こそ――'); await Z(O, 'あなたは 本当は|引け目が あるのよ。||そんな 一人の 女の|卑屈な 心に、|振り回されて たまるもんですか！');
+  SND.stopBgm(); SND.sfx('dark'); G.shake = 0.5; G.whiteFlash = 0.2; await Z(E, 'お前たちも、わたしを|裏切ると 言うのですか！'); await Z(null, 'お勢の 額から 角が 伸びた！|胸の 奥で『義』の 玉が|赤く 光っている！'); await Z(N.shino, 'お勢さん、あんたも|苦しんだんだ。||俺たちが 解放して やるよ。');
+  const r = await fight(['osei'], { boss: true, bgm: 'boss2', bg: 'rouka', intro: '吉祥天 お勢が おそいかかってきた！', winText: 'お勢は 膝を ついた！' }); if (r !== 'win') { G.pl.y = G.pl.fy = 8; return; }
+  const sh = G.party.find(m => m.id === 'shino'), q = sh ? sh.hp / stat(sh, 'hp') : 1;   // 船長：信乃の 残りの 体力で 台詞が 変わる
+  if (sh && sh.hp <= 0) await Z(hasMember('sosuke') ? N.sosuke : N.ogin, '信乃、しっかりしろ！||……終わったぞ。'); else await Z(N.shino, q > 0.3 ? '片付いたな。' : '危なかったな。'); SND.bgm('night');
+  await Z(null, 'お勢は、子供の 晴れ着を|胸に 抱きしめた。'); await Z(E, 'この子は……||足手まといなんかじゃ|ない……'); await Z(N.sosuke, 'ああ。||その子が 足手まといじゃねえなら、|誰も 足手まといじゃねえよ。');
+  SND.sfx('door'); scenePause('osei2');
+}
+async function oseiEnd() {
+  const E = N.osei;
+  await Z(E, '……あなた……？'); await Z(N.yohei, '待たせて すまなかった。||やっと、取り立てて きたよ。'); await Z(null, '古びた 銭袋だ。||あの冬、この子の 粥を|買う はずだった 銭だ。'); await Z(E, '……おそい。||ほんとうに、|足の おそい 人……'); SND.sfx('shine'); G.whiteFlash = 0.4;
+  G.npcs = G.npcs.filter(n => n.id !== 'osei'); await Z(null, 'お勢は 笑って、|光の 中へ 消えて いった。'); setFlag('ch5'); setFlag('giBack'); sceneClose(); await regainBead('sosuke', 'gi', 'あとに『義』の 玉が 残された！', hasMember('sosuke') ? 'ずいぶん 遠くまで|来て いたのですね、|わたしの 玉は。' : null, N.sosuke);
+  await Z(N.ogin, '……商いってのは、人を|幸せに する ための もんだよ。'); await Z(N.ogin, '紀伊で 腐ってる みかん、|覚えてるかい？||湊へ 戻ろう。でかい|商いの 匂いが するんだよ！'); Save.auto();
+}
+async function echiEnd() {
+  const M = N.keno; SND.sfx('shine'); G.whiteFlash = 0.3; await Z(null, '床に 落ちた『智』の 玉が、|毛野の 手の 中で|青く 輝いた！'); await Z(M, '……あったけえな。||手間賃に しちゃ、|ちっと 上等 すぎらあ。'); setFlag('ch6'); setFlag('chiBack'); if (!G.bag.chi) addItem('chi'); await kibutsuShine(); await Z(N.shino, '毛野。おれたちと 来い。'); await Z(M, 'いいぜ。あんたら、|危なっかしくて|見てらんねえしな。');
+  delete G.flags.scene; G.npcs = G.npcs.filter(n => n.id !== 'kenoB' && n.id !== 'echi'); const m = joinParty('keno', 1); if (m) { kOff(m); m.w = 'tanzutsu'; kOn(m); m.a = 'hotokedo'; m.hp = stat(m, 'hp'); } refreshFollowers(); SND.stopBgm(); await SND.jingle('join'); await Z(null, '犬坂毛野が 仲間に くわわった！'); await benchPick(); await ch6End();
+}
+async function genzaGive() {
+  await Z(N.gen2, 'わしが まことの 当主、|吉岡 源左衛門じゃ。||嘘を 信じた 帝に 追われ、|門前を 掃いて おった。'); await Z(N.gen2, '鵺は まだ 生きて おる。|昔、鵺を 射落とした 矢を|持って いきなされ。'); await getItem('yorimasa', '頼政の矢を 受け取った！'); setFlag('yaGot');
+  await Z(N.gen2, '今宵、御所の 黒い 雲を、|この 矢で 射るのじゃ。'); healLiving(); sceneClose(); Save.auto();
+}
+const SCENES = {
+  op1: { map: 'shino_house', goal: '爺やに 声を かけよう。', hide: '*', npcs: [['jiiya', 'oldman', () => N.jiiya, 3, 3, 'right', () => openingEvent2()]] },
+  sum1: { map: 'summit', goal: '転がった 玉を 拾おう。', hide: '*', objs: [[9, 7, 'tama', () => summitTama()]],
+    npcs: [['samojiro', 'samojiro', () => N.samo, 10, 7, 'left', say7('ぐっ……|こんな 犬ころどもに……', '左母二郎')], ['hamaji', 'hamaji', () => N.hamaji, 8, 5, 'down', say7('信乃さま、玉が……！', '浜路')]] },
+  sum2: { map: 'summit', goal: '浜路に 声を かけよう。', hide: '*', npcs: [['hamaji', 'hamaji', () => N.hamaji, 8, 5, 'down', () => summitHamaji()]] },
+  doset1: { map: 'onitera2', goal: '白装束の 男に|声を かけよう。', hide: '*', npcs: [['dosetsu', 'dosetsu', () => '白装束の男', 8, 6, 'left', () => dosetsuTalk1()]] },
+  dojo1: { map: 'dojo', goal: '道場の 奥に 現れた、|箒の 男と 話そう。', hide: ['zori', 'kou'], npcs: [['genB', 'oldman', () => '箒の 男', 7, 3, 'down', () => genzaGive()]] },
+  nue1: { map: 'gosho', goal: '親兵衛に 声を かけよう。', hide: [], objs: [[9, 4, 'boss', () => Z('鵺', '……ヒョー……。'), { spr: 'nue', scale: 0.6, block: true }]], npcs: [['kidN', 'shinbe', () => N.shinbe, 11, 5, 'left', () => nueJoin()]] },
+  osei1: { map: 'osei_mise', goal: 'お袖に 声を かけよう。', hide: '*', npcs: [['osei', 'osei', () => N.osei, 8, 2, 'down', say7('足手まといは、|片づけねば なりません。', 'お勢')], ['os', 'osode', () => N.osode, 6, 3, 'right', () => oseiPart2()], ['se', 'seino', () => '清之助', 10, 3, 'left', say7('わたしは……|休んでも よいのでしょうか。', '清之助')], ['sakiB', 'sakichi', () => N.saki, 4, 5, 'right', say7('お袖を 頼む、旦那……', '佐吉')]] },
+  osei2: { map: 'osei_mise', goal: '店に 入って きた 与兵衛に|声を かけよう。', hide: '*', npcs: [['osei', 'osei', () => N.osei, 8, 2, 'down', say7('この子は……この子は……', 'お勢')], ['os', 'osode', () => N.osode, 6, 3, 'right', say7('お勢さま……', 'お袖')], ['se', 'seino', () => '清之助', 10, 3, 'left', say7('御寮人さま……', '清之助')], ['sakiB', 'sakichi', () => N.saki, 5, 3, 'right', say7('旦那、あの人が……', '佐吉')], ['yoheiB', 'yohei', () => N.yohei, 8, 7, 'up', () => oseiEnd()]] },
+  echi1: { map: 'echi2', goal: '毛野に 声を かけよう。', hide: '*', npcs: [['echi', 'echigo', () => N.echi, 6, 2, 'down', say7('うまい……|うまいなあ……', '越後屋')], ['kenoB', 'keno', () => N.keno, 9, 3, 'left', () => echiEnd()]] },
+};
+function scenePause(k) { G.flags.scene = k; sceneApply(); Save.auto(); }
+function sceneApply() {
+  const s = SCENES[G.flags.scene]; if (!s || s.map !== G.mapId) return;
+  G.npcs = s.hide === '*' ? [] : G.npcs.filter(n => !s.hide.includes(n.id) && !s.npcs.some(q => q[0] === n.id));
+  const busy = (x, y) => !passable(x, y) || (G.pl.x === x && G.pl.y === y) || G.npcs.some(n => n.x === x && n.y === y);
+  for (const [id, sprite, name, x0, y0, dir, talk] of s.npcs) { let x = x0, y = y0; if (busy(x, y)) for (const [a, b] of [[1, 0], [-1, 0], [0, -1], [0, 1], [2, 0], [-2, 0]]) if (!busy(x0 + a, y0 + b)) { x = x0 + a; y = y0 + b; break; }
+    G.npcs.push(Object.assign(mkMover(sprite, x, y, dir), { id, def: { id, sprite, name: name(), talk, noFright: true }, hx: x, hy: y, wt: 99 })); }
+  for (const [x, y, type, run, o] of s.objs || []) G.map.objects.push({ x, y, type, run, ...(o || {}) });
+  // 続きを 聞くまで 外へは 出られず、敵も 出ない
+  const stay = async () => { await say('（' + s.goal + '）'); return false; };
+  G.map.triggers = []; G.map.warps = G.map.warps.map(w => ({ ...w, cond: stay })); G.map.edges = Object.fromEntries(Object.entries(G.map.edges).map(([k, e]) => [k, { ...e, cond: stay }])); G.map.def = { ...G.map.def, enc: null };
+}
+function sceneClose() { delete G.flags.scene; loadMap(G.mapId, G.pl.x, G.pl.y, G.pl.dir); G.banner = null; }
+{ const lm0 = loadMap; loadMap = function (id, x, y, dir) { lm0(id, x, y, dir); if (G.flags && G.flags.scene) sceneApply(); }; }
+{ const g0 = goalNow; goalNow = function () { const s = G.flags && SCENES[G.flags.scene]; return s ? s.goal : g0(); }; }
 
 lateMapsDone();
 
