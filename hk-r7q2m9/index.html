@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-15j';
+const BUILD = '2026-12-15k';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -1116,7 +1116,7 @@ function buildChars() {
   mkChar('tono', 'mage', 'hakama', { C: '#c9a03a', c: '#9a7826', O: '#7a1f3a', w: '#f4f0e2', P: '#5f3a96', p: '#432a6e' });
   mkChar('karo', 'mage', 'hakama', { H: '#4a4258', C: '#3a3a52', c: '#27273a', O: '#96291f', w: '#96291f', P: '#2b2838', p: '#1c1a26' });
   mkChar('shinbe', 'child', 'kimono', { C: '#3d6fd0', c: '#2a4f9c', O: '#f3d44c', F: '#3a2a1a' });
-  if (typeof buildChars2 === 'function') buildChars2(); if (typeof buildChars3 === 'function') buildChars3();   // 第二章③④の人物
+  if (typeof buildChars2 === 'function') buildChars2(); if (typeof buildChars3 === 'function') buildChars3(); if (typeof buildHq === 'function') buildHq();   // 第二章③④の人物
   mkDog(); mkSkull();
   // 別次元の住人（あいもんに描かせた原画を24×24に落とし、目元を手直し。2026-11-26）
   const JIGEN = {"robe1":{"p":["#bdbbb8","#040404","#4268a6","#795636","#fafafa","#c79561","#6994d9","#2e3138","#fccc87","#777776","#bed6fa","#b17a42","#ffe14a"],"r":[".......bbbb.....",".....bbeekkb....","....beeeeekkb...","...beeeeeekkkb..","...beeeeekkkkb..","..beeeeeeegkkb..","..beeeeebeegkkb.",".beeeebbbbbegkb.",".beeebmbbmbbeeb.",".bbbbbffffbbbeb.","bllbcgfffflggb..","blldgggbbbggb...",".blkkkgbabgkkb..","..bgkegebkgeeb..",".biigegecegkeeb.",".biigkeffegkeeb.","..bbkgebcbekkeb.","..bgkcehgbkkkgeb","..bgeekgghkkbeb.","..bbbbbbbbbb.b..","....bbbb.bbbb..."]},"robe2":{"p":["#9e9b9b","#050403","#7e542b","#f6c356","#cccbc9","#6c3b81","#b1763d","#3b283b","#db9f4a","#fcdb7a","#5b3d60","#a04da8","#fff6a0"],"r":[".....bbbb.....","....bllffbb...","...bllllffb...","..blllllfffb..","..blllllfffb..",".bllljjjjfffb.",".bljjbbbbbjjfb",".bjbbbbbbbbjkb","bjjbmbbbbmbjib","bdbbbccccbbbib",".biibggggbkib.","..biidbbddbb..",".bllbdjidbffb.",".blffddddflfb.","bldiibbbddffb.","bdbiibiibddffb","bdbbbbbbbbdffb","bbbdibkkhdbdfb",".bibihkkkdddb.",".bbbbbbbbbibb.","...bbbbbbbb..."]},"robe3":{"p":["#eeeef0","#040403","#ad733d","#e9b373","#3e5846","#afafaf","#6a8a6c","#82562d","#fccc89","#273329","#bf8449","#cdcdce","#ffe14a"],"r":["......bbbb.....","....bbgggeb....","...bgggggeeb...","...bgggggeeeb..","..bggggggeeeb..","..bgggbbbbgeeb.","..bggbbbbbbgeb.",".bggbmbbbmbbgeb",".bgbbiiiiibbgfb",".bbbaaaaaaabbfb","bccllaaaaabllb.","bcbbllaaalllb..",".bceeblaaljjb..",".bkjeelaaleeeb.",".biieebbbleeeb.",".bidellchleeeeb","..bbelbjbblblfb","..bbelbebbfelbb","..belbeeeelebb.","..bblbbbbbbfb..","..bbbbb.bbbb..."]},"robot":{"p":["#dbdadf","#050404","#ed4337","#878590","#fbd043","#b32b25","#f0796a","#ebb81e","#463c3f","#fde081","#b6b4bd","#9d504c"],"r":["........bb........",".......bcb........","........bb........","......bbaabb......",".....bakkkkkb.....","....bakkkkkkkb....","...bbkjhddeekbb...","...bkkehddeekbb...","...bbkaaaaakkbb...",".bbcbbbbbbbbbbcb..",".bccbkkkkkkkkkcfb.",".bkkbkcccccfkbkb..",".bibdkcccccckbblb.","bkadbdccccccdbaab.","bccfbbbccccbbbfcfb","bccfadkkkkkkbaccfb","bbkbagbbbbbbgakkb.",".bkbagbb..bgcbbkb.","..b.bccb..bccb.b..","...bcccb.bfgccb...","...bbbbb.bbbbbb..."]},"dragon":{"p":["#ececeb","#040403","#bf8c31","#3c6a3c","#74ac65","#f8cf66","#253922","#5b9154","#e4a936","#585440","#a5aa9a","#fcdd86","#ffffff"],"r":[".....bb....bb.....",".....blb...bb.....",".....blbbbblb.....","....bbleeeelbb....","....beeeeeeeeb....","....bemmeemmeb....","....bembeembeb....","....beeebbeeeb....","..bbaeeeeeeeb.bb..",".bihaabeeeeb.beib.","bfiihabgccgbbdiifb","bffifbedlldebiiffb","bbfffehlllleefffbb","..bbeeelllleeebb..","...beeeliiiheeb...","...beelllllleeb.bb","...bebhillihlb.beb","....beefllfeebbedb","....beebccbhehebb.","....behebbeeebb...","...bbbbb..bbbb...."]},"yeti":{"p":["#d1ceed","#030303","#64739f","#32374b","#9ea1c6","#bbbada","#848bb8","#8a898e","#5f5e66","#47557e","#17181d","#f6f3fd","#ff5a4a"],"r":["......bbbbbb.......",".....bllllllbb.....","....blllllllllb....","...blllllllllab....","....bllljljlllab...","..bbllbcccccblab...","...bllcmcccmclaab..","..blllcccccccllab..","..blllcbbbbbcllab..",".blllllllllllllaab.","..blllllllllllllb..",".blllglllllllgllfb.",".bllallllllllgallb.","bllaabellllggaalllb","bllaaalagggallalllb","bljjblllaallllbjjfb","bcccbllaaballlbccb.",".bcbllafb.bflllbcb.","..bblljeb.bfjllbb..","...bgcjjb.bcccb....","...bbbbb..bbbbbb..."]}};
@@ -3694,7 +3694,7 @@ function partySprites() {
   const s = G.party.map(m => m.hp <= 0 ? 'gaikotsu' : MEMBERS[m.id].sprite);   // 倒れた仲間はガイコツ
   // 2026-12-06 船長：与四郎は九州では一行について歩く。本州へ渡るとき海を怖がり、お銀の店に引き取られる（dogOgin）
   if ((flag('dog') || flag('opening')) && !flag('dogOgin') && !flag('ch1')) s.push('dog');
-  if (flag('oginWith') && !flag('oginJoin')) s.push('ogin');   // 2026-12-15 船長：助けた お銀は 関東まで ついて くる
+  if (flag('oginWith') && !flag('oginJoin') && !flag('oginEdo')) s.push('ogin');   // 2026-12-15 船長：助けた お銀は 関東まで ついて くる
   return s;
 }
 function placeParty(x, y, dir) {
@@ -4148,7 +4148,7 @@ const UI = (() => {
   let root, stack = [], bannerEl, catcher, msg = null, msgHideT = null;
   /* 読みにくい名前にはいつもルビを振る */
   const RUBY = {
-    '札所': 'ふだしょ', '納め札': 'おさめふだ', '遍路': 'へんろ', '住職': 'じゅうしょく', 'お弓': 'おゆみ', '小太郎': 'こたろう', '悌の玉': 'ていのたま', '『悌』': '『てい』', '智の玉': 'ちのたま', '『智』': '『ち』', '『仁』': '『じん』', '仁の玉': 'じんのたま', '木仏': 'きぼとけ',   // 2026-12-15 第三章〜第六章
+    '舵輪': 'だりん', '屋号': 'やごう', '相場台': 'そうばだい', '札所': 'ふだしょ', '納め札': 'おさめふだ', '遍路': 'へんろ', '住職': 'じゅうしょく', 'お弓': 'おゆみ', '小太郎': 'こたろう', '悌の玉': 'ていのたま', '『悌』': '『てい』', '智の玉': 'ちのたま', '『智』': '『ち』', '『仁』': '『じん』', '仁の玉': 'じんのたま', '木仏': 'きぼとけ',   // 2026-12-15 第三章〜第六章
     '讃岐': 'さぬき', '阿波': 'あわ', '土佐': 'とさ', '伊予': 'いよ', '難波': 'なにわ', '紀伊国屋': 'きのくにや', '紀伊': 'きい', '紀州': 'きしゅう', '近江': 'おうみ', '尾張': 'おわり', '美濃': 'みの', '三河': 'みかわ', '駿府': 'すんぷ', '上州': 'じょうしゅう', '小田原': 'おだわら', '遠州灘': 'えんしゅうなだ', '陸奥': 'むつ', '白河': 'しらかわ',
     '頼政': 'よりまさ', '源左衛門': 'げんざえもん', '御所': 'ごしょ', '草履番': 'ぞうりばん', '天邪鬼': 'あまのじゃく', 'お勢': 'おせい', 'お袖': 'おそで', '佐吉': 'さきち', '与兵衛': 'よへえ', '清之助': 'せいのすけ', '吉祥天': 'きっしょうてん', '御寮人': 'ごりょうにん', '姥捨': 'うばすて', '祝言': 'しゅうげん', '掛け取り': 'かけとり',
     '越後屋': 'えちごや', '毛野': 'けの', '犬坂': 'いぬさか', '犬江': 'いぬえ', '問屋': 'とんや', '廻船': 'かいせん', '薬種': 'やくしゅ', '金座': 'きんざ', '算盤': 'そろばん', '生糸': 'きいと', '用心棒': 'ようじんぼう', '丁稚': 'でっち', '飛脚': 'ひきゃく', '番士': 'ばんし', '鳴門': 'なると', '藍': 'あい', '辻斬り': 'つじぎり', '経立': 'ふったち', '飯綱': 'いづな', '山姥': 'やまんば', '犬神': 'いぬがみ', '楔': 'くさび', '粥': 'かゆ',
@@ -5883,6 +5883,7 @@ function goalNow() {
     if (left.length) return '黒い 霧に 包まれた 村を|救おう。||霧の 主の 混沌は あと ' + left.length + '匹。|' + left.join('・') + 'の 村だ。';
     if (!f('samo2Done')) return '混沌は すべて 倒した。||備中の 鬼封じの寺へ。|左母二郎が いる。';
     if (!hasMember('dosetsu')) return '道節が 安芸の 港で|待っている。';
+    if (npc('oginR')) return 'お銀に 声を かけよう。';
     if (!f('iemonDone')) {
       if (!f('oginNews')) return f('akiOgin') ? '四国へ 渡るには お銀の|口利きが いる。||九州へ 戻って、博多の|博多屋を 訪ねよう。' : '安芸の 港の 船乗りに 話して、|四国へ 渡ろう。';
       if (!f('tsuIn')) return '唐津の 湊から 対馬へ。|お銀を 助けよう。';
@@ -10411,7 +10412,8 @@ MAPS.rukei = { name: '流刑島', kind: 'out', bgm: 'night', night: true, rows: 
 STORY.rukei = {
   tint: () => iemonDone() ? null : { c: 'rgba(150,155,185,1)', fog: 0.3 },
   warps: [{ x: 9, y: 2, to: 'rukei_ro', tx: 10, ty: 11, dir: 'up', sfx: 'door' }],
-  npcs: [{ id: 'sendo', sprite: 'guard', name: '牢番', x: 11, y: 11, dir: 'up', talk: async () => {
+  npcs: [{ id: 'oginR', sprite: 'ogin', name: N.ogin, x: 9, y: 9, dir: 'up', cond: () => flag('iemonDone') && !flag('oginWith') && !flag('oginJoin') && !flag('oginBack'), talk: () => oginTasukari() }, { id: 'sendo', sprite: 'guard', name: '牢番', x: 11, y: 11, dir: 'up', talk: async () => {
+    if (npc('oginR')) { await say('お銀さんが、あんたらに|話が あるってよ。', { name: '牢番' }); return; }
     if ((await ask('対馬へ 戻りますか？', ['戻る', 'やめる'], { name: '牢番' })) !== 0) return;
     await fadeTo(1, 400); loadMap('tsushima', 19, 5, 'left'); await fadeTo(0, 400);
   } }],
@@ -10469,20 +10471,16 @@ async function iemonEvent() {
   await say('お岩の 姿は 朝日に 溶けるように|消えていった。');
   setFlag('iemonDone'); G.tint = null;
   await say('霧が 晴れていく……！');
-  G.npcs.push(Object.assign(mkMover('ogin', 9, 8, 'down'), { id: 'ogin2', def: {}, hx: 9, hy: 8, wt: 1 }));
-  await say('……助かったよ。あんたたちが|来なきゃ、あたしは 今ごろ|島の 土さ。', { name: N.ogin });
-  await say('あたしは お銀。博多屋の|看板娘さ。……いや、だったのさ。||店の 銭は 伊右衛門に|身代ごと 持っていかれちまった。', { name: N.ogin });
-  await say('おかげで 一文無しだよ。||でも 受けた 借りは 商人の|誇りに かけて 返す。', { name: N.ogin });
-  await say('あんたたち、四国へ 渡りたいんだろ？|安芸の 船乗りには 貸しが ある。||あたしが 口を きいて やるよ。', { name: N.ogin });
-  await say('その かわり、あたしも|連れて いっておくれ。||でかい 商いの 種を 探して、|一から やり直すのさ。', { name: N.ogin });
-  setFlag('oginWith');
-  SND.stopBgm(); await SND.jingle('item'); SND.bgm('night');
-  await say('お銀が 旅に ついて くる|ことに なった！||（お銀は 戦いには 出ない）');
-  G.npcs = G.npcs.filter(n => n.id !== 'ogin2');
-  await fadeTo(1, 400);
-  G.npcs.push(Object.assign(mkMover('guard', 11, 11, 'up'), { id: 'sendo', def: STORY.rukei.npcs[0], hx: 11, hy: 11, wt: 1 }));
-  await fadeTo(0, 400);
-  Save.auto();
+  await fadeTo(1, 400); loadMap('rukei', G.pl.x, G.pl.y, G.pl.dir); await fadeTo(0, 400); Save.auto();
+}
+async function oginTasukari() {
+  const O = N.ogin;
+  await say('……助かったよ。|あたしは お銀。|博多屋の 看板娘さ。', { name: O });
+  for (;;) { const c = await ask('借りは 返すよ。|何か 困ってる ことは ないかい？', ['四国へ 渡りたい', '博多屋の 身代は？'], { name: O }); if (c !== 1) break; await say('伊右衛門に 根こそぎ|持っていかれちまった。|あたしは 一文無しさ。', { name: O }); }
+  await say('安芸の 船乗りに|貸しが ある。|口を きいて やるよ。||その かわり、あたしも|連れて いっておくれ。', { name: O });
+  setFlag('oginWith'); SND.stopBgm(); await SND.jingle('item'); SND.bgm('night');
+  await fadeTo(1, 300); loadMap('rukei', G.pl.x, G.pl.y, G.pl.dir); refreshFollowers(); await fadeTo(0, 300);
+  await say('お銀が 旅に ついて くる|ことに なった！||（お銀は 戦いには 出ない）'); Save.auto();
 }
 
 /* ---------------- 博多：お銀の店 → 里八株式会社の本社 ---------------- */
@@ -10607,6 +10605,7 @@ async function akiNoOgin() {
   else await say('対馬で 捕まってるって？|そりゃ 助けて やらなきゃ。', { name: '船乗り' });
 }
 async function ch2EndBoat() {
+  if (!flag('oginJoin')) { setFlag('oginWith'); refreshFollowers(); }
   if (flag('ch2')) {
     if ((await ask('四国へ 渡るかい？', ['渡る', 'やめる'], { name: '船乗り' })) !== 0) return;
     await shipTo('sanuki', 'sendo'); return;
@@ -13150,15 +13149,8 @@ async function kinoFune() {
   const K = N.kino; if (!flag('funeAna')) { await Z(K, '船底の 穴を ふさいで くれ！|船倉の 階段は 甲板の|真ん中だ！'); return; }
   await Z(K, '助かった！ あとは この嵐を|抜ければ……'); SND.sfx('dark'); G.shake = 0.9; await Z(null, '海が 盛り上がり、|巨大な 蛸の 足が|帆柱を へし折った！'); await Z(K, '遠州灘の 主だ！||みかんを 守れ！|一つも 落とすな！');
   const r = await fight(['otako'], { boss: true, bgm: 'boss2', bg: 'cave', intro: '大蛸が おそいかかってきた！', winText: '大蛸は 海の 底へ 沈んで いった！' }); if (r !== 'win') return;
-  setFlag('funeDone'); delete G.flags.funeArashi; await fadeTo(1, 900); healAll(); G.tint = null; loadMap('edo', ...landing('edo'), 'left'); SND.bgm('edo'); await fadeTo(0, 900);
-  await Z(null, '嵐が 去り、夜が 明けた。||品川の 沖に、白い 帆が|朝日を 受けて ふくらんだ。'); await Z('江戸の 町人', '沖の 暗いのに|白帆が 見える！||あれは 紀の国、|みかん船だ！'); await chapterCard('第六章', '関東');
-  await Z(null, '江戸の 町は 大騒ぎに なった。|みかんは 飛ぶように 売れた！'); await Z(K, 'ははは！ 越後屋の 蔵の みかんは|一夜で ただ同然だ！||お銀さん、約束の 分け前だ。|あんたの 度胸に 出資しよう。'); await kaishaEvent();
-}
-async function kaishaEvent() {
-  const O = N.ogin; await Z(O, '……これで ようやく、一から|やり直せるよ。||みんなで 元手を 出しあって、|一つの 店を 回す しくみ。|「かぶしきがいしゃ」さ！'.replace('しくみ。|「かぶ', 'しくみ。||「かぶ')); await Z(O, '屋号は、里見の 八犬士で|「里八株式会社」！|本社は この 江戸だ！'); SND.stopBgm(); await SND.jingle('item'); SND.bgm('edo'); setFlag('kaisha'); setFlag('honshaEdo'); setFlag('oginBack'); await Z(null, '里八株式会社が できた！');
-  if (!hasMember('ogin')) { const m = joinParty('ogin', 1); m.w = 'kisoroban'; m.a = 'nanbangu'; m.hp = stat(m, 'hp'); } setFlag('oginJoin'); refreshFollowers();
-  await Z(O, '相手は 江戸一の 豪商、越後屋。|あたしも 戦いに 出るよ！||商人の 武器は 銭と 算盤さ。'); SND.stopBgm(); await SND.jingle('join'); SND.bgm('edo'); await Z(null, 'お銀が 仲間に くわわった！||（お銀の 技は、気の かわりに|手持ちの 銭を 使う）'); await benchPick();
-  akiInit(); await Z(O, '越後屋の 下に ついてる 問屋を、|一軒ずつ 買い取って やろう。||商いは 江戸の 北の 通り、|うちの 本社で やるよ！'); Save.auto();
+  setFlag('funeDone'); setFlag('oginEdo'); delete G.flags.funeArashi; await fadeTo(1, 900); healAll(); G.tint = null; loadMap('edo', ...landing('edo'), 'left'); SND.bgm('edo'); await fadeTo(0, 900);
+  await Z(null, '嵐が 去り、夜が 明けた。|白い 帆が 朝日を 受けて、|江戸の 沖に ふくらむ。'); await Z('江戸の 町人', '沖の 暗いのに|白帆が 見える！||あれは 紀の国、|みかん船だ！'); await chapterCard('第六章', '関東'); Save.auto();   // ここで 歩ける。続きは 船着き場の 紀伊国屋から（late5.js）
 }
 
 /* =====================================================================
@@ -13179,8 +13171,8 @@ const ntCount = () => NT.filter(n => flag(n[2])).length;
 /* 江戸 */
 const EDO_HONSHA_OUT = { to: 'edo', tx: 0, ty: 0 };
 { const D = lateTown('kanto', 'edo', 'edo', '江戸の町', { w: 36, h: 24, sea: 5, entry: 15, streets: [6, 12, 18, 21], ex: 28, pier: [29, 33, 18], pave: true, price: 36, arms: L_ARMS6, armsHello: 'べらぼうめ、江戸の 刀を|なめちゃ いけねえよ！',
-  b: [['echi', 2, 1, 11, 'B', 'K'], ['honsha', 16, 1, 6, 'B', 'R'], ['inn', 24, 2, 5, 'N'], ['shop', 2, 8, 5, 'I', 'R'], ['arms', 9, 8, 5, 'A'], ['soba', 18, 8, 5, '7', 'R'], ['tera', 24, 8, 5, 'L', 'O'], ['naga', 3, 14, 8, 'D', 'K'], ['h2', 18, 14, 5, 'D', 'R']],
-  deco: [[14, 3, 'l'], [15, 8, 'l'], [13, 15, 'o'], [25, 15, 's']], looks: [[13, 15, ['長屋の 井戸だ。|おかみさんたちの 声が 絶えない。']], [25, 15, ['高札だ。||『越後屋の 定めた 値の ほかで|商う べからず』|……誰かが 落書きを している。']], [26, 10, ['浅草の 寺だ。|門前は 人で ごった返している。']]],
+  b: [['echi', 2, 1, 11, 'B', 'K'], ['honsha', 14, 2, 9, 'B', 'R'], ['inn', 24, 2, 5, 'N'], ['shop', 2, 8, 5, 'I', 'R'], ['arms', 9, 8, 5, 'A'], ['soba', 18, 8, 5, '7', 'R'], ['tera', 24, 8, 5, 'L', 'O'], ['naga', 3, 14, 8, 'D', 'K'], ['h2', 18, 14, 5, 'D', 'R']],
+  deco: [[13, 4, 'l'], [15, 8, 'l'], [13, 15, 'o'], [25, 15, 's']], looks: [[13, 15, ['長屋の 井戸だ。|おかみさんたちの 声が 絶えない。']], [25, 15, ['高札だ。||『越後屋の 定めた 値の ほかで|商う べからず』|……誰かが 落書きを している。']], [26, 10, ['浅草の 寺だ。|門前は 人で ごった返している。']]],
   houses: { soba: { name: 'そば屋', npcs: [{ id: 'o', sprite: 'man2', name: 'そば屋', x: 3, y: 2, dir: 'down', talk: say1('そば屋', () => flag('ch6') ? 'そばの 値が 元に 戻ったよ。|一杯 食ってきな！' : '越後屋は 大坂の 米の 値も|駿府の 茶の 値も、|その日の うちに 知ってるんだ。||先に 買い占められて、|こちとら あがったりよ。') }] },
     h2: { name: '魚屋', npcs: [{ id: 'f', sprite: 'man1', name: '魚屋', x: 3, y: 2, dir: 'down', talk: say1('魚屋', '越後屋の 旦那は 丁稚あがりさ。||昔は 気の いい 小僧だったが、|光る 玉を 拾ってから、|人が 変わっちまった。') }] },
     naga: { name: '裏長屋', npcs: [{ id: 'keno', sprite: 'keno', name: '長屋の 兄ちゃん', x: 3, y: 2, dir: 'down', cond: () => !flag('ch6'), talk: () => kenoTalk() }], gold: 80 } },
@@ -13195,9 +13187,6 @@ const EDO_HONSHA_OUT = { to: 'edo', tx: 0, ty: 0 };
   STORY.edo.warps.push({ x: D.honsha[0], y: D.honsha[1], to: 'honsha', tx: 4, ty: 4, dir: 'up', cond: async () => { if (!flag('honshaEdo')) return false; setupHonsha(); await warp('honsha', ...honshaExitIn(), 'up'); return false; } },
     { x: D.echi[0], y: D.echi[1], to: 'echi1', tx: 0, ty: 0, dir: 'up', sfx: 'door', cond: () => flag('echiOpen') });
 }
-{ const s0 = setupHonsha; setupHonsha = function () { s0(); if (!flag('honshaEdo')) return; const [ex, ey] = honshaExit(), S = STORY.honsha; const b = S.npcs[0];   // 江戸の 本社：番頭の となりに 商いの 帳場
-  S.npcs.push({ id: 'choba', sprite: 'ogin', name: 'お銀の 帳場', x: ex > 4 ? ex - 2 : 2, y: 1, dir: 'down', cond: () => !hasMember('ogin') || (G.reserve || []).some(m => m.id === 'ogin') || true, talk: () => akinai() });
-  S.npcs = S.npcs.filter(n => !(n.id.startsWith('staff') && n.sprite === 'ogin')); }; }
 lateTown('kanto', 'sagami', 'sagami', '小田原の宿', { w: 22, h: 14, sea: 4, entry: 8, streets: [5, 11], ex: 16, price: 34, arms: L_ARMS6.filter(k => !['ginsoroban', 'kinsoroban', 'ryurin'].includes(k)), armsHello: '箱根を 越えるなら 支度しな。', b: [['inn', 2, 1, 5, 'N', 'R'], ['shop', 10, 1, 4, 'I'], ['arms', 11, 7, 5, 'A']], deco: [[5, 8, 'o']], looks: [[5, 8, ['街道の 井戸だ。']]],
   npcs: [{ id: 'm1', sprite: 'traveler', name: '旅の男', x: 6, y: 12, wander: true, radius: 2, talk: say1('旅の男', '西の 箱根の 山に|からくりの 中継所が ある。||木の 人形が 昼も 夜も|出入り してるよ。') }, { id: 'm2', sprite: 'man2', name: '漁師', x: 13, y: 12, wander: true, radius: 2, talk: say1('漁師', '駿府は 箱根の 南を|回って 西だ。|お茶が うまいぜ。') }] });
 lateTown('kanto', 'sunpu', 'sunpu', '駿府の町', { w: 24, h: 15, entry: 11, streets: [5, 11], price: 34, arms: L_ARMS6.filter(k => !['kinsoroban', 'ryurin'].includes(k)), armsHello: '茶でも 飲みながら|見て いきな。', b: [['shop', 2, 1, 5, 'I', 'R'], ['inn', 9, 1, 6, 'N'], ['arms', 17, 1, 5, 'A', 'R'], ['house', 3, 7, 5, 'D']], deco: [[16, 8, 'p'], [17, 8, 'p'], [18, 8, 'p'], [16, 9, 'p'], [17, 9, 'p'], [18, 9, 'p'], [10, 8, 'o']], looks: [[10, 8, ['井戸だ。|お茶に 合う やわらかい 水だ。']]],
@@ -13283,7 +13272,7 @@ function akiPanel() {
 }
 async function akinai() {
   const O = N.ogin; akiInit(); const a = G.flags.aki;
-  if (!flag('akiSetsu')) { setFlag('akiSetsu'); await Z(O, '商いの やりかたを 言うよ。||品を 一つ 選んで、あしたの 値が|上がるか 下がるかに|元手を 張るんだ。'.replace('言うよ。||品を', '言うよ。||品を')); await Z(O, '噂を よく 聞きな。|だいたいは 当たるけど、|外れる ことも ある。||元手が たまったら、越後屋の|問屋を 買い取るよ！'); }
+  if (!flag('akiSetsu')) { setFlag('akiSetsu'); await Z(O, '品を 一つ 選んで、あしたの 値が|上がるか 下がるかに|元手を 張るんだ。'); }
   const p = akiPanel(); let last = 0; SND.bgm('akinai');
   try { for (;;) {
     if (a.cash < 100) { await Z(N.kino, 'なに、すっからかん？|ははは、商人は そうで なくちゃ！||500文 貸そう。出世払いだ。'); a.cash += 500; p.draw(); }
@@ -13295,6 +13284,8 @@ async function akinai() {
       const s = await UI.choose([{ label: '半分', right: Math.floor(a.cash / 2).toLocaleString() + '文' }, { label: '全部', right: a.cash.toLocaleString() + '文' }, { label: '少しだけ', right: Math.floor(a.cash / 5).toLocaleString() + '文' }], { x: 4, b: 4, w: 232, cancel: true, title: 'いくら 張る？' }); if (s < 0) continue;
       const st = Math.floor(a.cash / [2, 1, 5][s]), r = akiStep(og[gi][0], d === 0 ? 1 : -1, st); p.draw(); SND.sfx(r.gain >= 0 ? 'buy' : 'hurt');
       await say('一夜 明けて……|' + og[gi][1] + 'は ' + Math.abs(Math.round(r.mv * 100)) + '分 ' + (r.mv >= 0 ? '上がった！' : '下がった！') + '|' + (r.gain >= 0 ? r.gain.toLocaleString() + '文の 儲けだ！' : Math.abs(r.gain).toLocaleString() + '文の 損だ……'));
+      if (!flag('akiS2')) { setFlag('akiS2'); await Z(O, '下に 出てる 噂を 見な。|だいたいは 当たるけど、|外れる ことも ある。'); }   // 教える ことは 一度に ひとつ
+      else if (!flag('akiS3') && !a.own.length && next && a.cash >= next[2]) { setFlag('akiS3'); await Z(O, '元手が たまったね！|'+ next[1] + 'を 買って、|越後屋の 下から 引き抜くよ！'); }
     } else if (c === 1) await akiBuy(next, p);
     else if (c === 2) { const k = await UI.choose([{ label: '1000文' }, { label: '5000文' }, { label: 'やめる' }], { x: 4, b: 4, w: 232, cancel: true, title: 'ふところ ' + G.gold.toLocaleString() + '文（戻せません）' }), v = [1000, 5000][k]; if (!v) continue; if (G.gold < v) { await say('銭が たりない！'); continue; } G.gold -= v; a.cash += v; SND.sfx('buy'); p.draw(); }
     else if (c === 3) await kanbanMenu();
@@ -13346,6 +13337,7 @@ function goalLate() {
   }
   if (!f('funeDone')) return f('funeArashi') ? (f('funeAna') ? '甲板の 紀伊国屋の もとへ！' : '船倉の いちばん 底の|穴を ふさごう！') : '紀伊の 湊へ。||みかんを 江戸へ 運ぶ|船を 探そう。';
   if (!f('ch6')) {
+    if (!f('oginJoin')) return f('kaisha') ? '里八株式会社の 中で|お銀が 待っている。||江戸の 北の 通りだ。' : f('kinoPay') ? '江戸の 北の 通りの 空き地で|お銀が 待っている。' : '江戸の 船着き場の|紀伊国屋と 話そう。'; if (!f('akiSetsu')) return '里八の 本社の 奥、|からくりの 相場台を|調べて みよう。';
     if (f('echiOpen')) return '越後屋の 正面から|蔵の 奥へ。||毛野が からくりを 止める。'; if (akiOwn() >= 6) return '越後屋は 丸裸だ。||裏長屋の 毛野に 知らせよう。';
     const s = AKI_SHOPS[akiOwn()]; if (s && s[3] > ntCount()) return f('kenoMet') ? 'からくり飛脚の 中継所を|止めよう。||残りは ' + NT.filter(n => !f(n[2])).map(n => n[1]).join('・') + 'だ。' : '越後屋の からくりに 詳しい|男が、江戸の 裏長屋に|いるらしい。';
     return '江戸の 里八の 本社で|商いを しよう。||越後屋の 問屋は|あと ' + (6 - akiOwn()) + '軒だ。';
@@ -13381,13 +13373,172 @@ function latePreset(t) {
   if (n >= 4) add('shiIn', 'fuAwa', 'fuTosa', 'fuIyo', 'fuSanuki', 'machiIn', 'shikoku1');
   if (n >= 5 || t === 'ch4b') { add('kinIn', 'dojo1', 'dojo2', 'toshuDone', 'yaGot', 'ch4', 'shinbeJoin'); bag.jin = 1; }
   if (n >= 6) { add('owariIn', 'owariOk', 'yamaDone', 'shugen', 'sakiDone', 'ch5', 'giBack'); bag.gi = 1; }
-  if (t === 'ch6b') add('funeDone');
+  if (t === 'ch6b') add('funeDone', 'oginEdo');
   for (const m of [...ps, ...rs]) { m.hp = 9999; }
   const d = { v: 1, wv: 2, dir: 'up', party: ps, reserve: rs, gold: [0, 0, 0, 4000, 7000, 10000, 16000][n], bag, flags: fl, opened: {}, steps: 0, playTime: 0, mayoke: 0, lastInn: 'aki' };
   if (n >= 5 || t === 'ch4b') { const G0 = G.flags; G.flags = fl; const m = mk('shinbe', W[1]); G.flags = G0; (t === 'ch4b' ? ps : rs).push(m); if (t === 'ch4b') rs.push(...ps.splice(3, 1)); }
-  const at = { ch3: ['sanuki', ...landing('sanuki')], ch4: ['naniwa', ...landing('naniwa')], ch4b: ['shikoku', 57, 27], ch5: ['chubu', 15, 33], ch6: ['kii', 16, 11], ch6b: ['edo', 15, 20] }[t] || ['sanuki', ...landing('sanuki')];
-  [d.map, d.x, d.y] = at; if (t === 'ch6b') setTimeout(() => { G.flags.kaisha || runEvent(kaishaEvent); }, 2500);
+  const at = { ch3: ['sanuki', ...landing('sanuki')], ch4: ['naniwa', ...landing('naniwa')], ch4b: ['shikoku', 57, 27], ch5: ['chubu', 15, 33], ch6: ['kii', 16, 11], ch6b: ['edo', 30, 18] }[t] || ['sanuki', ...landing('sanuki')];
+  [d.map, d.x, d.y] = at;
   const s0 = G.flags; G.flags = fl; for (const m of [...ps, ...rs]) { m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); } G.flags = s0; return d;
+}
+/* =====================================================================
+   2026-12-15 船長「里八株式会社は 最終的に 飛空艇に なる。メカニックな 作りに。外観も 近代風に」
+   外観（江戸）と 社内を、蒸気機関と 歯車の 一枚絵から マスに 切り出す。のちに 空へ 上がる 時も この 絵を 使う
+   ===================================================================== */
+const HQC = { k: '#1c1a28', i0: '#2c3442', i1: '#3d4859', i2: '#556377', i3: '#7788a0', i4: '#a9b8cb', b0: '#5c2a26', b1: '#8a4034', b2: '#a5523f', b3: '#c47a5e', g0: '#6e4f1c', g1: '#a67c2d', g2: '#d8ab4c', g3: '#f7dd92', n0: '#16224a', n1: '#24356e', w: '#f4f0e2', l: '#ffd97a', l2: '#fff3c0', s: '#8fd2f2', f1: '#ff7a2e', f2: '#ffc24a', st: '#cfd2d8' };
+const HQ_RI = ['.#########.', '.#...#...#.', '.#########.', '.#...#...#.', '.#########.', '.....#.....', '.#########.', '.....#.....', '.....#.....', '###########'];
+const HQ_HA = ['...#...#...', '...#...#...', '..##...##..', '..#.....#..', '..#.....#..', '.##.....#..', '.#......##.', '.#.......#.', '##.......##', '#.........#'];
+const hqGlyph = (p, rows, x, y, c) => rows.forEach((r, j) => [...r].forEach((ch, i) => { if (ch === '#') p.set(x + i, y + j, c); }));
+function hqRing(p, cx0, cy0, r, t, c) { for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) { const d = Math.hypot(x, y); if (d <= r + 0.3 && d > r - t + 0.3) p.set(cx0 + x, cy0 + y, c); } }
+function hqGear(p, cx0, cy0, r, n, a, o = {}) {   // 歯車：n枚歯、a＝回した角度
+  const C = HQC, hi = o.hi || C.g2, md = o.md || C.g1, lo = o.lo || C.g0;
+  for (let y = -r - 3; y <= r + 3; y++) for (let x = -r - 3; x <= r + 3; x++) { const d = Math.hypot(x, y), th = Math.atan2(y, x) - a, tooth = Math.cos(th * n) > 0.05, R = tooth ? r + 2.2 : r; if (d > R + 0.9) continue;
+    if (d > R) { p.set(cx0 + x, cy0 + y, C.k); continue; }
+    const hole = d < r * 0.68 && d > r * 0.34 && Math.abs(Math.sin(th * 2)) > 0.42; if (hole) { p.set(cx0 + x, cy0 + y, o.bg || C.i0); continue; }
+    p.set(cx0 + x, cy0 + y, (x + y) < -r * 0.5 ? hi : (x + y) > r * 0.7 ? lo : md); }
+  p.ell(cx0, cy0, Math.max(1, r * 0.2), Math.max(1, r * 0.2), C.k); p.set(cx0, cy0, hi);
+}
+function hqPort(p, x, y, r, lit) { const C = HQC; p.ell(x, y, r + 2.4, r + 2.4, C.k); p.ell(x, y, r + 1.5, r + 1.5, C.g1); hqRing(p, x, y, r + 1, 1, C.g2); p.ell(x, y, r, r, lit ? C.l : C.s); p.ell(x - 1, y - 1, r * 0.45, r * 0.45, lit ? C.l2 : C.w); p.hl(x - r, y, r * 2 + 1, C.g0); p.vl(x, y - r, r * 2 + 1, C.g0); }
+/* 外観 144×80（9×5マス）。戸口は 下の まんなか */
+function hqExterior(f) {
+  const C = HQC, p = new Pix(144, 80), r = seeded(881);
+  // 煙突と 湯気
+  for (const [x, k] of [[36, 0], [108, 2]]) { p.rect(x - 5, 9, 10, 26, C.k); p.rect(x - 4, 10, 8, 25, C.i1); p.vl(x - 3, 10, 25, C.i3); p.vl(x - 2, 10, 25, C.i2); p.vl(x + 3, 10, 25, C.i0); p.rect(x - 6, 9, 12, 4, C.k); p.rect(x - 5, 10, 10, 2, C.g2); p.hl(x - 5, 18, 10, C.g1);
+    for (let i = 0; i < 3; i++) { const t = (f + k + i * 1.4) % 4, yy = 7 - t * 1.8; p.ell(x + t * 1.6, yy, 1.6 + t * 0.8, 1.3 + t * 0.5, i % 2 ? C.st : C.w); } }
+  // 左右の 羽根車
+  for (const [x, s] of [[11, -1], [132, 1]]) { const bx = s < 0 ? 12 : 120; p.rect(bx, 47, 12, 6, C.k); p.rect(bx, 48, 12, 4, C.i2); p.hl(bx, 48, 12, C.i4);
+    const a = f * Math.PI / 8 + (s > 0 ? 0.4 : 0);
+    for (let i = 0; i < 4; i++) { const t = a + i * Math.PI / 2, c = Math.cos(t), n = Math.sin(t), w = 2.6; p.poly([[x + c * 2 - n, 50 + n * 2 + c], [x + c * 10 - n * w, 50 + n * 10 + c * w], [x + c * 10.5 + n * w * 0.6, 50 + n * 10.5 - c * w * 0.6], [x + c * 2 + n, 50 + n * 2 - c]], i % 2 ? C.g2 : C.g1); }
+    p.ell(x, 50, 3, 3, C.k); p.ell(x, 50, 2, 2, C.g3); }
+  // 鉄の 丸屋根（気嚢の 形）
+  const cx0 = 72, cy = 41, rx = 57, ry = 28;
+  p.ell(cx0, cy, rx + 1.2, ry + 1.2, C.k);
+  for (let y = cy - ry; y <= cy + 6; y++) for (let x = cx0 - rx; x <= cx0 + rx; x++) { const u = (x - cx0) / rx, v = (y - cy) / ry; if (u * u + v * v > 1) continue; const l = -v * 0.9 - u * 0.25; p.set(x, y, l > 0.82 ? C.i4 : l > 0.55 ? C.i3 : l > 0.2 ? C.i2 : C.i1); }
+  for (const k of [-0.86, -0.6, -0.3, 0, 0.3, 0.6, 0.86]) for (let y = cy - ry; y <= cy + 6; y++) { const x = cx0 + k * rx * Math.sqrt(Math.max(0, 1 - ((y - cy) / ry) ** 2)); p.set(x, y, C.i0); if (y % 4 === 0) { p.set(x - 2, y, C.i4); p.set(x + 2, y, C.i0); } }
+  for (const yy of [24, 34]) { const w = Math.floor(rx * Math.sqrt(1 - ((yy - cy) / ry) ** 2)) - 1; p.hl(cx0 - w, yy, w * 2 + 1, C.i0); p.hl(cx0 - w, yy + 1, w * 2 + 1, C.g1); }
+  // 屋根の 歯車時計
+  hqGear(p, 72, 26, 9, 12, f * Math.PI / 24, { bg: C.g1 }); p.ell(72, 26, 6.6, 6.6, C.k); p.ell(72, 26, 5.6, 5.6, C.w); for (let i = 0; i < 4; i++) p.set(72 + Math.round(Math.cos(i * Math.PI / 2) * 4.6), 26 + Math.round(Math.sin(i * Math.PI / 2) * 4.6), C.k); p.line(72, 26, 72, 22, C.k); p.line(72, 26, 75, 27, C.b1);
+  // 煉瓦の 壁
+  p.rect(19, 45, 106, 35, C.k); p.rect(20, 46, 104, 33, C.b1);
+  for (let y = 46; y < 79; y++) for (let x = 20; x < 124; x++) { const row = (y - 46) >> 2, m = (y - 46) % 4 === 3 || (x + (row % 2) * 4) % 8 === 0; p.set(x, y, m ? C.b0 : hash2((x + (row % 2) * 4) >> 3, row, 5) < 0.3 ? C.b2 : C.b1); }
+  p.rect(20, 75, 104, 4, C.i2); p.hl(20, 75, 104, C.i4); p.hl(20, 78, 104, C.i0);
+  for (const x of [20, 54, 85, 119]) { p.rect(x - 1, 46, 7, 33, C.k); p.rect(x, 46, 5, 33, C.i2); p.vl(x, 46, 33, C.i4); p.vl(x + 4, 46, 33, C.i0); for (let y = 49; y < 78; y += 6) p.set(x + 2, y, C.g3); }
+  p.rect(19, 44, 106, 4, C.k); p.rect(20, 45, 104, 2, C.g2); p.hl(20, 46, 104, C.g1);
+  // 灯りの ともる 丸窓と 真鍮の 管
+  for (const x of [32, 46, 98, 112]) hqPort(p, x, 60, 4, true);
+  for (const [a, b] of [[26, 52], [92, 117]]) { p.hl(a, 70, b - a, C.k); p.hl(a, 71, b - a, C.g3); p.hl(a, 72, b - a, C.g1); p.hl(a, 73, b - a, C.k); for (const x of [a + 5, b - 8]) { p.rect(x, 69, 3, 6, C.k); p.rect(x + 1, 70, 1, 4, C.g2); } }
+  // 鉄の 大扉
+  p.rect(61, 58, 23, 22, C.k); p.rect(62, 59, 21, 21, C.i1); p.vl(62, 59, 21, C.i3); p.vl(72, 59, 21, C.k); p.vl(73, 59, 21, C.i3); for (let y = 61; y < 80; y += 5) for (const x of [64, 70, 75, 81]) p.set(x, y, C.i4); p.rect(69, 68, 2, 4, C.g2); p.rect(75, 68, 2, 4, C.g2);
+  // 社名の 看板
+  p.rect(50, 40, 45, 17, C.k); p.rect(51, 41, 43, 15, C.g2); p.rect(52, 42, 41, 13, C.n0); p.hl(52, 42, 41, C.n1); hqGlyph(p, HQ_RI, 58, 43, C.g3); hqGlyph(p, HQ_HA, 76, 43, C.g3);
+  return p;
+}
+/* 社内：w×h マス */
+function hqInterior(w, h, f) {
+  const C = HQC, W = w * 16, H = h * 16, p = new Pix(W, H).fill(C.i0), mid = (w >> 1) * 16 + 8;
+  // 床：鉄の 甲板と まんなかの 板張り
+  for (let y = 32; y < H - 16; y++) for (let x = 12; x < W - 12; x++) { const a = x % 16, b = y % 16; p.set(x, y, a === 0 || b === 0 ? C.i0 : a === 1 || b === 1 ? C.i3 : ((a === 3 || a === 14) && (b === 3 || b === 14)) ? C.i4 : C.i2); }
+  for (let y = 48; y < H - 16; y++) for (let x = mid - 24; x < mid + 24; x++) p.set(x, y, (x - mid + 24) % 8 === 0 ? '#4d2f1b' : (y + ((x - mid + 24) >> 3) * 11) % 32 === 0 ? '#4d2f1b' : (x - mid + 24) % 8 === 1 ? '#a9744a' : '#8a5a36');
+  p.vl(mid - 25, 48, H - 64, C.g1); p.vl(mid + 24, 48, H - 64, C.g1);
+  // 奥の 壁
+  p.rect(0, 0, W, 32, C.i1); for (let x = 0; x < W; x += 24) { p.vl(x, 0, 30, C.i0); p.vl(x + 1, 0, 30, C.i3); for (let y = 3; y < 30; y += 5) p.set(x + 3, y, C.i4); }
+  p.rect(0, 28, W, 4, C.k); p.hl(0, 28, W, C.g1); p.hl(0, 29, W, C.b1); p.hl(0, 30, W, C.b0);
+  for (const [y, c, d] of [[2, C.g3, C.g1], [6, C.b3, C.b1]]) { p.rect(0, y - 1, W, 4, C.k); p.hl(0, y, W, c); p.hl(0, y + 1, W, d); for (let x = 20; x < W; x += 48) { p.rect(x, y - 1, 4, 4, C.k); p.rect(x + 1, y - 1, 2, 4, c); } }
+  // 左の 釜（火が 燃える）
+  p.rect(27, 0, 10, 20, C.k); p.rect(28, 0, 8, 20, C.i2); p.vl(29, 0, 20, C.i4);
+  p.ell(32, 32, 16, 18, C.k); p.ell(32, 32, 15, 17, C.i2); p.ell(28, 25, 7, 7, C.i3); p.ell(27, 22, 3, 2.5, C.i4); p.rect(16, 34, 33, 14, C.k); p.rect(17, 34, 31, 13, C.i1); p.hl(17, 33, 31, C.g2); p.hl(17, 34, 31, C.g1);
+  p.ell(32, 40, 8, 6, C.k); p.ell(32, 40, 7, 5, C.b0); for (let i = 0; i < 6; i++) { const hh = 3 + ((i * 5 + f * 3) % 5); p.rect(27 + i * 2, 45 - hh, 2, hh, C.f1); p.rect(27 + i * 2, 45 - (hh >> 1), 2, hh >> 1, C.f2); }
+  p.ell(32, 25, 5, 5, C.k); p.ell(32, 25, 4, 4, C.w); p.line(32, 25, 32 + [-2, 0, 2, 1][f], 22, C.b1);
+  // 歯車の 組
+  hqGear(p, 64, 17, 9, 10, f * Math.PI / 20); hqGear(p, 79, 22, 5, 6, -f * Math.PI / 12 + 0.3, { hi: C.i4, md: C.i3, lo: C.i2 });
+  // 舵輪（まんなか）
+  { const x = mid, y = 30; p.rect(x - 3, 34, 7, 14, C.k); p.rect(x - 2, 34, 5, 13, C.g1); p.vl(x - 1, 34, 13, C.g3); p.rect(x - 6, 45, 13, 3, C.k); p.hl(x - 5, 46, 11, C.g2);
+    for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; p.line(x, y, x + Math.cos(t) * 13, y + Math.sin(t) * 13, C.k, 3); } for (let i = 0; i < 8; i++) { const t = i * Math.PI / 4; p.line(x, y, x + Math.cos(t) * 12, y + Math.sin(t) * 12, '#a9744a'); }
+    hqRing(p, x, y, 10, 4, C.k); hqRing(p, x, y, 9, 2, '#c98f5a'); p.ell(x, y, 2.6, 2.6, C.k); p.ell(x, y, 1.8, 1.8, C.g3); }
+  // 丸窓：外の 空
+  hqPort(p, mid + 26, 18, 5, false);
+  // 右の からくり相場台
+  { const x = (w - 4) * 16 - 4, b = 47; p.rect(x - 1, 9, 54, 39, C.k); p.rect(x, 10, 52, 37, C.g1); p.hl(x, 10, 52, C.g3); p.vl(x, 10, 37, C.g2); p.rect(x + 3, 13, 30, 17, C.k); p.rect(x + 4, 14, 28, 15, C.n0);
+    let v = 8; const R = seeded(77); for (let i = 0; i < 26; i++) { const n = Math.max(2, Math.min(12, v + Math.round((R() - 0.45) * 5))); p.line(x + 5 + i, 28 - v, x + 5 + i, 28 - n, i + f * 2 < 22 || f === 3 ? '#7ff0b0' : '#2f7a5a'); v = n; }
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 4; j++) { p.rect(x + 36 + j * 4, 14 + i * 6, 3, 4, C.k); p.rect(x + 36 + j * 4, 15 + i * 6, 2, 2, (i + j + f) % 3 ? C.f2 : C.b1); }
+    p.rect(x + 2, 32, 48, 7, C.k); p.rect(x + 3, 33, 46, 5, '#4d2f1b'); for (let i = 0; i < 15; i++) { p.vl(x + 4 + i * 3, 33, 5, '#8a5a36'); p.rect(x + 4 + i * 3, 33 + ((i * 7) % 3), 2, 2, C.b3); }
+    p.rect(x, 40, 52, 7, C.g0); for (let i = 0; i < 6; i++) p.rect(x + 4 + i * 8, 42, 5, 2, [C.b2, C.s, C.f2][i % 3]); }
+  // 左右の 柱と 管
+  for (const x of [0, W - 16]) { p.rect(x, 0, 16, H, C.k); p.rect(x + 2, 0, 12, H, C.i1); p.vl(x + 3, 0, H, C.i3); p.vl(x + 12, 0, H, C.i0); p.rect(x + 6, 0, 4, H, C.k); p.vl(x + 7, 0, H, C.g3); p.vl(x + 8, 0, H, C.g1); for (let y = 10; y < H; y += 24) { p.rect(x + 5, y, 6, 4, C.k); p.rect(x + 6, y + 1, 4, 2, C.g2); } }
+  // 手前の 壁
+  p.rect(0, H - 16, W, 16, C.k); p.rect(0, H - 15, W, 5, C.i1); p.hl(0, H - 15, W, C.i3); for (let x = 5; x < W; x += 8) p.set(x, H - 12, C.i4);
+  // 荷と 道具
+  const crate = (x, y) => { p.rect(x, y, 16, 15, C.k); p.rect(x + 1, y + 1, 14, 13, '#8a5a36'); p.rect(x + 1, y + 1, 14, 2, '#c98f5a'); p.line(x + 2, y + 12, x + 13, y + 4, '#5d3a20', 2); p.hl(x + 1, y + 12, 14, '#5d3a20'); };
+  crate(16, H - 32); hqGear(p, W - 24, H - 25, 5, 7, f * Math.PI / 14); p.rect(W - 32, H - 19, 16, 3, C.k); p.hl(W - 31, H - 18, 14, C.i3);
+  if (w > 13) {   // 社員が 増えると 機関室が 建て増しに なる
+    const x = 6 * 16 - 8; hqPort(p, x, 18, 5, false); crate(32, H - 32); hqGear(p, W - 24, 5 * 16 + 4, 9, 10, f * Math.PI / 20); p.rect(W - 34, 5 * 16 + 14, 18, 3, C.k); p.hl(W - 33, 5 * 16 + 15, 16, C.i3); }
+  return p;
+}
+function hqSlice(key, w, h, draw) { const arts = [0, 1, 2, 3].map(f => draw(f)); const cs = arts.map(a => a.toCanvas());
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const same = arts.slice(1).every(a => { for (let j = 0; j < 16; j++) for (let i = 0; i < 16; i++) if (a.get(x * 16 + i, y * 16 + j) !== arts[0].get(x * 16 + i, y * 16 + j)) return false; return true; });
+    TILE[key + x + '_' + y] = cs.slice(0, same ? 1 : 4).map(c => { const t = mkCanvas(16, 16), q = t.getContext('2d'); if (key === 'hqE') q.drawImage(TILE[y === 0 ? 'tree' : 'grass0'][0], 0, 0); q.drawImage(c, -x * 16, -y * 16); return t; }); } }
+function buildHq() { hqSlice('hqE', 9, 5, hqExterior); hqSlice('hqS', 13, 9, f => hqInterior(13, 9, f)); hqSlice('hqL', 17, 10, f => hqInterior(17, 10, f)); }
+
+/* ---------------- 江戸の 外観：建つ 前は 空き地 ---------------- */
+const HQ_AT = [14, 0], HQ_DOOR = [18, 4];
+{ const t0 = STORY.edo.tile; STORY.edo.tile = (n, p, x, y) => { const a = x - HQ_AT[0], b = y - HQ_AT[1];
+  if (a >= 0 && b >= 0 && a < 9 && b < 5) { if (flag('honshaEdo')) return ['hqE' + a + '_' + b, x === HQ_DOOR[0] && y === HQ_DOOR[1] ? 1 : 0]; if (b > 1) return x === 17 && y === 4 ? ['sign', 0] : [(a + b * 3) % 4 ? 'grass0' : 'grass1', 1]; }
+  return t0 ? t0(n, p, x, y) : n; }; }
+STORY.edo.objects.push({ x: 17, y: 4, cond: () => !flag('honshaEdo'), run: () => say('「売り地」の 札が|立っている。') });
+
+/* ---------------- 社内 ---------------- */
+const HQ_S = ['XXXXXXXXXXXXX', 'XXXXXXXXXXXXX', 'XXX___X_XXXXX', 'X___________X', 'X___________X', 'X___________X', 'X___________X', 'XX_________XX', 'XXXXXXEXXXXXX'];
+const HQ_L = ['XXXXXXXXXXXXXXXXX', 'XXXXXXXXXXXXXXXXX', 'XXX_____X___XXXXX', 'X_______________X', 'X_______________X', 'X______________XX', 'X_______________X', 'X_______________X', 'XXX____________XX', 'XXXXXXXXEXXXXXXXX'];
+honshaRows = function () { return honshaStaff().length + ykDepot().length >= 3 ? HQ_L : HQ_S; };
+MAPS.honsha.rows = HQ_S; MAPS.honsha.bgm = 'edo';
+STORY.honsha.tile = (n, p, x, y) => n === 'exitMat' ? [n, p] : [(MAPS.honsha.rows === HQ_L ? 'hqL' : 'hqS') + x + '_' + y, p];
+const oginHere = () => !flag('oginJoin') || (G.reserve || []).some(m => m.id === 'ogin');   // 旅に 出て いる 間は 本社に いない
+{ const s0 = setupHonsha; setupHonsha = function () { s0(); const S = STORY.honsha, big = MAPS.honsha.rows === HQ_L, w = big ? 17 : 13, [ex] = honshaExit();
+  const b = S.npcs.find(n => n.id === 'banto'); b.x = ex - 2; b.y = 3;
+  S.npcs = S.npcs.filter(n => n.sprite !== 'ogin');
+  const spots = big ? [[4, 4], [12, 5], [3, 6], [13, 7], [5, 7], [11, 7], [2, 5], [14, 6], [6, 5], [10, 5]] : [[3, 5], [9, 5], [4, 6], [8, 6], [2, 4], [10, 6]];
+  S.npcs.filter(n => n !== b).forEach((n, i) => { [n.x, n.y] = spots[i % spots.length]; });
+  if (oginHere()) S.npcs.push({ id: 'ogin', sprite: 'ogin', name: N.ogin, x: ex + 1, y: 3, dir: 'down', talk: oginHq });
+  const con = [1, 2, 3].map(i => ({ x: w - 1 - i, y: 2, run: sobadai })); con.push({ x: w - 5, y: 2, run: sobadai });
+  S.objects = [...con,
+    { x: ex, y: 2, run: () => say('大きな 舵輪だ。|……店に 舵輪？') },
+    { x: 1, y: 2, run: () => say('釜が ごうごうと|燃えている。') }, { x: 2, y: 2, run: () => say('釜が ごうごうと|燃えている。') },
+    { x: 1, y: big ? 8 : 7, run: () => say('みかんの 木箱だ。') },
+    { x: w - 2, y: big ? 8 : 7, run: () => say('歯車が 回って いる。|どこに つながって いるのだろう。') }];
+}; }
+async function sobadai() { if (!flag('oginJoin')) { await say('からくりの 相場台だ。|お銀に 話を 聞こう。'); return; } await akinai(); }
+async function oginHq() {
+  const O = N.ogin;
+  if (!flag('oginJoin')) {
+    await Z(O, '越後屋は 江戸一の 豪商だ。|あたしも 戦いに 出るよ！');
+    if (!hasMember('ogin')) { const m = joinParty('ogin', 1); m.w = 'kisoroban'; m.a = 'nanbangu'; m.hp = stat(m, 'hp'); } setFlag('oginJoin'); G.npcs = G.npcs.filter(n => n.id !== 'ogin'); refreshFollowers();   // 船長「お銀が 2人に なる」
+    SND.stopBgm(); await SND.jingle('join'); SND.bgm(G.map.def.bgm); await say('お銀が 仲間に くわわった！||（お銀の 技は、気の かわりに|手持ちの 銭を 使う）'); await benchPick(); akiInit();
+    await fadeTo(1, 200); setupHonsha(); loadMap('honsha', ...honshaExitIn(), 'up'); refreshFollowers(); await fadeTo(0, 200); Save.auto(); return;
+  }
+  const c = await ask('商いかい？|それとも 旅に 出るかい？', ['商いを する', '旅に 連れ戻す', '妖怪を 預ける', 'やめる'], { name: O });
+  if (c === 0) await akinai(); if (c === 1) await honshaForm(); if (c === 2) await ykDeposit();
+}
+
+/* ---------------- 会社が できるまで：船着き場 → 空き地 → 社内。ひとつ 話したら 歩ける ---------------- */
+const oginAway = () => flag('oginEdo') && !flag('oginJoin');   // 江戸に 着いた お銀は 一行を 離れて 先に 動く
+STORY.edo.npcs.push(
+  { id: 'kino', sprite: 'kino', name: N.kino, x: 28, y: 17, dir: 'down', cond: () => flag('funeDone') && !flag('kaisha'), talk: () => kinoPay() },
+  { id: 'ogin1', sprite: 'ogin', name: N.ogin, x: 27, y: 17, dir: 'down', cond: () => oginAway() && !flag('kinoPay'), talk: () => kinoPay() },
+  { id: 'ogin2', sprite: 'ogin', name: N.ogin, x: 18, y: 4, dir: 'down', cond: () => oginAway() && flag('kinoPay') && !flag('kaisha'), talk: () => akichi() });
+async function kinoPay() {
+  const K = N.kino; if (flag('kinoPay')) { await Z(K, 'お銀さんなら 北の 通りだ。||店が 建つのを|楽しみに してるぜ！'); return; }
+  await Z(K, 'みかんは 一夜で 売り切れだ！|越後屋の 蔵の みかんは|ただ同然さ！||お銀さん、約束の 分け前だ。');
+  setFlag('kinoPay'); SND.stopBgm(); await SND.jingle('item'); SND.bgm('edo'); await say('商いの 元手を 手に入れた！');
+  await Z(N.ogin, 'これで 店が 持てる……！||北の 通りの 空き地で|待ってるよ！');
+  await fadeTo(1, 300); loadMap('edo', G.pl.x, G.pl.y, G.pl.dir); await fadeTo(0, 300); Save.auto();
+}
+async function akichi() {
+  const O = N.ogin; for (;;) { const c = await ask('ここに 店を 建てるよ。|「かぶしきがいしゃ」さ！', ['よし、建てよう', 'どんな 店だ？', 'まだ'], { name: O }); if (c === 0) break; if (c !== 1) return; await Z(O, 'みんなで 元手を 出しあって、|儲けも みんなで 分けるのさ。'); }
+  await Z(O, '屋号は、里見の 八犬士で|「里八」だ！');
+  await fadeTo(1, 500); SND.stopBgm(); for (let i = 0; i < 3; i++) { SND.sfx('buy'); await sleep(DEBUG.fast ? 0 : 380); }
+  setFlag('kaisha'); setFlag('honshaEdo'); setFlag('oginBack'); loadMap('edo', 18, 6, 'up'); await fadeTo(0, 700); G.shake = 0.6; await SND.jingle('item'); SND.bgm('edo');
+  await say('里八株式会社が 建った！');
+  await Z(O, '……おや？||オランダの 図面で 頼んだら、|船の 図面だった らしいね。'); Save.auto();
 }
 
 lateMapsDone();
