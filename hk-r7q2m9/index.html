@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-15g';
+const BUILD = '2026-12-15h';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -13024,7 +13024,7 @@ async function oseiEvent() {
     G.npcs.push(Object.assign(mkMover('sakichi', 7, 4, 'up'), { id: 'sakiB', def: { name: S }, hx: 7, hy: 4, wt: 99 })); setFlag('sakiDone'); await Z(S, '……だめだ。玉を 持っても、|おれは おれだ……。||返すよ、旦那。|盗んで すまなかった。'); delete G.flags.kouStolen; if (!G.bag.kou) addItem('kou'); SND.sfx('shine'); await Z(null, '『孝』の 玉が 戻った！'); healLiving();
   }
   await Z(O, 'お勢さま！　私も|ここを 出て 山へ 行きます！'); await Z(E, 'なりません。あなたは 都一の|織り手。優れた 者の そばに|いて こそ――'); await Z(O, 'あなたは 本当は|引け目が あるのよ。||そんな 一人の 女の|卑屈な 心に、振り回されて|たまるもんですか！'.replace('心に、振り', '心に、|振り').replace('卑屈な 心に、|振り回されて|たまる', '卑屈な 心に、|振り回されて たまる'));
-  SND.stopBgm(); SND.sfx('dark'); G.shake = 0.5; G.whiteFlash = 0.2; await Z(E, 'お前たちも、わたしを|置いて 行くと 言うのですか！'); await Z(null, 'お勢の 衣が 炎の ように 広がり、|額から 角が 伸びた！||胸の 奥で『義』の 玉が|赤く 光っている！'); await Z(N.sosuke, 'わたしの 玉……！'); await Z(N.shino, 'お勢さん、あんたも|苦しんだんだ。||俺たちが 解放して やるよ。');
+  SND.stopBgm(); SND.sfx('dark'); G.shake = 0.5; G.whiteFlash = 0.2; await Z(E, 'お前たちも、わたしを|裏切ると 言うのですか！'); await Z(null, 'お勢の 衣が 炎の ように 広がり、|額から 角が 伸びた！||胸の 奥で『義』の 玉が|赤く 光っている！'); await Z(N.sosuke, 'わたしの 玉……！'); await Z(N.shino, 'お勢さん、あんたも|苦しんだんだ。||俺たちが 解放して やるよ。');
   const r = await fight(['osei'], { boss: true, bgm: 'boss2', bg: 'rouka', intro: '吉祥天 お勢が おそいかかってきた！', winText: 'お勢は 膝を ついた！' }); if (r !== 'win') { G.pl.y = G.pl.fy = 8; return; }
   const sh = G.party.find(m => m.id === 'shino'), q = sh ? sh.hp / stat(sh, 'hp') : 1;   // 船長：信乃の 残りの 体力で 台詞が 変わる
   if (sh && sh.hp <= 0) await Z(hasMember('sosuke') ? N.sosuke : N.ogin, '信乃、しっかりしろ！||……終わったぞ。'); else await Z(N.shino, q > 0.3 ? '片付いたな。' : '危なかったな。'); SND.bgm('night');
