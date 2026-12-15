@@ -44,6 +44,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 .list .ttl{color:var(--kin);font-size:9rem;line-height:12rem;margin:0 0 2rem;padding-bottom:1rem;border-bottom:1rem solid rgba(236,227,207,.22);white-space:nowrap}
 .items{display:grid;column-gap:4rem}
 .opt{position:relative;display:flex;justify-content:space-between;gap:8rem;padding:0 2rem 0 11rem;line-height:16rem;white-space:nowrap;cursor:pointer}
+.fmenu .opt{line-height:15rem;height:15rem}.fmenu .opt.sel::before{top:3.5rem}   /* 2026-12-15 船長「メニューが長すぎて画面をはみ出してる」：14行が 収まる 行の高さ */
 .opt .r{color:#d6ccb4}.opt .r.up,.desc .up{color:#7fc4ff}.opt .r.dn,.desc .dn{color:#ff7a6e}.opt .r.eq,.desc .eq{color:#9a94ac}
 .opt.dis{color:#6f6a80}.opt.dis .r{color:#6f6a80}
 .opt.sel::before{content:'';position:absolute;left:1rem;top:4rem;border-left:6rem solid #f3ecdc;border-top:4rem solid transparent;border-bottom:4rem solid transparent;animation:blink .8s steps(2) infinite}
@@ -92,6 +93,12 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 .bstat .bm.act{background:rgba(201,162,78,.2)}
 .bstat .bm.low .v:nth-child(2){color:#ffb15c}
 .bstat .bm.dead,.bstat .bm.dead .n{color:#776f86}
+.bstat .bm{position:relative}
+.bstat .spd{position:absolute;right:1rem;top:1rem;font-size:7.5rem;line-height:10rem;padding:0 1.5rem;border-radius:2rem;background:#7fd4ff;color:#0c1a30;letter-spacing:0}
+.bstat .bm.haste{animation:haste .55s ease-out;box-shadow:0 0 0 1rem #7fd4ff}
+@keyframes haste{0%{background:rgba(220,246,255,.95)}100%{background:rgba(127,212,255,.18)}}
+.spdup{position:absolute;top:70rem;transform:translateX(-50%);font-size:10rem;line-height:12rem;color:#bfeaff;text-shadow:0 0 2rem #06203c,0 1rem 0 #06203c,0 -1rem 0 #06203c;white-space:nowrap;pointer-events:none;z-index:5;animation:spdup 1s ease-out forwards}
+@keyframes spdup{0%{top:84rem;opacity:0}20%{opacity:1}70%{opacity:1}100%{top:70rem;opacity:0}}
 .bstat .bm.hit{animation:hit .12s steps(2) 3}
 .bbl{position:absolute;pointer-events:none;transform:translateX(-50%);white-space:nowrap;font-size:9rem;line-height:12rem;padding:2rem 6rem;border-radius:5rem;z-index:5;animation:bblIn .12s ease-out}
 .bbl::after{content:'';position:absolute;left:50%;margin-left:-3rem;border:3rem solid transparent}
@@ -195,7 +202,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-15a';
+const BUILD = '2026-12-15b';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -4603,8 +4610,8 @@ async function partyAct(a) {
     }
     if (s.kind === 'evade') { SND.sfx('buff'); if (!B.bunshin) B.bunshin = new Set(); if (B.bunshin.has(m)) await out('しかし すでに 分身している。', 500); else { B.bunshin.add(m); await out(mName(m) + 'の 姿が いくつにも 分かれた！', 600); } return; }
     if (s.kind === 'evadeall') { SND.sfx('buff'); if (B.kiri) await out('しかし すでに 霧が 立ちこめている。', 500); else { B.kiri = true; await out('あたりに 深い 霧が 立ちこめた！|味方の 姿が 見えにくく なった！'.replace('|', '\n'), 650); } return; }
-    if (s.kind === 'agiupall') { SND.sfx('buff'); for (const x of liveP()) B.agiUp.add(x); await out('みんなの 足が 風のように 速まった！', 600); return; }
-    if (s.kind === 'agiup') { SND.sfx('buff'); if (B.agiUp.has(m)) await out('しかし すでに 足が 速まっている。', 500); else { B.agiUp.add(m); await out(mName(m) + 'の 素早さが 上がった！', 600); } return; }
+    if (s.kind === 'agiupall') { await fx('haste', liveP()); for (const x of liveP()) B.agiUp.add(x); if (!B.sim) BUI.status(); await out('みんなの 足が 風のように 速まった！', 600); return; }   // 2026-12-15 船長「神足のエフェクトは全員にかかったことを感じられるように」
+    if (s.kind === 'agiup') { SND.sfx('buff'); if (B.agiUp.has(m)) await out('しかし すでに 足が 速まっている。', 500); else { B.agiUp.add(m); if (!B.sim) BUI.status(); await out(mName(m) + 'の 素早さが 上がった！', 600); } return; }
     if (s.kind === 'awaken') {   // 2026-12-09 船長：親兵衛の覚醒。術は 選べず、このターンに 2回 撃つ
       SND.sfx('shine'); await out('目が 光り、術を 立て続けに 放つ！', 500);
       for (let k = 0; k < 2; k++) {
@@ -5193,6 +5200,7 @@ const BUI = (() => {
     for (const m of B.party) {
       const c = UI.el('div', 'bm' + (m.hp <= 0 ? ' dead' : m.hp < stat(m, 'hp') / 4 ? ' low' : '') + (m === B.acting ? ' act' : ''));
       c.append(UI.el('div', 'n', mName(m) + (m.curse ? '呪' : m.poison ? '毒' : m.sleep ? '眠' : '')), UI.el('div', 'v', 'Lv' + String(m.lv).padStart(4)), UI.el('div', 'v', 'HP' + String(m.hp).padStart(4)), UI.el('div', 'v', '気' + String(m.mp).padStart(4)));
+      if (B.agiUp.has(m) && m.hp > 0) c.appendChild(UI.el('div', 'spd', '速'));   // 素早さが 上がっている 印
       if (m._hit) { c.classList.add('hit'); }
       statusEl.appendChild(c);
     }
@@ -5336,6 +5344,16 @@ const BUI = (() => {
     else if (kind === 'phit') { shakeT = 0.3; G.flash = 0.1; a._hit = true; status(); await sleep(260); a._hit = false; status(); }
     else if (kind === 'crit') { G.whiteFlash = 0.15; await sleep(150); }
     else if (kind === 'run') { await sleep(200); }
+    else if (kind === 'haste') {   // 神足：風が 画面を 吹き抜け、仲間の 札が 先頭から 一人ずつ 光って「速」の 印が 付く
+      eff = { kind: 'wind', t: 0 }; SND.sfx('buff'); await sleep(DEBUG.fast ? 0 : 220);
+      for (const m of a) {
+        const c = statusEl && statusEl.children[B.party.indexOf(m)]; if (!c) continue;
+        c.classList.add('haste'); if (!c.querySelector('.spd')) c.appendChild(UI.el('div', 'spd', '速'));
+        const up = UI.el('div', 'spdup', '素早さ▲'); up.style.left = (c.offsetLeft + c.offsetWidth / 2) / S_PX() + 4 + 'rem'; UI.root.appendChild(up); setTimeout(() => up.remove(), 1000);
+        SND.sfx('shine'); await sleep(DEBUG.fast ? 0 : B.auto ? 170 : 260);
+      }
+      await sleep(DEBUG.fast ? 0 : 420); eff = null;
+    }
     else if (kind === 'kakyu') {   // 2026-12-08 船長：火球は メテオの 星を 1個だけ。味方の側から 火の玉が 飛んで 敵の 真ん中で 爆ぜる
       const live = B.en.filter(e => e.hp > 0 && !e.left);
       const tx = live.length ? live.reduce((s2, e) => s2 + e.x + e.w / 2, 0) / live.length : VW / 2, ty = live.length ? live.reduce((s2, e) => s2 + e.y + e.h * 0.6, 0) / live.length : 120;
@@ -5399,6 +5417,7 @@ const BUI = (() => {
       }
       else if (eff.kind === 'fire') { for (let i = 0; i < 40; i++) { const px = area[0] + rand() * area[2], py = area[1] + area[3] - ((rand() * 90 + k * 160) % area[3]); cx.fillStyle = pick(['#ffd34a', '#ff8a2a', '#e8402a', '#fff2b0']); cx.fillRect(px | 0, py | 0, 3, 3); } cx.fillStyle = 'rgba(255,120,40,' + (0.25 - k * 0.3) + ')'; cx.fillRect(0, 0, VW, VH); }
       else if (eff.kind === 'water') { for (let i = 0; i < 5; i++) { const y = 70 + i * 22 + Math.sin(k * 10 + i) * 4; cx.fillStyle = 'rgba(160,220,255,0.7)'; cx.fillRect(((k * 600 + i * 50) % (VW + 80)) - 80, y | 0, 80, 2); } for (let i = 0; i < 30; i++) { cx.fillStyle = '#e6f6ff'; cx.fillRect(rand() * VW | 0, 60 + rand() * 110 | 0, 2, 2); } }
+      else if (eff.kind === 'wind') { const f = Math.min(1, k / 0.15); cx.fillStyle = 'rgba(90,190,255,' + 0.16 * f + ')'; cx.fillRect(0, 0, VW, VH); for (let i = 0; i < 26; i++) { const len = 40 + (i * 37) % 70, y = 62 + (i * 53) % 104, x = VW + 20 - ((k * (520 + (i * 71) % 380) + i * 61) % (VW + len + 40)); cx.fillStyle = i % 3 ? 'rgba(200,240,255,' + 0.75 * f + ')' : 'rgba(255,255,255,' + 0.95 * f + ')'; cx.fillRect(x | 0, y, len, i % 4 ? 1 : 2); } }
       else if (eff.kind === 'pfire') { cx.fillStyle = 'rgba(200,60,255,' + (0.3 - k * 0.35) + ')'; cx.fillRect(0, 0, VW, VH); }
       else if (eff.kind === 'pwater') { cx.fillStyle = 'rgba(80,160,255,' + (0.3 - k * 0.35) + ')'; cx.fillRect(0, 0, VW, VH); }
       else if (eff.kind === 'heal') { for (let i = 0; i < 24; i++) { cx.fillStyle = pick(['#bff7c9', '#fff6c8', '#9be7ff']); cx.fillRect(rand() * VW | 0, (VH - (k * 300 + i * 13) % VH) | 0, 2, 2); } }
@@ -5669,7 +5688,7 @@ async function fieldMenu() {
       pp.redraw(); gp.redraw();
       const hs = henseiOn();   // 2026-12-10 船長：八犬士が 4人 そろったら「編成」が 現れる
       const labels = ['どうぐ', '手当て', 'わざ', 'そうび', 'つよさ', '八犬士', '地図', ...(hs ? ['編成'] : []), ...(tacMembers().length >= 2 ? ['戦術会議'] : []), '相談', '記録', '設定', 'リセット', 'やめる'];   // 2026-12-11 船長「地図のメニューを作れ」
-      const cr = await UI.choose(labels, { x: 148, y: 8, w: 84, rows: labels.length, start: last });
+      const cr = await UI.choose(labels, { x: 148, y: 5, w: 84, rows: labels.length, start: last, cls: 'fmenu' });
       if (cr < 0 || labels[cr] === 'やめる') break; last = cr;
       const c = labels[cr];   // 番号ではなく名前で振り分ける（項目を足しても崩れない）
       pp.style.display = gp.style.display = 'none';
@@ -5709,6 +5728,7 @@ function goalNow() {
     if (f('kobunJoin')) return '庄屋の 隠し洞窟は、|博多の 町の 北西の 岩山だ。';
     if (f('oginTip')) return '博多の 賭場で 500文を|3回 続けて 張り、|床を めくって やろう。';
     if (f('kobunBeat')) return '賭場の 様子が おかしい。||博多屋の 看板娘、お銀が|何か 知って いそうだ。';
+    if (f('yojinHint') || f('joren') || f('haka1000')) return '賭場の 用心棒は ただ者では ない。||' + (f('haka1000') ? '1000文 勝った。|賭場を 出れば 現れる はずだ。' : f('joren') ? '賭場で 1000文を 張って 勝ち、|帰ろうと して みよう。' : '賭場で 500文を 張って|二度 勝とう。');
     if (f('kyuDone')) return '謀反の 疑いは 晴れた。||博多の 関所も 開いた はず。|博多へ 行って みよう。';
     if (f('karoDone')) return '化け物と なった 家老を 倒し、|村雨丸と 義の 玉を 取り返そう。';
     if (f('genJoin') && f('koderaOpen')) return '国東の 古寺へ 行こう。||塗り壁の 合言葉は|現八が 知っている。';
@@ -8350,7 +8370,7 @@ function bakuchiMap(id, back, stakes, hakata) {
 const cheatOn = () => flag('kobunBeat') && !flag('kobunJoin');
 async function bakuchi(stakes, hakata) {
   const T = { name: '壺振り' };
-  if (hakata && flag('kobunJoin')) { await say('……今日は もう 店じまいだ。', T); return; }
+  if (hakata && flag('kobunJoin')) { await say('ひー、お助けを、わしは ただ|お給金を もらえるから 壺を|振ってた だけで やんす！', T); return; }
   if (!flag('bakuchiSeen')) { setFlag('bakuchiSeen'); await say('丁半 博打だ。|賽の 目の 和が 偶数なら 丁、|奇数なら 半。||当たれば 張った 額の 倍を 返すぜ。', T); }
   for (;;) {
     const list = stakes.concat(hakata && flag('joren') ? [1000] : []);
@@ -8406,7 +8426,7 @@ async function cheatEvent() {
   await say('信乃は 盆茣蓙の 下の 床板を|はがした！||床下に 男が 隠れていた！');
   const r = await fight(['bakuto', 'bakuto', 'bakuto'], { bg: 'rouka', intro: '賭場の 連中が おそいかかってきた！', winText: '賭場の 連中を 追い払った！' });
   if (r !== 'win') return;
-  await say('お、覚えてろ！', { name: '壺振り' });
+  await say('お、覚えてろ！', { name: '賭場の 子分' });
   const ms = await arriveNpcs([{ sprite: 'kobungo', name: N.kobun }]);
   await say('さっきの 剣士か。|イカサマを 見破ったな。', { name: N.kobun });
   await say('おれは 犬田小文吾。||この 賭場の 庄屋に|玉を 取られた。', { name: N.kobun });
@@ -8484,11 +8504,17 @@ async function oginTalk() {
 }
 STORY.ogin_mise.npcs.push({ id: 'ogin', sprite: 'ogin', name: 'お銀', x: 8, y: 1, dir: 'down', cond: () => !flag('ch1'), talk: oginTalk });
 MAPS.ogin_mise.name = '博多屋';
-STORY.hakata.npcs.push({ id: 'rumor', sprite: 'man2', name: '町人', x: 6, y: 11, wander: true, radius: 2, talk: say1('町人', () =>
-  flag('oginPaid') ? '門司で 子どもが 神隠しに|遭ったってさ。||母親が 泣いて いるそうだよ。'
-  : flag('kobunJoin') ? '賭場の 庄屋が 姿を|くらましたって 話だよ。'
-  : flag('kobunBeat') ? '賭場で 家を 形に 取られた 人が|続出 してるんだってさ。'
-  : '賭場の 用心棒は 九州一の|力持ちって 評判さ。') });
+/* 2026-12-15 船長「小文吾が出てくる条件は誰か町人に言わせないと詰まりやすい」→ 町人が 段階ごとに 次の 一手を 言う */
+STORY.hakata.npcs.push({ id: 'rumor', sprite: 'man2', name: '町人', x: 6, y: 11, wander: true, radius: 2, talk: say1('町人', () => {
+  if (flag('oginPaid')) return '門司で 子どもが 神隠しに|遭ったってさ。||母親が 泣いて いるそうだよ。';
+  if (flag('kobunJoin')) return '賭場の 庄屋が 姿を|くらましたって 話だよ。';
+  if (flag('oginTip')) return '500文を 三度 続けて 張って、|負けたら 床を めくるんだろ？||お銀ちゃんから 聞いたよ。|やっちまいな！';
+  if (flag('kobunBeat')) return '賭場で 家を 形に 取られた 人が|続出 してるんだってさ。||博多屋の お銀ちゃんが、あの|賭場の ことに 詳しいよ。';
+  setFlag('yojinHint');
+  if (flag('haka1000')) return 'あんた 1000文 勝ったって？||帰ろうと すると、あの|用心棒が 出て くるよ。';
+  if (flag('joren')) return '賭場の 上客に なったのかい。||1000文 勝って 帰ろうとすると|あの 用心棒が 出て くるよ。';
+  return '賭場の 用心棒は 九州一の|力持ちで、ただ者じゃないよ。||500文で 二度 勝ち、1000文でも|勝つと、帰りに 出て くるのさ。';
+}) });
 
 /* ---------------- 庄屋の隠し洞窟（博多の北西の岩山） ---------------- */
 MAPS.shoyado1 = { name: '庄屋の 隠し洞窟', kind: 'cave', bgm: 'cave', enc: () => 'shoyado', rows: [
@@ -11627,10 +11653,10 @@ MAPS.tera = { name: '寺', kind: 'in', bgm: 'village', rows: [   // 2026-12-06 �
   'X___________X',
   'XXXXXXEXXXXXX'] };
 /* 2026-12-08 船長：寺は 毒・解呪・蘇生を 行う（有料。お布施を 求められる）。
-   日向は 毒10文・解呪100文・蘇生200文。先の 寺ほど 高く なる（下の 倍率）。徳が マイナスなら さらに倍 */
-const TERA_RATE = { otsuka: 1, osumi: 1.5, kagoshima: 2, hitoyoshi: 2.5, kumamoto: 3, karatsu: 3.5, hakata: 4, funai: 4.5, moji: 5,
-  shimo: 6, suo: 7, iwami: 8, aki: 8, izumo: 9, v_inaba: 10 };
-const teraFee = (town, base) => Math.round(base * (TERA_RATE[town] || 1) / 10) * 10 * (ryo() < 0 ? 2 : 1);
+   もとの額は 毒10文・解呪100文・蘇生200文。徳が マイナスなら さらに倍 */
+/* 2026-12-15 船長「寺のお布施は全国一律。しののレベルが上がると増額する」→ 町ごとの倍率をやめ、信乃のレベル÷4 を倍率にする（Lv4までは1倍） */
+const teraRate = () => Math.max(1, ((G.party.concat(G.reserve || []).find(m => m.id === 'shino') || G.party[0]).lv) / 4);
+const teraFee = base => Math.round(base * teraRate() / 10) * 10 * (ryo() < 0 ? 2 : 1);
 const cursedOf = m => m.hp > 0 && m.curse;
 async function tera(name, town) {
   const gp = goldPanel(8);
@@ -11638,7 +11664,7 @@ async function tera(name, town) {
     await say('よう 参られた。|ここは 仏の 慈悲に すがる 所じゃ。', { name });
     if (ryo() < 0) await say('……おぬしらからは 血の においが する。||仏の 慈悲は 惜しまぬが、|お布施は 倍 いただこう。', { name });
     for (;;) {
-      const F = { doku: teraFee(town, 10), noroi: teraFee(town, 100), sosei: teraFee(town, 200) };
+      const F = { doku: teraFee(10), noroi: teraFee(100), sosei: teraFee(200) };
       const k = await ask('何を 望まれる？', [{ label: '毒消し', right: F.doku + '文' }, { label: '解呪', right: F.noroi + '文' }, { label: '蘇生', right: F.sosei + '文' }, { label: 'やめる' }], { name, cx: 120, cw: 112 });   // 2026-12-08 船長の画面で文字が枠からはみ出していた
       if (k < 0 || k > 2) { await say('道中 くれぐれも 気を つけなされ。|命は ひとつきりじゃ。', { name }); return; }
       const want = [m => m.hp > 0 && m.poison, cursedOf, m => m.hp <= 0][k], fee = [F.doku, F.noroi, F.sosei][k];
@@ -11734,7 +11760,7 @@ growTown('tsushima', [bigMove('tsushima', 'tsu_yakata')]);
      2026-12-07「本家はデザインに統一感がある」→ 絵師の絵を地図と同じ1マス16ドットに縮め、色を木や山と同じ色だけに置き換えて黒い縁取りを付けた（城・寺）。
      町・村・洞窟は前のドット絵のまま（絵師の絵を16ドットに落とすとつぶれるため）
      1マス＝48ドットの細かさで描く（画面を3倍の細かさにしてある） */
-const MON_IMG = { castle: 'data:image/png;base64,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', temple: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACKUlEQVR4XmNgoACICMn8B2EKjGBgwaUZ2eA3754wkmMJMWYw4TKYXEuxAXxm4QwBGBAXkwExsQazpb0vWNnxg5uxyoP0vnz1BG/gEQxaUDBCHUEyAFlOKCQJOgAEQI6YNm85w6WLVxn09LWJomdMbCFoOQjgTAMwALI8I78Gq+8VXi1j+LS7GqscyMHE5BC8DoD5HBtAthjkEGwA5HBCjsDpAEI+RwfkhgTWNACyHJbC0YG/1FWwkK6+AorU5YsPwPyNz7Sxhsbxg5uxpgmciRAWAsQmOnzqspIicSZIrFGAL+7JAfjSAhN6IsEX95QAbLkCZBc4BGCOoLbP0QFySMDsZIT5GFRw4Mrv1AYwu0A02AHIFuBK/dQCoNyADDByASVlPyGArW7AWQ40iTMzWM6fimIme10bw4HHTzHEYQCXPEjc7swjrFmRYF1Aa4AzBA6ZyFHVblwhgLNBAgpqegC8LaK444dR3PAoLALsMDYneYZzN18wGKlLoNA5TCJgeWz6GF4+wuofvA5YUR2DosmKyCAhRR/BRAjyKQjAaGIBsfoIOgAUzCAAo5GBV0IAQ017BlY34dOHDAg6AJ9Pti3YwNBSOQOrA4gNAbxpIKJ1CUME1HgQDUqExABS9BEMAVoDlIIIVjHt3oY9WCkFrl6Q9ILcV8BwQGVlBaX24AXt7R34HYBLt7u7F0NJvh9RjuuZuIlh585tONXiDAF8gFD7Hh0Q6pLBAABtOSO9y7uTtQAAAABJRU5ErkJggg==' };
+const MON_IMG = { koji: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAD2UlEQVR4Xq1WS0hUURj+R9xYMoXZpJk2iRma+AAX+cIgIRkt3CilBfZEqEW2CBUh3FS0sEUKBhIt8oHt0gaDggofLYSyJqXJ1FIrJxMzzSBq4jv6X++9c19oHwzn3nP+8z++/ztnLtE6EGZ3+PFbhwsK1tssdzw777OtJYgVH0F6jtcaVAtGvnQZkEOP5uikuGUzD625DabU6gW3CjMmTRMAkERZZSmNjkxRbFyUpbG/86lpcEBXA4ybjbn+uqsJFO94EVC0c+k9/X39jPIzfQHrSNgKe4YagIOBwe80s7ibwje+IyKHlAQCM2Bjj9xP/Z2t1L8yGVtZShmHcsGE36gNugwgOBzAMcAjgMrlCJ0JopYbrXTkQKyYxoh3wIwJTQ0guKRwFbIjfunqr+3RpJRA++NR8cx+JjwjmprQbAEoqytLUBwtry9NiC/IQIQZIVNCfAwwCNGCDb02aCbAve9s/yQ5K6tM061cDggWqMvD6BM/Iy0EqZWq7j33lXtqBgiyu8+hGI20IETISWBEBThWADLnXkJMAI4jHzu2k0Mt2vSUTZI9fKsLtnHF6B0C4rjh2OmB183sGFr28ktKJCAPpqf+/wWcBgaEGXAMrdxe6wGCFpQV+x+03BOxpQQSnfH+oXGveEcS+7aG0PHqU4pYPbc6aGz2R8A8Q28d821vfYqjmJKZ6R/s67MJESK4PFJE2Ob1FGkJCK7JAJL5MjtHR/es3vsM15lkejP8kfYmxBiOH3rmApJQM8CMi4CgnlnAM7dAC87kSKqtb6CkFJe07Bl0S+9onRaef10SzHKbOZ6gQR7cTAP+HaE0MT1PvZ4ZRRxcWJj/M70oaeTcxQZqrD+v0IC8YCSjEKEzKpzGp2YILUAlqBYXEd+GtskF3QQA2I2/+iz2MbAf7ZS3QF6w4u8YwZkiRlZSuHCC6uSosIfSt8J0MYWR7Riwxz7MqyFvgyIBMKAGqEZl0dvsiqWm+QXa0jUg5jCqW8L71POo3pWVKU4dEjH9KuYKUFGM+RecgjlA7P+9Or9SvXTsDRPIKVhVOoALxQrM9rHWANOPUqtApSxWNSDAqtoLmtd8AAO4A2AMTMwuuwrZ+JCWFg/SzuLlv2QnEeUUaafmzFjdx8gvdNHhRA+9LHRRd5dbcesGJABjBOzv3SWLgGevVTIEMrLGFD7uDyVp+giuOX3Hf6W5XNwHqQlnqanjEnV3EVWUnBDPQEXJdRr/+YRSU+OlJJgVLcx5t9PlajcRDYu97Me5AV/YmCcqyquhoeZysh1zVUmU3HVfM3x399w2ZcGVfVKyMfOH9X/bfjB2HsR8LwAAAABJRU5ErkJggg==', koji2: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAADpUlEQVR4Xq1XTUhUURQ+M7QRw0JsUkybxAxt8AdaNGNiUJCMFm2EmiEIolUtsoVUuHHVzhbpol0bR6ldmkxQC0NnWgRlTkpmaqmV0zCYJQZRL76r5819b94fTh8M9819956f73zn3hmiHFBY4FHwycEE7TDbLBtOryVd23HixIbbzPB2nRrBypYpAzLMaC7zVW4uS9C2y2BLrZlzp7Bj0jYAAEGEO0I0N7tMFZWljsb40Kitc8BUA4y7fc1K9+1qqvK8ykrau/GB/k4+p5ZAMus9AnbCnqUGYODlxHdKrR+kovz3RORRg4BjBtYUlByn+FCE4luTFR0h8p9uBhOKVRlMGYBzGIBhgEcAmcvYmXJT/50InTtRIaYx4jtgx4ShBuBcVbgOx4p/mepv4OmSGsDgsznxzHYWE7OGmjAsASjrDldrWmsm2SDE57YQoT9vWYiPAQYhWrBhVgbDALj2Q4OfVWPhjgbTzGVAsED3SYxJ8bHSgluvVH3tua5cUztAkNGYRzNaaUGIkIPAiAzQVgAi51pCTADakduO18nQi/ZI3S51PWzrE3ZxxqgdHKLd0HZm4Pd26xhG6+VDSgQgOzNT//8CuoEBYWa1oZPTKxfAaWu4XXnc/1D4VgOo8VYpUwsz4juCOLonjy7cvKTxNXbvAc2nf2TNM8zeY37gXVLTinWBgDIRi7mECOFc9lRcuDuXJB0Bzg0ZQDBf06t0/lDm3GcEL9fS2+lPdLi63HL8OLaaFYSeAWZcOAT1zAKeuQRG8NaWUFdPL/nqgurrxMSI+h2lM8KLbxuCWS4z+xM0yM7tNKDs20mLK2s0nkhp/ODAwvyflXVVI1eu91Jfz1WNBuSEEYxGhN7SIlpYThFKgEyQLQ4iPg1dSz9NAwCwbuHNF7GPgf0op1wCOWHNdQznTBGj0VckjCA7K/A6BtZjH+b1kMugCQAM6AGqkVnZ3gLLAPQl4X36eWQfbAyIrkMgtr+KOQNkVG7/C07DHCD2/87Mb2Wvtr1lAE2tGaUDOFCcwG4faw2w/VHqFMiUxaoHBHij65rhMZ/FAM4ALAYW05um8vKf0Mb6Kdrfvnkle4mo6axxaF5/Zh+jpS1IZ2oS9LotSNHhEc2pmxUAFsNhfPyA5AHPM07JEPA3zmtsPJryGdrQBDAyHnMVTs4q0WGi9NqoelXjBguFLir19VVqEMyKETo7b7miw7jmp8VevmEjkfvqM7eio39GDCdXtd1fMT3+ARoDGAqgpcllAAAAAElFTkSuQmCC', castle: 'data:image/png;base64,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', temple: 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAACKUlEQVR4XmNgoACICMn8B2EKjGBgwaUZ2eA3754wkmMJMWYw4TKYXEuxAXxm4QwBGBAXkwExsQazpb0vWNnxg5uxyoP0vnz1BG/gEQxaUDBCHUEyAFlOKCQJOgAEQI6YNm85w6WLVxn09LWJomdMbCFoOQjgTAMwALI8I78Gq+8VXi1j+LS7GqscyMHE5BC8DoD5HBtAthjkEGwA5HBCjsDpAEI+RwfkhgTWNACyHJbC0YG/1FWwkK6+AorU5YsPwPyNz7Sxhsbxg5uxpgmciRAWAsQmOnzqspIicSZIrFGAL+7JAfjSAhN6IsEX95QAbLkCZBc4BGCOoLbP0QFySMDsZIT5GFRw4Mrv1AYwu0A02AHIFuBK/dQCoNyADDByASVlPyGArW7AWQ40iTMzWM6fimIme10bw4HHTzHEYQCXPEjc7swjrFmRYF1Aa4AzBA6ZyFHVblwhgLNBAgpqegC8LaK444dR3PAoLALsMDYneYZzN18wGKlLoNA5TCJgeWz6GF4+wuofvA5YUR2DosmKyCAhRR/BRAjyKQjAaGIBsfoIOgAUzCAAo5GBV0IAQ017BlY34dOHDAg6AJ9Pti3YwNBSOQOrA4gNAbxpIKJ1CUME1HgQDUqExABS9BEMAVoDlIIIVjHt3oY9WCkFrl6Q9ILcV8BwQGVlBaX24AXt7R34HYBLt7u7F0NJvh9RjuuZuIlh585tONXiDAF8gFD7Hh0Q6pLBAABtOSO9y7uTtQAAAABJRU5ErkJggg==' };
 const MON_PIC = {};
 function hiResTile(base, img, c, r) {   // 地面のマス（16ドット）を3倍に拡大し、その上に絵の一部（48ドット）を重ねる
   const P = TS * HR;
@@ -11852,7 +11878,7 @@ function placeFieldTera(map, town, [tx, ty]) {
   MAPS[id] = Object.assign({}, MAPS.tera, { name: tn + 'の寺' });
   STORY[id] = { warps: [{ x: 6, y: 8, to: map, tx: best.ex, ty: best.ey, dir: 'down', sfx: 'step' }],
     npcs: [{ id: 'osho', sprite: 'osho', name: '寺の和尚', x: 6, y: 2, dir: 'down', talk: () => tera('寺の和尚', town) },
-           { id: 'kozo', sprite: 'child', name: '小坊主', x: 2, y: 6, wander: true, radius: 1, talk: say1('小坊主', '和尚さまは ああ見えて|お布施には きびしいんだ。||命は 大事に しなよ。') }],
+           { id: 'kozo', sprite: 'child', name: '小坊主', x: 2, y: 6, wander: true, radius: 1, talk: say1('小坊主', 'お布施は どこの 寺も 同じさ。|信乃さまが 強く なるほど|たくさん いただくんだって。||命は 大事に しなよ。') }],
     objects: [look(3, 2, ['線香の けむりが 静かに 立ちのぼっている。']), look(9, 2, ['金色の 仏さまが 静かに 見下ろしている。'])] };
   for (let dx = 0; dx < TW; dx++) S.warps.push({ x: best.x + dx, y: best.y + TH - 1, to: id, tx: 6, ty: 7, dir: 'up', sfx: 'door' });
   if (map === 'chugoku') CH2_MAPS.add(id);
@@ -12080,8 +12106,23 @@ function placeTownMons(map) {
     return [townMonTile(kind, c, r, flip, n), pass];
   };
 }
+/* 2026-12-15 船長「国東の古寺のグラフィックがショボい。4マス使う」
+   → 苔むした 荒れ寺の 2×2マスの絵にする。元のマスは左下。右下のマスも同じ入口、上の2マスは通れない。
+     家老を倒したあとは、奥の 赤い目と 足もとの 瘴気が 消える */
+{
+  const [ox, oy] = WP.kodera, t0 = STORY.world.tile;
+  STORY.world.tile = (n, p, x, y) => {
+    const c = x - ox, r = y - (oy - 1);
+    if (c < 0 || c > 1 || r < 0 || r > 1) return t0(n, p, x, y);
+    const pic = flag('kyuDone') ? 'koji2' : 'koji';
+    if (!MON_PIC[pic] || !TILE.grass0) return c === 0 && r === 1 ? t0(n, p, x, y) : [n, r];
+    const k = 'w' + pic + 'H' + c + '_' + r; if (!TILE[k]) TILE[k] = hiResTile('grass0', MON_PIC[pic], c, r);
+    return [k, r];
+  };
+}
 placeTownMons('world');
 placeTownMons('chugoku');
+(WARP_ALIAS.world = WARP_ALIAS.world || {})[(WP.kodera[0] + 1) + ',' + WP.kodera[1]] = WP.kodera;
 for (const mp of ['world', 'chugoku']) {   // 1マスの町・村（武器屋のない所）も絵師の絵を縮めて置く
   const t1 = STORY[mp].tile;
   STORY[mp].tile = (n, p, x, y) => { const t = t1(n, p, x, y), nm = Array.isArray(t) ? t[0] : t, ps = Array.isArray(t) ? t[1] : p;
