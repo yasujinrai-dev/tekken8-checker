@@ -202,7 +202,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-15c';
+const BUILD = '2026-12-15d';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -2790,7 +2790,7 @@ const SKILLS = {
   kanashibari: { name: '金縛りの術', mp: 4, target: 'enemy', kind: 'bind', chance: 0.6, turns: 2, desc: '敵ひとりを しばらく 動けなくする。大将には 効かない' },
   bunshin:     { name: '分身の術', mp: 4, target: 'self', kind: 'evade', desc: 'この戦いのあいだ 自分が 敵の攻撃を 半分 かわす' },
   kirigakure:  { name: '霧隠れの術', mp: 8, target: 'party', kind: 'evadeall', desc: 'この戦いのあいだ 味方全員が 敵の攻撃を かわしやすくなる' },
-  hanatsu:     { name: '放つ', mp: 0, target: 'none', kind: 'release', desc: '捕らえた妖怪を放ち、この戦いのあいだ味方にする' },
+  hanatsu:     { name: '放つ', mp: 0, target: 'none', kind: 'release', desc: '捕らえた妖怪を放ち、この戦いの味方にする' },
   /* 2026-12-09 船長：小文吾は 武闘家。クラスが上がると 敵すべてを 蹴る 旋風脚と、防御を 無視する 一撃を ためる「ためる」 */
   senpukyaku:  { name: '旋風脚', mp: 0, target: 'enemies', kind: 'phys', mult: 0.85, sfx: 'hit', fx: 'spell', verb: '！', desc: '回し蹴りで 敵すべてを 打つ' },
   /* 2026-12-09 船長：親兵衛の「覚醒」。術を 選べない かわりに、1ターンに 2回 術を 撃つ（危ない 仲間が いれば 回復）。気は あっという間に 尽きる */
@@ -5302,7 +5302,7 @@ const BUI = (() => {
       const c = kk === 'skill' ? 1 : 2;
       if (c === 1) {
         const sk = skAll;
-        const k = await sub(() => UI.choose(sk.map(s => ({ label: SKILLS[s].name, right: SKILLS[s].mp, dis: m.mp < SKILLS[s].mp || (SKILLS[s].once && B.once.has(m.id + s)) })), { x: 104, b: 4, w: 132, rows: 4, title: mName(m) + '　気 ' + m.mp, empty: 'わざを もたない', cls: 'bcmd' }));
+        const k = await sub(() => UI.choose(sk.map(s => ({ label: SKILLS[s].name, right: skRight(s), dis: m.mp < SKILLS[s].mp || (s === 'hanatsu' && !hoyoName()) || (SKILLS[s].once && B.once.has(m.id + s)) })), { x: 104, b: 4, w: 132, rows: 4, title: mName(m) + '　気 ' + m.mp, empty: 'わざを もたない', cls: 'bcmd' }));
         if (k < 0) continue;
         const s = SKILLS[sk[k]];
         if (s.kind === 'escape') return { type: 'run', sure: true };   // りだつ
@@ -5890,12 +5890,15 @@ async function menuTeate(pp) {
   const left = hurtList().length ? '||まだ 傷が 残っているが、|手立てが 尽きた。' : '';
   await say('手当てを した。|' + what + '||' + gain + left);
 }
+/* 2026-12-15 船長「捕らえたのに放つが0になってた」：0は 使う 気の 量だった。放つだけは 縄に いる 妖怪の 名前（いなければ「なし」）を 出す */
+const hoyoName = () => G.flags.hoyo && ENEMIES[G.flags.hoyo] ? ENEMIES[G.flags.hoyo].name : '';
+const skRight = id => id === 'hanatsu' ? (hoyoName() || 'なし') : SKILLS[id].mp;
 async function menuSkills(pp) {
   const m = await pickMember('だれの わざ？'); if (!m) return;
   for (;;) {
     const sk = skillsOf(m);
     const desc = UI.info({ x: 8, y: 180, w: 224, cls: 'desc' });
-    const i = await UI.choose(sk.map(s => ({ label: SKILLS[s].name, right: SKILLS[s].mp, dis: !SKILLS[s].field })), { x: 8, y: 8, w: 224, title: mName(m) + '　気 ' + m.mp, empty: 'わざを もたない', onMove: k => { desc.textContent = sk[k] ? SKILLS[sk[k]].desc : ''; } });
+    const i = await UI.choose(sk.map(s => ({ label: SKILLS[s].name, right: skRight(s), dis: !SKILLS[s].field })), { x: 8, y: 8, w: 224, title: mName(m) + '　気 ' + m.mp, empty: 'わざを もたない', onMove: k => { desc.textContent = sk[k] ? SKILLS[sk[k]].desc + (sk[k] === 'hanatsu' ? '\n縄に いる 妖怪：' + (hoyoName() || 'なし') : '') : ''; } });
     desc.remove();
     if (i < 0) return;
     const s = SKILLS[sk[i]];
