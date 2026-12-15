@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-16a';
+const BUILD = '2026-12-16b';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -13579,6 +13579,8 @@ function sceneClose() { delete G.flags.scene; loadMap(G.mapId, G.pl.x, G.pl.y, G
    九州の 刀を 強め、後の 地域の 刀も 順番が 逆に ならないように 少しずつ 上げる */
 for (const [k, a] of Object.entries({ bokuto: 6, wakizashi: 13, uchigatana: 21, tachi: 28, kurouchi: 29, kazenoha: 32, dotanuki: 34, satsumato: 36, murasame: 36, yukihira: 38, chisui: 42,
   nodachi: 41, bizenosafune: 45, kujirato: 47, ochiba: 50, kyogatana: 51, magoroku: 55, edotou: 60 })) ITEMS[k].atk = a;
+/* 2026-12-16 船長「打刀を まさかりに。打刀では 強さの バランスが 字面から 分からない」（記録は そのまま 使えるよう 中の 名前は 変えない） */
+Object.assign(ITEMS.uchigatana, { name: 'まさかり', desc: '刃の 分厚い 大きな 斧。脇差より ずっと 重い 一撃' }); WAZA.uchigatana.name = '薪割り';
 
 lateMapsDone();
 
