@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-16s';
+const BUILD = '2026-12-16t';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -14384,8 +14384,8 @@ const DOGU = (() => {
 }; }
 
 /* 2026-12-16 船長「呪いの バランスが 悪いので、宝箱に 護符を 置き、敵も 落とすように。非売品」
-   呪う 敵は 5回に 1回、ほかの 中国の 敵は 15回に 1回。宝箱は 下関・4つの 村・鬼ノ城・鬼封じの寺 */
-for (const [k, n] of [['aoonibi', 5], ['oonyudo', 5], ['moja', 5], ['gasha', 5], ['funaoni', 5], ['yamawaro', 15], ['kurodanuki', 15], ['shiroitachi', 15], ['nobuseri', 15], ['suigun', 15], ['nureonna', 15]])
+   「護符が 手に入りすぎ。20回に 1回で いい」→ 戦い 20回に 1枚に なるよう、呪う 敵は 22分の1、ほかの 中国の 敵は 50分の1。宝箱は 下関・4つの 村・鬼ノ城・鬼封じの寺 */
+for (const [k, n] of [['aoonibi', 22], ['oonyudo', 22], ['moja', 22], ['gasha', 22], ['funaoni', 22], ['yamawaro', 50], ['kurodanuki', 50], ['shiroitachi', 50], ['nobuseri', 50], ['suigun', 50], ['nureonna', 50]])
   ENEMIES[k].drops = [...(ENEMIES[k].drops || []).filter(d => d[1] !== 'gofu'), [n, 'gofu']];
 for (const [m, x, y, n] of [['shimo', 16, 12, 3], ['v_bingo', 18, 8, 2], ['v_hoki', 18, 8, 2], ['v_mimasaka', 3, 2, 2], ['v_bizen', 18, 6, 2], ['kinojo', 2, 4, 3], ['onitera1', 15, 2, 3]])
   (STORY[m].objects = STORY[m].objects || []).push(chest('c_gofu_' + m, x, y, { item: 'gofu', n }));
