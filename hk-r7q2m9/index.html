@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-16p';
+const BUILD = '2026-12-16q';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -2395,31 +2395,61 @@ const SND = (() => {
      1周16小節（22.9秒）のうち決めが3回、ループの継ぎ目で決めが3回続く */
   {
     const tr = (s, k) => s.replace(/\b([a-g](?:#|b)?\d)(?=:)/g, n => nm(midi(n) + k));
-    const cH = ['Cm', 'Ab', 'Bb', 'G'], cB = ['Fm', 'Ab', 'Bb', 'G'];
-    const hook = ['c5:2 eb5:2 g5:4 c6:8', 'c6:2 bb5:2 ab5:4 eb5:8', 'd5:2 f5:2 bb5:4 d6:8', 'd6:2 c6:2 b5:4 g5:8'];
+    // 作り直し16（2026-12-16 船長「サビとつなぎのループの部分を1セットにしてこれを2回」「2回目の時にサビの部分をもう少しゴージャスに」「オーケストラを強く、楽器を増やして」）
+    // 並び：イントロ2 → Aメロ8 → Bメロ4 → サビ4 → つなぎ4 → サビ（豪華版）4 → つなぎ4 → Aメロへ。豪華版は金管の和音（旋律の3度・6度下）と低い弦（旋律の1オクターブ下）を足し、和太鼓の4分とシンバル2回を重ねる。拍の型・テンポはそのまま。
+    // 作り直し15（2026-12-16 船長「ループの繋ぎがへぼい　無理やり拍子で短く終わらせないできちんとメロディを作って滑らかに繋げて」）
+    // つなぎを決め2小節から、旋律のある4小節（A♭→E♭→F m→G）に替えた。旋律はサビの頂点から下りてAメロの頭（ソ）へ戻る。拍の型は全編と同じ。
+    // 作り直し14（2026-12-16 船長「サビは同じのを4回も繰り返してるやないか　全く同じメロディは二つ以上重ねてはいかん」「いや単純に圧縮でいいよ」）
+    // 13の4回続くサビを、厚いオーケストラの回1回だけに縮めた（旋律は変えていない）。並び：イントロ2 → Aメロ8 → Bメロ4 → サビ（オーケストラ）4 → つなぎ2
+    // 作り直し13（2026-12-16 船長「作り直しの8から転調を取って欲しいのと、ループへの繋ぎをシンプルにカッコよくしてくれたらいい」）
+    // 作り直し8から：転調の2小節を外し、サビ2はもとの調（ハ短調）のまま。つなぎは全員がイントロと同じ「タン・タン・タ」の決めを打ち、最後の1拍を止めてAメロへ戻る。
+    // 作り直し8（2026-12-16 船長「メイン進行がやっぱり落ち着かない…サビにあたる部分を先に持ってきてしまってる」「イントロ　Aメロ　Bメロ　サビ　サビオーケストラ　転調　サビ2 ループ繋ぎ　Aメロ」）
+    // 並び：イントロ2 → Aメロ8（Cm-Cm-B♭-B♭-A♭-A♭-G-G、下がる低音の上で刻む）→ Bメロ4（溜め）→ サビ4（決め）→ サビ・オーケストラ4（決め＋弦）→ 転調2（B♭-A）→ サビ2 8（決めを全音上のニ短調で2回）→ つなぎ2（B♭-G）→ Aメロへ
+    const cA = ['Cm', 'Cm', 'Bb', 'Bb', 'Ab', 'Ab', 'G', 'G'], cB = ['Fm', 'Ab', 'Bb', 'G'], cH = ['Cm', 'Ab', 'Bb', 'G'], cL = ['Ab', 'Eb', 'Fm', 'G'];
+    const amel = ['g4:2 c5:2 r:2 c5:2 eb5:2 d5:2 c5:4', 'g4:2 c5:2 r:2 c5:2 eb5:2 f5:2 g5:4', 'f4:2 bb4:2 r:2 bb4:2 d5:2 c5:2 bb4:4', 'f4:2 bb4:2 r:2 bb4:2 d5:2 eb5:2 f5:4',
+      'eb4:2 ab4:2 r:2 ab4:2 c5:2 bb4:2 ab4:4', 'eb4:2 ab4:2 r:2 ab4:2 c5:2 d5:2 eb5:4', 'd5:2 g4:2 r:2 g4:2 b4:2 d5:2 f5:4', 'g5:4 f5:2 d5:2 b4:4 g4:4'];
     const bmel = ['c6:12 ab5:4', 'c6:8 eb6:8', 'd6:12 bb5:4', 'g5:4 b5:4 d6:8'];
-    const lead = M([...hook, ...hook, ...bmel, ...hook]);
+    const hook = ['c5:2 eb5:2 g5:4 c6:8', 'c6:2 bb5:2 ab5:4 eb5:8', 'd5:2 f5:2 bb5:4 d6:8', 'd6:2 c6:2 b5:4 g5:8'];
+    const lmel = ['c6:6 bb5:2 ab5:4 eb5:4', 'g5:6 f5:2 eb5:4 bb4:4', 'ab5:6 g5:2 f5:4 c5:4', 'f5:6 eb5:2 d5:4 b4:4'];
+    const secs = [amel, bmel, hook, lmel, hook, lmel];
+    const lead = M(secs.flat());
     const leadIn = '| c5:3 c5:3 eb5:2 c5:3 c5:3 g5:2 | ab4:2 c5:2 eb5:2 ab5:2 bb4:2 d5:2 f5:1 g5:1 b5:2 |';
     const chug = k => c => Array.from({ length: 8 }, () => [[c.root + 12 + k, 1], [null, 1]]).flat();
-    const all = [...cH, ...cH, ...cB, ...cH];
+    const genL = (fnBody) => all.map(ch => gen([ch], fnBody)).join(' | ');
+    const all = [...cA, ...cB, ...cH, ...cL, ...cH, ...cL];
+    // 区切りごとの印（A B O L Q L、Q は豪華版のサビ）
+    const sec = [...Array(8).fill('A'), ...Array(4).fill('B'), ...Array(4).fill('O'), ...Array(4).fill('L'), ...Array(4).fill('Q'), ...Array(4).fill('L')];
+    const dbl = M(secs.flat().map((x, i) => sec[i] === 'A' ? 'r:16' : tr(x, ['O', 'Q'].includes(sec[i]) ? 0 : -12)));
+    const s16 = M(all.map((ch, i) => ['B', 'O', 'Q'].includes(sec[i]) ? gen([ch], c => Array.from({ length: 16 }, (_, j) => [c.up[[0, 1, 2, 1][j % 4]] + 12, 1])) : 'r:16'));
+    const kk = 'K:4 r:4 K:2 K:2 r:4', k4 = 'K:4 K:4 K:4 K:4';
+    const kick = M(sec.map((x, i) => ['O', 'Q'].includes(x) ? k4 : kk));
+    const bb = 'r:4 s:4 r:4 s:4', fill = 's:2 s:2 s:2 s:2 s:1 s:1 s:1 s:1 s:1 s:1 s:1 s:1';
+    const snare = M(sec.map((x, i) => i === 11 ? fill : [19, 27].includes(i) ? 'r:4 s:4 r:4 s:2 s:1 s:1' : bb));
+    const taiko = M(sec.map((x, i) => ['B', 'Q'].includes(x) ? 'D:4 D:4 D:4 D:4' : 'r:16'));
+    const crash = M(sec.map((x, i) => [12, 20, 22].includes(i) ? 'G:16' : 'r:16'));
+    // 豪華版のサビだけで鳴る2つ：金管の和音（旋律の下の和音の音）と低い弦（旋律の1オクターブ下）
+    const harm = (b, ch) => parse(b).map(({ n, len }) => { if (!n) return 'r:' + len; const m = midi(n), pcs = chord(ch).up.map(x => x % 12); let k = m - 3; while (!pcs.includes(k % 12)) k--; return nm(k) + ':' + len; }).join(' ');
+    const qHarm = M(secs.flat().map((x, i) => sec[i] === 'Q' ? harm(x, all[i]) : 'r:16'));
+    const qLow = M(secs.flat().map((x, i) => sec[i] === 'Q' ? tr(x, -12) : 'r:16'));
     def('battle2', 168, true, [
       { w: 0.25, v: 0.2, vib: true, intro: leadIn, seq: lead },
-      // 弦：旋律を1オクターブ下で重ねて太くする
-      { w: 0.125, v: 0.055, intro: tr(leadIn, -12), seq: tr(lead, -12) },
+      // 弦：Aメロは休み、サビは旋律の1オクターブ下、オーケストラは同じ高さで重ねる
+      { w: 0.125, v: 0.055, intro: tr(leadIn, -12), seq: dbl },
       // 刻み：根音と5度を8分で切って叩く
-      { w: 0.5, v: 0.05, intro: '| c3:3 c3:3 c3:2 c3:3 c3:3 c3:2 | ab2:2 ab2:2 ab2:2 ab2:2 bb2:2 bb2:2 g2:2 g2:2 |', seq: gen(all, chug(0)) },
-      { w: 0.5, v: 0.045, intro: '| g3:3 g3:3 g3:2 g3:3 g3:3 g3:2 | eb3:2 eb3:2 eb3:2 eb3:2 f3:2 f3:2 d3:2 d3:2 |', seq: gen(all, chug(7)) },
-      // 弦の16分：溜めと、最後の決めだけ
-      { w: 0.125, v: 0.035, intro: '| r:16 | r:16 |', seq: rep('r:16', 8) + ' | ' + gen([...cB, ...cH], c => Array.from({ length: 16 }, (_, i) => [c.up[[0, 1, 2, 1][i % 4]] + 12, 1])) },
+      { w: 0.5, v: 0.05, intro: '| c3:3 c3:3 c3:2 c3:3 c3:3 c3:2 | ab2:2 ab2:2 ab2:2 ab2:2 bb2:2 bb2:2 g2:2 g2:2 |', seq: genL(chug(0)) },
+      { w: 0.5, v: 0.045, intro: '| g3:3 g3:3 g3:2 g3:3 g3:3 g3:2 | eb3:2 eb3:2 eb3:2 eb3:2 f3:2 f3:2 d3:2 d3:2 |', seq: genL(chug(7)) },
+      // 弦の16分：Bメロ・オーケストラ・転調
+      { w: 0.125, v: 0.035, intro: '| r:16 | r:16 |', seq: s16 },
       // 低音：8分で休まず走る
       { w: 0.5, v: 0.11, s: 0.3, intro: '| c2:3 c2:3 c2:2 c2:3 c2:3 c2:2 | ab1:2 ab1:2 ab2:2 ab1:2 bb1:2 bb2:2 g1:2 b1:2 |',
-        seq: gen(all, c => { const r = c.root; return [[r, 2], [r, 2], [r + 12, 2], [r, 2], [r + 7, 2], [r, 2], [r + 12, 2], [r + 10, 2]]; }) },
-      { w: 'drum', v: 0.14, intro: '| K:3 K:3 K:2 K:3 K:3 K:2 | K:4 K:4 K:4 K:2 K:2 |', seq: rep('K:4 r:4 K:2 K:2 r:4', 16) },
-      { w: 'drum', v: 0.16, intro: '| r:4 s:4 r:4 s:4 | s:2 s:2 s:2 s:2 s:1 s:1 s:1 s:1 s:1 s:1 s:1 s:1 |',
-        seq: rep('r:4 s:4 r:4 s:4', 11) + ' | s:2 s:2 s:2 s:2 s:1 s:1 s:1 s:1 s:1 s:1 s:1 s:1 | ' + rep('r:4 s:4 r:4 s:4', 3) + ' | r:4 s:4 s:2 s:2 s:1 s:1 s:1 s:1' },
-      { w: 'drum', v: 0.08, intro: '| r:2 h:2 r:2 h:2 r:2 h:2 r:2 h:2 | r:16 |', seq: rep('r:2 h:2 r:2 h:2 r:2 h:2 r:2 h:2', 16) },
-      { w: 'drum', v: 0.05, intro: '| D:3 D:3 D:2 r:8 | D:4 D:4 D:2 D:2 D:2 D:2 |', seq: rep('r:16', 8) + ' | ' + rep('D:4 D:4 D:4 D:4', 4) + ' | ' + rep('D:4 r:12', 4) },
-      { w: 'drum', v: 0.12, intro: '| G:16 | r:16 |', seq: 'G:16 | ' + rep('r:16', 11) + ' | G:16 | ' + rep('r:16', 3) },
+        seq: genL(c => { const r = c.root; return [[r, 2], [r, 2], [r + 12, 2], [r, 2], [r + 7, 2], [r, 2], [r + 12, 2], [r + 10, 2]]; }) },
+      { w: 'drum', v: 0.14, intro: '| K:3 K:3 K:2 K:3 K:3 K:2 | K:4 K:4 K:4 K:2 K:2 |', seq: kick },
+      { w: 'drum', v: 0.16, intro: '| r:4 s:4 r:4 s:4 | ' + fill + ' |', seq: snare },
+      { w: 'drum', v: 0.08, intro: '| r:2 h:2 r:2 h:2 r:2 h:2 r:2 h:2 | r:16 |', seq: rep('r:2 h:2 r:2 h:2 r:2 h:2 r:2 h:2', 28) },
+      { w: 'drum', v: 0.05, intro: '| D:3 D:3 D:2 r:8 | D:4 D:4 D:2 D:2 D:2 D:2 |', seq: taiko },
+      { w: 'drum', v: 0.12, intro: '| G:16 | r:16 |', seq: crash },
+      { w: 0.25, v: 0.13, intro: '| r:16 | r:16 |', seq: qHarm },
+      { w: 0.125, v: 0.06, intro: '| r:16 | r:16 |', seq: qLow },
     ]);
   }
   T.battle2.rich = true;
@@ -2563,7 +2593,7 @@ const SND = (() => {
     cave: ['shaku', 'strings', 'strings', 'strings', 'celesta', null, 'fbass'], battle: ['brass', 'pizz', 'fbass'], boss: ['brass', 'strings', 'fbass'], boss2: ['brass', 'strings', 'strings', null, 'fbass'],
     night: ['shaku', 'fbass'], inn: ['flute', 'koto', 'fbass'], victory: ['trumpet', 'brass', 'fbass'], levelup: ['celesta', 'celesta'],
     item: ['harp', 'fbass'], gameover: ['oboe', 'strings'], join: ['trumpet', 'harp', 'fbass'],
-    battle2: ['brass', 'strings', 'saw', 'saw', 'strings', 'fbass'], field2: ['flute', 'ep', 'ep', 'strings', 'slap'], jigen: ['saw', 'ep', 'slap'],
+    battle2: ['brass', 'strings', 'saw', 'saw', 'strings', 'fbass', 'brass', 'strings'], field2: ['flute', 'ep', 'ep', 'strings', 'slap'], jigen: ['saw', 'ep', 'slap'],
     akinai: ['shami', 'trumpet', 'koto', 'pizz', 'fbass', 'celesta'],
     castle: ['shaku', 'ep', 'ep', 'ep', 'strings', 'fbass'], sanmichi: ['brass', 'koto', 'fbass'], dungeon2: ['oboe', 'koto', 'strings', 'strings', 'strings', 'fbass'], yfield: ['shami', 'shaku', 'koto', 'fbass'], ybattle: ['shaku', 'shami', 'fbass'],
   };
