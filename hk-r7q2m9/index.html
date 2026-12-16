@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-16h';
+const BUILD = '2026-12-16i';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -2966,7 +2966,7 @@ const MEMBERS = {
     learn: [],
     counter: true,   // 「ぼうぎょ」は「まもる」：受ける傷を 減らし、殴られたら 必ず 殴り返す
     cls: [{ name: '武闘家', noMp: true }, { name: '悌の拳士', noMp: true, bonus: { hp: 14, atk: 4, def: 2 }, learn: ['senpukyaku'] }],
-    clsDef: m => (flag('teiBack') || (m && m.lv >= 18)) ? 1 : 0 },   // 悌の玉を 取り返す 場面が できるまでは、仮に Lv18で 上がる
+    clsDef: () => flag('teiBack') ? 1 : 0 },   // 2026-12-16 船長：悌の玉を 取り返すまで 上がらない（仮の Lv18は やめた）
   // 2026-12-08 船長：毛野は からくり使い。雑魚を まとめて 片づける全体攻撃が得意（まだ仲間に加わる場面と絵はない）
   // 2026-12-09 船長：毛野は からくり使い＝当時は 珍しい 兵器（投げ物・銃・戦車）を 扱える 唯一の 犬士。術は 持たず、兵器の 「たたかう」が 気も 金も 使わない 撃ち放題の 全体攻撃。
   //   その かわり 兵器には 耐久（投げ物・戦車。数は 見せない）か 弾数（銃。見せる）が あって、尽きると 壊れる。戦車は 乗ると 盾にも なるが、4回 受けると 壊れる
@@ -13892,7 +13892,7 @@ async function tekAfter(dead, cls0) {
 }
 /* 枠より 多く 覚えて いる 前の 記録：保護した 技、新しい 技の 順に 残す */
 function tekTrim(m) { const L = tekOf(m), n = tekSlots(m); if (!n || L.length <= n) return; const keep = new Set([...L].reverse().sort((a, b) => (b.keep ? 1 : 0) - (a.keep ? 1 : 0)).slice(0, n)); m.tek = L.filter(t => keep.has(t)); }
-{ const a0 = applySave; applySave = function (d) { a0(d); for (const m of [...G.party, ...(G.reserve || [])]) if (m.id === 'genpachi') { tekTrim(m); m.hp = Math.min(m.hp, stat(m, 'hp')); m.mp = Math.min(m.mp, stat(m, 'mp')); } }; }
+{ const a0 = applySave; applySave = function (d) { a0(d); for (const m of [...G.party, ...(G.reserve || [])]) if (m.id === 'genpachi' || m.id === 'kobungo') { tekTrim(m); m.hp = Math.min(m.hp, stat(m, 'hp')); m.mp = Math.min(m.mp, stat(m, 'mp')); } }; }
 async function tekMenu(m, id) {
   const t = tekOf(m).find(x => x.id === id); if (!t) return;
   const c = await ask(SKILLS[id].name + 'を ' + (t.keep ? '保護して いる。' : '保護しますか？\n（保護した 技は 忘れない）'), t.keep ? ['保護を やめる', 'このまま'] : ['保護する', 'やめる'], { cw: 100, cx: 132 });
