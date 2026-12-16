@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-16m';
+const BUILD = '2026-12-16n';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -2385,7 +2385,8 @@ const SND = (() => {
     ]);
   }
   T.field2.rich = true;
-  /* 戦闘 作り直し5（2026-12-16 船長「戦闘4はメイン旋律はもう校了だが、イントロが中途半端だ　FF10のノーマルバトルのようなものを」→ イントロだけ作り直し。船長「よし採用」。上の古い def('battle') はこの定義で上書きされる。
+  /* 八犬士の戦闘（4人以上）battle2 に作り直し5（2026-12-16 船長「全然違う　まず戦闘曲は2種類のみ　3人以下の戦闘曲は変更なし　今日作ったのは4人以上の曲だ」→ 普通の戦闘 battle から battle2 へ移した。上の古い def('battle2') はこの定義で上書きされる）。
+     戦闘 作り直し5（2026-12-16 船長「戦闘4はメイン旋律はもう校了だが、イントロが中途半端だ　FF10のノーマルバトルのようなものを」→ イントロだけ作り直し。船長「よし採用」。上の古い def('battle') はこの定義で上書きされる。
      イントロ2小節：頭から全員が16分の「3・3・2」の刻みで同じリズムを叩き（Cm）、2小節目は A♭→B♭→G と駆け上がってスネアの連打で決めへ飛び込む。手本から借りたのは入り方の型だけ。
      以下は作り直し4のまま。元は 作り直し4（2026-12-16 船長「戦闘3はどうも展開が整理されてないんだ」「これを聞かせるっていうメイン進行を作った上で作り直してくれ　単純だが耳に残る進行がないのでとっ散らかる」）
      元は作り直し3（船長「戦闘が一番まずいんだ…FF10のノーマルバトルか秘宝伝説の『必殺の一撃』がベストだ」）。手本から借りるのは勢いの作りだけ。
@@ -2401,7 +2402,7 @@ const SND = (() => {
     const leadIn = '| c5:3 c5:3 eb5:2 c5:3 c5:3 g5:2 | ab4:2 c5:2 eb5:2 ab5:2 bb4:2 d5:2 f5:1 g5:1 b5:2 |';
     const chug = k => c => Array.from({ length: 8 }, () => [[c.root + 12 + k, 1], [null, 1]]).flat();
     const all = [...cH, ...cH, ...cB, ...cH];
-    def('battle', 168, true, [
+    def('battle2', 168, true, [
       { w: 0.25, v: 0.2, vib: true, intro: leadIn, seq: lead },
       // 弦：旋律を1オクターブ下で重ねて太くする
       { w: 0.125, v: 0.055, intro: tr(leadIn, -12), seq: tr(lead, -12) },
@@ -2421,7 +2422,7 @@ const SND = (() => {
       { w: 'drum', v: 0.12, intro: '| G:16 | r:16 |', seq: 'G:16 | ' + rep('r:16', 11) + ' | G:16 | ' + rep('r:16', 3) },
     ]);
   }
-  T.battle.rich = true;
+  T.battle2.rich = true;
   /* ---------------- 楽器の割り当て ---------------- */
 
   /* 山賊の山道 sanmichi（2026-12-14 船長「山賊の山道には怪しく勇ましいBGMが必要」）。新作。
@@ -2559,10 +2560,10 @@ const SND = (() => {
      曲の譜面は共通で、パートごとに楽器を割り当てるだけ。楽器の音が読み込めるまではレトロの音で鳴らす */
   const SFC_MAP = {
     title: ['shaku', 'koto', 'fbass', 'strings', 'strings'], village: ['flute', 'koto', 'fbass'], field: ['flute', 'koto', 'fbass'],
-    cave: ['shaku', 'strings', 'strings', 'strings', 'celesta', null, 'fbass'], battle: ['brass', 'strings', 'saw', 'saw', 'strings', 'fbass'], boss: ['brass', 'strings', 'fbass'], boss2: ['brass', 'strings', 'strings', null, 'fbass'],
+    cave: ['shaku', 'strings', 'strings', 'strings', 'celesta', null, 'fbass'], battle: ['brass', 'pizz', 'fbass'], boss: ['brass', 'strings', 'fbass'], boss2: ['brass', 'strings', 'strings', null, 'fbass'],
     night: ['shaku', 'fbass'], inn: ['flute', 'koto', 'fbass'], victory: ['trumpet', 'brass', 'fbass'], levelup: ['celesta', 'celesta'],
     item: ['harp', 'fbass'], gameover: ['oboe', 'strings'], join: ['trumpet', 'harp', 'fbass'],
-    battle2: ['brass', 'strings', 'ep', 'slap'], field2: ['flute', 'ep', 'ep', 'strings', 'slap'], jigen: ['saw', 'ep', 'slap'],
+    battle2: ['brass', 'strings', 'saw', 'saw', 'strings', 'fbass'], field2: ['flute', 'ep', 'ep', 'strings', 'slap'], jigen: ['saw', 'ep', 'slap'],
     akinai: ['shami', 'trumpet', 'koto', 'pizz', 'fbass', 'celesta'],
     castle: ['shaku', 'ep', 'ep', 'ep', 'strings', 'fbass'], sanmichi: ['brass', 'koto', 'fbass'], dungeon2: ['oboe', 'koto', 'strings', 'strings', 'strings', 'fbass'], yfield: ['shami', 'shaku', 'koto', 'fbass'], ybattle: ['shaku', 'shami', 'fbass'],
   };
@@ -2611,7 +2612,7 @@ const SND = (() => {
       me.src = src; me.t0 = t - off;
     });
   }
-  const SONG_G = { battle: 0.9, akinai: 1.1, shikoku: 1.25, komori: 1.5, miyako: 1.6, owari: 1.5, boss2: 0.9, castle: 1.0, battle2: 1.28, field2: 1.25, night: 1.35, gameover: 1.2, item: 1.25 };   // 通常の音量を レトロと そろえる
+  const SONG_G = { akinai: 1.1, shikoku: 1.25, komori: 1.5, miyako: 1.6, owari: 1.5, boss2: 0.9, castle: 1.0, battle2: 0.9, field2: 1.25, night: 1.35, gameover: 1.2, item: 1.25 };   // 通常の音量を レトロと そろえる
   const SUSTAIN = new Set(['shaku', 'flute', 'brass', 'trumpet', 'strings', 'oboe', 'saw']);
   const SFC_GAIN = { brass: 0.85, trumpet: 0.85, strings: 0.8, ep: 0.9, slap: 1.1, fbass: 1.1, celesta: 0.8 };
   for (const id in SFC_MAP) { let k = 0; for (const c of T[id].chans) { if (c.w === 'drum') continue; c.sv = SFC_MAP[id][k++] || null; } }
