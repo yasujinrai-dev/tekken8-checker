@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-16n';
+const BUILD = '2026-12-16o';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -11522,11 +11522,21 @@ const Title = (() => {
   }
   function waitTap() { return new Promise(res => { tapRes = res; if (DEBUG.auto) setTimeout(() => { const r = tapRes; tapRes = null; r && r(); }, 0); }); }
   function key() { if (tapRes) { const r = tapRes; tapRes = null; r(); } }
+  /* 2026-12-16 船長「章に合わせて変えよ」：題名画面の章の表示は、いちばん新しい記録（3つの枠のうち最後に残したもの）の章にする。
+     章の名前は物語の中で出る章の札と同じ。記録が無い時は第一章のまま。テスト用の始め方（?test=）ならその記録の章 */
+  function chapterOf(d) {
+    const f = (d && d.flags) || {};
+    return f.funeDone ? '第六章　関東' : f.owariIn ? '第五章　中部' : f.kinIn ? '第四章　近畿' : (f.ch2 || f.shiIn) ? '第三章　四国' : (f.ch1 || f.ch2Arrive) ? '第二章　中国' : '第一章　村雨丸';
+  }
+  function titleChapter() {
+    try { const tp = testPreset(); if (tp) return chapterOf(tp); const a = [1, 2, 3].map(n => Save.newest(n)).filter(Boolean).sort((x, y) => (y.t || 0) - (x.t || 0)); return chapterOf(a[0]); } catch (e) { return '第一章　村雨丸'; }
+  }
   async function show() {
     G.mode = 'title'; stage = 'title'; UI.clearAll(); G.fade = 0;
     dom = UI.el('div', 'title');
-    dom.innerHTML = '<div class="logo">さとはち</div><div class="sub">第一章　村雨丸</div><div class="hint">画面を タップして ください</div><div class="foot">原作：曲亭馬琴『南総里見八犬伝』より</div>';
+    dom.innerHTML = '<div class="logo">さとはち</div><div class="sub">' + titleChapter() + '</div><div class="hint">画面を タップして ください</div><div class="foot">原作：曲亭馬琴『南総里見八犬伝』より</div>';
     UI.root.appendChild(dom);
+    { const d0 = dom; Save.waitCloud(15000).then(() => { const e = d0.querySelector('.sub'); if (e) e.textContent = titleChapter(); }); }   // ネットの記録が後から届いたら章の表示を合わせ直す
     SND.bgm('title');   // 音が出せる環境ならこの時点から鳴る
     await sleep(300); const wasRunning = SND.running();
     await waitTap();
