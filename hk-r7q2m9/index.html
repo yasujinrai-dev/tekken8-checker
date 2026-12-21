@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-22e';
+const BUILD = '2026-12-22f';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -4294,7 +4294,7 @@ const UI = (() => {
     '讃岐': 'さぬき', '阿波': 'あわ', '土佐': 'とさ', '伊予': 'いよ', '難波': 'なにわ', '紀伊国屋': 'きのくにや', '紀伊': 'きい', '紀州': 'きしゅう', '近江': 'おうみ', '尾張': 'おわり', '美濃': 'みの', '三河': 'みかわ', '駿府': 'すんぷ', '上州': 'じょうしゅう', '小田原': 'おだわら', '遠州灘': 'えんしゅうなだ', '陸奥': 'むつ', '白河': 'しらかわ',
     '頼政': 'よりまさ', '源左衛門': 'げんざえもん', '御所': 'ごしょ', '草履番': 'ぞうりばん', '天邪鬼': 'あまのじゃく', 'お勢': 'おせい', 'お袖': 'おそで', '佐吉': 'さきち', '与兵衛': 'よへえ', '清之助': 'せいのすけ', '吉祥天': 'きっしょうてん', '御寮人': 'ごりょうにん', '姥捨': 'うばすて', '祝言': 'しゅうげん', '掛け取り': 'かけとり',
     '越後屋': 'えちごや', '毛野': 'けの', '犬坂': 'いぬさか', '犬江': 'いぬえ', '問屋': 'とんや', '廻船': 'かいせん', '薬種': 'やくしゅ', '金座': 'きんざ', '算盤': 'そろばん', '生糸': 'きいと', '用心棒': 'ようじんぼう', '丁稚': 'でっち', '飛脚': 'ひきゃく', '番士': 'ばんし', '鳴門': 'なると', '藍': 'あい', '辻斬り': 'つじぎり', '経立': 'ふったち', '飯綱': 'いづな', '山姥': 'やまんば', '犬神': 'いぬがみ', '楔': 'くさび', '粥': 'かゆ',
-    '修験者': 'しゅげんじゃ', '格之進': 'かくのしん', '迦楼羅': 'かるら', '牛鬼': 'うしおに', '天狗': 'てんぐ', '猿神': 'さるがみ', '海神王': 'かいじんおう', '海神': 'かいじん', '早太郎': 'はやたろう', '慈海': 'じかい', '良念': 'りょうねん', '円海': 'えんかい', '珍念': 'ちんねん', '源助': 'げんすけ', '弥七': 'やしち', '鶴八': 'つるはち', '人形遣い': 'にんぎょうつかい', '三味線': 'しゃみせん', '数珠': 'じゅず', '雷鳴': 'らいめい', '桟橋': 'さんばし', '岩屋': 'いわや', '書状': 'しょじょう', '台座': 'だいざ', '霊犬': 'れいけん', '夜番': 'よばん', '先代': 'せんだい', '殺めた': 'あやめた', '桶': 'おけ', '鳴門': 'なると', '羽音': 'はおと',
+    '修験者': 'しゅげんじゃ', '格之進': 'かくのしん', '迦楼羅': 'かるら', '牛鬼': 'うしおに', '天狗': 'てんぐ', '猿神': 'さるがみ', '海震王': 'かいしんおう', '海震': 'かいしん', '早太郎': 'はやたろう', '慈海': 'じかい', '良念': 'りょうねん', '円海': 'えんかい', '珍念': 'ちんねん', '源助': 'げんすけ', '弥七': 'やしち', '鶴八': 'つるはち', '人形遣い': 'にんぎょうつかい', '三味線': 'しゃみせん', '数珠': 'じゅず', '雷鳴': 'らいめい', '桟橋': 'さんばし', '岩屋': 'いわや', '書状': 'しょじょう', '台座': 'だいざ', '霊犬': 'れいけん', '夜番': 'よばん', '先代': 'せんだい', '殺めた': 'あやめた', '桶': 'おけ', '鳴門': 'なると', '羽音': 'はおと',
     '尼僧': 'にそう', '稲生': 'いのう', '行灯': 'あんどん', '火鉢': 'ひばち', '鏡台': 'きょうだい', '鼓': 'つづみ', '木槌': 'きづち', '薬売り': 'くすりうり', '大内': 'おおうち', '八雲': 'やくも', '唐渡り': 'からわたり', '供え酒': 'そなえざけ', '入り江': 'いりえ', '阿蘇': 'あそ', '羅針盤': 'らしんばん', '干潟': 'ひがた', '同心': 'どうしん', '混沌': 'こんとん', '南無': 'なむ', '行平': 'ゆきひら', '刀工': 'とうこう',   // 2026-12-02 九州の通しで足りなかった読み
     '信乃': 'しの', '荘助': 'そうすけ', '額蔵': 'がくぞう', '道節': 'どうせつ', '浜路': 'はまじ', '権六': 'ごんろく', '亀篠': 'かめざさ',
     '左母二郎': 'さもじろう', '鉄吉': 'てつきち', '権太': 'ごんた', '巴': 'ともえ', 'お銀': 'おぎん', '博多': 'はかた', '筑前': 'ちくぜん', '鹿児島': 'かごしま', '網乾': 'あぼし', '玉梓': 'たまずさ', '与四郎': 'よしろう', '番作': 'ばんさく', '伏姫': 'ふせひめ',
@@ -9419,14 +9419,14 @@ STORY.chugoku = {
 
 
 /* ---------------- 第二章②：4つの村の混沌・鬼封じの寺・道節 ---------------- */
-// 天狗と海神王は文豪の原画（2026-12-22）。左母二郎の強化した姿だけ色違い
+// 天狗と海震王は文豪の原画（2026-12-22）。左母二郎の強化した姿だけ色違い
 Object.assign(YOKAI_VAR, {
   samojiro2: ['samojiro', 250, 1.3, 0.8],
 });
 Object.assign(YOKAI_IMG, { tengu: [92, 98, 'data:image/webp;base64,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'], kaijin: [80, 91, 'data:image/webp;base64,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'] });
 Object.assign(EN_SKILLS, {
   tengukaze: { name: '天狗風', msg: '{e}が 羽うちわを ふると、|大風が 一行を 巻き上げた！', kind: 'magic', elem: 'wind', target: 'all', pow: [18, 24], sfx: 'dark' },
-  uminari:  { name: '海神の大波', msg: '{e}の 呼んだ 大波が、|一行を のみこんだ！', kind: 'magic', elem: 'water', target: 'all', pow: [23, 31], sfx: 'water' },
+  uminari:  { name: '海震の大波', msg: '{e}の 呼んだ 大波が、|一行を のみこんだ！', kind: 'magic', elem: 'water', target: 'all', pow: [23, 31], sfx: 'water' },
   sarunaki: { name: '猿叫', msg: '{e}は 耳を つんざく|叫び声を あげた！', kind: 'sleep', target: 'all', chance: 0.3, turns: 1, sfx: 'dark', verb: '耳を おさえて 動けない！' },
   hyakki:   { name: '百鬼夜行', msg: '{e}が 扇を ひらくと、|百の 化け物が 行列を なして|おそいかかった！', kind: 'magic', target: 'all', pow: [13, 18], sfx: 'dark' },
   oninage:  { name: '鬼の大岩', msg: '{e}は 大岩を 持ち上げ、|{t}めがけて 投げつけた！', kind: 'phys', target: 'one', mult: 1.5, sfx: 'hurt' },
@@ -9437,7 +9437,7 @@ Object.assign(ENEMIES, {
   ushioni:   { name: '牛鬼', spr: 'ushioni', hp: 1550, atk: 62, def: 22, agi: 11, exp: 1400, gold: 700, boss: true, acts: 2, weak: ['fire'], act: [[3, 'attack'], [2, 'dokugiri'], [2, 'dokuga'], [1, 'sumo']] },
   sarugami:  { name: '猿神', spr: 'sarugami', hp: 1650, atk: 65, def: 21, agi: 22, exp: 1500, gold: 750, boss: true, acts: 2, act: [[2, 'attack'], [3, 'renzan'], [1, 'sarunaki'], [2, 'iai']] },
   tengu:     { name: '天狗', spr: 'tengu', hp: 1840, atk: 116, def: 22, agi: 20, exp: 1500, gold: 750, boss: true, acts: 2, weak: ['fire'], resist: ['wind'], act: [[3, 'attack'], [2, 'tengukaze'], [1, 'renzan'], [1, 'noroi']] },
-  kaijin:    { name: '海神王', spr: 'kaijin', hp: 2100, atk: 132, def: 23, agi: 13, exp: 1800, gold: 800, boss: true, acts: 2, weak: ['thunder'], resist: ['water'], act: [[4, 'attack'], [2, 'uminari'], [1, 'makitsuku']] },
+  kaijin:    { name: '海震王', spr: 'kaijin', hp: 2100, atk: 132, def: 23, agi: 13, exp: 1800, gold: 800, boss: true, acts: 2, weak: ['thunder'], resist: ['water'], act: [[4, 'attack'], [2, 'uminari'], [1, 'makitsuku']] },
   samojiro2: { name: '網乾左母二郎', spr: 'samojiro2', hp: 1800, atk: 62, def: 22, agi: 17, exp: 2400, gold: 1000, boss: true, acts: 2, resist: ['fire'], act: [[3, 'attack'], [2, 'iaigiri'], [2, 'chuen'], [1, 'noroi']] },
 });
 Object.assign(ENC, {
@@ -9452,10 +9452,10 @@ Object.assign(ITEMS, {
   sarunoke:   { name: '猿の毛', kind: 'key', desc: '美作の 祠の 格子に からんで いた 白い 毛。獣の においが する' },
   kireito:    { name: '切れた数珠', kind: 'key', desc: '山寺の 先代 和尚の 数珠。経の 途中、後ろから これで 首を 絞められた。寺の 外の 者には 話して いない' },
 });
-Object.assign(N, { ushioni: '牛鬼', tengu: '天狗', sarugami: '猿神', kaijin: '海神王' });
+Object.assign(N, { ushioni: '牛鬼', tengu: '天狗', sarugami: '猿神', kaijin: '海震王' });
 MEMBERS.dosetsu.clsDef = () => flag('chuBack') ? 1 : 0;   // 忠の玉は左母二郎に奪われていた
 
-const KONTON = ['hoki', 'tera', 'mimasaka', 'bizen'];   // 牛鬼・天狗・猿神・海神王（2026-12-22）
+const KONTON = ['hoki', 'tera', 'mimasaka', 'bizen'];   // 牛鬼・天狗・猿神・海震王（2026-12-22）
 const kontonLeft = () => KONTON.filter(k => !flag('k_' + k)).length;
 
 /* =====================================================================
@@ -9657,7 +9657,7 @@ const CH2_VLAYOUT = {
     doors: { inn: [15, 4], house: [3, 7], shop: [4, 12] },
     boss: [12, 9], well: [11, 7], exitX: 8,
     looks: [[11, 7, '井戸だ。']] },
-  bizen: { rows: [   // 2026-12-22 海神王の 村：東が 海、桟橋が 一本
+  bizen: { rows: [   // 2026-12-22 海震王の 村：東が 海、桟橋が 一本
     'TTTTTTTTTTTTTTT~~~~~',
     'T.KKKK..;KKKKK.~~~~~',
     'T.KKKK...KKKKK.~~~~~',
@@ -9763,12 +9763,12 @@ async function kontonFight(key, bossId, intro, lastWords, o = {}) {
    2026-12-22 船長と決めた 中国編（2026-12-16の 山ン本・温羅の 版から 作り直し）
    左母二郎は 山寺に 弟子入りし、忠の玉を 持つ 和尚を 殺して 玉を 奪い、四つの 壺を 開けて 混沌を 放った。
    放った 四匹は 言う ことを 聞かず、一行が 弱らせて 壺へ 戻すのを、旅芸人に 化けて 近くで 待つ。
-     牛鬼（備後→伯耆）→ 天狗（備中の 山寺）→ 猿神（美作）→ 海神王（備前）→ 左母二郎（雷鳴の崖）
+     牛鬼（備後→伯耆）→ 天狗（備中の 山寺）→ 猿神（美作）→ 海震王（備前）→ 左母二郎（雷鳴の崖）
    牛鬼：倒した 者が 次の 牛鬼に なる。連れの 修験者 格之進が そうだった。伯耆の 迦楼羅の 封印を 解いて 魂を 引きはがす
    天狗：殺された 和尚の 後に よその 寺から 迎えた 和尚が 天狗。山寺は 入山者が 絶えず、山の 中で 噂にも ならない。
          ひっそり いつまでも 食べて いけると、壺の 中で 学んだ
    猿神：山の 猿が 恐れる 霊犬 早太郎の 血を 引く 子犬で 逃げ道を ふさぐ
-   海神王：海を 汚した 村人を 魚の 姿に した。戦って 和解し、左母二郎の 後で 四国への 海を 鎮める（出番は 控えめに）
+   海震王：海を 汚した 村人を 魚の 姿に した。戦って 和解し、左母二郎の 後で 四国への 海を 鎮める（出番は 控えめに）
    ===================================================================== */
 { const cache = {}, rgb = (fn) => (src) => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const x = c.getContext('2d'); x.drawImage(src, 0, 0);
     const d = x.getImageData(0, 0, c.width, c.height), a = d.data; for (let i = 0; i < a.length; i += 4) if (a[i + 3]) { const r = fn(a[i], a[i + 1], a[i + 2]); if (r) { a[i] = r[0]; a[i + 1] = r[1]; a[i + 2] = r[2]; } } x.putImageData(d, 0, 0); return c; };
@@ -9957,7 +9957,7 @@ STORY.yamadera = {
     { id: 'gensuke', sprite: 'man2', name: N.gensuke, x: 12, y: 11, dir: 'left', cond: () => !flag('tenguOut') || flag('k_tera'), talk: teraSay(N.gensuke, () => flag('k_tera') ? '先代も、これで|浮かばれるだろうよ。' : teraN() < 1 ? '寺男の 源助だ。|石見で 銀を 掘ってた。||夜中に 斧を 研ぐ 音がする？|薪を 割るのは おれだからな。' : 'おれの 斧に 血が ついてる？|ありゃ 山鳥を さばいたんだ。||……坊さん 連中には|黙っててくれよ。') },
   ],
   objects: [
-    ...[3, 5, 11, 13].map((x, i) => ({ type: 'dogu', kind: 'kame', x, y: 1, block: true, cond: () => flag('samo2Done'), run: () => say(['牛鬼', '天狗', '猿神', '海神王'][i] + 'の 壺だ。|' + (i === 3 ? '中は 空だ。||海神王は、もう|放たれて いる。' : '新しい 札で 封じて ある。')) })),
+    ...[3, 5, 11, 13].map((x, i) => ({ type: 'dogu', kind: 'kame', x, y: 1, block: true, cond: () => flag('samo2Done'), run: () => say(['牛鬼', '天狗', '猿神', '海震王'][i] + 'の 壺だ。|' + (i === 3 ? '中は 空だ。||海震王は、もう|放たれて いる。' : '新しい 札で 封じて ある。')) })),
     ...[3, 5, 11, 13].map(x => look(x, 1, async () => { await say('壺を 置く 台座だ。|いまは 何も 乗って いない。'); }, { cond: () => !flag('samo2Done') })),
     look(8, 1, async () => {
       if (flag('k_tera') || !flag('tenguOut')) { await say('本尊の 仏さまだ。|四つの 台座を|見下ろして いる。'); return; }
@@ -10133,14 +10133,14 @@ async function sarugamiEvent() {
 }
 STORY.v_mimasaka.npcs.push({ id: 'inuB', sprite: 'koinu', name: '子犬', x: 9, y: 4, dir: 'down', noFright: true, cond: () => flag('k_mimasaka') && flag('koinuGot'), talk: async () => { SND.sfx('bark'); await say('ワン！||子犬は 山を 見すえて、|誇らしげに ほえた。'); } });
 
-/* ---------------- 海神王：備前 ---------------- */
+/* ---------------- 海震王：備前 ---------------- */
 chuVillage('bizen', {
   name: '備前の村',
   enter: ['潮の においが する。||道を 歩く 村人の 顔が、|青緑に 光って いる……'],
   npcs: [
     { id: 'osa', sprite: 'oldman', name: '村長', x: 6, y: 4, dir: 'down',
       before: ['ああ、首すじの|うろこの ことかね。||かゆくは ない。|水に 入ると、心地よいのじゃ。', '夜に なると、海が 呼ぶ。||桟橋の 先から、一人ずつ|帰って いくのじゃ……'],
-      after: ['山を 崩した 泥で、わしらは|海を 殺して おった。||鉄を 掘る 量を 減らし、|泥は 池で 沈めて 流す。|海神さまとの 約束じゃ。'] },
+      after: ['山を 崩した 泥で、わしらは|海を 殺して おった。||鉄を 掘る 量を 減らし、|泥は 池で 沈めて 流す。|海の 主との 約束じゃ。'] },
     { id: 'kaji', sprite: 'man2', name: '刀鍛冶', x: 4, y: 10, dir: 'up',
       before: ['鉄を 取る ために、おれたちは|山を 崩して 川へ 流した。||赤い 泥で、海の 魚が|みんな 死んじまった。', 'こいつは 罰だ。||夜、桟橋の 先に 立てば、|海の 主が 現れる。'],
       after: ['炉に 火を 入れたぜ。||少ない 鉄で、いい 刀を 打つ。|それが 鍛冶の 腕って|もんだろう。'] },
@@ -10159,9 +10159,9 @@ STORY.v_bizen.objects.push(look(19, 6, async () => {
   if ((await ask('夜を 待ちますか？', ['待つ', 'やめる'])) !== 0) return;
   SND.stopBgm(); await fadeTo(1, 600); G.tint = { c: 'rgba(24,40,90,0.72)' }; SND.bgm('night'); await fadeTo(0, 700);
   SND.sfx('water'); G.shake = 0.6; const bo = { type: 'boss', spr: 'kaijin', x: 19, y: 7, scale: 0.42 }; G.map.objects.push(bo);
-  await say('海が 盛り上がり、|山のような 影が 立った！'); await say('わしは 海神王。||海を 汚した 者は、海の 者と|なって、その 苦しみを|味わうが よい。', { name: N.kaijin });
+  await say('海が 盛り上がり、|山のような 影が 立った！'); await say('わしは 海震王。||海を 汚した 者は、海の 者と|なって、その 苦しみを|味わうが よい。', { name: N.kaijin });
   await say('人の 罪は、人が つぐなう。||村の 者を 返して もらう！', { name: N.shino });
-  const ok = await kontonFight('bizen', 'kaijin', '海神王が 大波を 呼んだ！', ['……よい 太刀筋じゃ。||おぬしらの ような 者が|おるなら、もう 一度だけ|人を 信じて みよう。', '壺へは みずから 戻ろう。||だが 用心せよ。||壺を 開けた 男は、|おぬしらの すぐ 近くに|おるぞ。', 'わしらを 弱らせ、壺に|戻させる ためにな。||行く先々で、同じ 顔を|見なかったか？'], { seal: '海神王の 体は 白い しぶきと|なって、壺の 中へ 入った！' });
+  const ok = await kontonFight('bizen', 'kaijin', '海震王が 大波を 呼んだ！', ['……よい 太刀筋じゃ。||おぬしらの ような 者が|おるなら、もう 一度だけ|人を 信じて みよう。', '壺へは みずから 戻ろう。||だが 用心せよ。||壺を 開けた 男は、|おぬしらの すぐ 近くに|おるぞ。', 'わしらを 弱らせ、壺に|戻させる ためにな。||行く先々で、同じ 顔を|見なかったか？'], { seal: '海震王の 体は 白い しぶきと|なって、壺の 中へ 入った！' });
   G.map.objects = G.map.objects.filter(o => o !== bo); if (G.mapId !== 'v_bizen') return; loadMap('v_bizen', G.pl.x, G.pl.y, 'left'); if (ok) { await say('行く先々に いた 者が、|この 村にも いるはずだ……'); Save.auto(); }
 }));
 
@@ -10257,7 +10257,7 @@ async function samojiro2Event() {
     await say('恩人を 殺したのか！', { name: N.sosuke }); await say('ああ。あっけない ものよ。||玉を 奪い、四つの 壺を|開けて やった。', B); await say('だが 四匹とも、おれの 言う|ことを 聞かん。||弱らせて 壺へ 戻す 者が|いるだろう？', B);
   }
   await say('『忠』の玉よ、|四つの 壺を 従えろ！', B);
-  for (const t of ['牛鬼の 力が、|左母二郎の 腕に 宿った！', '天狗の 風が、|左母二郎を 包んだ！', '猿神の 速さが、|左母二郎の 足に 宿った！', '海神王の 波が、|左母二郎に のみこまれた！']) { thunder(); await say(t); }
+  for (const t of ['牛鬼の 力が、|左母二郎の 腕に 宿った！', '天狗の 風が、|左母二郎を 包んだ！', '猿神の 速さが、|左母二郎の 足に 宿った！', '海震王の 波が、|左母二郎に のみこまれた！']) { thunder(); await say(t); }
   await say('見ろ、これが 混沌の 力！|おれこそが、混沌の 王だ！', B);
   const r = await fight(['samojiro2'], { boss: true, bgm: 'boss2', bg: 'summit', intro: '混沌を まとった 左母二郎が|おそいかかってきた！', winText: '左母二郎を うちやぶった！' });
   if (r !== 'win') { if (G.mapId === 'kinojo') { G.pl.y = G.pl.fy = 6; refreshFollowers(); } return; }
@@ -11206,7 +11206,7 @@ async function ch2EndBoat() {
     pages: [
       '混沌の 壺は 山寺へ 戻り、|左母二郎は 荒海に 消えた。||信乃たちは『忠』の 玉を|手に 入れた。',
       '対馬の 霧は 晴れ、|お銀が 旅の 道連れに なった。|集まった 玉は 二つ。',
-      '海神王の 鎮めた 海を、|荷船が すべって いく。||一行は 四国へ 渡る。',
+      '海震王の 鎮めた 海を、|荷船が すべって いく。||一行は 四国へ 渡る。',
     ],
     next: '第三章へ つづく',
   });
@@ -11267,7 +11267,7 @@ async function ch2EndBoat() {
   // 下関：お銀の噂（仲間が5人そろったら）
   const sj = STORY.shimo.npcs.find(n => n.id === 'm1');
   if (sj) { const t0 = sj.talk; sj.talk = async () => { if (oginOpen() && !flag('oginNews')) { await say('博多の お銀の 店の 番頭が、|腕の 立つ 者を 探してるそうだ。||九州へは 船頭に 頼めば|門司へ 渡れるぜ。', { name: '港の男' }); return; } await t0(); }; }
-  // 安芸の船乗り（2026-12-22 船長）：海神王が 海を 鎮めたあと、「よそ者は 乗せない。荷積みを 手伝うなら 四国まで 乗せる」
+  // 安芸の船乗り（2026-12-22 船長）：海震王が 海を 鎮めたあと、「よそ者は 乗せない。荷積みを 手伝うなら 四国まで 乗せる」
   const ak = STORY.aki.npcs.find(n => n.id === 'sendo');
   if (ak) { const t0 = ak.talk; ak.talk = async () => { if (!flag('samo2Done')) return t0(); if (!flag('iemonDone')) return akiNoOgin(); if (!flag('nizumi1') && !flag('ch2')) return akiNizumi(); return ch2EndBoat(); }; }
 })();
