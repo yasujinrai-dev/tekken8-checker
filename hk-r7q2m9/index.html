@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-17a';
+const BUILD = '2026-12-22a';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -3199,6 +3199,7 @@ const LEGENDS = {
   },
   cave: {
     '#': ['CWALL', 0], '.': 'CFLOOR', 'O': ['koshi', 0], 'K': ['cboulder', 0], 'o': ['crock', 0], 'Z': ['CHEST', 0], 'U': 'stairsUp', 'D': 'stairsDn', 'E': 'caveMouth', 'S': ['spring', 0], 'b': 'bones',
+    'R': ['ROOF_tr', 0], 'W': ['teraWall', 0], 'L': ['doorTera', 0], 'l': ['toro', 0], 'j': ['jizo', 0],   // 岩屋の お堂（2026-12-22）
   },
   summit: { '.': 'NGRASS', 'T': ['npine', 0], 'o': ['nrock', 0], 'P': ['pyre', 0], 'E': 'caveDark' },
   world: {
@@ -3558,6 +3559,7 @@ const WP = {
   kago: [92, 110], moro: [131, 106], neguro: [135, 111],                               // 鹿児島の城下・諸県村（霧島山のふもと）                                                // 鹿児島の城下
   kumamoto: [90, 72], fukuoka: [91, 39], moji: [118, 37], karatsu: [70, 44], funai: [140, 62],
   tsushima: [69, 18], busan: [50, 10], jeju: [18, 76],
+  kgMori: [142, 104], kgSatsu: [90, 103], kgNuma: [124, 121],   // 2026-12-22 魔の鏡の 洞窟の 入口
   kami: [124, 44], shoyado: [68, 84], koji: [68, 89], irie: [134, 36], irieF: [134, 41],   // 2026-12-10 神隠しの山（門司の東）・庄屋の隠し洞窟（博多の北西）
   morodomi: [70, 63], kodera: [147, 57], yamioku: [116, 84], nichinan: [146, 100],   // nichinan：日南の村（2026-12-10 船長）   // yamioku：妖の森の奥への入口（2026-12-09）
   warnHz: [79, 62], warnBz: [108, 45],                          // 段階の境目の立て札（肥後→肥前、筑前→豊前）                         // 肥前・諸富の湊（古那屋）・豊後・国東の古寺
@@ -3571,9 +3573,9 @@ const OPEN_TOWNS = ['town2', 'kumamoto', 'morodomi', 'fukuoka', 'town', 'moji'];
 /* 魔の鏡の置き場所と飛び先 */
 // has: その場所にも鏡がある（戻れる）。has のない所へ飛ばされたら歩くか戻り鈴で帰る
 const MIRRORS = [
-  { id: 'mori',    map: 'world', x: 142, y: 104, has: true,  tx: 142, ty: 105 },   // 日向の浜近くの森
-  { id: 'satsuma', map: 'world', x: 90,  y: 103, has: true,  tx: 90,  ty: 104 },   // 薩摩の黒い土の奥
-  { id: 'numa',    map: 'world', x: 124, y: 121, has: true,  tx: 124, ty: 120, dest: 'kakure' },   // 大隅の沼：いつも隠し村の前へ
+  { id: 'mori',    map: 'kagami_mori', x: 9, y: 2, has: true,  tx: 9, ty: 3 },   // 日向の浜近くの森の 洞窟（2026-12-22 船長「鏡は 洞窟を 作って 中に 置く」）
+  { id: 'satsuma', map: 'kagami_satsu', x: 4, y: 2, has: true,  tx: 4,  ty: 3 },   // 薩摩の黒い土の奥の 洞窟
+  { id: 'numa',    map: 'kagami_numa2', x: 8, y: 2, has: true,  tx: 8, ty: 3, dest: 'kakure' },   // 大隅の沼：いつも隠し村の前へ
   { id: 'kakure',  map: 'kakure_mae', x: 24, y: 27, has: true, tx: 24, ty: 26, dest: 'numa', secret: true },   // 岩山の隠し村の前（帰りは大隅へ）
   { id: 'yami',    map: 'world', tx: 119, ty: 86 },                                // 妖の森のまん中
   { id: 'sat2',    map: 'world', tx: 88,  ty: 98 },                                // 薩摩の北
@@ -3710,7 +3712,7 @@ function buildWorldRows() {
   // 目印
   const mark = (k, c) => set(WP[k][0], WP[k][1], c);
   mark('village', 'O'); mark('doso', 'J'); mark('tea', 'Q'); mark('cave', 'C'); mark('gate', 'G'); mark('town', 'K'); mark('gate2', 'G'); mark('gate3', 'G'); mark('gateH', 'G'); mark('town2', 'K');
-  mark('temple', 'R'); mark('shrine', 'S'); mark('pine', 'P'); mark('sign', 'I'); mark('warnW', 'I'); mark('warnS', 'I'); mark('warnF', 'I'); mark('warnHz', 'I'); mark('warnBz', 'I'); mark('castle', 'X'); mark('kago', 'K'); mark('moro', 'O'); mark('nichinan', 'O'); mark('neguro', '='); mark('yamioku', 'Y');
+  mark('shrine', 'S'); mark('pine', 'P'); mark('sign', 'I'); mark('warnW', 'I'); mark('warnS', 'I'); mark('warnF', 'I'); mark('warnHz', 'I'); mark('warnBz', 'I'); mark('castle', 'X'); mark('kago', 'K'); mark('moro', 'O'); mark('nichinan', 'O'); mark('neguro', '='); mark('yamioku', 'Y');
   for (const k of ['kumamoto', 'fukuoka', 'moji', 'karatsu', 'morodomi', 'tsushima', 'busan', 'jeju']) { const [x, y] = WP[k]; blob(x, y, 2, 2, '.', 3, ['~']); set(x, y, 'K'); set(x, y + 1, get(x, y + 1) === '~' ? '.' : get(x, y + 1)); }
   { const [x, y] = WP.kodera; blob(x, y, 1.6, 1.6, '.', 4, ['~']); set(x, y, 'R'); set(x, y + 1, '.'); }
   for (const [x, y] of [[135, 82], [137, 82], [134, 82], [138, 82]]) set(x, y, 'T');
@@ -3718,6 +3720,13 @@ function buildWorldRows() {
   for (const [gx, gy] of [WP.gate, WP.gate2, WP.gate3, WP.gateH]) for (let dx = -3; dx <= 3; dx++) for (let dy = -1; dy <= 1; dy++) if (dx || dy) set(gx + dx, gy + dy, dx ? 'M' : '=');
   for (let y = 115; y <= 117; y++) for (let x = 120; x <= 124; x++) if (get(x, y) !== 'S') set(x, y, 's');
   set(WP.dock[0] - 1, WP.dock[1], '='); set(WP.dock[0], WP.dock[1], 'H');   /* 山賊の船着場：道から桟橋へ */
+  /* 2026-12-22 船長「出し抜けに 鏡が フィールドに ある。洞窟を 作って 中に。妖怪を 怖がる 坊主の 庵も」：岩山に 口を 開けた 洞窟を 置く。口は 南むき */
+  for (const [x, y] of [WP.kgMori, WP.kgSatsu, WP.kgNuma, WP.temple]) {
+    for (const [dx, dy] of [[-1, -1], [0, -1], [1, -1], [-1, 0], [1, 0]]) set(x + dx, y + dy, 'M');
+    set(x, y, 'C');
+  }
+  set(WP.kgSatsu[0], WP.kgSatsu[1] - 2, 'M'); set(WP.kgSatsu[0] - 2, WP.kgSatsu[1], 'M');
+  set(WP.kgNuma[0], WP.kgNuma[1] + 1, 's');
   return g.map(r => r.join(''));
 }
 MAPS.world = { name: '九州', kind: 'world', bgm: 'field', rows: buildWorldRows(),
@@ -4292,7 +4301,7 @@ const UI = (() => {
     '霧島山': 'きりしまやま', '黄泉': 'よみ', '血吸': 'ちすい', '鬼哭': 'きこく', '伏姫': 'ふせひめ', '白露': 'しらつゆ', '真打': 'しんうち', '骸丸': 'むくろまる', '日向村': 'ひゅうがむら', '諸県村': 'もろかたむら', '魔の鏡': 'まのかがみ', '炭俵': 'すみだわら', '砂鉄': 'さてつ', '玉鋼': 'たまはがね', '合鍵': 'あいかぎ', '炭焼き': 'すみやき', '焚き火': 'たきび', '稀': 'まれ', '年貢': 'ねんぐ', '大淀川': 'おおよどがわ', '日向': 'ひゅうが', '豊後': 'ぶんご', '肥後': 'ひご', '府内': 'ふない', '人吉': 'ひとよし', '青島': 'あおしま', '大隅': 'おおすみ', '薩摩': 'さつま', '村雨丸': 'むらさめまる', '村雨': 'むらさめ',
     '八犬士': 'はっけんし', '木仏': 'きぼとけ', '犬士': 'けんし', '土蜘蛛': 'つちぐも', '怨霊': 'おんりょう', '火遁': 'かとん', '長持': 'ながもち', '牢番': 'ろうばん',
     '番屋': 'ばんや', '河童': 'かっぱ', '鎌鼬': 'かまいたち', '大蝦蟇': 'おおがま', '提灯': 'ちょうちん', '唐傘': 'からかさ', '鬼火': 'おにび',
-    '錠前': 'じょうまえ', '護符': 'ごふ', '解呪': 'かいじゅ', '祟り': 'たたり', '反魂丹': 'はんごんたん', '女房': 'にょうぼう', '焙烙玉': 'ほうろくだま', '大焙烙': 'おおほうろく', '焙烙': 'ほうろく', '全体介抱': 'ぜんたいかいほう', '全介抱': 'ぜんかいほう', '大介抱': 'だいかいほう', '介抱': 'かいほう', '孔雀液': 'くじゃくえき', '麒麟': 'きりん', '丸薬': 'がんやく', '富山': 'とやま', '和尚': 'おしょう', '布施': 'ふせ', '蘇生': 'そせい', '犬村大角': 'いぬむらだいかく', '大角': 'だいかく', '鎖帷子': 'くさりかたびら', '脇差': 'わきざし', '簪': 'かんざし', '印籠': 'いんろう',
+    '黒土': 'くろつち', '沼底': 'ぬまぞこ', '岩屋': 'いわや', '錠前': 'じょうまえ', '護符': 'ごふ', '解呪': 'かいじゅ', '祟り': 'たたり', '反魂丹': 'はんごんたん', '女房': 'にょうぼう', '焙烙玉': 'ほうろくだま', '大焙烙': 'おおほうろく', '焙烙': 'ほうろく', '全体介抱': 'ぜんたいかいほう', '全介抱': 'ぜんかいほう', '大介抱': 'だいかいほう', '介抱': 'かいほう', '孔雀液': 'くじゃくえき', '麒麟': 'きりん', '丸薬': 'がんやく', '富山': 'とやま', '和尚': 'おしょう', '布施': 'ふせ', '蘇生': 'そせい', '犬村大角': 'いぬむらだいかく', '大角': 'だいかく', '鎖帷子': 'くさりかたびら', '脇差': 'わきざし', '簪': 'かんざし', '印籠': 'いんろう',
     '孝の玉': 'こうのたま', '義の玉': 'ぎのたま', '忠の玉': 'ちゅうのたま', '『孝』': '『こう』', '『義』': '『ぎ』', '『忠』': '『ちゅう』',
     '牡丹': 'ぼたん', '痣': 'あざ', '神足': 'じんそく', '全神速': 'ぜんしんそく', '無刀取り': 'むとうどり', '剣豪': 'けんごう', '剣聖': 'けんせい', '棒術': 'ぼうじゅつ', '苦無': 'くない', '手裏剣': 'しゅりけん', '忍刀': 'にんとう', '風魔': 'ふうま', '瞬足': 'しゅんそく', '忍び': 'しのび',
     '下関': 'しものせき', '烏天狗': 'からすてんぐ', '濡女': 'ぬれおんな', '平家': 'へいけ', '羅生門': 'らしょうもん', '示現流': 'じげんりゅう', '蜻蛉': 'とんぼ', '魔人像': 'まじんぞう', '師範代': 'しはんだい', '師範': 'しはん', '門弟': 'もんてい', '高弟': 'こうてい', 'お鈴': 'おすず', '城下': 'じょうか', '大蝦蟇': 'おおがま', '因幡': 'いなば', '鬼子母神': 'きしもじん', '女郎蜘蛛': 'じょろうぐも', 'お駒': 'おこま', '房八': 'ふさはち', '沼藺': 'ぬい', '産婆': 'さんば', '産着': 'うぶぎ', '水子': 'みずこ', '伊右衛門': 'いえもん', '民谷': 'たみや', 'お岩': 'おいわ', '直吉': 'なおきち', '対馬': 'つしま', '唐津': 'からつ', '流刑島': 'るけいじま', '流人': 'るにん', '人吉': 'ひとよし', '抜け荷': 'ぬけに', '身代': 'しんだい', '算盤': 'そろばん', '長船': 'おさふね', '奉行': 'ぶぎょう', '証文': 'しょうもん', '延べ棒': 'のべぼう', '株式会社': 'かぶしきがいしゃ', '里八': 'さとはち', '親兵衛': 'しんべえ', '仁の玉': 'じんのたま', '『仁』': '『じん』', '稲生': 'いのう', '温羅': 'うら', '牛鬼': 'うしおに', '猿神': 'さるがみ', '山ン本五郎左衛門': 'さんもとごろうざえもん', '祠': 'ほこら', '庄屋': 'しょうや', '生贄': 'いけにえ', '輿': 'こし', '長門': 'ながと', '周防': 'すおう', '石見': 'いわみ', '安芸': 'あき', '出雲': 'いずも', '備後': 'びんご', '伯耆': 'ほうき', '美作': 'みまさか', '備前': 'びぜん', '備中': 'びっちゅう', '播磨': 'はりま', '大山': 'だいせん', '鬼封じ': 'おにふうじ', '錫杖': 'しゃくじょう', '野伏せり': 'のぶせり', '山童': 'やまわろ', '大入道': 'おおにゅうどう', '蒼鬼火': 'あおおにび', '具足': 'ぐそく', '渦潮': 'うずしお', '瀬戸内': 'せとうち', '山陽': 'さんよう', '山陰': 'さんいん', '白装束': 'しろしょうぞく', '路銀': 'ろぎん', '曲者': 'くせもの', '拙者': 'せっしゃ', '樫': 'かし', '居合い': 'いあい',
@@ -7189,6 +7198,10 @@ STORY.world = {
     { x: WP.moji[0], y: WP.moji[1], to: 'moji', tx: 8, ty: 12, dir: 'up', sfx: 'step' },
     { x: WP.kodera[0], y: WP.kodera[1], to: 'kodera1', tx: 8, ty: 11, dir: 'up', sfx: 'door' },
     { x: WP.yamioku[0], y: WP.yamioku[1], to: 'yamioku', tx: 10, ty: 14, dir: 'up', sfx: 'step' },   // 2026-12-09 妖の森の奥
+    { x: WP.kgMori[0], y: WP.kgMori[1], to: 'kagami_mori', tx: 3, ty: 11, dir: 'up', sfx: 'stairs' },   // 2026-12-22 魔の鏡の 洞窟
+    { x: WP.kgSatsu[0], y: WP.kgSatsu[1], to: 'kagami_satsu', tx: 13, ty: 13, dir: 'up', sfx: 'stairs' },
+    { x: WP.kgNuma[0], y: WP.kgNuma[1], to: 'kagami_numa1', tx: 9, ty: 12, dir: 'up', sfx: 'stairs' },
+    { x: WP.temple[0], y: WP.temple[1], to: 'odou', tx: 4, ty: 15, dir: 'up', sfx: 'stairs' },   // 妖怪を 怖がる 坊主の お堂
   ],
   objects: [
     look(...WP.gate, ['豊後へ 通じる 関所だ。|門の すき間から 山の 向こうの|府内の 町の 屋根が 見える。||「妖怪 さわぎで 豊後の 関は 閉じておる。|手形が あろうと 通せぬ！」'], { cond: () => !gateBungoOpen() }),
@@ -7208,16 +7221,6 @@ STORY.world = {
       if (G.opened.pine) { await say('浜の 大きな 一本松だ。'); return; }
       G.opened.pine = true; await say('松の 根もとに 何か うまっている……'); await getItem('reisui');
     }),
-    // お堂の中に隠れているのは弟子の大覚（名は明かさない）。北海道で会う師匠を連れて来て外から呼びかけてもらうと出てくる（後の章）
-    look(...WP.temple, async () => {
-      await say('荒れはてた お堂だ。|扉には 内側から 太い かんぬきが|かけられている。||中から 震える 読経の 声が する……');
-      if (!flag('daikakuVoice')) {
-        setFlag('daikakuVoice');
-        await say('……だ、誰じゃ！|妖怪か！ 妖怪じゃな！||開けぬぞ！ わしは|一歩も 出ぬからな！', { name: 'お堂の中の声' });
-        await say('お師匠さま……|早う 迎えに 来てくだされ……|南無…… 南無……', { name: 'お堂の中の声' });
-      } else await say('南無…… 南無……|お師匠さまの 声で なければ|この 扉は 開けぬ……', { name: 'お堂の中の声' });
-      await say('（今は 開けられない）');
-    }),
     look(...WP.shrine, ['沼の まん中の 古い 祠だ。|石の 扉に 札が 何枚も|貼りつけてある。||何かを 封じているようだ……']),
     look(152, 84, async () => {
       if (flag('smithAsk') && !G.bag.satetsu && !flag('kagiOrder')) {
@@ -7227,7 +7230,6 @@ STORY.world = {
       await say('日向の 浜だ。|寄せては 返す 波の 音が 心地よい。');
     }),
     { type: 'sparkle', x: 152, y: 84, cond: () => flag('smithAsk') && !G.bag.satetsu && !flag('kagiOrder') },
-    ...MIRRORS.filter(m => m.map === 'world' && m.has).map(m => ({ type: 'mirror', x: m.x, y: m.y, block: true, run: () => magicMirror(m) })),
     look(...WP.warnW, ['立て札だ。||『これより 西 薩摩|黒き 土に 強き 妖怪 群れなす|腕に 覚え なき者 立ち入るべからず』']),
     look(...WP.warnS, ['立て札だ。|『これより 南 大隅の 沼|大蝦蟇 出る　近づくべからず』']),
     look(...WP.warnHz, ['立て札だ。||『これより 西 肥前|妖怪 一段と 強し|諸富の 鍛冶にて 備えを 固めよ』']),
@@ -14349,6 +14351,120 @@ STORY.minamiana = {
     await say('薬売りに だまされたのか。||ゆうべの 話を、門司の|みんなに 聞き直そう。', { name: N.shino }); Save.auto();
   } }],
 };
+
+/* 2026-12-22 船長「鏡は ちゃんと 洞窟を 作って 中に。坊主の 庵も そうだ」：
+   魔の鏡 三つと、妖怪を 怖がる 坊主の お堂を、野原から 洞窟の 奥へ 移した。奥の 間（鏡・お堂の 前）には 敵が 出ない */
+for (const [z, from, rate] of [['kagamiMori', 'wood', 10], ['kagamiSatsu', 'satsu', 10], ['kagamiNuma', 'numa', 9], ['odou', 'yami', 9]]) ENC[z] = { ...ENC[from], bg: 'cave', rate };
+MAPS.kagami_mori = { name: '浜の森の 洞窟', kind: 'cave', bgm: 'cave', enc: (x, y) => y > 5 ? 'kagamiMori' : null, rows: [
+  '##############',
+  '######.....###',
+  '######.....###',
+  '######.....###',
+  '#######...####',
+  '########.#####',
+  '#.....##..####',
+  '#..o...#...###',
+  '##.........###',
+  '##..###..o.###',
+  '##..##########',
+  '##...#########',
+  '###E##########'] };
+MAPS.kagami_satsu = { name: '黒土の 洞窟', kind: 'cave', bgm: 'cave', enc: (x, y) => y > 5 ? 'kagamiSatsu' : null, rows: [
+  '################',
+  '##.....#########',
+  '##.....#########',
+  '##.....#########',
+  '###...##########',
+  '####.###########',
+  '##...####.....##',
+  '##.o.####..o..##',
+  '##...####.....##',
+  '###..#####..####',
+  '###..o......b.##',
+  '####........####',
+  '######.o..##..##',
+  '########......##',
+  '#############E##'] };
+MAPS.kagami_numa1 = { name: '沼底の 洞窟・上', kind: 'cave', bgm: 'cave', enc: () => 'kagamiNuma', rows: [
+  '##################',
+  '#...#######......#',
+  '#.D.######..o....#',
+  '#...######.......#',
+  '##.########..#####',
+  '##.########..#####',
+  '##.....####..#####',
+  '##..o..###....####',
+  '##............####',
+  '####..####.o..####',
+  '###########..#####',
+  '########....######',
+  '########...#######',
+  '#########E########'] };
+MAPS.kagami_numa2 = { name: '沼底の 洞窟・底', kind: 'cave', bgm: 'cave', enc: (x, y) => y > 5 ? 'kagamiNuma' : null, rows: [
+  '################',
+  '#####......#####',
+  '#####......#####',
+  '#####......#####',
+  '######....######',
+  '#######..#######',
+  '###......#######',
+  '##...##.....####',
+  '##.o.####...b.##',
+  '##...####.o...##',
+  '##########....##',
+  '##########..####',
+  '#########...####',
+  '#########.U.####',
+  '################'] };
+MAPS.odou = { name: '森の 岩屋', kind: 'cave', bgm: 'cave', enc: (x, y) => y > 8 ? 'odou' : null, rows: [
+  '################',
+  '####.........###',
+  '###...RRRRR...##',
+  '###...RRRRR...##',
+  '###...WWLWW...##',
+  '###..l.....l..##',
+  '###...........##',
+  '####..j.......##',
+  '######......####',
+  '########..######',
+  '###......#######',
+  '##...o..###...##',
+  '##..#####..o..##',
+  '##............##',
+  '###...####b..###',
+  '###...##########',
+  '####E###########'] };
+const kagamiObjs = map => MIRRORS.filter(m => m.map === map).map(m => ({ type: 'mirror', x: m.x, y: m.y, block: true, run: () => magicMirror(m) }));
+const caveOut = (x, y, k) => ({ x, y, to: 'world', tx: WP[k][0], ty: WP[k][1] + 1, dir: 'down', sfx: 'stairs' });
+STORY.kagami_mori = { warps: [caveOut(3, 12, 'kgMori')], objects: kagamiObjs('kagami_mori') };
+STORY.kagami_satsu = { warps: [caveOut(13, 14, 'kgSatsu')], objects: kagamiObjs('kagami_satsu') };
+STORY.kagami_numa1 = { warps: [caveOut(9, 13, 'kgNuma'), { x: 2, y: 2, to: 'kagami_numa2', tx: 10, ty: 13, dir: 'up', sfx: 'stairs' }] };
+STORY.kagami_numa2 = { warps: [{ x: 10, y: 13, to: 'kagami_numa1', tx: 2, ty: 2, dir: 'down', sfx: 'stairs' }], objects: kagamiObjs('kagami_numa2') };
+/* 灯籠・地蔵・屋根の すみの 草色を 洞窟の 床に 替えた 絵を その場で 作る */
+const caveTile = n => {
+  const k = 'cv_' + n; if (TILE[k]) return k;
+  const fl = TILE.cfloor[0].getContext('2d').getImageData(0, 0, 16, 16).data;
+  TILE[k] = TILE[n].map(t => {
+    const c = document.createElement('canvas'); c.width = c.height = 16; const x = c.getContext('2d'); x.drawImage(t, 0, 0, 16, 16);
+    const im = x.getImageData(0, 0, 16, 16), d = im.data;
+    for (let i = 0; i < d.length; i += 4) if (d[i + 3] < 128 || (d[i + 1] > d[i] + 12 && d[i + 1] > d[i + 2] + 12)) for (let j = 0; j < 4; j++) d[i + j] = fl[i + j];
+    x.putImageData(im, 0, 0); return c;
+  });
+  return k;
+};
+STORY.odou = { tile: n => /^(toro|jizo|tr[TCB][LMR])$/.test(n) ? caveTile(n) : n, warps: [caveOut(4, 16, 'temple')], objects: [
+    // お堂の中に隠れているのは弟子の大覚（名は明かさない）。北海道で会う師匠を連れて来て外から呼びかけてもらうと出てくる（後の章）
+    look(8, 4, async () => {
+      await say('荒れはてた お堂だ。|扉には 内側から 太い かんぬきが|かけられている。||中から 震える 読経の 声が する……');
+      if (!flag('daikakuVoice')) {
+        setFlag('daikakuVoice');
+        await say('……だ、誰じゃ！|妖怪か！ 妖怪じゃな！||開けぬぞ！ わしは|一歩も 出ぬからな！', { name: 'お堂の中の声' });
+        await say('お師匠さま……|早う 迎えに 来てくだされ……|南無…… 南無……', { name: 'お堂の中の声' });
+      } else await say('南無…… 南無……|お師匠さまの 声で なければ|この 扉は 開けぬ……', { name: 'お堂の中の声' });
+      await say('（今は 開けられない）');
+    }),
+    look(6, 7, ['お地蔵さまだ。|妖怪よけの 札が|何枚も 貼って ある。']),
+  ] };
 
 /* ---- 屋敷の 道具の 絵（16×16） ---- */
 const DOGU = (() => {
