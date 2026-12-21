@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-22b';
+const BUILD = '2026-12-22c';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -8826,8 +8826,7 @@ MAPS.baku_haka = { name: '博多の大賭場', kind: 'in', bgm: 'village', rows:
   S.objects = [look(1, 1, ['上客に ふるまう 酒樽だ。']), look(17, 1, ['上客に ふるまう 酒樽だ。']), look(9, 0, ['金の 壁だ。|提灯の 明かりで まぶしい。'])];
   const P = (id, sprite, name, x, y, dir, f, g) => S.npcs.push({ id, sprite, name, x, y, dir, cond: open, talk: say1(name, () => cheatOn() && g ? g : f) });
   // 卓の 張り子（壺や 札を あつかう 者）
-  const side = 'この 卓は 満席で ございやす。||真ん中の 大卓へ どうぞ。';
-  P('hk1', 'man1', '張り子', 4, 2, 'down', side); P('hk2', 'man2', '張り子', 14, 2, 'down', side); P('hk3', 'woman2', '張り子', 4, 8, 'down', side); P('hk4', 'man1', '張り子', 14, 8, 'down', side);
+  // 四隅の 卓は ミニゲーム（下の「ミニゲームの 置き場所」で 人を 置く）
   // 客
   P('kq1', 'merchant', '豪商', 3, 4, 'up', 'ここの 張りは 百文からだ。|よその 賭場とは 桁が 違う。', 'おかしい……。|近ごろ 一度も 勝てぬ。');
   P('kq2', 'woman1', '町の女', 5, 4, 'up', '丁！ 丁よ！|お願い、丁！', '家まで 取られちまった……');
@@ -14786,7 +14785,7 @@ async function tehonTalk() {
   await miniGame('tehon', 'rights=' + f.tehonT + '&open=' + (f.tehonN || 0), e => { if (e.ev === 'use') f.tehonT = Math.max(0, f.tehonT - 1); if (e.ev === 'clear') f.tehonN = e.n; Save.auto(); });
   await miniPrize('tehonP', f.tehonN || 0, [[1, 'gofu', 3], [2, 'reisui', 5], [3, 'kujaku', 3], [4, 'gofu', 5], [5, 'kujaku', 5], [6, 'shobuhappi', 1]]); Save.auto();
 }
-for (const id of ['baku_kuma', 'baku_funa', 'baku_moji', 'baku_haka']) STORY[id].npcs.push({ id: 'doumoto', sprite: 'monte', name: '胴元', x: 2, y: 2, dir: 'down', noFright: true, cond: () => id !== 'baku_haka' || !flag('kobunJoin') || flag('shoyaDone'), talk: tehonTalk });
+for (const id of ['baku_kuma', 'baku_funa', 'baku_moji']) STORY[id].npcs.push({ id: 'doumoto', sprite: 'monte', name: '胴元', x: 2, y: 2, dir: 'down', noFright: true, talk: tehonTalk });
 async function mahjongTalk() {
   const D = { name: '張さん' }, f = G.flags;
   if (!flag('mahjongSeen')) { setFlag('mahjongSeen'); await say('わたし、唐の 国から 来た 張。||麻雀と いう 遊びを、|この 国に 広めたいね。', D); await say('三つ そろえる 所から、|一つずつ 教えるよ。||十二の 段が 終わる ころには、|四人で 打てるね。', D); }
@@ -14809,7 +14808,26 @@ async function mikanTalk() {
   await miniGame('nizumi', 'set=mikan&open=' + (f.nzM || 0), e => { f.nzM = e.n; Save.auto(); });
   await miniPrize('nzMP', f.nzM || 0, [[3, 'toyama', 5], [6, 'reisui', 5], [9, 'kujaku', 5]]); Save.auto();
 }
-STORY.hakata.npcs.push({ id: 'chan', sprite: 'merchant', name: '張さん', x: 18, y: 6, dir: 'down', cond: () => gateHakataOpen(), talk: mahjongTalk });
+/* 2026-12-22 船長「四つの ミニゲームを 博多の カジノに 置いてくれ」：大賭場の 四隅の 卓を 荷積み・からくり蔵・手本引き・麻雀に する。
+   張さんは 町から 賭場へ 移した。庄屋が 逃げて から 討つ までは、賭場ごと 閉まって いる */
+async function hakaNizumi() {
+  const D = { name: '荷積みの 張り子' }, f = G.flags;
+  if ((await ask('ここは 荷積みの 卓だ。||荷を 三つ そろえて|船に 積む 遊びよ。|やって いくかい？', ['やって いく', 'やめる'], D)) !== 0) return;
+  await miniGame('nizumi', 'open=' + (f.nzB || 0), e => { f.nzB = Math.max(f.nzB || 0, e.n || 0); Save.auto(); }); Save.auto();
+}
+async function hakaKura() {   // 進み具合は 難波の 蔵屋敷と 共通。強い 武器が 早く 出すぎない よう、褒美は 難波で だけ 渡す
+  const D = { name: 'からくりの 張り子' }, f = G.flags;
+  if (!hasMember('genpachi')) { await say('難波の からくり蔵を|まねた 卓さ。||槌と 梯子と 縄を 使う。|捕手でも いなきゃ|手も 足も 出ねえよ。', D); return; }
+  if ((await ask('難波の からくり蔵を|まねた 卓さ。||捕手の 旦那なら|解けるだろう。やるかい？', ['やって いく', 'やめる'], D)) !== 0) return;
+  await miniGame('kura', 'open=' + (f.kuraN || 0), e => { if (e.ev === 'clear') f.kuraN = Math.max(f.kuraN || 0, e.n); Save.auto(); });
+  if ((f.kuraN || 0) >= 9 && !flag('kuraSeen')) await say('そこまで 解けるなら、|難波の 蔵屋敷へ 行って みな。||褒美が もらえる そうだ。', D);
+  Save.auto();
+}
+for (const [id, sprite, name, x, y, talk] of [['hk1', 'man1', '荷積みの 張り子', 4, 2, hakaNizumi], ['hk2', 'man2', 'からくりの 張り子', 14, 2, hakaKura], ['hk3', 'monte', '胴元', 4, 8, tehonTalk], ['hk4', 'merchant', '張さん', 14, 8, mahjongTalk]]) {
+  const S = STORY.baku_haka, cond = () => !flag('kobunJoin') || flag('shoyaDone');
+  S.npcs.push({ id, sprite, name, x, y, dir: 'down', noFright: true, cond, talk });
+  for (let i = -1; i <= 1; i++) S.objects.push(look(x + i, y + 1, talk, { cond }));   // 卓の 手前からも 話せる
+}
 STORY.naniwa.npcs.push({ id: 'chan', sprite: 'merchant', name: '張さん', x: 15, y: 12, dir: 'down', talk: mahjongTalk }, { id: 'kuraban', sprite: 'oldman', name: '蔵番', x: 3, y: 12, dir: 'down', talk: kuraTalk });
 STORY.kii.npcs.push({ id: 'niatama', sprite: 'man1', name: '荷積み頭', x: 15, y: 12, dir: 'down', talk: mikanTalk });
 
