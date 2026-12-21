@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>からくり蔵</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#10222c;--ink:#fff;--line:#e9e2cf;--mikan:#ff8a1f;--dim:#4b626d}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 DotGothic16,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:4px;min-height:44px;cursor:pointer;padding:0 8px;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--mikan);outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+ruby rt{font-size:.55em}[hidden]{display:none!important}
+#app{height:100%;display:grid;grid-template:auto minmax(0,1fr) auto auto/minmax(0,1fr);gap:8px;max-width:560px;margin:auto;padding:8px 10px 10px}
+header{display:flex;align-items:center;gap:8px}h1{font-size:20px;font-weight:400;margin:0;flex:1;line-height:1.2}header small{color:#ffc58a;font-size:14px;margin-left:8px}
+#bd{display:grid;place-items:center;min-height:0;overflow:hidden}canvas{touch-action:none;display:block}
+#ms{min-height:48px;font-size:15px;line-height:1.55;display:flex;align-items:center}
+#pad{display:grid;grid-template-columns:auto minmax(0,1fr);gap:12px;align-items:end}
+#dp{display:grid;grid-template:repeat(3,50px)/repeat(3,54px);gap:3px;touch-action:none}#dp button{padding:0;display:grid;place-items:center;min-height:0;border-color:var(--dim)}#dp button:active{background:var(--mikan)}#dp svg{width:24px;fill:none;stroke:currentColor;stroke-width:2.5}
+#rt{display:grid;gap:7px}#tl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#tl button{padding:4px 2px;display:grid;justify-items:center;line-height:1.2;font-size:14px;background:#f3f1e8;color:#20222b;border-color:#f3f1e8}#tl canvas{width:36px;height:36px}#tl [aria-pressed=true]{background:var(--mikan);border-color:#fff}
+#sb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#sb button{font-size:13px;padding:0;white-space:nowrap;border-color:var(--dim)}
+#ov{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:12px;z-index:3}#in{max-width:560px;margin:auto}#in h2{font-size:26px;font-weight:400;margin:0 0 4px;line-height:1.3}#in p{margin:0 0 12px}
+.gr{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:4px 0 16px}.gr button{padding:4px 0;line-height:1.25}.gr b{display:block;font-weight:400;font-size:18px}.gr span{font-size:12px;color:#ffc58a}.gr .now{background:var(--mikan);color:#201000;border-color:var(--mikan)}.gr .now span{color:#201000}
+h3{font-size:16px;font-weight:400;margin:0;border-bottom:1px solid var(--dim);padding-bottom:3px}
+.ac{display:grid;gap:8px}.main{background:var(--mikan);color:#201000;border-color:var(--mikan)}
+@media(min-width:700px) and (max-height:620px){#app{max-width:1000px;grid-template:auto auto minmax(0,1fr)/minmax(0,1fr) 340px;column-gap:16px}#bd{grid-area:1/1/4/2}header{grid-area:1/2}#ms{grid-area:2/2}#pad{grid-area:3/2;grid-template-columns:1fr;justify-items:center;align-self:end}#rt{width:100%;order:-1}#tl button{padding:2px;font-size:13px}#tl canvas{width:28px;height:28px}#tl rt{display:none}#dp{grid-template:repeat(3,40px)/repeat(3,58px)}#pad{gap:8px}}
+</style></head><body>
+<div id="app"><header><h1 id="nm"></h1><button id="mn">面を選ぶ</button></header>
+<div id="bd"><canvas id="cv" role="img" aria-label="蔵の見取り図"></canvas></div>
+<div id="ms" role="status"></div>
+<div id="pad"><div id="dp"></div><div id="rt"><div id="tl"></div><div id="sb"><button id="un">戻す</button><button id="re">最初から</button><button id="hi">手がかり</button></div></div></div></div>
+<div id="ov" data-modal><div id="in"></div></div>
+<script src="oto.js"></script>
+<script>
+/* からくり蔵の 規則。# 壁  x ひび壁  . 床  o 穴  B 岩  = はしご  > 出口。
+   面は 2026-12-22 に 機械で 大量に 作り、解き方を 全部 たどって ふるいに かけた 物：
+   最短の 解き方が 一通り だけ・持って いる 道具は どれが 欠けても 解けない・飾りだけの 穴や 壁は 取りのぞき済み */
+const LV=[
+{m:'#########|####>####|####o####|#...B...#|#.##x##.#|#...@...#|#########',t:[1,0,0]},
+{m:'########|##@#####|##.#ox>#|##B..###|#....###|#...####|########',t:[1,0,0]},
+{m:'#######|#>#@###|#o..###|##x...#|##..B.#|###..##|#######',t:[1,0,0]},
+{m:'########|##@#####|#.B#####|#..#oo>#|#..Bo###|###..###|########',t:[0,1,0]},
+{m:'########|#...##>#|#.#.B..#|#..B.#o#|###..o.#|###@####|########',t:[0,1,0]},
+{m:'########|######>#|#...#..#|#...#o##|##.B..@#|####..##|########',t:[0,0,1]},
+{m:'########|#...####|#B..####|##...###|##...###|###@.o>#|########',t:[0,0,1]},
+{m:'#########|#.......#|#o#.B...#|#o###.###|#@...ox>#|#########',t:[1,1,0]},
+{m:'#########|#.@.#####|#.B.B.###|##.o.x###|#####oo>#|#########',t:[1,1,0]},
+{m:'#########|#.B.Bx..#|##..###>#|###o#####|###.o.###|#####.###|#####@###|#########',t:[1,2,2]},
+{m:'#########|###..####|#..B.####|#.Booox.#|#@.####>#|#########',t:[1,1,0]},
+{m:'########|#...x..#|#.B#.###|##@#.#>#|##.o..o#|########',t:[1,1,1]},
+{m:'#########|#####.B.#|####....#|####.o.##|##.o.oB##|#>.##@.##|#########',t:[0,1,1]},
+{m:'########|####@###|#o.oB###|#>#....#|###..B.#|####..##|########',t:[0,1,1]},
+{m:'#######|#>oo..#|####x.#|####..#|##..B.#|##.B@##|#######',t:[1,0,1]},
+{m:'#######|#o>####|#.#####|#..@xo#|#....B#|##B#..#|#######',t:[1,0,1]},
+{m:'########|#x>#####|#.####@#|#oo.#.B#|##..B..#|##o..###|##..####|########',t:[1,1,1]},
+{m:'#########|#######@#|#>x.###.#|###B..B.#|###..o###|#####.###|#########',t:[1,1,2]},
+{m:'########|####...#|####BB.#|####...#|#@o..#.#|###oxo.#|###>####|########',t:[1,1,1]},
+{m:'########|#ox.o..#|#>##@.B#|####..##|####Bo##|####..##|########',t:[1,1,1]},
+{m:'#########|#@.o.####|#BB..####|#.Booox##|######..#|#######>#|#########',t:[1,2,1]},
+{m:'#########|#####...#|###..o#.#|#xB.o.B.#|#.#o#B###|#@#o#####|###x>####|#########',t:[2,1,1]},
+{m:'########|###.o.o#|####..o#|#####..#|#ox.BB.#|#.###..#|#>####@#|########',t:[1,2,1]},
+{m:'#########|#>###..##|#x###.B.#|#.###..B#|#o###..@#|#.oo...##|#########',t:[1,1,1]},
+{m:'########|#..#@..#|#.x.oBB#|#.x#...#|##.oooB#|#>o###.#|########',t:[2,1,1]},
+{m:'#########|##o>#####|##.####.#|##x...oo#|#..##B..#|#.###B#.#|#...B..@#|#########',t:[1,1,2]},
+{m:'#########|#.B#>####|#B.#o####|#.B#o@..#|#..##.#o#|#.....ox#|#########',t:[1,2,2]}];
+const ROOMS=[['表の蔵',0,9],['中の蔵',9,18],['奥の蔵',18,LV.length]];
+const $=i=>document.getElementById(i),T=16,KN=i=>{const d='〇一二三四五六七八九',n=i+1;return n<10?d[n]:(n<20?'':d[n/10|0])+'十'+(n%10?d[n%10]:'')};
+const DIRS=W=>[-W,1,W,-1];
+function parse(q){const m=q.m.split('|'),W=m[0].length,g=m.join('').split(''),p=g.indexOf('@');g[p]='.';return{W,g,p,t:q.t.slice(),rope:{}}}
+function dropRope(g,i,W){const st=[i];while(st.length){const c=st.pop();for(const k of DIRS(W))if(g[c+k]==='='){g[c+k]='o';st.push(c+k)}}}
+function move(s,d){const k=DIRS(s.W)[d],q=s.p+k,c=s.g[q];if(c==='.'||c==='='||c==='>')return{s:{...s,p:q},ev:{k:'walk',from:s.p,to:q}};
+ if(c==='B'){const r=q+k,e=s.g[r];if(e!=='.'&&e!=='o'&&e!=='=')return null;const g=s.g.slice();g[q]='.';let fell=false;if(e==='.')g[r]='B';else{fell=true;g[r]='.';if(e==='=')dropRope(g,r,s.W)}return{s:{...s,g,p:q},ev:{k:'push',from:s.p,to:q,rock:[q,r],fell}}}return null}
+function use(s,w,d){if(!s.t[w])return null;const W=s.W,k=DIRS(W)[d],q=s.p+k,c=s.g[q],g=s.g.slice(),t=s.t.slice();t[w]--;
+ if(w===0){if(c!=='x'&&c!=='B')return null;g[q]='.';return{s:{...s,g,t},ev:{k:'smash',at:q,was:c}}}
+ if(w===1){let r=q;const cells=[];while(g[r]==='o'){cells.push(r);r+=k}if(!cells.length||(g[r]!=='.'&&g[r]!=='>'))return null;cells.forEach(c=>g[c]='=');return{s:{...s,g,t},ev:{k:'rope',cells,d}}}
+ let r=q;while(g[r]==='.'||g[r]==='o'||g[r]==='=')r+=k;if(g[r]!=='B'||r===q)return null;const from=r;g[r]='.';r-=k;let fell=false;
+ for(;;){if(g[r]==='o'||g[r]==='='){const e=g[r];g[r]='.';fell=true;if(e==='=')dropRope(g,r,W);break}if(r===q){g[r]='B';break}r-=k}return{s:{...s,g,t},ev:{k:'pull',rock:[from,r],fell}}}
+const won=s=>s.g[s.p]==='>';
+/* 手がかり：いまの 形から 出口までを 実際に 解いて、次の 一手を 教える。もう 解けない 形なら null */
+function solve(s0){const reach=s=>{const pr=new Map([[s.p,null]]),Q=[s.p];for(const a of Q)for(const k of DIRS(s.W)){const n=a+k;if('.=>'.includes(s.g[n]||'#')&&!pr.has(n)){pr.set(n,a);Q.push(n)}}return Q},key=(s,Q)=>s.g.join('')+Math.min(...Q)+','+s.t;
+ let Q=reach(s0);if(Q.some(c=>s0.g[c]==='>'))return{exit:1};const seen=new Set([key(s0,Q)]);let fr=[[s0,Q,null]],n=0;while(fr.length&&n<60000){const nx=[];for(const[s,Q,first]of fr)for(const p of Q)for(let d=0;d<4;d++)for(let w=-1;w<3;w++){if(w>=0&&!s.t[w])continue;const a={...s,p},r=w<0?(s.g[p+DIRS(s.W)[d]]==='B'?move(a,d):null):use(a,w,d);if(!r)continue;const f=first||{p,d,w},q=reach(r.s),k=key(r.s,q);if(q.some(c=>r.s.g[c]==='>'))return f;if(seen.has(k))continue;seen.add(k);n++;nx.push([r.s,q,f])}fr=nx}return null}
+const TN=['槌','はしご','捕り縄'],TR=['つち','はしご','とりなわ'],NG=['隣に、壊せるひび壁も岩もない。','隣の穴の向こうに、はしごを掛けられる床がない。','まっすぐ先に、引き寄せられる岩がない。'];
+const TEACH={0:'岩は押すことしかできない。穴に落とせば、穴は床になる。槌は、ひび壁か岩を一つ壊す。',3:'はしごは、穴の上に橋として掛ける。向こう岸が床でないと掛けられない。',5:'捕り縄は、まっすぐ先の岩に掛けて、手前まで引き寄せる。'};
+const PAL={k:'#1d1b26',G:'#b9b5ac',D:'#67645f',g:'#8d8a86',n:'#8a5a33',N:'#b98350',i:'#c9d0d8',d:'#5b5f73',y:'#e7b53c'};
+const RK='................|....kkkkkkk.....|..kkGGGGGggkk...|.kGGGGGGggggDk..|.kGGGGggggggDk..|kGGGGggggggDDDk.|kGGGggggkgggDDk.|kGGggggkggggDDk.|kGggggggkgggDDk.|kggggggggggDDDk.|kgggDggggggDDDk.|kgggggggggDDDDk.|.kggggggDDDDDk..|.kkDDDDDDDDDkk..|...kkkkkkkkk....|................'.split('|');
+const IC=['................|..kkkkkkkk......|.kiiiiiiiik.....|.kiiiiiiiik.....|.kddddddddk.....|.kddddddddk.....|..kkkkNkkk......|.....kNnk.......|......kNnk......|.......kNnk.....|........kNnk....|.........kNnk...|..........kNnk..|...........kNk..|............k...|................','................|...kNk....kNk...|...kNk....kNk...|...kNNNNNNNNk...|...kNk....kNk...|...kNk....kNk...|...kNNNNNNNNk...|...kNk....kNk...|...kNk....kNk...|...kNNNNNNNNk...|...kNk....kNk...|...kNk....kNk...|...kNNNNNNNNk...|...kNk....kNk...|...kNk....kNk...|................','................|.....kkkkkk.....|...kkyyyyyykk...|..kyyNyyyyNyyk..|.kyyk.kkkk.kyyk.|.kyk.kyyyyk.kyk.|.kyk.kyNNyk.kyk.|.kyk.kyNNyk.kyk.|.kyk.kyyyyk.kyk.|.kyyk.kkkk.kyyk.|..kyyNyyyyNyyk..|...kkyyyyyykkk..|.....kkkkkk.kyk.|............kyk.|.............kyk|..............k.'].map(s=>s.split('|'));
+const HERO=new Image;HERO.src='data:image/png;base64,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';HERO.onload=()=>s&&draw();
+const cv=$('cv'),c=cv.getContext('2d'),spr=(x,a,X,Y)=>{for(let j=0;j<16;j++)for(let i=0;i<16;i++){const p=PAL[a[j][i]];if(p){x.fillStyle=p;x.fillRect(X+i,Y+j,1.03,1.03)}}},r=(f,x,y,w,h)=>{c.fillStyle=f;c.fillRect(x,y,w,h)};
+let lv=0,s=null,hist=[],act=0,arm=-1,face=2,anim=null,bits=[],queue=[],tick=0,mark=null,sv={open:0,done:{}};
+try{sv={...sv,...JSON.parse(localStorage.getItem('kura1')||'{}')}}catch(e){}if(EMBED){const n=+QS.get('open')||0;sv={open:n,done:Object.fromEntries(Array(n).fill(0).map((_,i)=>[i,1]))}}const keep=()=>{if(EMBED)return;try{localStorage.setItem('kura1',JSON.stringify(sv))}catch(e){}};
+const pos=i=>[i%s.W*T,(i/s.W|0)*T];
+function tile(i,g){const[x,y]=pos(i),W=s.W,v=g[i];
+ if(v==='#'||v===undefined){const b=g[i+W];if(b!==undefined&&b!=='#'){r('#f3f1e8',x,y,16,16);r('#d9d5c6',x,y+10,16,1);r('#3b4152',x,y+11,16,5);r('#f3f1e8',x+7,y+11,1,5);r('#20222b',x,y,16,2)}else{const near=DIRS(W).some(k=>g[i+k]!==undefined&&g[i+k]!=='#');r(near?'#3b4152':'#1b2c38',x,y,16,16);if(near){r('#4c5468',x,y,16,1);r('#2c3140',x,y+8,16,1);r('#4c5468',x+(i%2?4:11),y,1,8);r('#4c5468',x+(i%2?11:4),y+8,1,8)}}return}
+ r('#b98350',x,y,16,16);r('#a87243',x,y+5,16,1);r('#a87243',x,y+11,16,1);r('#a87243',x+(i%2?4:11),y,1,5);r('#a87243',x+(i%2?12:6),y+6,1,5);r('#a87243',x+(i%2?3:9),y+12,1,4);if(g[i-W]==='#'||g[i-W]==='x')r('rgba(40,22,10,.28)',x,y,16,3);
+ if(v==='o'||v==='='){r('#120f1a',x,y,16,16);if(g[i-W]!=='o'&&g[i-W]!=='='){r('#6d4526',x,y,16,4);r('#8f5f36',x,y,16,1)}
+  if(v==='='){const h=s.rope[i]??1;if(h){r('#7d5230',x,y+2,16,3);r('#7d5230',x,y+11,16,3);for(let k=1;k<16;k+=5)r('#d9a566',x+k,y+4,2,8)}else{r('#7d5230',x+2,y,3,16);r('#7d5230',x+11,y,3,16);for(let k=1;k<16;k+=5)r('#d9a566',x+4,y+k,8,2)}}}
+ if(v==='>'){for(let k=0;k<4;k++)r(['#fdfbf2','#e9e2cb','#cfc3a2','#a99a77'][k],x+1+k,y+1+k*3.6,14-k*2,3);c.strokeStyle='#ff8a1f';c.lineWidth=1;c.strokeRect(x+.5,y+.5,15,15)}
+ if(v==='x'){r('#e2dcc8',x,y,16,16);r('#a5583c',x+5,y+5,6,5);r('#7d3f2a',x+5,y+7,6,1);r('#7d3f2a',x+8,y+5,1,2);c.strokeStyle='#3a2a24';c.lineWidth=1.1;c.beginPath();for(const l of[[8,0,6,4,4,6,1,7],[10,9,12,12,11,16],[11,5,14,3,16,4],[5,10,3,13,4,16]]){c.moveTo(x+l[0],y+l[1]);for(let k=2;k<l.length;k+=2)c.lineTo(x+l[k],y+l[k+1])}c.stroke();r('#20222b',x,y,16,1)}}
+const targets=w=>[0,1,2,3].filter(d=>use(s,w,d));
+function fit(){if(!s)return;const b=$('bd').getBoundingClientRect(),H=s.g.length/s.W;let z=Math.max(8,Math.min(b.width/s.W,b.height/H,72));const q=Math.min(3,devicePixelRatio||1);z=Math.max(1,Math.floor(z*q/T))*T/q;cv.style.width=z*s.W+'px';cv.style.height=z*H+'px';cv.width=Math.round(z*s.W*q);cv.height=Math.round(z*H*q);draw()}
+function draw(){if(!s)return;c.setTransform(cv.width/(s.W*T),0,0,cv.width/(s.W*T),0,0);c.imageSmoothingEnabled=false;const g=anim?anim.g:s.g;for(let i=0;i<g.length;i++)tile(i,g);
+ const u=anim?Math.min(1,(performance.now()-anim.t0)/anim.ms):1,L=(a,b)=>a.map((v,i)=>v+(b[i]-v)*u);for(let i=0;i<g.length;i++)if(g[i]==='B')spr(c,RK,...pos(i));if(anim?.rock){const[x,y]=L(pos(anim.rock[0]),pos(anim.rock[1]));spr(c,RK,x,y)}
+ const mv=anim?.ev&&anim.ev.from!==undefined;let[x,y]=mv?L(pos(anim.ev.from),pos(anim.ev.to)):pos(s.p);
+ if(anim?.ev.k==='pull'){const[a,b]=L(pos(anim.rock[0]),pos(anim.rock[1]));c.strokeStyle='#e7b53c';c.lineWidth=1.5;c.beginPath();c.moveTo(x+8,y+9);c.lineTo(a+8,b+8);c.stroke()}
+ if(mark&&!anim){const[a,b]=pos(mark.p);c.strokeStyle='#ffd24a';c.lineWidth=1.5;c.strokeRect(a+1,b+1,14,14)}
+ r('rgba(20,12,8,.3)',x+3,y+14,10,2);if(HERO.complete&&HERO.width)c.drawImage(HERO,mv?(u<.5?24:48):0,[2,1,0,3][face]*24,24,24,x-4,y-9,24,24);
+ if(arm>=0&&!anim)for(const d of targets(arm)){const[a,b]=pos(s.p+DIRS(s.W)[d]);c.strokeStyle='#fff';c.lineWidth=3;c.strokeRect(a+1.5,b+1.5,13,13);c.strokeStyle='#ff8a1f';c.lineWidth=2;c.strokeRect(a+1.5,b+1.5,13,13)}
+ bits=bits.filter(b=>b.l-->0);for(const b of bits){b.x+=b.vx;b.y+=b.vy;b.vy+=.12;r(b.c,b.x,b.y,2,2)}}
+function loop(){if(!anim&&!bits.length){tick=0;return draw()}draw();if(anim&&performance.now()-anim.t0>=anim.ms){const f=anim.end;anim=null;f()}requestAnimationFrame(loop)}const go=()=>{if(!tick){tick=1;requestAnimationFrame(loop)}};
+const snd=k=>({push:()=>Oto.tone(95,60,.12,'triangle',.3),fall:()=>Oto.tone(160,40,.28,'triangle',.45,.05),smash:()=>{Oto.tone(200,50,.16,'triangle',.4);Oto.hiss(900,.14,.4)},rope:()=>{Oto.tone(300,520,.1,'triangle',.22);Oto.tone(420,760,.1,'triangle',.2,.09)},pull:()=>{for(let i=0;i<4;i++)Oto.hiss(2600+i*200,.04,.25,i*.06,3)},no:()=>Oto.tone(140,110,.09,'triangle',.18),win:()=>[62,65,69,74,77].forEach((m,i)=>Oto.tone(440*2**((m-69)/12),440*2**((m-69)/12),.4,'triangle',.16,i*.1))})[k]?.();
+const say=t=>$('ms').textContent=t;
+function ui(){$('nm').innerHTML=`${ROOMS.find(q=>lv<q[2])[0]}　${KN(lv)}の面`;[...$('tl').children].forEach((b,i)=>{b.disabled=!s.t[i];b.setAttribute('aria-pressed',arm===i);b.querySelector('span').textContent=LV[lv].t[i]?`残り${s.t[i]}`:'なし'});$('un').disabled=$('re').disabled=!hist.length}
+function load(i){lv=i;s=parse(LV[i]);hist=[];act=0;arm=-1;face=2;anim=mark=null;queue=[];bits=[];$('ov').hidden=true;say(TEACH[i]||'');ui();fit();Oto.bgm(0)}
+function commit(x,walk){const last=hist[hist.length-1];if(!(walk&&last&&last.walk))hist.push({s,act,face,walk});if(!walk)act++;mark=null;const ev=x.ev,before=s;s={...x.s,rope:{...before.rope}};if(ev.cells)ev.cells.forEach(q=>s.rope[q]=ev.d%2);let g=s.g;if(ev.rock){g=before.g.slice();g[ev.rock[0]]='.'}
+ if(ev.k==='smash'){const[a,b]=pos(ev.at);for(let i=0;i<14;i++)bits.push({x:a+4+Math.random()*8,y:b+4+Math.random()*8,vx:(Math.random()-.5)*2,vy:-Math.random()*2,l:24,c:ev.was==='B'?'#8d8a86':'#e2dcc8'})}if(ev.k!=='walk'){snd(ev.k);say('')}
+ anim={ev,g,rock:ev.rock,t0:performance.now(),ms:{walk:95,push:150,pull:320}[ev.k]||120,end(){if(ev.fell){snd('fall');const cut=before.g.filter(v=>v==='=').length>s.g.filter(v=>v==='=').length;say(cut?'岩がはしごを折って落ちた。落ちた所だけが床になった。':'岩が落ちて、穴が床になった。')}if(won(s))return win();if(queue.length)doMove(queue.shift())}};ui();go()}
+function win(){queue=[];snd('win');sv.done[lv]=Math.min(sv.done[lv]||999,act);sv.open=Math.max(sv.open,lv+1);keep();if(EMBED)parent.postMessage({mini:'kura',ev:'clear',n:sv.open},'*');const rm=ROOMS.find(q=>lv<q[2]),end=lv===rm[2]-1;setTimeout(()=>menu(end?`${rm[0]}を抜けた`:`${KN(lv)}の面を抜けた`,lv+1<LV.length?lv+1:null),650)}
+function doMove(d){if(anim||won(s))return;if(arm>=0)return fire(d);const m=move(s,d);face=d;if(!m){queue=[];snd('no');const v=s.g[s.p+DIRS(s.W)[d]];say({o:'穴がある。このままでは渡れない。',x:'ひび壁だ。槌なら壊せる。',B:'岩の先がふさがっていて、押せない。'}[v]||'');draw();return}commit(m,m.ev.k==='walk')}
+function fire(d){const w=arm,u=use(s,w,d);face=d;if(!u){snd('no');say(`その向きには使えない。${TN[w]}のボタンをもう一度押すと、やめられる。`);draw();return}arm=-1;commit(u,false)}
+function pick(w){if(anim||won(s)||!s.t[w])return;queue=[];if(arm===w){arm=-1;say('')}else if(!targets(w).length){arm=-1;snd('no');say(`${TN[w]}：${NG[w]}`)}else{arm=w;say(`${TN[w]}を使う向きを押す。`)}ui();draw()}
+function undo(){if(!hist.length)return;anim=mark=null;queue=[];arm=-1;const h=hist.pop();s=h.s;act=h.act;face=h.face;say('');ui();draw()}
+function hint(){if(anim||won(s))return;const h=solve(s);if(!h){say('この形からは、もう出口へ出られない。一手戻そう。');return}if(h.exit){say('出口まで、もう道がつながっている。');return}mark=h;const D='上右下左'[h.d];say(`黄色い枠に立ち、${h.w<0?`${D}へ岩を押す。`:`${D}へ${TN[h.w]}を使う。`}`);draw()}
+function menu(ttl,next){Oto.bgm(0);const n=Object.keys(sv.done).length,e=$('in');$('ov').hidden=false;e.innerHTML=`<h2>${ttl||'からくり蔵'}</h2><p>${ttl?`${LV.length}面のうち、${n}面を抜けた。`:'<ruby>現八<rt>げんぱち</rt></ruby>を動かし、道具で道を作って、蔵の出口へ向かう。何度でもやり直せる。'}</p><div class="ac"></div>`;const ac=e.querySelector('.ac'),B=(t,f,k)=>{const b=document.createElement('button');b.textContent=t;b.className=k||'';b.onclick=()=>{Oto.wake();f()};ac.append(b);return b};
+ const nx=next??Math.min(sv.open,LV.length-1),first=B(n?`${KN(nx)}の面へ`:'一の面へ',()=>load(nx),'main');if(EMBED)B('蔵を出る',()=>parent.postMessage({mini:'kura',done:sv.open>=LV.length},'*')).dataset.back=1;B(Oto.on?'曲を止める':'曲を流す',()=>{Oto.toggle();menu(ttl,next)});
+ for(const[nm,a,b]of ROOMS){const h=document.createElement('h3');h.textContent=nm;h.style.marginTop='16px';const g=document.createElement('div');g.className='gr';for(let i=a;i<b;i++){const q=document.createElement('button'),lock=i>sv.open+1;q.disabled=lock;q.className=i===nx?'now':'';q.innerHTML=`<b>${KN(i)}</b><span>${sv.done[i]?'済み':lock?'まだ先':'未'}</span>`;q.onclick=()=>{Oto.wake();load(i)};g.append(q)}e.append(h,g)}first.focus({preventScroll:true});$('ov').scrollTop=0}
+$('tl').innerHTML=TN.map((n,i)=>`<button aria-pressed="false"><canvas width="64" height="64"></canvas>${n===TR[i]?n:`<ruby>${n}<rt>${TR[i]}</rt></ruby>`}<span></span></button>`).join('');[...$('tl').children].forEach((b,i)=>{const x=b.querySelector('canvas').getContext('2d');x.scale(4,4);spr(x,IC[i],0,0);b.onclick=()=>pick(i)});
+$('un').onclick=undo;$('re').onclick=()=>load(lv);$('hi').onclick=hint;$('mn').onclick=()=>menu();
+$('dp').innerHTML=[-1,0,-1,3,-1,1,-1,2,-1].map(d=>d<0?'<i></i>':`<button tabindex="-1" data-d="${d}" aria-label="${'上右下左'[d]}"><svg viewBox="0 0 24 24" style="transform:rotate(${d*90}deg)"><path d="M5 15l7-7 7 7"/></svg></button>`).join('');
+let ht;const rel=()=>clearInterval(ht);$('dp').onpointerdown=e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();rel();queue=[];const d=+b.dataset.d,was=Date.now();doMove(d);ht=setInterval(()=>{if(Date.now()-was>260&&arm<0&&!anim&&!won(s)&&move(s,d)?.ev.k==='walk')doMove(d)},30)};for(const k of['pointerup','pointercancel','blur'])addEventListener(k,rel);$('dp').oncontextmenu=e=>e.preventDefault();
+cv.onpointerup=e=>{if(anim||won(s))return;const q=cv.getBoundingClientRect(),W=s.W,x=(e.clientX-q.left)/q.width*W|0,y=(e.clientY-q.top)/q.height*(s.g.length/W)|0,to=y*W+x,k=DIRS(W);if(arm>=0){const dx=x-s.p%W,dy=y-(s.p/W|0);if(!dx&&!dy)return;return fire(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0))}
+ const near=k.indexOf(to-s.p);if(near>=0)return doMove(near);const pr=new Map([[s.p,null]]),Q=[s.p];for(const a of Q)for(let d=0;d<4;d++){const n=a+k[d];if('.=>'.includes(s.g[n]||'#')&&!pr.has(n)){pr.set(n,[a,d]);Q.push(n)}}if(!pr.has(to)){snd('no');say('そこまでは歩いて行けない。');return}const path=[];for(let a=to;pr.get(a);a=pr.get(a)[0])path.unshift(pr.get(a)[1]);queue=path;if(path.length)doMove(queue.shift())};
+Keys.grab=k=>{if(document.activeElement?.closest('#tl,#sb,header')&&k=='ok')return false;const d={up:0,right:1,down:2,left:3}[k];if(d!==undefined){document.activeElement?.blur();queue=[];doMove(d);return true}if(k=='back'){arm>=0?pick(arm):menu();return true}return false};
+addEventListener('keydown',e=>{if(!$('ov').hidden||!s)return;if('123'.includes(e.key))pick(e.key-1);else if(e.key=='u'||e.key=='U')undo();else if(e.key=='r')load(lv);else if(e.key=='h')hint()});
+new ResizeObserver(fit).observe($('bd'));window.__t={LV,parse,solve,move,use,load,get s(){return s},menu};menu();
+</script></body></html>
