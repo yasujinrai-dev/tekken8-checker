@@ -203,7 +203,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-22m';
+const BUILD = '2026-12-22n';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -16338,6 +16338,7 @@ Object.assign(EN_SKILLS, {
   jigengiri: { name: '次元斬り', msg: '{e}の 剣が、|空ごと {t}を 斬った！', kind: 'phys', target: 'one', mult: 1.65, sfx: 'crit' },
   hoshikuzu: { name: '星屑の雨', msg: '{e}が 剣を 上げると、|砕けた 星が 降りそそいだ！', kind: 'magic', target: 'all', pow: [46, 60], sfx: 'shine' },
   hayai: { name: '六枚の刃', msg: '{e}の 六枚の 翼が|すべてを なぎはらった！', kind: 'phys', target: 'all', mult: 0.74, sfx: 'crit' },
+  ryusei: { name: '流星の嵐', msg: '{e}が 吼えた！|無数の 流れ星が 降りそそぐ！', kind: 'magic', target: 'all', pow: [72, 92], sfx: 'shine' },
   nomikomu: { name: '世界喰らい', msg: '{e}は {t}の 命を|むしり取った！', kind: 'drain', target: 'one', pow: [84, 106], sfx: 'dark' },
 });
 Object.assign(ENEMIES, {
@@ -16353,8 +16354,8 @@ Object.assign(ENEMIES, {
   tamaK: { name: '崩れた 玉梓', spr: 'tamaK', hp: 3500, atk: 186, def: 60, agi: 24, exp: 16000, gold: 0, boss: true, acts: 2, weak: ['fire'], act: [[3, 'attack'], [1, 'yominohi'], [2, 'jumyo'], [1, 'hebikami']] },
   suishoB: { name: '牢番の 飛竜', spr: 'suisho', hp: 4500, atk: 186, def: 72, agi: 24, exp: 16000, gold: 6000, boss: true, acts: 2, weak: ['fire'], resist: ['water'], act: [[4, 'attack'], [2, 'suishobuki'], [1, 'shimetsuke']] },
   tamaD: { name: '取り込まれた 玉梓', spr: 'tamaK', hp: 6000, atk: 204, def: 68, agi: 26, exp: 26000, gold: 0, boss: true, acts: 2, weak: ['fire'], act: [[3, 'attack'], [2, 'hebikami'], [1, 'yominohi'], [1, 'hoshikuzu']] },
-  garu: { name: '海賊王 ガルヴァド', spr: 'garu', hp: 6800, atk: 214, def: 74, agi: 27, exp: 30000, gold: 0, boss: true, acts: 2, act: [[3, 'attack'], [2, 'jigengiri'], [1, 'hoshikuzu'], [1, 'renzan']] },
-  garu2: { name: 'ガルヴァド', spr: 'garu2', hp: 8400, atk: 226, def: 74, agi: 28, exp: 60000, gold: 0, boss: true, acts: 2, act: [[3, 'attack'], [2, 'hayai'], [1, 'nomikomu'], [1, 'hoshikuzu'], [1, 'jigengiri']] },
+  garu: { name: '海賊王 ガルヴァド', spr: 'garu', hp: 6400, atk: 320, def: 74, agi: 27, exp: 30000, gold: 0, boss: true, acts: 2, act: [[3, 'attack'], [2, 'jigengiri'], [1, 'hoshikuzu'], [1, 'renzan']] },
+  garu2: { name: 'ガルヴァド', spr: 'garu2', hp: 7400, atk: 268, def: 74, agi: 28, exp: 60000, gold: 0, boss: true, acts: 2, act: [[3, 'attack'], [2, 'hayai'], [1, 'nomikomu'], [1, 'hoshikuzu'], [1, 'jigengiri']], honki: { acts: 3, act: [[3, 'attack'], [2, 'hayai'], [1, 'nomikomu'], [1, 'ryusei'], [1, 'jigengiri']] } },
 });
 for (const k of ['noja', 'onimen', 'kurohebi', 'kagehei', 'kaizoku', 'hodai', 'hoshikui', 'suisho']) ENEMIES[k].drops = [[40, 'gofu']];
 Object.assign(ENC, {
@@ -16371,6 +16372,10 @@ function mkJigenBg() { if (BGS.jigen) return; const c = document.createElement('
   BGS.jigen = c; }
 { const b0 = battle; battle = async function (ids, opt = {}) { mkJigenBg(); return b0(ids, opt); }; }
 /* 伏姫の 加勢：回の 終わりに 傷を 癒し、三回ごとに 倒れた 者を 起こす */
+/* 2026-12-22 船長「最後の 大将を 強く」：二段階目は 体力が 半分を 切ると 本気に なり、一度に 三回 動く */
+{ const a0 = enemyAct; enemyAct = async function (e) {
+  if (e.d.honki && !e.honki && e.hp > 0 && e.hp <= e.max / 2) { e.honki = true; e.d = { ...e.d, ...e.d.honki }; if (!B.sim) { SND.sfx('dark'); G.shake = 1; } await out('ガルヴァドの 六枚の 翼が\n黒く 燃えあがった！', 900); await out('ガルヴァドは 本気に なった！\n（一度に 三回 動く）', 1000); }
+  return a0(e); }; }
 async function fuseAid() {
   const F = N.fuse2; if (!liveP().length || !evilLeft()) return; const dead = B.party.filter(m => m.hp <= 0 && !m.fam);
   if (B.round % 3 === 0 && dead.length) { const m = dead[0]; m.hp = Math.round(stat(m, 'hp') * 0.5); if (!B.sim) SND.sfx('shine'); await out(F + 'の 祈り！\n' + mName(m) + 'が 立ち上がった！', 700); return; }
@@ -16383,6 +16388,7 @@ const TAMA_ALL = Object.values(BEAD_ITEM);
 { const b0 = beadState; beadState = function () { return enNoTama() ? { hand: [], spots: [], lost: [...'孝義忠仁信悌礼智'], far: [] } : b0(); }; }
 const EN_MAPS = new Set(['hikari', 'arms_hikari', 'shop_hikari', 'inn_hikari', 'hikari_osa', 'hikari_kobo', 'ro1', 'ro2', 'joA', 'joB', 'joC', 'joD']);
 { const l0 = lateHome; lateHome = function (id) { return EN_MAPS.has(id) ? ['hikari', 14, 19, 'up'] : l0(id); }; }
+{ const g0 = gameOver; gameOver = async function () { if (EN_MAPS.has(G.mapId)) G.lastInn = 'hikari'; return g0(); }; }   // 2026-12-22 都や 城で 負けたら 光の都の 宿へ（遠い 国の 宿まで 飛ばされて いた）
 const enPut = (sp, name, x, y, dir, id) => { G.npcs = G.npcs.filter(n => n.id !== id); const n = Object.assign(mkMover(sp, x, y, dir), { id, def: { id, name, noFright: true }, hx: x, hy: y, wt: 99 }); G.npcs.push(n); return n; };
 const enOff = id => { G.npcs = G.npcs.filter(n => n.id !== id); };
 
