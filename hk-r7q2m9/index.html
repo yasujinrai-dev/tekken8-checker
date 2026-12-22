@@ -204,7 +204,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-22f';
+const BUILD = '2026-12-22g';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -4294,6 +4294,7 @@ const UI = (() => {
     '讃岐': 'さぬき', '阿波': 'あわ', '土佐': 'とさ', '伊予': 'いよ', '難波': 'なにわ', '紀伊国屋': 'きのくにや', '紀伊': 'きい', '紀州': 'きしゅう', '近江': 'おうみ', '尾張': 'おわり', '美濃': 'みの', '三河': 'みかわ', '駿府': 'すんぷ', '上州': 'じょうしゅう', '小田原': 'おだわら', '遠州灘': 'えんしゅうなだ', '陸奥': 'むつ', '白河': 'しらかわ',
     '頼政': 'よりまさ', '源左衛門': 'げんざえもん', '御所': 'ごしょ', '草履番': 'ぞうりばん', '天邪鬼': 'あまのじゃく', 'お勢': 'おせい', 'お袖': 'おそで', '佐吉': 'さきち', '与兵衛': 'よへえ', '清之助': 'せいのすけ', '吉祥天': 'きっしょうてん', '御寮人': 'ごりょうにん', '姥捨': 'うばすて', '祝言': 'しゅうげん', '掛け取り': 'かけとり',
     '越後屋': 'えちごや', '毛野': 'けの', '犬坂': 'いぬさか', '犬江': 'いぬえ', '問屋': 'とんや', '廻船': 'かいせん', '薬種': 'やくしゅ', '金座': 'きんざ', '算盤': 'そろばん', '生糸': 'きいと', '用心棒': 'ようじんぼう', '丁稚': 'でっち', '飛脚': 'ひきゃく', '番士': 'ばんし', '鳴門': 'なると', '藍': 'あい', '辻斬り': 'つじぎり', '経立': 'ふったち', '飯綱': 'いづな', '山姥': 'やまんば', '犬神': 'いぬがみ', '楔': 'くさび', '粥': 'かゆ',
+    '北陸': 'ほくりく', '越前': 'えちぜん', '加賀': 'かが', '越中': 'えっちゅう', '越後の': 'えちごの', '新田 義貞': 'にった よしさだ', '輪入道': 'わにゅうどう', '雪女': 'ゆきおんな', '蟹坊主': 'かにぼうず', '長面妖女': 'ちょうめんようじょ', '油坊主': 'あぶらぼうず', '火付盗賊改め': 'ひつけとうぞくあらため', '火付け': 'ひつけ', '兼若': 'かねわか', '立山': 'たてやま', '錫杖': 'しゃくじょう', '番屋': 'ばんや', '番頭': 'ばんとう', '迎え火': 'むかえび', '証文': 'しょうもん', '七曜': 'しちよう', '木霊': 'こだま', '松明': 'たいまつ', '風下': 'かざしも', '上役': 'うわやく', '犬山': 'いぬやま', '寺子屋': 'てらこや', '染物屋': 'そめものや', '飴屋': 'あめや', '鍔': 'つば', '襖紙': 'ふすまがみ', '菜種': 'なたね', '業火': 'ごうか', '苔': 'こけ', '焼け跡': 'やけあと', '火炎竜': 'かえんりゅう', '解毒水': 'げどくすい', '蘇生水': 'そせいすい', '土遁': 'どとん', '火遁': 'かとん', '木守り': 'きもり', '翁': 'おきな',   // 2026-12-22 北陸
     '修験者': 'しゅげんじゃ', '格之進': 'かくのしん', '迦楼羅': 'かるら', '牛鬼': 'うしおに', '天狗': 'てんぐ', '猿神': 'さるがみ', '海震王': 'かいしんおう', '海震': 'かいしん', '早太郎': 'はやたろう', '慈海': 'じかい', '良念': 'りょうねん', '円海': 'えんかい', '珍念': 'ちんねん', '源助': 'げんすけ', '弥七': 'やしち', '鶴八': 'つるはち', '人形遣い': 'にんぎょうつかい', '三味線': 'しゃみせん', '数珠': 'じゅず', '雷鳴': 'らいめい', '桟橋': 'さんばし', '岩屋': 'いわや', '書状': 'しょじょう', '台座': 'だいざ', '霊犬': 'れいけん', '夜番': 'よばん', '先代': 'せんだい', '殺めた': 'あやめた', '桶': 'おけ', '鳴門': 'なると', '羽音': 'はおと',
     '尼僧': 'にそう', '稲生': 'いのう', '行灯': 'あんどん', '火鉢': 'ひばち', '鏡台': 'きょうだい', '鼓': 'つづみ', '木槌': 'きづち', '薬売り': 'くすりうり', '大内': 'おおうち', '八雲': 'やくも', '唐渡り': 'からわたり', '供え酒': 'そなえざけ', '入り江': 'いりえ', '阿蘇': 'あそ', '羅針盤': 'らしんばん', '干潟': 'ひがた', '同心': 'どうしん', '混沌': 'こんとん', '南無': 'なむ', '行平': 'ゆきひら', '刀工': 'とうこう',   // 2026-12-02 九州の通しで足りなかった読み
     '信乃': 'しの', '荘助': 'そうすけ', '額蔵': 'がくぞう', '道節': 'どうせつ', '浜路': 'はまじ', '権六': 'ごんろく', '亀篠': 'かめざさ',
@@ -4457,10 +4458,11 @@ function makeEnemies(ids, mul = 1) {
 const liveEn = () => B.en.filter(e => e.hp > 0 && !e.left);
 const allGood = () => !B.en.some(e => !e.good);
 // 2026-12-04 船長：善玉もまともに戦うと強く、普通に攻撃・不意打ちしてくる。去らずに居座り、「はなす」で去る
+const yoOf = m => (B && B.yo && B.yo.get(m)) || null;   // 道節の 七曜の 型
 const evilLeft = () => liveEn().length > 0;
 async function quietEnd() { if (!B.sim) { BUI.clear(); SND.stopBgm(); } return 'talked'; }   // 話して善玉が去っただけ（倒した敵なし）
 async function goodsLeave() { for (const e of liveEn()) { e.left = true; await fx('edie', e); await out(e.name + 'は どこかへ 去っていった。', 600); } }
-const liveP = () => B.party.filter(m => m.hp > 0);
+const liveP = () => B.party.filter(m => m.hp > 0 && !(B.eTurn && B.hid.has(m)));   // 土遁で 隠れて いる 者は 敵に ねらわれない
 const elemMulW = (d, el) => el && (d.weak || []).includes(el) ? 2 : elemMul(d, el);   // 2026-12-16 船長：属性を もつ 武器は、弱点の 敵に 倍
 const elemMul = (d, el) => !el ? 1 : (d.weak || []).includes(el) ? 1.5 : (d.resist || []).includes(el) ? 0.5 : 1;
 function physDamage(atk, def, mult = 1) {
@@ -4533,7 +4535,7 @@ async function startRandomBattle(zone) {
 }
 async function battle(ids, opt = {}) {
   for (const m of G.party) m.sleep = 0;   // 2026-12-16 眠り・金しばりが 前の 戦いから 残り、始めから 動けなかった
-  B = { en: makeEnemies(ids, opt.solo ? 0.8 : 1), party: G.party, bg: opt.bg || 'field', boss: !!opt.boss, kamae: false, guard: new Set(), parry: new Set(), agiUp: new Set(), focus: new Map(), dew: new Map(), tame: new Map(), atkUp: false, runFails: 0, once: new Set(), sim: !!opt.sim, policy: opt.policy, round: 0, opt };
+  B = { en: makeEnemies(ids, opt.solo ? 0.8 : 1), party: G.party, bg: opt.bg || 'field', boss: !!opt.boss, kamae: false, guard: new Set(), parry: new Set(), agiUp: new Set(), focus: new Map(), dew: new Map(), tame: new Map(), atkUp: false, runFails: 0, once: new Set(), yo: new Map(), ikari: new Map(), hid: new Set(), sim: !!opt.sim, policy: opt.policy, round: 0, opt };
   const ryo0 = ryo(); B.ryo0 = ryo0;
   if (!B.sim) { G.mode = 'battle'; await BUI.enter(opt); }
   let result;
@@ -4580,11 +4582,11 @@ async function battleLoop() {
     if (cmds[0] && cmds[0].type === 'run') {
       if (!B.sim) BUI.clear();
       if (cmds[0].sure) {   // りだつ：ボス戦以外は必ず逃げきる
-        await out(mName(cmds[0].who) + 'の りだつ！', 400);
-        if (B.boss && (B.opt.rescue || !B.opt.fleeKey)) await out('しかし ここは 抜け出せない！', 800);
+        const ki = yoOf(cmds[0].who) === '木'; await out(mName(cmds[0].who) + (ki ? 'の 木の葉隠れ！' : 'の りだつ！'), 400);
+        if (B.boss && (B.opt.rescue || (!B.opt.fleeKey && !ki))) await out('しかし ここは 抜け出せない！', 800);
         else {
           SND.sfx('run'); await fx('run'); await out(mName(cmds[0].who) + 'の 合図で、一行は|風のように 姿を 消した！'.replace('|', '\n'), 700);
-          if (B.boss && !B.sim) { G.flags[B.opt.fleeKey] = 1; G.flags.ryo = ryo() - FLEE_TOKU; await out('……敵に 背を 向けた。\n（一行の 徳が ' + FLEE_TOKU + ' 下がった）', 900); }   // 隠し要素：ボスからも抜け出せる
+          if (B.boss && !B.sim && !ki) { G.flags[B.opt.fleeKey] = 1; G.flags.ryo = ryo() - FLEE_TOKU; await out('……敵に 背を 向けた。\n（一行の 徳が ' + FLEE_TOKU + ' 下がった）', 900); }   // 隠し要素：ボスからも抜け出せる
           return 'run';
         }
       } else {
@@ -4629,6 +4631,7 @@ async function battleLoop() {
     for (const m of liveP()) {
       if (m.poison) { const v = Math.max(2, Math.floor(stat(m, 'hp') / 20)); m.hp = Math.max(0, m.hp - v); await out(mName(m) + 'は 毒で ' + v + 'の ダメージ！', 500); if (m.hp <= 0) await out(mName(m) + 'は 倒れた……', 600); }
     }
+    if (B.kodama) { await out('木霊が ひびく！', 300); for (const e of liveEn()) await damageEnemy(e, B.kodama); }
     for (const e of liveEn()) if (e.poison) { const v = Math.min(Math.max(2, Math.floor(e.max / 16)), e.d.boss ? 30 : 9999); await out(e.name + 'は 毒に 苦しんでいる！', 300); await damageEnemy(e, v); }   // 2026-12-09 小文吾の毒の爪
     if (!evilLeft()) { if (!B.sim) BUI.clear(); return B.en.some(e => e.hp <= 0 && !e.left) ? await victory() : await quietEnd(); }
     for (const e of liveEn()) if (e.sleep > 0 && --e.sleep === 0) await out(e.name + 'は 目をさました！', 400);
@@ -5467,7 +5470,7 @@ const BUI = (() => {
     statusEl.replaceChildren();
     for (const m of B.party) {
       const c = UI.el('div', 'bm' + (m.hp <= 0 ? ' dead' : m.hp < stat(m, 'hp') / 4 ? ' low' : '') + (m === B.acting ? ' act' : ''));
-      c.append(UI.el('div', 'n', mName(m) + (m.curse ? '呪' : m.poison ? '毒' : m.sleep ? '眠' : '')), UI.el('div', 'v', 'Lv' + String(m.lv).padStart(4)), UI.el('div', 'v', 'HP' + String(m.hp).padStart(4)), UI.el('div', 'v', '気' + String(m.mp).padStart(4)));
+      c.append(UI.el('div', 'n', mName(m) + (yoOf(m) || '') + (m.curse ? '呪' : m.poison ? '毒' : m.sleep ? '眠' : '')), UI.el('div', 'v', 'Lv' + String(m.lv).padStart(4)), UI.el('div', 'v', 'HP' + String(m.hp).padStart(4)), UI.el('div', 'v', '気' + String(m.mp).padStart(4)));
       if (B.agiUp.has(m) && m.hp > 0) c.appendChild(UI.el('div', 'spd', '速'));   // 素早さが 上がっている 印
       if (m._hit) { c.classList.add('hit'); }
       statusEl.appendChild(c);
@@ -5545,8 +5548,9 @@ const BUI = (() => {
     for (;;) {
       // 2026-12-09 船長：人ごとの 特別な コマンド（信乃の刀技・親兵衛の覚醒・小文吾の ためる／まもる）。毛野の 銃は 弾数を 見せる
       const skAll = skillsOf(m).filter(id => id !== 'kakusei'), hasSk = skAll.length > 0, wi = m.w && ITEMS[m.w];
-      const opts = [{ label: 'たたかう', k: 'attack', right: m.id === 'shino' ? dewLabel(m) : (wi && wi.ammo && m.kl != null ? '弾' + m.kl : null) }];
+      const opts = [{ label: 'たたかう', k: 'attack', right: m.id === 'dosetsu' ? (yoOf(m) || ((B.ikari.get(m) || 0) >= 100 ? '満' : '怒' + (B.ikari.get(m) || 0))) : m.id === 'shino' ? dewLabel(m) : (wi && wi.ammo && m.kl != null ? '弾' + m.kl : null) }];
       if (wazaReady(m)) opts.push({ label: okugiReady(m) ? '奥義' : '刀技', k: 'waza', right: swordWaza(m).name });
+      if (m.id === 'dosetsu' && !yoOf(m) && (B.ikari.get(m) || 0) >= 100) opts.push({ label: '変化', k: 'henge' });
       if (skillsOf(m).includes('kakusei')) opts.push({ label: '覚醒', k: 'awaken' });
       if (MEMBERS[m.id].counter && clsOf(m) >= 1) opts.push({ label: 'ためる', k: 'tame' });
       if (hasSk) opts.push({ label: 'わざ', k: 'skill' });
@@ -5559,6 +5563,10 @@ const BUI = (() => {
       if (kk === 'talk') { const t = await sub(pickEnemy); if (t) return { type: 'talk', target: t }; continue; }
       if (kk === 'attack') { const t = (wi && wi.aoe) ? liveEn()[0] : await sub(pickEnemy); if (t) return { type: 'attack', target: t }; continue; }
       if (kk === 'waza') { if (okugiReady(m) || swordWaza(m).all) return { type: 'waza' }; const t = await sub(pickEnemy); if (t) return { type: 'waza', target: t }; continue; }
+      if (kk === 'henge') {   // 型を 選ぶと すぐ 変わり、そのまま 続けて 動ける
+        const i = await sub(() => UI.choose(YO_KATA.map(([k, on]) => ({ label: on() ? k : '？', right: on() ? YO_TXT[k] : 'まだ 知らぬ', dis: !on() })), { x: 84, b: 4, w: 152, rows: 5, start: 1, title: '七曜の 変化', cls: 'bcmd' }));
+        if (i < 0) continue; const k = YO_KATA[i][0]; if (!YO_KATA[i][1]()) { SND.sfx('bump'); continue; } yoHenge(m, k); SND.sfx(k === '火' ? 'fire' : 'shine'); bubble(k + 'の型！', 'p', m); status(); continue;
+      }
       if (kk === 'awaken') return { type: 'skill', skill: 'kakusei' };
       if (kk === 'tame') return { type: 'tame' };
       if (kk === 'guard') return { type: 'guard' };
@@ -11323,7 +11331,7 @@ const KUMA_WCASTLE = { x: WP.kumamoto[0] - 3, y: WP.kumamoto[1] - 3 };
 Object.assign(SKILLS, {
   tonbo: { name: '蜻蛉', mp: 6, target: 'enemy', kind: 'phys', mult: 3.2, acc: 0.9, once: true, desc: '一の太刀に すべてを 懸ける。一つの 戦いに 一度だけ' },
 });
-MEMBERS.dosetsu.cls.push({ name: '示現流の火遁剣士', bonus: { hp: 10, atk: 4, agi: 1 }, learn: ['tonbo'] });
+MEMBERS.dosetsu.cls.push({ name: '示現流の火遁剣士', bonus: { hp: 10, atk: 4, agi: 1 } });
 { const d0 = MEMBERS.dosetsu.clsDef; MEMBERS.dosetsu.clsDef = () => flag('jigen') ? 2 : d0(); }
 Object.assign(YOKAI_VAR, {
   jigen1: ['ronin', 200, 0.5, 1.05], jigen2: ['ronin', 120, 0.55, 0.95], jigen3: ['ronin', 340, 0.6, 0.85],
@@ -11514,7 +11522,7 @@ MAPS.kagoshima_jo = { name: '鹿児島城 天守 殿の間', kind: 'in', bgm: 'c
   'X_________X',
   'X_________X',
   'XXXXXDXXXXX'] };
-MAPS.dojo = { name: '示現流の道場', kind: 'in', bgm: 'village', rows: [
+MAPS.jigendojo = { name: '示現流の道場', kind: 'in', bgm: 'village', rows: [
   'XX#L#L#L#XX',
   'X_________X',
   'X_________X',
@@ -11589,7 +11597,7 @@ STORY.kagoshima = {
   edges: { s: { to: 'world', x: WP.kago[0], y: WP.kago[1] + 1, dir: 'down' } },
   warps: [
     { x: 6, y: 12, to: 'inn_kago', tx: 5, ty: 5, dir: 'up' }, { x: 18, y: 12, to: 'shop_kago', tx: 4, ty: 4, dir: 'up' },
-    { x: 6, y: 17, to: 'arms_kago', tx: 4, ty: 4, dir: 'up' }, { x: 17, y: 17, to: 'dojo', tx: 5, ty: 5, dir: 'up' },
+    { x: 6, y: 17, to: 'arms_kago', tx: 4, ty: 4, dir: 'up' }, { x: 17, y: 17, to: 'jigendojo', tx: 5, ty: 5, dir: 'up' },
   ],
   npcs: [
     { id: 'm1', sprite: 'man2', name: '町人', x: 9, y: 14, wander: true, radius: 3, talk: say1('町人',
@@ -11701,7 +11709,7 @@ async function tomoeDuel() {
   Save.auto();
 }
 /* ---------------- 示現流の道場 ---------------- */
-STORY.dojo = {
+STORY.jigendojo = {
   warps: [{ x: 5, y: 6, to: 'kagoshima', tx: 17, ty: 18, dir: 'down' }],
   npcs: [
     { id: 'shihan', sprite: 'oldman', name: '師範', x: 5, y: 1, dir: 'down', talk: dojoTalk },
@@ -11713,7 +11721,7 @@ STORY.dojo = {
 };
 async function dojoTalk() {
   const S = { name: '師範' };
-  if (flag('jigen')) { await say('道節どの、蜻蛉は 一つの 戦いに|一度きりの 太刀と 心得よ。||二の 太刀を 頼む 者に、|一の 太刀は 振れぬ。', S); return; }
+  if (flag('jigen')) { await say('道節どの、蜻蛉は 一つの 戦いに|三度までと 心得よ。||二の 太刀を 頼む 者に、|一の 太刀は 振れぬ。', S); return; }
   const d = G.party.find(m => m.id === 'dosetsu');
   if (!d) {
     const r = (G.reserve || []).find(m => m.id === 'dosetsu');
@@ -11750,7 +11758,7 @@ async function dojoTalk() {
   SND.stopBgm(); await SND.jingle('item'); SND.bgm(G.map.def.bgm);
   await say('道節は 「' + MEMBERS.dosetsu.cls[2].name + '」に なった！');
   await learnWins(d, skillsOf(d).filter(s => !sk0.includes(s)));
-  await say('蜻蛉は 一つの 戦いに 一度きり。|外せば 次は ない。|そう 心得て 振るのだ。', S);
+  await say('怒りが 満ちたら「土」の 型に|変化せよ。||蜻蛉は 一つの 戦いに|三度まで じゃ。', S);
   d.hp = stat(d, 'hp'); d.mp = stat(d, 'mp');
   Save.auto();
 }
@@ -11964,7 +11972,7 @@ const Title = (() => {
      章の名前は物語の中で出る章の札と同じ。記録が無い時は第一章のまま。テスト用の始め方（?test=）ならその記録の章 */
   function chapterOf(d) {
     const f = (d && d.flags) || {};
-    return f.funeDone ? '第六章　関東' : f.owariIn ? '第五章　中部' : f.kinIn ? '第四章　近畿' : (f.ch2 || f.shiIn) ? '第三章　四国' : (f.ch1 || f.ch2Arrive) ? '第二章　混沌の壺' : '第一章　村雨丸';
+    return f.funeDone ? '第七章　関東' : f.hokuIn ? '第六章　北陸' : f.owariIn ? '第五章　中部' : f.kinIn ? '第四章　近畿' : (f.ch2 || f.shiIn) ? '第三章　四国' : (f.ch1 || f.ch2Arrive) ? '第二章　混沌の壺' : '第一章　村雨丸';
   }
   function titleChapter() {
     try { const tp = testPreset(); if (tp) return chapterOf(tp); const a = [1, 2, 3].map(n => Save.newest(n)).filter(Boolean).sort((x, y) => (y.t || 0) - (x.t || 0)); return chapterOf(a[0]); } catch (e) { return '第一章　村雨丸'; }
@@ -12606,7 +12614,7 @@ function bigMove(town, room, roof = 'K', door = 'B') {
    → 寺は町の中に建てず、町の絵の近くの野原に 2×2マス（町の絵の4倍）の寺を建てる。
      下の2マスが山門で、踏むと寺の中へ。寺を出ると山門の前の野原に戻る。
      対馬は野原が無い（船でしか行けない）ので寺は置かない。道場・お銀の店・対馬の館は町の中の大きな建物のまま */
-growTown('kagoshima', [bigMove('kagoshima', 'dojo')]);
+growTown('kagoshima', [bigMove('kagoshima', 'jigendojo')]);
 growTown('hakata', [bigMove('hakata', 'ogin_mise'), { ...bigMove('hakata', 'baku_haka', 'K', 'r'), wall: 'v' }]);
 growTown('tsushima', [bigMove('tsushima', 'tsu_yakata')]);
 
@@ -13619,11 +13627,11 @@ STORY.kinki.tile = (t0 => (n, p, x, y) => (n === 'fGate' && x === 72 && y === 20
    ===================================================================== */
 mkRegion('chubu', '中部', {
   grid: ['', '~~~~HHHHHTTTTT', '~~~HHHHHHTTTTTT', '~~MMMHHHHTTTTTTT', '~MMMMMHHHTTTTTTT', '~MMMMMMMTTTTTTTT', '~MMMMMMMKTTTTTTK', '~~MOOOOKKKKTTTKKK', '~~~OOOOKKKKKKKKKKK', '~~~OOO~KKKKKKKKKKK', '~~~~O~~KKK~~~KKKK', '~~~~~~~~~~~~~~~~~~~~'],
-  P: { sekiM: [9, 32], mino: [27, 33], owari: [27, 49], mikawa: [57, 52], yama: [63, 27], sekiH: [102, 50] }, port: ['owari'], home: 'owari',
-  geo: { sekiM: [136.45, 35.36], mino: [136.9, 35.48], owari: [136.9, 35.18], mikawa: [137.4, 34.8], yama: [138.1, 36.4], sekiH: [139.0, 35.2] },
+  P: { sekiM: [9, 32], mino: [27, 33], owari: [27, 49], mikawa: [57, 52], yama: [63, 27], sekiH: [102, 50], sekiE: [36, 9] }, port: ['owari'], home: 'owari',
+  geo: { sekiM: [136.45, 35.36], mino: [136.9, 35.48], owari: [136.9, 35.18], mikawa: [137.4, 34.8], yama: [138.1, 36.4], sekiH: [139.0, 35.2], sekiE: [136.75, 35.68] },
   mounts: [[72, 22, 8, 6], [54, 16, 8, 4], [40, 24, 6, 3], [80, 38, 6, 4], [52, 42, 3, 2]], woods: [[34, 12, 5, 3], [88, 28, 5, 4], [16, 38, 3, 2], [66, 40, 4, 3], [56, 26, 3, 3]], lakes: [[86, 16, 2.4, 2]],
-  roads: [[[10, 32], [15, 32], [15, 36], [27, 36], [27, 34]], [[27, 36], [34, 36], [34, 52], [27, 52], [27, 50]], [[34, 52], [45, 52], [45, 55], [57, 55], [57, 53]], [[57, 55], [96, 55], [96, 50], [101, 50]], [[45, 52], [45, 34], [63, 34], [63, 28]]],
-  marks: { sekiM: 'G', mino: 'O', owari: 'K', mikawa: 'K', yama: 'C', sekiH: 'G' },
+  roads: [[[10, 32], [15, 32], [15, 36], [27, 36], [27, 34]], [[27, 36], [34, 36], [34, 52], [27, 52], [27, 50]], [[34, 52], [45, 52], [45, 55], [57, 55], [57, 53]], [[57, 55], [96, 55], [96, 50], [101, 50]], [[45, 52], [45, 34], [63, 34], [63, 28]], [[45, 34], [45, 14], [36, 14], [36, 10]]],
+  marks: { sekiE: 'G', sekiM: 'G', mino: 'O', owari: 'K', mikawa: 'K', yama: 'C', sekiH: 'G' },
   walls: [[98, 42, 100, 48], [98, 52, 100, 60], [101, 40, 104, 48], [101, 52, 104, 60]], enc: (k, t) => t === 'forest' || k === 'T' || k === 'H' ? 'chubuT' : 'chubuM',
 });
 STORY.chubu.warps.push({ x: 9, y: 32, to: 'kinki', tx: 71, ty: 20, dir: 'left', sfx: 'step' });
@@ -13744,13 +13752,13 @@ async function kinoFune() {
   await Z(K, '助かった！ あとは この嵐を|抜ければ……'); SND.sfx('dark'); G.shake = 0.9; await Z(null, '海が 盛り上がり、|巨大な 蛸の 足が|帆柱を へし折った！'); await Z(K, '遠州灘の 主だ！||みかんを 守れ！|一つも 落とすな！');
   const r = await fight(['otako'], { boss: true, bgm: 'boss2', bg: 'cave', intro: '大蛸が おそいかかってきた！', winText: '大蛸は 海の 底へ 沈んで いった！' }); if (r !== 'win') return;
   setFlag('funeDone'); setFlag('oginEdo'); delete G.flags.funeArashi; await fadeTo(1, 900); healAll(); G.tint = null; loadMap('edo', ...landing('edo'), 'left'); SND.bgm('edo'); await fadeTo(0, 900);
-  await Z(null, '嵐が 去り、夜が 明けた。|白い 帆が 朝日を 受けて、|江戸の 沖に ふくらむ。'); await Z('江戸の 町人', '沖の 暗いのに|白帆が 見える！||あれは 紀の国、|みかん船だ！'); await chapterCard('第六章', '関東'); Save.auto();   // ここで 歩ける。続きは 船着き場の 紀伊国屋から（late5.js）
+  await Z(null, '嵐が 去り、夜が 明けた。|白い 帆が 朝日を 受けて、|江戸の 沖に ふくらむ。'); await Z('江戸の 町人', '沖の 暗いのに|白帆が 見える！||あれは 紀の国、|みかん船だ！'); await chapterCard('第七章', '関東'); Save.auto();   // ここで 歩ける。続きは 船着き場の 紀伊国屋から（late5.js）
 }
 
 /* =====================================================================
    第六章 関東：越後屋の からくり飛脚網
    ===================================================================== */
-mkRegion('kanto', '関東', {
+mkRegion('kanto', '関東', {   // 第七章（2026-12-22 北陸を 足して 番号を 一つ 送った）
   grid: ['', '~~~~~JJJJTTTTTH', '~~~~JJJJJTTTTTHH', '~~~~JJJJJTTTTHHH', '~~~KKJJMMMTTHHHH', '~~KKKKMMMMMBBHHHH', '~~KKKKMMMMMBBBBHHB', '~UUKKKSMMMMBBBBBBBB', '~UUUUSSSSMMM~BBBBBBB', '~UUUUSSSSSMM~CCCCC', '~UUUUUSSSSM~~CCCC', '~UUUUUU~SSS~~CCCC', '~~~~UU~~~S~~~AAAC', '~~~~UU~~~~~~~AAA', '~~~~~~~~~~~~~~~~~~~~~'],
   P: { edo: [63, 51], sagami: [40, 57], sunpu: [14, 58], joshu: [33, 22], nt1: [31, 55], nt2: [21, 47], nt3: [43, 12], sekiN: [69, 8], awa2: [81, 75] }, port: ['edo'], home: 'edo',
   geo: { edo: [139.77, 35.68], sagami: [139.16, 35.26], sunpu: [138.38, 34.97], joshu: [139.06, 36.39], nt1: [139.02, 35.23], nt2: [138.6, 35.2], nt3: [139.0, 36.65], sekiN: [140.23, 37.1], awa2: [139.85, 34.98] },
@@ -13824,8 +13832,8 @@ async function echiEvent() {
 }
 async function ch6End() {
   Save.auto(); await fadeTo(1, 800); SND.stopBgm(); G.mode = 'ending'; const n = beadState().hand.length;
-  await Title.ending({ card: ['第六章', '千手の 越後屋　完'], pages: ['からくりは 止まり、|江戸の 町に|まっとうな 値が 戻った。', '集まった 玉は ' + '〇一二三四五六七八'[n] + 'つ。' + (G.bag.tei ? '' : '|四国に、まだ 一つ|眠っている。'), '残る 玉は 北の 果てに。||白河の 関の 雪が 解けるのを、|一行は 待つ。'], next: '第七章へ つづく' });
-  G.mode = 'field'; loadMap('edo', ...MAPS.edo.entry, 'up'); await fadeTo(0, 600); await Z(null, '（第七章 東北は|これから 作ります。||商いや 四国の 続きは|自由に 遊べます）'); Save.auto();
+  await Title.ending({ card: ['第七章', '千手の 越後屋　完'], pages: ['からくりは 止まり、|江戸の 町に|まっとうな 値が 戻った。', '集まった 玉は ' + '〇一二三四五六七八'[n] + 'つ。' + (G.bag.tei ? '' : '|四国に、まだ 一つ|眠っている。'), '残る 玉は 北の 果てに。||白河の 関の 雪が 解けるのを、|一行は 待つ。'], next: '第七章へ つづく' });
+  G.mode = 'field'; loadMap('edo', ...MAPS.edo.entry, 'up'); await fadeTo(0, 600); await Z(null, '（第八章 東北は|これから 作ります。||商いや 四国の 続きは|自由に 遊べます）'); Save.auto();
 }
 
 /* =====================================================================
@@ -13936,7 +13944,7 @@ function goalLate() {
     return '江戸の 里八の 本社で|商いを しよう。||越後屋の 問屋は|あと ' + (6 - akiOwn()) + '軒だ。';
   }
   if (!f('teiBack')) return '四国に 悌の 玉が 眠っている。||' + (f('shi2') ? shiGoal().replace(/\|\|.*/, '') : '親兵衛を 連れて、|戸閉めの町の 井戸番を|訪ねよう。');
-  return '第七章（東北）は これから|作ります。||江戸の 商いの 続きを|楽しもう。';
+  return '第八章（東北）は これから|作ります。||江戸の 商いの 続きを|楽しもう。';
 }
 function shiGoal() {
   const f = flag, b = G.bag; if (!f('idoTsuna')) return b.kujirazuna ? '戸閉めの町の 井戸番に|鯨捕りの 綱を 渡そう。' : '土佐の 港の 鯨捕りから、|井戸へ 下りる 綱を|借りよう。';
@@ -14250,7 +14258,7 @@ async function oseiEnd() {
   const E = N.osei;
   await Z(E, '……あなた……？'); await Z(N.yohei, '待たせて すまなかった。||やっと、取り立てて きたよ。'); await Z(null, '古びた 銭袋だ。||あの冬、この子の 粥を|買う はずだった 銭だ。'); await Z(E, '……おそい。||ほんとうに、|足の おそい 人……'); SND.sfx('shine'); G.whiteFlash = 0.4;
   G.npcs = G.npcs.filter(n => n.id !== 'osei'); await Z(null, 'お勢は 笑って、|光の 中へ 消えて いった。'); setFlag('ch5'); setFlag('giBack'); sceneClose(); await regainBead('sosuke', 'gi', 'あとに『義』の 玉が 残された！', hasMember('sosuke') ? 'ずいぶん 遠くまで|来て いたのですね、|わたしの 玉は。' : null, N.sosuke);
-  await Z(N.ogin, '……商いってのは、人を|幸せに する ための もんだよ。'); await Z(N.ogin, '紀伊で 腐ってる みかん、|覚えてるかい？||湊へ 戻ろう。でかい|商いの 匂いが するんだよ！'); Save.auto();
+  await Z(N.ogin, '……商いってのは、人を|幸せに する ための もんだよ。'); await Z(N.ogin, '……気に なる 噂が ある。||加賀じゃ 毎晩 火が 出て、|材木の 値が 十倍だ。'); await Z(N.ogin, '焼けるほど もうかる|誰かが いる って ことさ。||美濃の 東から 北へ。|越前の 先が 加賀だよ！'); Save.auto();
 }
 async function echiEnd() {
   const M = N.keno; SND.sfx('shine'); G.whiteFlash = 0.3; await Z(null, '床に 落ちた『智』の 玉が、|毛野の 手の 中で|青く 輝いた！'); await Z(M, '……あったけえな。||手間賃に しちゃ、|ちっと 上等 すぎらあ。'); setFlag('ch6'); setFlag('chiBack'); if (!G.bag.chi) addItem('chi'); await kibutsuShine(); await Z(N.shino, '毛野。おれたちと 来い。'); await Z(M, 'いいぜ。あんたら、|危なっかしくて|見てらんねえしな。');
@@ -14816,7 +14824,7 @@ async function kuraTalk() {
 }
 async function mikanTalk() {
   const D = { name: '荷積み頭' }, f = G.flags;
-  if (!flag('ch5')) { await say('みかんは 山ほど あるのに、|運ぶ 船が ねえんだ。', D); return; }
+  if (!flag('hokuDone') && !flag('funeDone')) { await say('みかんは 山ほど あるのに、|運ぶ 船が ねえんだ。', D); return; }
   if ((await ask(flag('funeDone') ? 'まだまだ みかんは あるぜ。|荷積みを 手伝うかい？' : '紀伊国屋の 旦那の 船だ。|荷積みを 手伝うかい？', ['手伝う', 'やめる'], D)) !== 0) return;
   await miniGame('nizumi', 'set=mikan&open=' + (f.nzM || 0), e => { f.nzM = e.n; Save.auto(); });
   await miniPrize('nzMP', f.nzM || 0, [[3, 'toyama', 5], [6, 'reisui', 5], [9, 'kujaku', 5]]); Save.auto();
@@ -14894,6 +14902,327 @@ function simPolicy(m) {
   if (sk.includes('ginoichigeki') && B.boss && m.mp >= 5 + 2) return { type: 'skill', skill: 'ginoichigeki', target: en };
   return { type: 'attack', target: en };
 }
+
+/* =====================================================================
+   第六章 北陸：加賀の火付け（2026-12-22 船長「よし納得した やれ」）
+   越前（義貞の墓）→ 加賀の城下（三軒の焼け跡・道節）→ 証を 三つ（車輪の跡・材木の証文・油の帳面）
+   → 次に 燃える 家を 読む → 輪入道の 待ち伏せ → 道節の 迎え火 → 材木問屋の 蔵 → 道節が 加わる（忠）
+   もうけは 江戸の 越後屋へ。荷は 紀伊の 湊から（関東へ つながる）
+   ===================================================================== */
+Object.assign(N, { toiya: '材木問屋', rin: '輪入道', dosetsu: '道節' });
+{ const b0 = buildChars3; buildChars3 = function () { b0();
+  mkChar('toiya', 'mage', 'kimono', { H: '#3a3238', C: '#5a3a22', c: '#3c2616', O: '#c9a03a', w: '#c9a03a', F: '#f4f0e2' });
+  mkChar('kikori2', 'band', 'hakama', { X: '#8f7a4a', C: '#5f6f3a', c: '#414f26', O: '#8a6a44', P: '#55503f', p: '#3f3b2e' });
+  mkChar('kusuri', 'kasa', 'kimono', { C: '#3f5f7a', c: '#2b4358', O: '#c22f2f', F: '#e6cb8e' });
+  mkChar('some', 'bun', 'kimono', { C: '#b0486a', c: '#7f2f4a', O: '#f3d44c', F: '#f4f0e2' });
+  // 焼け跡と、屋根を なめる 炎
+  const over = (base, f) => base.map((src, i) => { const c = document.createElement('canvas'); c.width = src.width; c.height = src.height; const g = c.getContext('2d'); g.drawImage(src, 0, 0); f(g, i); return c; });
+  const R = (g, c, x, y, w, h) => { g.fillStyle = c; g.fillRect(x, y, w, h); };
+  const char = g => { R(g, '#2b262a', 0, 0, 16, 16); for (let i = 0; i < 26; i++) { const x = Math.floor(hash2(i, 3, 5) * 16), y = Math.floor(hash2(i, 9, 7) * 16); R(g, i % 3 ? '#3d363a' : '#575055', x, y, 2, 1); } };
+  TILE.yake0 = over([TILE.grass0[0]], char);
+  TILE.yake1 = over([TILE.grass0[0]], g => { char(g); R(g, '#0e0c10', 2, 3, 12, 4); R(g, '#1b171b', 2, 3, 12, 1); R(g, '#0e0c10', 5, 9, 9, 3); R(g, '#7a2f1c', 7, 5, 2, 1); });
+  TILE.yake2 = over([TILE.grass0[0]], g => { char(g); R(g, '#0e0c10', 6, 0, 4, 14); R(g, '#241d20', 6, 0, 1, 14); R(g, '#7a2f1c', 8, 6, 1, 2); });
+  const fl = (nm, base) => { TILE[nm] = over([0, 1, 2, 3].map(() => TILE[base] ? TILE[base][0] : TILE.grass0[0]), (g, k) => {
+    for (let x = 0; x < 16; x++) { const h = 6 + Math.round(4 * Math.sin((x + k * 4) * 0.9) + 3 * Math.sin((x * 2 + k * 3) * 0.7)); R(g, '#c8341c', x, 16 - h - 3, 1, h + 3); R(g, '#f08a24', x, 16 - h, 1, h); if (h > 6) R(g, '#ffe27a', x, 16 - Math.round(h * 0.5), 1, Math.round(h * 0.5)); } }); };
+  for (const k of ['TL', 'TM', 'TR', 'BL', 'BM', 'BR']) fl('hi_kw' + k, 'kw' + k);
+}; }
+
+/* ---------------- 品物・敵 ---------------- */
+Object.assign(ITEMS, {
+  zaishomon: { name: '材木の証文', kind: 'key', desc: '火事の 前の 日に、材木を 山ごと 買った 証文。加賀の 材木問屋の 判が ある' },
+  aburacho: { name: '油の帳面', kind: 'key', desc: '油を 大樽で 買った 店の 名を 書いた 帳面。加賀の 材木問屋の 名が ある' },
+  kanewaka: { name: '加賀の兼若', kind: 'w', wt: 'sword', atk: 53, price: 6400, desc: '加賀の 刀工 兼若の 刀。刃文が 波の ように 走る' },
+  tateyamajo: { name: '立山の錫杖', kind: 'w', wt: 'staff', atk: 47, price: 5700, desc: '立山の 行者が 持つ 錫杖' },
+  kagajitte: { name: '加賀の鉄十手', kind: 'w', wt: 'jitte', atk: 47, price: 5600, desc: '加賀の 捕り方が 使う 太い 十手' },
+  hikeshito: { name: '火消しの太刀', kind: 'w', wt: 'dsword', atk: 47, price: 6200, desc: '燃える 柱を 断ち切る 厚い 太刀' },
+  koriteko: { name: '雪の爪', kind: 'w', wt: 'fist', atk: 5, freeze: 0.2, price: 5400, desc: '越中の 雪で 冷やした 爪。まれに 敵を 凍らせる' },
+  kagagusoku: { name: '加賀の具足', kind: 'a', def: 35, price: 5000, desc: '加賀の 具足師が 漆で 固めた 具足' },
+});
+WAZA.kanewaka = { name: '兼若 波返し', need: 5, mult: 1.45, all: true };
+const L_ARMSH = ['kanewaka', 'tateyamajo', 'kagajitte', 'hikeshito', 'koriteko', 'hotokedo', 'kagagusoku', 'magoroku', 'enmatou'];
+Object.assign(EN_SKILLS, {
+  fubuki: { name: '吹雪', msg: '{e}の 袖から|吹雪が 舞い上がった！', kind: 'magic', elem: 'water', target: 'all', pow: [26, 34], sfx: 'water' },
+  hasami: { name: '大ばさみ', msg: '{e}の 大ばさみが|{t}を はさんだ！', kind: 'phys', target: 'one', mult: 1.45, sfx: 'hurt' },
+  nameru: { name: '長い髪', msg: '{e}の 長い 髪が|{t}に からみついた！', kind: 'sleep', target: 'one', chance: 0.45, turns: 1, sfx: 'dark', verb: '髪に しばられた！' },
+  aburabi: { name: '油火', msg: '{e}は 壺の 油を まき、|火を 放った！', kind: 'magic', elem: 'fire', target: 'all', pow: [26, 34], sfx: 'fire' },
+  taimatsu: { name: '松明', msg: '{e}は 松明を|{t}に 押しつけた！', kind: 'phys', target: 'one', mult: 1.3, sfx: 'fire' },
+  rinbi: { name: '業火の輪', msg: '{e}が 回ると、|業火の 輪が 広がった！', kind: 'magic', elem: 'fire', target: 'all', pow: [29, 38], sfx: 'fire' },
+  hikitsubushi: { name: 'ひきつぶし', msg: '{e}が 燃えながら|{t}に 突っこんだ！', kind: 'phys', target: 'one', mult: 1.6, sfx: 'hurt' },
+});
+Object.assign(ENEMIES, {
+  yukionna: zk('雪女', 'yukionna', 440, 192, 48, 20, 295, 145, [[3, 'attack'], [1, 'fubuki']], { weak: ['fire'], resist: ['water'] }),
+  kanibozu: zk('蟹坊主', 'kanibozu', 620, 198, 60, 9, 340, 160, [[3, 'attack'], [1, 'hasami']], { weak: ['thunder'] }),
+  chomen: zk('長面妖女', 'chomen', 470, 190, 47, 17, 290, 140, [[3, 'attack'], [1, 'nameru']]),
+  aburabozu: zk('油坊主', 'aburabozu', 420, 190, 46, 15, 300, 130, [[2, 'attack'], [1, 'aburabi']], { weak: ['water'], resist: ['fire'] }),
+  hitsuke: zk('火付けの 手下', 'hitsuke', 480, 194, 49, 19, 310, 220, [[3, 'attack'], [1, 'taimatsu'], [1, 'nusumu']]),
+  rinnyudo: { name: '輪入道', spr: 'rinnyudo', hp: 3500, atk: 124, def: 50, agi: 18, exp: 8600, gold: 3500, boss: true, acts: 2, weak: ['water'], resist: ['fire'], act: [[3, 'attack'], [2, 'rinbi'], [2, 'hikitsubushi'], [1, 'noroi']] },
+});
+HUMAN_EN.add('hitsuke');
+Object.assign(ENC, {
+  hokuW: { bg: 'field', rate: 11, groups: [[3, ['chomen', 'chomen']], [3, ['yukionna']], [2, ['kanibozu']], [1, ['chomen', 'yukionna']]] },
+  hokuE: { bg: 'field', rate: 11, groups: [[3, ['yukionna', 'yukionna']], [3, ['kanibozu']], [2, ['kanibozu', 'yukionna']], [1, ['hitsuke', 'hitsuke']]] },
+  hokuF: { bg: 'forest', rate: 10, groups: [[3, ['yukionna', 'chomen']], [2, ['chomen', 'chomen']], [2, ['hitsuke', 'hitsuke']], [1, ['yukionna', 'yukionna']]] },
+  zaimoku: { bg: 'rouka', rate: 9, groups: [[3, ['aburabozu', 'hitsuke']], [2, ['hitsuke', 'hitsuke']], [2, ['aburabozu', 'aburabozu']], [1, ['hitsuke', 'aburabozu', 'hitsuke']]] },
+});
+
+/* ---------------- 地域の 地図 ---------------- */
+mkRegion('hokuriku', '北陸', {
+  grid: ['', '~~~~~~NN~~~~~~~EE', '~~~~~NNN~~~~~EEEE', '~~~~~NN~~~~EEEEEE', '~~~~KKNTTTTTEEEE', '~~~KKKKTTTTTEEE', '~~~KKKKTTTTTT', '~~ZZKKKKTTTT', '~ZZZZZKK', '~ZZZZZZ', '~~~~~~~~~~~~~~~~~'],
+  P: { sekiC: [33, 56], echizen: [15, 50], haka: [22, 45], kaga: [30, 32], yama: [41, 45], etchu: [56, 31], sekiE: [82, 22] }, home: 'echizen',
+  geo: { sekiC: [136.55, 35.72], echizen: [136.22, 36.0], haka: [136.25, 36.12], kaga: [136.65, 36.56], yama: [136.75, 36.2], etchu: [137.21, 36.68], sekiE: [137.86, 37.02] },
+  mounts: [[52, 42, 6, 3], [66, 32, 3, 3], [27, 40, 2, 2], [40, 34, 3, 2]], woods: [[37, 41, 3, 2], [47, 33, 3, 2], [34, 24, 3, 3], [62, 38, 4, 2], [72, 24, 3, 3]],
+  roads: [[[33, 55], [33, 53], [15, 53], [15, 51]], [[22, 53], [22, 46]], [[33, 53], [33, 36], [30, 36], [30, 33]], [[33, 48], [41, 48], [41, 46]], [[33, 36], [56, 36], [56, 32]], [[56, 36], [74, 36], [74, 28], [82, 28], [82, 23]]],
+  marks: { sekiC: 'G', echizen: 'K', haka: 'R', kaga: 'K', yama: 'O', etchu: 'K', sekiE: 'G' },
+  enc: (k, t) => t === 'forest' ? 'hokuF' : 'ZK'.includes(k) ? 'hokuW' : 'hokuE',
+});
+{ const open = (id, x, y) => { const t0 = STORY[id].tile; STORY[id].tile = (n, p, a, b) => (n === 'fGate' && a === x && b === y) ? ['fGate', 1] : t0(n, p, a, b); };
+  const C = REG.chubu.P.sekiE, H = REG.hokuriku.P.sekiC; open('chubu', ...C); open('hokuriku', ...H);
+  STORY.chubu.warps.push({ x: C[0], y: C[1], to: 'hokuriku', tx: H[0], ty: H[1] - 1, dir: 'up', sfx: 'step', cond: async () => { if (flag('ch5')) return true; await say('越前へ 抜ける 関所だ。||「尾張の お勢さまの|お許しの ない 者は|通す ことが ならぬ」'); return false; } });
+  STORY.hokuriku.warps.push({ x: H[0], y: H[1], to: 'chubu', tx: C[0], ty: C[1] + 1, dir: 'down', sfx: 'step' });
+  STORY.hokuriku.objects.push(look(...REG.hokuriku.P.sekiE, ['越後の 関所だ。||「この先、うわばみが 出る。|雪が 解けるまで 通れぬ」|と 札が 出ている。']),
+    look(...REG.hokuriku.P.haka, async () => {
+      if (!flag('yoshisada')) { await say('苔むした 墓だ。||『新田 義貞 ここに 眠る』'); await say('墓石に、一振りの 剣が|深く 突き立っている。'); }
+      if ((await ask('剣を 抜いて みますか？')) !== 0) return; SND.sfx('bump'); G.shake = 0.2;
+      await say('びくとも しない。||まるで、まだ 抜く 時では|ないと 言う ようだ。'); if (!flag('yoshisada')) { setFlag('yoshisada'); Save.auto(); } }));
+}
+
+/* ---------------- 越前 ---------------- */
+lateTown('hokuriku', 'echizen', 'echizen', '越前の城下', { w: 24, h: 15, entry: 11, streets: [5, 11], price: 32, arms: L_ARMSH, armsHello: '越前は 刃物の 国よ。|鎌でも 刀でも 任せな。',
+  b: [['inn', 2, 1, 6, 'N', 'R'], ['shop', 10, 1, 4, 'I'], ['arms', 16, 1, 5, 'A'], ['house', 3, 7, 5, 'D', 'R']], deco: [[15, 8, 'o'], [18, 8, 'j']], looks: [[15, 8, ['井戸だ。|雪どけの 冷たい 水だ。']], [18, 8, ['笠を かぶった|お地蔵さまだ。']]],
+  houses: { house: { name: '紙すきの家', npcs: [{ id: 'k', sprite: 'kamezasa', name: '紙すきの おばば', x: 3, y: 2, dir: 'down', talk: say1('紙すきの おばば', () => flag('hokuDone') ? '加賀の 火が 止まったとな。||襖紙の 注文が どっさりじゃ。|建て直しで 大忙しよ。' : '北の 外れに、新田 義貞さまの|お墓が ある。||刺さった 剣は、どんな|力持ちでも 抜けんのじゃ。') }] } },
+  npcs: [
+    { id: 'm1', sprite: 'traveler', name: '旅の男', x: 8, y: 12, wander: true, radius: 2, talk: say1('旅の男', () => flag('hokuDone') ? '加賀の 火付けが|捕まったって！||これで 安心して|商いに 行ける。' : '加賀の 城下は 北だ。|だが 行くのは よしな。||毎晩、どこかの 家が|燃えて いるんだ。') },
+    { id: 'm2', sprite: 'man2', name: '荷車引き', x: 16, y: 12, wander: true, radius: 2, talk: say1('荷車引き', () => flag('hokuDone') ? '材木の 値が 元に 戻った。|これで 冬支度が できる。' : '材木を 加賀へ 運ぶのさ。|値は 去年の 十倍だ。||木こりの 小屋は、加賀へ|上る 道の 東の 山だよ。') },
+  ],
+  onEnter: async () => { if (flag('hokuIn')) return; setFlag('hokuIn'); await chapterCard('第六章', '北陸'); await Z(null, '北の 空が、夜でも ないのに|うっすらと 赤い。'); await Z(N.ogin, '加賀の 方だね。||……材木の 値が 上がる 所には、|必ず もうけてる やつが いる。'); Save.auto(); },
+});
+
+/* ---------------- 越中 ---------------- */
+lateTown('hokuriku', 'etchu', 'etchu', '越中の町', { w: 22, h: 14, entry: 10, streets: [5, 10], price: 34, arms: L_ARMSH, armsHello: '立山の 雪で 冷やした|刃物だよ。',
+  b: [['arms', 2, 1, 5, 'A'], ['inn', 9, 1, 5, 'N', 'R'], ['shop', 16, 1, 4, 'I'], ['house', 3, 6, 5, 'D', 'R']], deco: [[13, 7, 'o'], [16, 7, 'p'], [17, 7, 'p'], [18, 7, 'p'], [16, 8, 'p'], [17, 8, 'p'], [18, 8, 'p']], looks: [[13, 7, ['井戸だ。|立山の 雪どけ水が 湧く。']]],
+  houses: { house: { name: '薬売りの家', npcs: [{ id: 'ku', sprite: 'kusuri', name: '薬売り', x: 3, y: 2, dir: 'down', talk: () => kusuriTalk() }] } },
+  npcs: [
+    { id: 'm1', sprite: 'man1', name: '油しぼりの男', x: 6, y: 11, wander: true, radius: 2, talk: say1('油しぼりの男', () => flag('hokuDone') ? '今度は 灯りに 使って|くれる 人に 売りたいね。' : '菜種の 油を しぼって|加賀へ 送ってるんだ。||近ごろは 大樽で 出る。|誰が 買うのかは、町を 回る|薬売りが 詳しいよ。') },
+    { id: 'w1', sprite: 'woman1', name: '町の娘', x: 15, y: 11, wander: true, radius: 2, talk: say1('町の娘', '東の 越後の 関所は|閉まってるの。||大きな 蛇が、娘を|さらいに 来るんですって……') },
+  ] });
+async function kusuriTalk() {
+  const K = '薬売り'; if (flag('hokuDone')) { await Z(K, 'あの 帳面が 役に|立ちましたか！||薬屋 冥利に 尽きます。'); return; }
+  if (hasItem('aburacho') || flag('suiri')) { await Z(K, '帳面は お持ちください。||……火の 用心、ですよ。'); return; }
+  if (!flag('doMet')) { await Z(K, '越中 富山の 薬売りです。||町から 町へ 回って おりますと、|いろいろな 店の 事情が|耳に 入りましてね。'); return; }
+  await Z(N.shino, '加賀で 油を 大量に|買った 店を 知らないか。'); await Z(K, 'ございますとも。||油屋に 薬を 置いた とき、|帳面を 写して おきました。'); await Z(K, '商いの 種に なるかと|思いましてね。||……火付けの 種とは。|どうか お使いください。');
+  await getItem('aburacho', '油の帳面を 受け取った！'); await evCheck();
+}
+
+/* ---------------- 木こりの 小屋（加賀の 南東の 山） ---------------- */
+mkTown('kikorigoya', '木こりの小屋', { w: 14, h: 11, entry: 7, streets: [7], edge: 'F', b: [['h', 4, 2, 6, 'D', 'R']], deco: [[2, 5, 'T'], [11, 4, 'T'], [11, 5, 'T']] });
+LATE_REG.kikorigoya = 'hokuriku';
+STORY.hokuriku.warps.push({ x: 41, y: 45, to: 'kikorigoya', tx: 7, ty: 9, dir: 'up', sfx: 'step' }); REG.hokuriku.towns.push([41, 45]);
+STORY.kikorigoya = { edges: { s: { to: 'hokuriku', x: 41, y: 46, dir: 'down' } }, warps: [], objects: [look(7, 4, ['小屋の 中は、斧と|のこぎりで いっぱいだ。']), look(11, 5, ['切り株が どこまでも 続く。||山が 丸裸だ……'])],
+  npcs: [{ id: 'ki', sprite: 'kikori2', name: '木こり', x: 5, y: 6, dir: 'down', talk: () => kikoriHTalk() }] };
+async function kikoriHTalk() {
+  const K = '木こり'; if (flag('hokuDone')) { await Z(K, 'これからは、切った 分だけ|苗を 植える ことに したよ。'); return; }
+  if (hasItem('zaishomon') || flag('suiri')) { await Z(K, 'おれの 切った 木が、|火事の おかげで 売れてたとはな。||……情けねえ。'); return; }
+  if (!flag('doMet')) { await Z(K, '材木が 飛ぶように 売れてよ。|山が 丸裸だ。||……売れすぎて、|気味が 悪いや。'); return; }
+  await Z(N.shino, '加賀で 火事が 出た 日の|ことを 聞きたい。'); await Z(K, '火事？ そう いやあ……||おれの 所に でかい 注文が|来るのは、決まって|火事の 前の 日だ。'); SND.sfx('dark'); await Z(K, '焼けて から 買うなら 分かる。||なんで 焼ける 前に、|焼けると 分かるんだ？');
+  await getItem('zaishomon', '材木の証文を 受け取った！'); await evCheck();
+}
+const evCount = () => (flag('evWa') ? 1 : 0) + (hasItem('zaishomon') ? 1 : 0) + (hasItem('aburacho') ? 1 : 0);
+async function evCheck() { const n = 3 - evCount(); await Z(null, n > 0 ? '（証は あと ' + '〇一二三'[n] + 'つ）' : '（証が 三つ そろった。|番屋の 道節に 見せよう）'); Save.auto(); }
+
+/* ---------------- 加賀の城下 ---------------- */
+const YAKE = [[9, 14, 5, 3], [16, 14, 5, 3], [23, 14, 5, 3]], AKIYA = [30, 14, 5, 3], SOMEYA = [9, 8, 6, 3];   // 三軒の 焼け跡、迎え火で 焼く 空き家、次に 狙われる 染物屋
+const hokuYoru = () => flag('hokuYo') && !flag('hokuDone');
+const HIRU = c => () => !hokuYoru() && (!c || c());   // 夜の 間は 町の 者は 家の 中
+lateTown('hokuriku', 'kaga', 'kaga', '加賀の城下', { w: 38, h: 24, entry: 18, streets: [6, 12, 18, 21], pave: true, price: 34, arms: L_ARMSH, armsHello: '百万石の 城下の 刀だ。|飾りじゃ ねえぞ。',
+  b: [['toiya', 2, 1, 11, 'B', 'K'], ['ban', 15, 2, 5, 'D', 'K'], ['inn', 22, 2, 6, 'N', 'R'], ['shop', 30, 2, 5, 'I'], ['kome', 2, 8, 5, 'D', 'R'], ['some', 9, 8, 6, 'D', 'K'], ['arms', 17, 8, 5, 'A'], ['juku', 24, 8, 5, 'D', 'R'], ['ame', 31, 8, 4, 'D'], ['akiya', 30, 14, 5, 'D', 'R']],
+  deco: [[14, 4, 'l'], [21, 4, 'l'], [7, 15, 'o'], [22, 19, 's']], looks: [[7, 15, ['井戸だ。|火消しの 桶が 並んで いる。']], [22, 19, ['高札だ。||『火を 使う 荒武者を 見た|者は、奉行所へ 知らせよ』']],
+    [32, 16, () => say(flag('mukaebi') ? '道節が 迎え火で 焼いた|空き家の 跡だ。' : '長く 使われて いない|空き家だ。')]],
+  houses: {
+    ban: { name: '番屋', npcs: [{ id: 'doset', sprite: 'dosetsu', name: '荒武者', x: 3, y: 2, dir: 'down', cond: HIRU(() => !flag('hokuDone')), talk: () => dosetTalk() }], gold: 300 },
+    kome: { name: '米屋', npcs: [{ id: 'k', sprite: 'merchant', name: '米屋', x: 3, y: 2, dir: 'down', cond: HIRU(), talk: say1('米屋', () => flag('hokuDone') ? '問屋が つぶれて、地面が|戻って きたよ。||また 自分の 店だ。' : 'この 地面か？|去年、材木問屋に 売ったよ。||今は 店賃を 払って、|同じ 所で 商ってるのさ。') }] },
+    some: { name: '染物屋', npcs: [{ id: 'so', sprite: 'some', name: '染物屋の おかみ', x: 3, y: 2, dir: 'down', cond: HIRU(), talk: say1('染物屋の おかみ', () => flag('hokuDone') ? '屋根が 焦げただけで|すみました。||父の 工房を、|ありがとう ございます。' : '父の 残した 工房です。||番頭さんが 何度 見えても、|お返事は 同じですよ。') }] },
+    juku: { name: '寺子屋', npcs: [{ id: 'j', sprite: 'oldman', name: '寺子屋の 師匠', x: 3, y: 2, dir: 'down', cond: HIRU(), talk: say1('寺子屋の 師匠', () => flag('hokuDone') ? '子どもたちに、火の|用心を 教えて おるよ。' : 'ここは 材木問屋の 持ち家で、|ただで 貸して くれて おる。||評判を 気に する 人でな。') }] },
+    ame: { name: '飴屋', npcs: [{ id: 'a', sprite: 'man2', name: '飴屋', x: 3, y: 2, dir: 'down', cond: HIRU(), talk: say1('飴屋', () => flag('hokuDone') ? 'さあ さあ、飴だよ！|今夜は 祭りだ！' : '売れる もんなら 売りたいね。||ここは お城の 土地を|借りてる だけ なんだよ。') }] },
+  },
+  npcs: [
+    { id: 'm1', sprite: 'man1', name: '町人', x: 14, y: 13, wander: true, radius: 3, cond: HIRU(), talk: say1('町人', () => flag('hokuDone') ? '火付けの 侍が、町を|救って くれるとはなあ。||……疑って、悪い ことを|しちまった。' : 'もう 三軒も 焼けたんだ。||火を 使う 侍を 見た。|きっと あいつが 火付けだ！') },
+    { id: 'w1', sprite: 'woman2', name: '町の女', x: 25, y: 13, wander: true, radius: 3, cond: HIRU(), talk: say1('町の女', () => flag('hokuDone') ? 'ようやく ぐっすり|眠れるわ。' : '火付けの 侍なら、北の 通りの|番屋に いるわ。||おお 怖い。どうして|お奉行さまは 捕まえないの？') },
+    { id: 'm2', sprite: 'man2', name: '大工', x: 26, y: 19, wander: true, radius: 3, cond: HIRU(), talk: say1('大工', () => flag('hokuDone') ? '三軒とも、材木は 問屋の|蔵から 出た ただの 品だ。||腕に よりを かけて|建て直すぜ！' : '材木は 越前との 境の 山から|来る。||いつ、誰が 買ったかなら、|木こりが 知ってるだろうよ。') },
+    { id: 'c1', sprite: 'child', name: '子ども', x: 11, y: 19, wander: true, radius: 2, cond: HIRU(), talk: say1('子ども', () => flag('hokuDone') ? '道節の 兄ちゃん、|かっこよかった！' : 'ゆうべ、ごろごろって|音が したよ。||雷さまかなあ。') },
+    { id: 'y1', sprite: 'man1', name: '焼け出された 桶屋', x: 11, y: 17, dir: 'down', cond: HIRU(), talk: say1('焼け出された 桶屋', () => flag('hokuDone') ? '新しい 家が 建つんだ。|また 桶を 作れるよ。' : 'じいさんの 代からの|土地だったんだ。||いくら 積まれても、|手放す 気は なかったのに……') },
+    { id: 'y2', sprite: 'kamezasa', name: '焼け出された 豆腐屋', x: 18, y: 17, dir: 'down', cond: HIRU(), talk: say1('焼け出された 豆腐屋', () => flag('hokuDone') ? '明日から また|豆腐を 売るよ！' : '問屋の 番頭が 三度 来た。||三度とも、塩を まいて|追い返して やったさ。') },
+    { id: 'y3', sprite: 'oldman', name: '焼け出された 飾り職人', x: 25, y: 17, dir: 'down', cond: HIRU(), talk: say1('焼け出された 飾り職人', () => flag('hokuDone') ? '道節さまの 刀の 鍔を|作らせて もらおう。' : 'ここを 売れと 言われて、|断った。||火が 出たのは、|その 三日 あとじゃ。') },
+    { id: 'y4', sprite: 'man2', name: '焼け出された 傘屋', x: 30, y: 19, dir: 'left', cond: HIRU(() => flag('kasaYake')), talk: say1('焼け出された 傘屋', () => flag('hokuDone') ? '傘も 家も 張り直しだ。|よし、やるぞ！' : '川向こうの うちまで|焼けちまった。||問屋の 番頭を 追い返した|ばかり だったのに……') },
+    { id: 'bt', sprite: 'merchant', name: '問屋の 番頭', x: 7, y: 5, dir: 'down', cond: HIRU(() => !flag('hokuDone')), talk: say1('問屋の 番頭', '材木なら いくらでも|ございますよ。||焼けた お宅には|お安く……へっへっへ。') },
+  ] });
+STORY.kaga.onEnter = STORY.echizen.onEnter;   // 越前に 寄らずに 着いても 章の 札を 出す
+STORY.kaga.tint = () => hokuYoru() ? { c: flag('hiMoe') ? 'rgba(150,60,50,0.42)' : 'rgba(30,24,84,0.42)' } : null;
+{ const inR = (r, x, y) => x >= r[0] && x < r[0] + r[2] && y >= r[1] && y < r[1] + r[3], yk = (x, y) => { const h = hash2(x, y, 77); return [h < 0.28 ? 'yake1' : h < 0.45 ? 'yake2' : 'yake0', 1]; };
+  const t0 = STORY.kaga.tile; STORY.kaga.tile = (n, p, x, y) => {
+    { const r = YAKE.find(r => inR(r, x, y)); if (r) { const cx0 = x === r[0] || x === r[0] + r[2] - 1, cy0 = y === r[1] || y === r[1] + r[3] - 1; return (cx0 && cy0 && hash2(x, y, 31) < 0.6) || (cy0 && hash2(x, y, 32) < 0.2) ? [n, p] : yk(x, y); } }   // 縁は 崩れて いる
+    if (flag('mukaebi') && inR(AKIYA, x, y)) return x === 32 && y === 16 ? ['yake1', 0] : yk(x, y);
+    if (flag('hiMoe') && !flag('mukaebi') && inR(SOMEYA, x, y) && y < SOMEYA[1] + 2) return TILE['hi_' + n] ? ['hi_' + n, 0] : [n, p];
+    return t0 ? t0(n, p, x, y) : [n, p]; }; }
+STORY.kaga.objects.push(look(18, 15, async () => {
+  if (flag('hokuDone')) { await say('焼け跡は 片づけられ、|新しい 柱が 立ち始めている。'); return; }
+  await say('豆腐屋の 焼け跡だ。|灰に、車輪の 跡が 残って いる。'); await say('跡は、一本 だけだ。||荷車なら 二本 つく|はずだが……');
+  if (flag('doMet') && !flag('evWa')) { setFlag('evWa'); SND.sfx('ok'); await Z(null, '車輪の 跡を 書き留めた。'); await evCheck(); } }),
+  look(11, 15, ['桶屋の 焼け跡だ。|油の 匂いが する。']), look(25, 15, ['飾り職人の 焼け跡だ。|油の 匂いが する。']));
+// 材木問屋の 表：昼は 番頭が 立ちふさがり、夜は 蔵へ 入れる
+STORY.kaga.warps.push({ x: STORY.kaga.doors.toiya[0], y: STORY.kaga.doors.toiya[1], to: 'zai1', tx: 0, ty: 0, dir: 'up', sfx: 'door', cond: async () => { if (flag('mukaebi') && !flag('hokuDone')) return true; await say(flag('hokuDone') ? '戸に 封が してある。||『加賀藩 お取り調べ中』' : '材木問屋だ。||『本日 売り切れ』と|札が 出ている。'); return false; } });
+for (const w of STORY.kaga.warps) if (/^(kaga_|shop_|arms_)/.test(w.to) && !w.cond) w.cond = async () => { if (!hokuYoru()) return true; await say('戸が 閉まって いる。||今は 夜中だ。'); return false; };
+
+async function dosetTalk() {
+  const D = N.dosetsu;
+  if (!flag('doMet')) {
+    await Z('荒武者', '火の 匂いに 寄って 来たか。||拙者に 構うな。|火傷を するぞ。'); await Z(N.shino, '町の 者は、あんたを|火付けだと 言ってる。'); await Z(D, '拙者は 火付盗賊改め、|犬山 道節。||火付けを 追う 者が、|火遁を 使う。……笑え。');
+    SND.sfx('shine'); await Z(null, '信乃の 懐で、『忠』の 玉が|かすかに 熱を 帯びた。'); await Z(D, '証が 三つ 要る。||焼け跡、材木の 出どころ、|油の 出どころだ。'); await Z(D, '拙者が 出歩けば 町が 騒ぐ。||……おぬしらに、|頼めるか。'); setFlag('doMet'); Save.auto(); return; }
+  if (!flag('suiri')) {
+    if (evCount() < 3) { const l = [flag('evWa') ? null : '焼け跡', hasItem('zaishomon') ? null : '材木の 出どころ', hasItem('aburacho') ? null : '油の 出どころ'].filter(Boolean); await Z(D, '残る 証は、' + (l.length > 1 ? '|' : '') + l.join('と、|') + 'だ。'); return; }
+    removeItem('zaishomon'); removeItem('aburacho'); await Z(D, '車輪の 跡が、一本。|……荷車では ないな。'); await Z(D, '火事の 前の 日に 材木を 買い、|油を 大樽で 買った 店……'); await Z(N.shino, '材木問屋か！'); await Z(D, 'だが、紙だけでは|白を 切られる。||火を 放つ 所を|押さえねば ならぬ。');
+    await Z(D, '焼けた 三軒には、|似た ところが ある はずだ。||町で 聞いて、次に|燃える 家を 読め。'); setFlag('suiri'); Save.auto(); return; }
+  const c = [['kome', '米屋'], ['some', '染物屋'], ['juku', '寺子屋'], ['ame', '飴屋']].filter(([k]) => !flag('hz_' + k));
+  const i = await ask('今夜は どこを 見張る？', [...c.map(x => x[1]), 'まだ 分からない'], { name: D }); if (i < 0 || i >= c.length) return;
+  if (c[i][0] === 'some') { await someNight(); return; }
+  setFlag('hz_' + c[i][0]); await Z(D, c[i][1] + 'だな。よし、|日が 暮れたら 張りこむぞ。'); await fadeTo(1, 700); SND.stopBgm(); SND.sfx('fire'); await Z(null, 'その 夜――||' + c[i][1] + 'には、|誰も 来なかった。');
+  if (!flag('kasaYake')) { setFlag('kasaYake'); await Z(null, '火の手は、川向こうの|傘屋から 上がった！'); } else await Z(null, 'かわりに、町外れの|物置が 燃えた。');
+  healLiving(); loadMap('kaga_ban', 3, 3, 'up'); await fadeTo(0, 700); SND.bgm(G.map.def.bgm); await Z(D, '読み違えたか。||……けが人が 出なかった|だけでも よしと しよう。'); await Z(D, '焼けた 家の 者に、もう 一度|話を 聞いて まいれ。'); Save.auto();
+}
+
+/* ---------------- 夜の 待ち伏せ と 迎え火 ---------------- */
+async function someNight() {
+  const D = N.dosetsu, [sx, sy] = STORY.kaga.doors.some; await Z(D, '染物屋……。|土地を 売るのを|断り続けている 家だ。'); await Z(D, '読めたな。|日が 暮れたら 張りこむぞ。');
+  await fadeTo(1, 700); setFlag('hokuYo'); healLiving(); loadMap('kaga', sx + 2, 12, 'left'); SND.bgm('night'); await fadeTo(0, 700);
+  await Z(null, 'その 夜。||一行は 染物屋の 前で|息を ひそめた。'); SND.sfx('dark'); await Z(null, 'ごろ、ごろ、ごろ……||車輪の 音が|近づいて くる。');
+  const bo = { type: 'boss', spr: 'rinnyudo', x: sx - 7, y: 12, scale: 0.4 }; G.map.objects.push(bo); G.shake = 0.4;
+  if (!DEBUG.fast) for (let i = 0; i < 40; i++) { bo.x = sx - 7 + i * 0.125; await sleep(30); } bo.x = sx - 2;
+  await Z(N.rin, '燃えろ、燃えろ！||土地を 売らぬ 家は、|灰に なれ！'); SND.sfx('fire'); G.whiteFlash = 0.3; G.shake = 0.6; setFlag('hiMoe'); G.map.objects = G.map.objects.filter(o => o !== bo);
+  await fadeTo(1, 120); loadMap('kaga', G.pl.x, G.pl.y, 'left'); await fadeTo(0, 120); SND.sfx('fire'); await Z(null, '染物屋の 屋根に、|火が 移った！||風が、町の 方へ 吹いている！');
+  scenePause('kaga1');
+}
+SCENES.kaga1 = { map: 'kaga', goal: '道節に 声を かけよう！', hide: '*', npcs: [
+  ['dosetB', 'dosetsu', () => N.dosetsu, 17, 12, 'left', () => mukaebiEvent()],
+  ['mA', 'man1', () => '町人', 20, 13, 'left', () => say('あの 侍だ！|やっぱり あいつが|火を つけたんだ！', { name: '町人' })], ['mB', 'woman2', () => '町の女', 21, 12, 'left', () => say('このままじゃ、|町じゅうが 燃えちゃう！', { name: '町の女' })],
+  ['mC', 'some', () => '染物屋の おかみ', 10, 13, 'right', () => say('父の 工房が……！', { name: '染物屋の おかみ' })]] };
+async function mukaebiEvent() {
+  const D = N.dosetsu; await Z(D, '風下の 空き家を 焼く。|どいて いろ。'); await Z('町人', '気でも 狂ったか！||火に 火を つける 気か！'); await Z(D, '火は、燃える 物が|無くなれば 止まる。||……拙者を 信じろ。');
+  await Pic.show('mukaebi'); SND.sfx('fire'); G.shake = 0.6; await say('火遁――迎え火！', { name: D }); SND.sfx('fire'); await say('道節の 炎が、空き家を|先に 焼きつくした。||行き場を 失った 火は、|通りの 手前で 止まった！'); Pic.hide();
+  setFlag('mukaebi'); G.flags.hiMoe = false; delete G.flags.hiMoe; await fadeTo(1, 200); loadMap('kaga', G.pl.x, G.pl.y, G.pl.dir); await fadeTo(0, 400);
+  await Z('町人', '……止まった。||火付けの 侍が、|町を 救った……！'); await Z(D, '輪入道は、材木問屋の|蔵へ 逃げこんだ。||追うぞ！'); sceneClose(); Save.auto();
+}
+
+/* ---------------- 材木問屋の 蔵 ---------------- */
+mkMaze('zai1', '材木問屋の 蔵', 'hokuriku', { cw: 9, ch: 6, seed: 3, kind: 'in', bgm: 'castle', enc: 'zaimoku', back: { to: 'kaga', x: STORY.kaga.doors.toiya[0], y: STORY.kaga.doors.toiya[1] + 1 }, chests: [{ item: 'kagagusoku' }, { gold: 3000 }, { item: 'kujaku' }, { item: 'toyama', n: 3 }] });
+{ const w = STORY.kaga.warps.find(w => w.to === 'zai1'); [w.tx, w.ty] = MAPS.zai1.entry; }
+mkHall('zai2', '材木問屋の 奥の間', 'hokuriku', { from: 'zai1', kind: 'in', bgm: 'dungeon2',
+  npcs: [{ id: 'toiya', sprite: 'toiya', name: N.toiya, x: 8, y: 3, dir: 'left', cond: () => !flag('hokuDone'), talk: () => rinEvent() }],
+  objects: [{ type: 'boss', spr: 'rinnyudo', x: 6, y: 3, scale: 0.45, block: true, cond: () => !flag('rinDone'), run: () => rinEvent() }, look(5, 0, ['油の 大樽が 並んで いる。']), look(7, 0, ['材木が 天井まで|積んで ある。'])] });
+async function rinEvent() {
+  const T = N.toiya; if (flag('rinDone')) return;
+  await Z(T, '家が 焼ければ 材木が 売れる。||土地も 安く 手に 入る。|火事ほど よい 商いは|ございません。'); await Z(N.rin, 'ぐはは！|次は 城下を まるごと|燃やして くれるわ！'); await Z(N.dosetsu, '拙者の 火で お前は 焼けぬ。||……信乃どの、水だ。|水で 消せ！');
+  const r = await fight(['rinnyudo'], { boss: true, bgm: 'boss2', bg: 'rouka', intro: '輪入道が おそいかかってきた！', winText: '輪入道の 炎は 消えた！' }); if (r !== 'win') return;
+  setFlag('rinDone'); SND.sfx('die'); await Z(null, '焼け焦げた 車輪が、|からん、と 倒れた。'); scenePause('kaga2');
+}
+SCENES.kaga2 = { map: 'zai2', goal: '道節に 声を かけよう。', hide: '*', npcs: [
+  ['dosetB', 'dosetsu', () => N.dosetsu, 6, 3, 'down', () => dosetJoin()],
+  ['toiyaB', 'toiya', () => N.toiya, 8, 3, 'left', () => say('うちの 店は、とうに|火の車だった……。||だから 本物の 火の車に、|すがったのよ。', { name: N.toiya })]] };
+async function dosetJoin() {
+  const D = N.dosetsu; await Z(D, '帳面が あった。||もうけは すべて、江戸の|越後屋へ 流れて いる。|荷は 紀伊の 湊からだ。'); await Z(D, '……上役から 文が 来て おる。||『材木問屋には、|手を 出すな』と。'); await Z(null, '道節は 文を 破り、|火に くべた。'); await Z(D, '拙者の 忠は、上役で なく|民に ある。');
+  if (!G.bag.chu) addItem('chu'); SND.sfx('shine'); G.whiteFlash = 0.4; await Z(null, '『忠』の 玉が 信乃の 懐から|飛び出し、道節の 手の 中で|赤く 輝いた！'); await Z(D, '……この 玉。||拙者を、待って|おったのか。'); await Z(N.shino, '道節。おれたちと 来い。'); await Z(D, '承知。|江戸までの 道は、|拙者が 知って おる。');
+  delete G.flags.scene; delete G.flags.hokuYo; setFlag('chuBack'); setFlag('hokuDone'); G.npcs = [];
+  const m = joinParty('dosetsu', 1); if (m) { m.w = 'hikeshito'; m.a = 'kagagusoku'; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); } refreshFollowers(); SND.stopBgm(); await SND.jingle('join'); await Z(null, '犬山道節が 仲間に くわわった！');
+  await Z(null, '（戦いで 傷を うけると、道節に|怒りが 溜まる。||満ちると「変化」で|火の 型に なれる）'); await benchPick();
+  await fadeTo(1, 700); healLiving(); loadMap('kaga', 18, 20, 'down'); await fadeTo(0, 700); await Z(null, '夜が 明けた。||加賀の 空から、|赤い 色が 消えて いた。'); await Z(N.ogin, '越後屋、ねえ。||紀伊で 腐ってる みかん、|覚えてるかい？'); await Z(N.ogin, '江戸の 越後屋が、値を|つり上げてる 品だよ。||湊へ 戻ろう。でかい|商いの 匂いが するんだよ！'); Save.auto();
+}
+function hokuGoal() {
+  const f = flag, w = worldSpot(), here = w && w[0] === 'hokuriku';
+  if (!f('hokuIn')) return '美濃の 東の 道を|北へ 登り、越前へ。||加賀の 火事を 調べよう。'; if (f('mukaebi')) return '加賀の 材木問屋の 蔵へ。||奥に 輪入道が いる！'; if (!f('doMet')) return '加賀の 城下の 番屋に、|火を 使う 侍が いる。||会って みよう。';
+  if (!f('suiri')) return evCount() < 3 ? '火付けの 証を 集めよう。||残りは ' + [f('evWa') ? null : '焼け跡', hasItem('zaishomon') ? null : '材木', hasItem('aburacho') ? null : '油'].filter(Boolean).join('・') + 'だ。' : '証が そろった。||加賀の 番屋の 道節に|見せよう。';
+  return '次に 燃える 家を 読もう。||焼け出された 三人の 話に、|似た ところが ある。';
+}
+// 目標：お勢の 後は 北陸へ。すでに 江戸へ 渡った 記録では、関東の 後に 回す
+{ const g0 = goalLate; goalLate = function () { const f = flag, w = worldSpot();
+  if (f('ch5') && !f('hokuDone') && ((!f('funeDone') && !f('funeArashi')) || f('ch6') || (w && w[0] === 'hokuriku'))) { if (!(f('shi2') && !f('teiBack') && w && w[0] === 'shikoku')) return hokuGoal(); }
+  return g0(); }; }
+// 紀伊の みかん船は、北陸の 後に 出る（もう 江戸へ 渡った 記録は そのまま）
+{ const k = STORY.kii.npcs.find(n => n.id === 'kino'), c0 = k.cond; k.cond = () => c0() && (flag('hokuDone') || flag('funeArashi')); }
+
+/* 尼僧（新しい 地方には 必ず 置く）：その 地方の 目標だけを 言う */
+STORY.echizen.npcs.push({ id: 'ama', sprite: 'ama', name: '旅の尼僧', x: 13, y: 9, dir: 'down', noFright: true, cond: () => !flag('hokuDone'), talk: async () => {
+  const A = { name: '旅の尼僧' }; if (flag('ama_echizen')) { await say('火を 放つ 者を、|見つけ出しなさい。', A); return; }
+  await say('（前にも 会った 尼僧だ……）'); await say('加賀の 空が、夜ごと|赤く 泣いて います。', A); await say('火を 放つ 者を、|見つけ出しなさい。', A); setFlag('ama_echizen');
+  if (G.bag.kibutsu) { SND.sfx('shine'); await say('信乃の 懐で、木仏が|ほんのり 温かく なった。'); } Save.auto(); } });
+
+/* 出来事の 後の 言葉（中部・関東） */
+for (const [m, id, c, t] of [['mino', 'm1', () => flag('ch5') && !flag('hokuDone'), '北の 山を 越えると 越前だ。||その 先の 加賀が、毎晩|燃えて いるそうだよ。'], ['mikawa', 'm', () => flag('ch5') && !flag('hokuDone') && !flag('funeDone'), '加賀へ 行った 仲間が、|焼け出されて 帰って きた。||材木は 十倍の 値だとさ。']]) {
+  const n = STORY[m].npcs.find(n => n.id === id), t0 = n.talk; n.talk = async () => c() ? say(t, { name: n.name }) : t0(); }
+
+/* 地図の 仕上げ（lateMapsDone と 同じ） */
+{ const id = 'hokuriku'; placeTownMons(id); const t1 = STORY[id].tile; STORY[id].tile = (n, p, x, y) => { const t = t1(n, p, x, y), nm = Array.isArray(t) ? t[0] : t, ps = Array.isArray(t) ? t[1] : p; if (nm === 'fTown' && TILE.fTownH) return ['fTownH', ps]; if (nm === 'fVillage' && TILE.fVillageH) return ['fVillageH', ps]; return t; };
+  for (const k of ['echizen', 'kaga', 'etchu']) { placeFieldTera(id, k, REG[id].P[k]); if (FIELD_TERA[k]) LATE_REG['tera_' + k] = id; } }
+MAPS.hokuriku.bgm = MAPS.chubu.bgm; MAPS.kaga.bgm = 'miyako';
+BEAD_MET.dosetsu = ['doMet', 'chuBack'];
+
+/* 前の 版の 記録：古い 中国編で 加わった 道節は、北陸で 会い直す。持っていた 物は 袋へ 戻す */
+{ const a0 = applySave; applySave = function (d) { const f = d.flags || (d.flags = {});
+  if (!f.hokuDone) { for (const k of ['party', 'reserve']) for (const m of (d[k] || []).filter(m => m.id === 'dosetsu')) { d[k] = d[k].filter(x => x !== m); for (const it of [m.w, m.a]) if (it && it !== 'dosetsuto') (d.bag || (d.bag = {}))[it] = (d.bag[it] || 0) + 1; } delete f.chuBack; delete f.jigen; }
+  a0(d); }; }
+/* テスト用の 始まり：?test=ch5h（北陸の 手前） ch5h2（番屋の 推理の 前） */
+{ const l0 = latePreset; latePreset = function (t) { const h = /^ch5h/.test(t), d = l0(h ? 'ch6' : t); if (h) { [d.map, d.x, d.y] = ['chubu', 36, 12]; d.gold = 12000;
+    if (t === 'ch5h2') { for (const k of ['hokuIn', 'doMet', 'evWa', 'suiri']) d.flags[k] = true; [d.map, d.x, d.y] = ['kaga', 17, 6]; } }
+  else if (+t[2] >= 6) { for (const k of ['hokuIn', 'doMet', 'evWa', 'suiri', 'mukaebi', 'rinDone', 'hokuDone', 'chuBack']) d.flags[k] = true; const G0 = G.flags; G.flags = d.flags; const m = newMember('dosetsu', 34); m.w = 'enmatou'; m.a = 'hotokedo'; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); G.flags = G0; d.reserve.push(m); }
+  return d; }; }
+
+/* =====================================================================
+   道節の 七曜（2026-12-21 船長）：剣豪。傷を うけると 怒りが 溜まり、満ちると 月火水木金土日の 型に「変化」する。
+   ・型は 戦いが 終わるまで 続く。変化の 間は 怒りは 溜まらない。倒れると 解ける
+   ・火＝加入から　木＝姥捨山　水＝四国の 札所　土＝鹿児島の 示現流　日＝吉岡道場。月（東北）と 金（剣豪の国）は その 章を 作る 時に
+   ===================================================================== */
+JOB.dosetsu = '剣豪';
+MEMBERS.dosetsu.learn = [];
+MEMBERS.dosetsu.cls = [{ name: '火付盗賊改め' }, { name: '忠の剣豪', bonus: { hp: 6, atk: 3, def: 1 } }, { name: '示現流の剣豪', bonus: { hp: 10, atk: 4, agi: 1 } }];
+MEMBERS.dosetsu.clsDef = () => flag('jigen') ? 2 : flag('chuBack') ? 1 : 0;
+const yoLv = () => { const m = B && B.party.find(m => m.id === 'dosetsu'); return m ? m.lv + (yoOf(m) === '日' ? 5 : 0) : 1; };
+const yoSk = o => { const [a, b] = o.p; Object.defineProperty(o, 'pow', { enumerable: true, get: () => [Math.round(a[0] + a[1] * yoLv()), Math.round(b[0] + b[1] * yoLv())] }); return o; };
+Object.assign(SKILLS, {
+  yo_katon: yoSk({ name: '火遁の術', mp: 9, target: 'enemies', kind: 'magic', elem: 'fire', p: [[18, 2.2], [24, 2.8]], desc: '炎で 敵すべてを 焼く' }),
+  yo_karyu: yoSk({ name: '火炎竜', mp: 12, target: 'enemy', kind: 'magic', elem: 'fire', p: [[40, 4.4], [50, 5]], desc: '炎の 竜が 敵ひとりを のみこむ' }),
+  yo_mizu: yoSk({ name: '回復の水', mp: 6, target: 'ally', kind: 'heal', p: [[50, 3.6], [64, 4.2]], verb: 'を 注いだ！', desc: '味方ひとりの 傷を いやす' }),
+  yo_gedoku: { name: '解毒水', mp: 6, target: 'party', kind: 'cureall', verb: 'を まいた！', desc: '味方すべての 毒・眠り・呪いを 治す' },
+  yo_sosei: { name: '蘇生水', mp: 20, target: 'dead', kind: 'revive', pow: 0.5, rate: 1, verb: 'を 注いだ！', desc: '倒れた 仲間を 呼び戻す' },
+  yo_konoha: { name: '木の葉隠れ', mp: 0, target: 'party', kind: 'escape', desc: 'かならず 逃げる。大将からも 逃げられる' },
+  yo_kodama: { name: '木霊返し', mp: 8, target: 'enemies', kind: 'kodama', verb: '！', desc: '木霊が 毎ターン 敵すべてを 打つ' },
+  yo_doton: { name: '土遁の術', mp: 5, target: 'none', kind: 'hide', verb: '！', desc: '土に 隠れる。攻めるか 一人に なると 見つかる' },
+  yo_tonbo: { name: '蜻蛉', mp: 5, target: 'enemy', kind: 'phys', mult: 3, acc: 1, uses: 3, desc: '一の太刀。一つの 戦いに 三度まで' },
+});
+const YO_KATA = [['月', () => false, []], ['火', () => true, ['yo_katon', 'yo_karyu']], ['水', () => flag('yoMizu'), ['yo_mizu', 'yo_gedoku', 'yo_sosei']], ['木', () => flag('yoKi'), ['yo_konoha', 'yo_kodama']], ['金', () => false, []], ['土', () => flag('jigen'), ['yo_doton', 'yo_tonbo']], ['日', () => flag('yoHi'), []]];
+const YO_TXT = { 火: '火遁を 使う', 水: '傷と 病を 治す', 木: '逃げる・木霊', 土: '隠れる・蜻蛉', 日: '力が みなぎる' };
+{ const s0 = skillsOf; skillsOf = function (m) { if (m.id !== 'dosetsu') return s0(m); const k = yoOf(m), r = k && YO_KATA.find(y => y[0] === k); return r ? r[2].filter(id => !(SKILLS[id].uses && B.tonbo >= SKILLS[id].uses)) : []; };
+  const b0 = baseStat; baseStat = function (m, k, lv = m.lv) { return b0(m, k, lv === m.lv && yoOf(m) === '日' ? lv + 5 : lv); }; }
+function yoHenge(m, k) { const h0 = stat(m, 'hp'), p0 = stat(m, 'mp'); B.yo.set(m, k); B.ikari.set(m, 0); if (m.hp > 0) { m.hp += Math.max(0, stat(m, 'hp') - h0); m.mp += Math.max(0, stat(m, 'mp') - p0); } }
+{ const h0 = hurtMember; hurtMember = async function (t, v) { const a = t.hp; await h0(t, v); if (t.id !== 'dosetsu' || t.fam) return;
+    if (t.hp <= 0) { B.yo.delete(t); B.ikari.set(t, 0); B.hid.delete(t); return; } if (yoOf(t) || a <= t.hp) return;
+    const p = B.ikari.get(t) || 0, n = Math.min(100, p + 25 + Math.round((a - t.hp) / stat(t, 'hp') * 60)); B.ikari.set(t, n); if (p < 100 && n >= 100) await out('道節の 怒りが 満ちた！\n（「変化」で 型を 選べる）', 600); };
+  const e0 = enemyAct; enemyAct = async function (e) { if (B.hid.size && B.party.every(m => m.hp <= 0 || B.hid.has(m))) { B.hid.clear(); await out('道節は 見つかって しまった！', 500); } B.eTurn = true; try { return await e0(e); } finally { if (B) B.eTurn = false; } };
+  const p0 = partyAct; partyAct = async function (a) { const m = a.who, s = a.type === 'skill' && SKILLS[a.skill];
+    if (s && s.kind === 'hide') { if (!canPay(m, s)) { await out('気が たりない！', 500); return; } payFor(m, s); B.hid.add(m); SND.sfx('dark'); await out(mName(m) + 'は 土の 中へ 姿を 消した！', 600); return; }
+    if (s && s.kind === 'kodama') { if (!canPay(m, s)) { await out('気が たりない！', 500); return; } payFor(m, s); B.kodama = Math.round(12 + m.lv * 1.1); SND.sfx('spell'); await out(mName(m) + 'の 声に、木霊が こたえた！\n（毎ターン 敵すべてを 打つ）', 700); return; }
+    if (B.hid.has(m) && (a.type === 'attack' || (s && s.target.startsWith('enem')))) { B.hid.delete(m); await out(mName(m) + 'が 土の 中から 躍り出た！', 400); }
+    if (a.skill === 'yo_tonbo') B.tonbo = (B.tonbo || 0) + 1;
+    return p0(a); };
+  const sp0 = simPolicy; simPolicy = function (m) { if (m.id === 'dosetsu' && !yoOf(m) && (B.ikari.get(m) || 0) >= 100) yoHenge(m, B.opt.yoSim || '火');
+    if (m.id === 'dosetsu' && yoOf(m) === '火' && liveEn().length) { const e = liveEn().sort((a, b) => a.hp - b.hp)[0], ng = (e.d.resist || []).includes('fire'); if (!ng && liveEn().length > 1 && m.mp >= 9) return { type: 'skill', skill: 'yo_katon' }; if (!ng && m.mp >= 12) return { type: 'skill', skill: 'yo_karyu', target: e }; return { type: 'attack', target: e }; }
+    return sp0(m); }; }
+async function yoGet(k, f, ...ls) { for (const [w, t] of ls) await Z(w, t); setFlag(f); SND.stopBgm(); await SND.jingle('item'); SND.bgm(G.map.def.bgm); await Z(null, '道節は「' + k + '」の 型を|会得した！||（「変化」で 選べる）'); Save.auto(); }
+const doHere = () => hasMember('dosetsu');
+STORY.yamasato.npcs.push({ id: 'komori', sprite: 'oldman', name: '木守りの 翁', x: 3, y: 9, dir: 'right', cond: () => flag('ch5'), talk: async () => { const O = '木守りの 翁';
+  if (!doHere() || flag('yoKi')) { await Z(O, flag('yoKi') ? '木は、待つ。|人も そうで ありたい|ものじゃ。' : 'この山の 木は、捨てられた|者の 声を 覚えて おる。||心に 火を 持つ 者なら、|聞こえるやも しれぬ。'); return; }
+  await yoGet('木', 'yoKi', [O, '火を 消した 侍とは|おぬしか。||木に 代わって 礼を 言う。'], [O, '目を 閉じよ。||……木霊が、おぬしに|力を 貸すと 言うて おる。']); } });
+{ const o = STORY.shikoku.objects.find(o => o.x === REG.shikoku.P.fuAwa[0] && o.y === REG.shikoku.P.fuAwa[1]), r0 = o.run; o.run = async () => {
+  if (flag('teiBack') && doHere() && !flag('yoMizu')) { await yoGet('水', 'yoMizu', ['札所の 住職', 'お連れの お武家、|火の 匂いが しますな。'], ['札所の 住職', '阿波の 札所には、傷を 洗う|清水が 湧いて おります。||火を 知る 者こそ、|水の 有り難みが 分かる。']); return; } return r0(); }; }
+{ const g = STORY.dojo.npcs.find(n => n.id === 'gen'), t0 = g.talk; g.talk = async () => { if (!doHere() || flag('yoHi')) return t0();
+  await yoGet('日', 'yoHi', [N.gen2, 'ほう、火の 剣を 使うか。||じゃが 火は、昇る 日には|かなわぬ。'], [N.gen2, '門前を 掃きながら 見た、|朝日の 剣を 授けよう。']); }; }
+Object.assign(YOKAI_IMG, { rinnyudo: [86, 92, 'data:image/webp;base64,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'], yukionna: [76, 86, 'data:image/webp;base64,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'], kanibozu: [93, 84, 'data:image/webp;base64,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'], chomen: [45, 88, 'data:image/webp;base64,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'], aburabozu: [42, 86, 'data:image/webp;base64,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'], hitsuke: [74, 86, 'data:image/webp;base64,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'] });
 
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 </script>
