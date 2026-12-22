@@ -203,7 +203,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-22n';
+const BUILD = '2026-12-22o';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -16338,7 +16338,7 @@ Object.assign(EN_SKILLS, {
   jigengiri: { name: '次元斬り', msg: '{e}の 剣が、|空ごと {t}を 斬った！', kind: 'phys', target: 'one', mult: 1.65, sfx: 'crit' },
   hoshikuzu: { name: '星屑の雨', msg: '{e}が 剣を 上げると、|砕けた 星が 降りそそいだ！', kind: 'magic', target: 'all', pow: [46, 60], sfx: 'shine' },
   hayai: { name: '六枚の刃', msg: '{e}の 六枚の 翼が|すべてを なぎはらった！', kind: 'phys', target: 'all', mult: 0.74, sfx: 'crit' },
-  ryusei: { name: '流星の嵐', msg: '{e}が 吼えた！|無数の 流れ星が 降りそそぐ！', kind: 'magic', target: 'all', pow: [72, 92], sfx: 'shine' },
+  ryusei: { name: '流星の嵐', msg: '{e}が 吼えた！|無数の 流れ星が 降りそそぐ！', kind: 'magic', target: 'all', pow: [92, 114], sfx: 'shine' },
   nomikomu: { name: '世界喰らい', msg: '{e}は {t}の 命を|むしり取った！', kind: 'drain', target: 'one', pow: [84, 106], sfx: 'dark' },
 });
 Object.assign(ENEMIES, {
@@ -16354,8 +16354,8 @@ Object.assign(ENEMIES, {
   tamaK: { name: '崩れた 玉梓', spr: 'tamaK', hp: 3500, atk: 186, def: 60, agi: 24, exp: 16000, gold: 0, boss: true, acts: 2, weak: ['fire'], act: [[3, 'attack'], [1, 'yominohi'], [2, 'jumyo'], [1, 'hebikami']] },
   suishoB: { name: '牢番の 飛竜', spr: 'suisho', hp: 4500, atk: 186, def: 72, agi: 24, exp: 16000, gold: 6000, boss: true, acts: 2, weak: ['fire'], resist: ['water'], act: [[4, 'attack'], [2, 'suishobuki'], [1, 'shimetsuke']] },
   tamaD: { name: '取り込まれた 玉梓', spr: 'tamaK', hp: 6000, atk: 204, def: 68, agi: 26, exp: 26000, gold: 0, boss: true, acts: 2, weak: ['fire'], act: [[3, 'attack'], [2, 'hebikami'], [1, 'yominohi'], [1, 'hoshikuzu']] },
-  garu: { name: '海賊王 ガルヴァド', spr: 'garu', hp: 6400, atk: 320, def: 74, agi: 27, exp: 30000, gold: 0, boss: true, acts: 2, act: [[3, 'attack'], [2, 'jigengiri'], [1, 'hoshikuzu'], [1, 'renzan']] },
-  garu2: { name: 'ガルヴァド', spr: 'garu2', hp: 7400, atk: 268, def: 74, agi: 28, exp: 60000, gold: 0, boss: true, acts: 2, act: [[3, 'attack'], [2, 'hayai'], [1, 'nomikomu'], [1, 'hoshikuzu'], [1, 'jigengiri']], honki: { acts: 3, act: [[3, 'attack'], [2, 'hayai'], [1, 'nomikomu'], [1, 'ryusei'], [1, 'jigengiri']] } },
+  garu: { name: '海賊王 ガルヴァド', spr: 'garu', hp: 7600, atk: 400, def: 74, agi: 27, exp: 30000, gold: 0, boss: true, acts: 2, act: [[3, 'attack'], [2, 'jigengiri'], [1, 'hoshikuzu'], [1, 'renzan']] },
+  garu2: { name: 'ガルヴァド', spr: 'garu2', hp: 8800, atk: 330, def: 74, agi: 28, exp: 60000, gold: 0, boss: true, acts: 2, act: [[3, 'attack'], [2, 'hayai'], [1, 'nomikomu'], [1, 'hoshikuzu'], [1, 'jigengiri']], honki: { acts: 3, act: [[3, 'attack'], [2, 'hayai'], [1, 'nomikomu'], [1, 'ryusei'], [1, 'jigengiri']] } },
 });
 for (const k of ['noja', 'onimen', 'kurohebi', 'kagehei', 'kaizoku', 'hodai', 'hoshikui', 'suisho']) ENEMIES[k].drops = [[40, 'gofu']];
 Object.assign(ENC, {
@@ -16563,7 +16563,7 @@ function enGoal() {
 }
 { const g0 = goalLate; goalLate = function () { if (flag('enTaken')) return enGoal(); if (enReady()) return '八つの 玉が そろった！||隠れ里の 小さな 祠が、|玉に 呼びかけて いる。'; return g0(); }; }
 /* ?test=ch10（祠の 前） ch10b（義貞の 墓） ch10c（稲村ヶ崎） ch10d（玉梓の間） ch10e（光の都） ch10f（門が 開いた 後） ch10g（玉座） */
-{ const l0 = latePreset; latePreset = function (t) { const k = /^ch10/.test(t), d = l0(k ? 'ch9z' : t); if (!k) return d; const on = (...a) => a.forEach(x => { d.flags[x] = true; }), lv = { ch10d: 47, ch10e: 48, ch10f: 49, ch10g: 51 }[t] || 46, late = /[fg]$/.test(t), G0 = G.flags; on('ezMi', 'ezDone', 'reiBack', 'daiJoin'); d.bag.rei = 1; G.flags = d.flags; d.reserve = d.reserve || [];
+{ const l0 = latePreset; latePreset = function (t) { const k = /^ch10/.test(t), d = l0(k ? 'ch9z' : t); if (!k) return d; const on = (...a) => a.forEach(x => { d.flags[x] = true; }), lv = { ch10d: 62, ch10e: 63, ch10f: 64, ch10g: 65 }[t] || 61, late = /[fg]$/.test(t), G0 = G.flags; on('ezMi', 'ezDone', 'reiBack', 'daiJoin'); d.bag.rei = 1; G.flags = d.flags; d.reserve = d.reserve || [];
   if (![...d.party, ...d.reserve].some(m => m.id === 'daikaku')) d.reserve.push(newMember('daikaku', lv));
   for (const m of [...d.party, ...d.reserve]) { m.lv = lv; m.exp = EXP_TABLE[lv]; m.w = (late ? { shino: 'hoshikiri', sosuke: 'tsukijo', genpachi: 'hikarijitte', kobungo: 'ryuseiken', dosetsu: 'futagoboshi', shinbe: 'tsukijo', daikaku: 'tsukijo', keno: 'hikariguruma' } : { shino: 'hokuto', sosuke: 'kitanojo', genpachi: 'kitajitte', kobungo: 'higumazume', dosetsu: 'kitatou', shinbe: 'kitanojo', daikaku: 'kitanojo' })[m.id] || m.w; m.a = late ? 'hagoromo' : 'kitagusoku'; m.hp = stat(m, 'hp'); m.mp = stat(m, 'mp'); } G.flags = G0; d.gold = 60000; d.bag.kujaku = 12; d.bag.reisui = 8;
   [d.map, d.x, d.y] = ['kakure', 10, 12]; if (t === 'ch10') return d; on('enTaken', 'enAmaK', 'enGo'); for (const k of TAMA_ALL) delete d.bag[k]; delete d.bag.kurotama; const H = REG.hokuriku.P.haka; [d.map, d.x, d.y] = ['hokuriku', H[0], H[1] + 1]; if (t === 'ch10b') return d; on('enKen'); d.bag.yoshiken = 1; [d.map, d.x, d.y] = ['kanto', 55, 76]; if (t === 'ch10c') return d; on('enUmi'); delete d.bag.yoshiken; [d.map, d.x, d.y] = ['kuro3', 6, 7]; if (t === 'ch10d') return d;
