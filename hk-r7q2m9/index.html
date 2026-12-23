@@ -203,7 +203,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 'use strict';
 /* 版の自動更新（2026-11-28）：ホーム画面のアイコンから開くと古い版が残るので、起動時に最新の版番号を見に行き、
    違えば読み込み直す。BUILD は更新を送るたびに書き換えること */
-const BUILD = '2026-12-23a';
+const BUILD = '2026-12-23b';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -4751,6 +4751,7 @@ const UI = (() => {
     '霊芝': 'れいし', '国東': 'くにさき', '割符': 'わりふ', '荷船': 'にぶね', '船頭': 'せんどう', '風車': 'かざぐるま', '壺振り': 'つぼふり', '門司': 'もじ', '諸富': 'もろどみ', '豊前': 'ぶぜん', '肥前': 'ひぜん', '鵺': 'ぬえ', '駕籠': 'かご', '袱紗': 'ふくさ',
     '謀反': 'むほん', '下男': 'げなん', '女将': 'おかみ', '十手': 'じって', '捕手': 'とりて', '手甲': 'てっこう', '同田貫': 'どうたぬき', '旅籠': 'はたご',
     '法度': 'はっと', '楼閣': 'ろうかく', '道祖神': 'どうそじん', '釜山': 'ぷさん', '鍛冶': 'かじ', '叔父上': 'おじうえ', '鬼女': 'きじょ', '狐火': 'きつねび',
+    '伍流風': 'ゴ・リューフ', '流風': 'りゅうふ', '伍': 'ご', '唐土': 'もろこし', '里八杯': 'さとはちはい', '博多杯': 'はかたはい', '幹事': 'かんじ',   // 2026-12-23 伍流風（ゴ・リューフ）
     '陣羽織': 'じんばおり', '胴丸': 'どうまる', '業物': 'わざもの', '頭巾': 'ずきん', '渾身': 'こんしん', '有明': 'ありあけ', '筑後川': 'ちくごがわ', '恭しく': 'うやうやしく',
   };
   const RUBY_RE = new RegExp(Object.keys(RUBY).sort((a, b) => b.length - a.length).map(k => k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'g');
@@ -15527,6 +15528,19 @@ for (const [id, sprite, name, x, y, talk] of [['hk1', 'man1', '荷積みの 張�
   S.npcs.push({ id, sprite, name, x, y, dir: 'down', noFright: true, cond, talk });
   for (let i = -1; i <= 1; i++) S.objects.push(look(x + i, y + 1, talk, { cond }));   // 卓の 手前からも 話せる
 }
+/* 2026-12-23 船長「ゴルフのミニゲームを入れたい。鉄鋼新聞のゴルフを主催する時にルールが分かってないから、ゲームで遊びたい」
+   「時代考証が合わないから、ゴルフじゃなくて ゴ・リューフに」：伍流風（ゴ・リューフ）。大賭場の 奥、金屏風の 前に 師範が 立つ。
+   大会（18宝流の 魂兵。里八株式会社が 建つ 前は「博多杯」、建った 後は「里八杯」）を 回り終えると 1、賞か 三位までで 2、優勝で 3 が 返り、段ごとに 褒美を 一度ずつ 渡す */
+async function goryuTalk() {
+  const D = { name: '伍流風の 師範' }, f = G.flags;
+  if (!flag('goryuSeen')) { setFlag('goryuSeen'); await say('わしは 伍流風の 師範じゃ。||棒で 玉を 打ち、遠くの 穴へ|入れる 技くらべよ。', D); await say('唐土の 名人 伍 流風が|始めたと 伝わる 遊びでな。||近ごろは ' + (flag('kaisha') ? '里八の 旦那衆が|「里八杯」' : '博多の 旦那衆が|「博多杯」') + 'を 開いて おる。', D); }
+  if ((await ask('場へ 出て みるか？||（幹事を つとめながら、|決まりを 覚えられる）', ['出る', 'やめる'], D)) !== 0) return;
+  const pt = G.party.concat(G.reserve || []).map(m => m.id).filter(id => id !== 'shino').join(',');
+  await miniGame('goryufu', 'open=' + (f.goryuN || 0) + '&name=' + encodeURIComponent(f.heroName || '信乃') + '&party=' + pt + (flag('kaisha') ? '' : '&cup=hakata'), e => { if (e.ev === 'clear') f.goryuN = Math.max(f.goryuN || 0, e.n || 0); Save.auto(); });
+  await miniPrize('goryuP', f.goryuN || 0, [[1, 'reisui', 3], [2, 'kujaku', 3], [3, 'gofu', 3]]); Save.auto();
+}
+{ const S = STORY.baku_haka, cond = () => !flag('kobunJoin') || flag('shoyaDone');
+  S.npcs.push({ id: 'hk5', sprite: 'oldman', name: '伍流風の 師範', x: 9, y: 1, dir: 'down', noFright: true, cond, talk: goryuTalk }); }
 STORY.naniwa.npcs.push({ id: 'chan', sprite: 'merchant', name: '張さん', x: 15, y: 12, dir: 'down', talk: mahjongTalk }, { id: 'kuraban', sprite: 'oldman', name: '蔵番', x: 3, y: 12, dir: 'down', talk: kuraTalk });
 STORY.kii.npcs.push({ id: 'niatama', sprite: 'man1', name: '荷積み頭', x: 15, y: 12, dir: 'down', talk: mikanTalk });
 

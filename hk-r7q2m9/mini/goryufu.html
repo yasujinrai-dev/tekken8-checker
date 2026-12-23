@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow">
+<title>伍流風（ゴ・リューフ）</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#10222c;--ink:#fff;--line:#e9e2cf;--mikan:#ff8a1f;--dim:#4b626d;--pale:#ffc58a}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 DotGothic16,"Hiragino Kaku Gothic ProN","Noto Sans CJK JP",sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;background:var(--bg);border:2px solid var(--line);border-radius:4px;min-height:44px;cursor:pointer;padding:0 8px;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--mikan);outline-offset:2px}button:disabled{opacity:.4;cursor:default}
+ruby rt{font-size:.58em;color:var(--pale)}[hidden]{display:none!important}.main{background:var(--mikan)!important;color:#201000!important;border-color:var(--mikan)!important}.main rt{color:#5a2c00}
+#app{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;gap:6px;padding:8px 8px 10px}
+header{display:flex;align-items:center;gap:6px}#tt{flex:1;line-height:1.3;font-size:15px}#tt small{display:block;font-size:13px;color:var(--pale)}header button{min-height:40px;font-size:14px}
+#vw{position:relative;align-self:center;width:min(100%,calc((100vh - 276px)*.96));width:min(100%,calc((100dvh - 276px)*.96));aspect-ratio:240/250;background:#000;border-radius:4px;overflow:hidden;flex:none}
+#cv{width:100%;height:100%;display:block;image-rendering:pixelated;image-rendering:crisp-edges;image-rendering:pixelated}
+.hud{position:absolute;font-size:13px;line-height:1.3;text-shadow:1px 1px 0 #000,-1px 1px 0 #000,1px -1px 0 #000,-1px -1px 0 #000,0 2px 0 #000;pointer-events:none;white-space:nowrap}
+#h1{left:6px;top:4px}#h2{left:6px;bottom:5px}#pl{transform:translate(-50%,-100%);color:#ffe27a;font-size:14px}
+#bn{position:absolute;left:0;right:0;top:30%;text-align:center;font-size:23px;line-height:1.35;text-shadow:2px 2px 0 #000,-2px 2px 0 #000,2px -2px 0 #000,-2px -2px 0 #000,0 3px 0 #000;pointer-events:none;color:#ffe27a}#bn small{display:block;font-size:15px;color:#fff}#bn rt{color:#fff}
+#ms{min-height:45px;line-height:1.45;font-size:14px}#ms b{font-weight:400;color:var(--pale)}
+#gg{width:100%;height:34px;display:block;image-rendering:pixelated;flex:none;touch-action:none}
+#ct{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:6px}#ct button{min-height:46px}#cn{display:flex;align-items:center;justify-content:center;border:2px solid var(--dim);border-radius:4px;font-size:15px;line-height:1.2;text-align:center}#cn small{color:var(--pale);font-size:12px;display:block}
+#ex{display:flex;gap:6px}#ex button{flex:1;min-height:40px;font-size:14px;border-color:var(--pale)}
+#ov{position:fixed;inset:0;background:var(--bg);overflow:auto;padding:14px 12px;z-index:3}
+#in{max-width:560px;margin:auto}#in h2{font-size:24px;font-weight:400;margin:0 0 6px;line-height:1.4}#in h3{font-size:17px;font-weight:400;margin:14px 0 4px;color:var(--pale);line-height:1.5}#in p{margin:0 0 10px}
+#in .a2{display:flex;flex-direction:column;gap:8px;margin:12px 0}#in .a2 button{min-height:48px;text-align:left;padding:4px 12px;line-height:1.35}#in .a2 button small{display:block;font-size:13px;color:var(--pale)}#in .a2 .main small{color:#5a2c00}
+.lore{border-left:3px solid var(--mikan);padding:2px 0 2px 12px;margin:10px 0;font-size:15px;line-height:1.75}.lore cite{display:block;text-align:right;font-style:normal;color:var(--pale);font-size:14px}
+table{border-collapse:collapse;width:100%;font-size:14px;margin:6px 0}td,th{border-bottom:1px solid var(--dim);padding:4px 3px;text-align:center;font-weight:400;line-height:1.3}th{color:var(--pale);font-size:12px}td.l,th.l{text-align:left}tr.me td{background:#27414c}tr.hid td{color:#ffe27a}
+.card td,.card th{padding:3px 0;font-size:13px}.ic{width:24px;height:24px;display:inline-block;vertical-align:middle;image-rendering:pixelated;background-size:432px 24px;margin-right:2px}
+.note{font-size:14px;color:var(--pale);line-height:1.6}.big{font-size:21px;color:#ffe27a;line-height:1.5}.calc{background:#0a171e;border-radius:4px;padding:8px 10px;font-size:15px;line-height:1.9;margin:6px 0}
+dl{margin:0}dt{color:#ffe27a;margin-top:10px;line-height:1.7}dd{margin:0 0 4px;font-size:15px;line-height:1.65}dd b{font-weight:400;color:var(--pale)}
+#mapc{width:100%;max-width:330px;display:block;margin:6px auto;image-rendering:pixelated;border-radius:4px}
+.lg{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;line-height:1.9}.lg i{display:inline-block;width:12px;height:12px;vertical-align:-1px;margin-right:4px;border-radius:2px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div id="app">
+<header><div id="tt"></div><button id="bmap">地図</button><button id="bhelp">手引き</button><button id="qt" data-back>やめる</button></header>
+<div id="vw"><canvas id="cv" width="240" height="250"></canvas><div id="h1" class="hud"></div><div id="h2" class="hud"></div><div id="pl" class="hud"></div><div id="bn"></div></div>
+<div id="ms"></div>
+<canvas id="gg" width="240" height="22"></canvas>
+<div id="ex" hidden></div>
+<div id="ct"><button id="bl" aria-label="左を向く">◀ 向き</button><button id="bs" class="main">打つ</button><button id="br" aria-label="右を向く">向き ▶</button><button id="cl" aria-label="前のクラブ">◀</button><div id="cn"></div><button id="cr" aria-label="次のクラブ">▶</button></div>
+</div>
+<div id="ov" data-modal><div id="in"></div></div>
+<script src="oto.js"></script>
+<script>
+const SPR_ICONS='data:image/png;base64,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',SPR_SHINO='data:image/png;base64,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';
+/* =====================================================================
+   伍流風（ゴ・リューフ）— 2026-12-23 船長「ゴルフのミニゲームを入れたい。鉄鋼新聞のゴルフを主催する時にルールが分かってないから、
+   ゴルフのゲームで遊びたい。内回り、外回りのコース。ドラコンとか特別賞も覚えたい。みんなのゴルフみたいな感じで」
+   「時代考証が合わないから名前を変えてほしい。ゴルフじゃなくてゴ・リューフに」「ドラコンも怒羅崑などと漢字を当ててくれ」
+   ・言葉は 漢字を 当て、ふりがなで 本当の 呼び名を 覚えられる ように する（当て字は ATE の 表を 直せば 全部 変わる）
+   ・決まりの 中身は 本当の ゴルフと コンペの 決まりの まま（調べた 元：GDO「ゴルフコンペ幹事マニュアル」ほか）
+   ===================================================================== */
+const $=i=>document.getElementById(i),rb=(k,r)=>`<ruby>${k}<rt>${r}</rt></ruby>`,clamp=(v,a,b)=>v<a?a:v>b?b:v,D2R=Math.PI/180,YM=.9144;
+let FAST=false;const wait=ms=>new Promise(r=>setTimeout(r,FAST?0:ms));
+const mulberry=a=>()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* 当て字：[漢字, 本当の 呼び名] */
+const ATE={go:['伍流風','ゴ・リューフ'],cp:['魂兵','コンペ'],dc:['怒羅崑','ドラコン'],np:['仁亜嬪','ニアピン'],bg:['辺州愚狼','ベスグロ'],gr:['愚狼守','グロス'],nt:['熱闘','ネット'],hd:['叛泥','ハンデ'],dp:['打舞流兵理亜','ダブルペリア'],
+ ho:['宝流','ホール'],out:['往路','アウト'],inn:['復路','イン'],par:['覇亜','パー'],bd:['罵亜泥','バーディー'],eg:['威愚流','イーグル'],al:['亜流罵斗露守','アルバトロス'],bo:['墓偽','ボギー'],db:['打舞流墓偽','ダブルボギー'],tb:['斗利布流墓偽','トリプルボギー'],h1:['宝流陰椀','ホールインワン'],
+ ob:['殴毘','オービー'],bk:['蛮禍','バンカー'],gn:['愚麟','グリーン'],fw:['不壊上威','フェアウェイ'],rf:['羅怖','ラフ'],tee:['帝','ティー'],ts:['帝衝斗','ティーショット'],pin:['嬪','ピン'],pt:['覇多亜','パター'],dr:['怒雷刃','ドライバー'],wd:['雨怒','ウッド'],ir:['亜威暗','アイアン'],wg:['上慈','ウェッジ'],
+ ns:['那威守衝斗','ナイスショット'],fa:['怖亜','ファー'],on:['御名','オナー'],ok:['一握桶','ワングリップOK'],six:['六吋置','６インチプレース'],bb:['武美威','ブービー'],bm:['武美威冥禍亜','ブービーメーカー'],cl:['倶楽部','クラブ'],yd:['夜度','ヤード'],hf:['半','ハーフ'],
+ ch:['地風陰','チップイン'],pa:['罰の区域','ペナルティエリア'],wo:['椀音','ワンオン'],cd:['伽泥','キャディ'],sc:['打数札','スコアカード'],mk:['真亜華','マーカー'],at:['亜手守斗','アテスト'],ch2:['屋敷','クラブハウス'],p4:['前進四打','プレーイング４']};
+const A={};for(const k in ATE)A[k]=rb(...ATE[k]);
+/* 倶楽部（クラブ）：飛ぶ 距離（ヤード）、曲がりやすさ（度）、転がり、高さ、風の 受けやすさ */
+const CLUBS=[{n:'1W',a:'dr',max:230,dev:8,roll:.1,apex:26,wk:2.6},{n:'3W',a:'wd',max:210,dev:7,roll:.09,apex:25,wk:2.4},{n:'5W',a:'wd',max:195,dev:6.5,roll:.08,apex:25,wk:2.3},
+ {n:'4I',a:'ir',max:180,dev:6,roll:.07,apex:24,wk:2.2},{n:'5I',a:'ir',max:170,dev:5.5,roll:.06,apex:24,wk:2.1},{n:'6I',a:'ir',max:160,dev:5,roll:.06,apex:25,wk:2},{n:'7I',a:'ir',max:150,dev:5,roll:.05,apex:26,wk:2},{n:'8I',a:'ir',max:138,dev:4.5,roll:.05,apex:27,wk:2},{n:'9I',a:'ir',max:125,dev:4,roll:.04,apex:28,wk:2},
+ {n:'PW',a:'wg',max:110,dev:3.5,roll:.035,apex:28,wk:2},{n:'AW',a:'wg',max:90,dev:3.5,roll:.03,apex:26,wk:1.9},{n:'SW',a:'wg',max:70,dev:3.5,roll:.025,apex:24,wk:1.8},{n:'PT',a:'pt',max:0}];
+const PT=CLUBS.length-1;
+/* 18宝流。s：[長さ, 曲がる角度]の 並び。B 蛮禍・W 池：[打ち出しからの 距離, 右へ 何ヤード, 横幅, 縦幅]。g 愚麟の 大きさ、sl 下る 向き（％）、pin 嬪の ずれ。dc 怒羅崑、np 仁亜嬪 */
+const HOLES=[
+ {p:4,s:[[372,0]],fw:20,co:36,g:[15,13],sl:[.6,-.4],pin:[3,-2],B:[[236,-25,9,7],[354,21,8,6]],tip:'まっすぐで広い{ho}です。力まずに打ちましょう。'},
+ {p:5,s:[[262,0],[243,-17]],fw:22,co:38,g:[15,13],sl:[-.8,.5],pin:[-3,2],B:[[252,27,10,8],[470,-23,8,7],[488,22,7,6]],dc:1,tip:'長くて広い{ho}。途中から少し左へ曲がります。'},
+ {p:3,s:[[148,0]],fw:14,co:32,g:[14,12],sl:[.7,.6],pin:[2,3],B:[[130,-17,8,6],[150,18,7,7]],np:1,tip:'短い{ho}。1打で{gn}を狙います。'},
+ {p:4,s:[[226,0],[172,37]],fw:19,co:35,g:[14,13],sl:[-.5,-.8],pin:[-2,-3],B:[[216,25,10,8],[386,-19,7,6]],tip:'右へ大きく曲がる{ho}。曲がり角の右に{bk}があります。'},
+ {p:4,s:[[341,0]],fw:18,co:34,g:[14,12],sl:[1,0],pin:[3,1],B:[[322,19,7,6]],W:[[200,-41,19,46]],tip:'短い{ho}ですが、左に池があります。右を広く使いましょう。'},
+ {p:3,s:[[172,0]],fw:14,co:34,g:[15,13],sl:[-.6,.7],pin:[-3,-1],B:[[176,19,7,7]],W:[[96,0,30,21]],np:1,tip:'池を越える{ho}。届く{cl}でしっかり打ちましょう。'},
+ {p:4,s:[[415,0]],fw:16,co:32,g:[15,13],sl:[.4,.9],pin:[1,3],B:[[240,-22,9,7],[246,22,9,7],[398,-19,8,6]],tip:'長くて狭い{ho}。左右の{bk}に気をつけて。'},
+ {p:5,s:[[240,0],[150,25],[138,-25]],fw:20,co:36,g:[15,13],sl:[-1,-.3],pin:[-2,2],B:[[232,-26,10,8],[400,24,9,7],[512,-20,8,6]],W:[[420,-47,16,30]],tip:'右へ、次に左へ曲がる長い{ho}。3打で乗せるつもりで。'},
+ {p:4,s:[[216,0],[172,-32]],fw:19,co:35,g:[15,13],sl:[.8,-.7],pin:[2,-3],B:[[208,-24,9,7],[372,19,8,6]],tip:'左へ曲がる{ho}。これで{out}が終わります。'},
+ {p:4,s:[[200,0],[165,12]],fw:20,co:36,g:[15,13],sl:[-.7,.4],pin:[-3,1],B:[[226,23,9,7],[350,-19,7,6]],tip:'{inn}の最初。ゆるく右へ曲がります。'},
+ {p:4,s:[[230,0],[172,30]],fw:19,co:36,g:[14,13],sl:[.5,.9],pin:[2,2],B:[[388,-19,8,6]],W:[[236,36,20,28]],tip:'右へ曲がる{ho}。曲がり角の右は池です。'},
+ {p:3,s:[[135,0]],fw:13,co:32,g:[13,11],sl:[.9,-.5],pin:[-2,-2],B:[[117,0,9,6],[135,-19,6,8],[137,19,6,8]],np:1,tip:'{bk}に囲まれた小さな{gn}。'},
+ {p:5,s:[[300,0],[192,8]],fw:23,co:39,g:[16,13],sl:[-.5,-.7],pin:[3,-2],B:[[262,-28,10,8],[268,28,10,8],[470,21,8,6]],dc:1,tip:'いちばん広い{ho}。思いきり飛ばせます。'},
+ {p:4,s:[[202,0],[154,-44]],fw:19,co:34,g:[14,12],sl:[1,.4],pin:[-2,3],B:[[196,23,9,7],[340,-18,7,6]],tip:'左へ鋭く曲がる{ho}。飛ばしすぎると突き抜けます。'},
+ {p:4,s:[[250,0],[171,15]],fw:18,co:34,g:[15,13],sl:[-.9,.2],pin:[3,2],B:[[244,-25,10,7],[405,21,8,7]],tip:'長い{ho}。2打目も長い{cl}になります。'},
+ {p:3,s:[[188,0]],fw:14,co:34,g:[16,14],sl:[.5,1],pin:[-3,-3],B:[[170,-19,8,7],[192,20,7,7]],np:1,tip:'長い{par}3。{gn}は大きめです。'},
+ {p:5,s:[[255,0],[285,22]],fw:20,co:37,g:[15,13],sl:[-.6,-.8],pin:[2,-2],B:[[248,-26,10,8],[530,23,8,6]],W:[[470,-6,27,13]],tip:'{gn}の手前に池。3打目で池を越えます。'},
+ {p:4,s:[[395,0]],fw:19,co:35,g:[16,13],sl:[.7,.7],pin:[-2,2],B:[[232,-23,9,7],[240,24,9,7],[380,-19,8,6],[384,19,8,6]],tip:'最後の{ho}。{bk}4つが待っています。'}];
+/* 出る 人。k は 顔の 絵、sk は 1宝流あたり 覇亜より 多く 打つ 数の ならし、dr は 帝衝斗の 飛距離、se は 年かさの 順（大きいほど 年上） */
+const ICONS=['shino','sosuke','dosetsu','genpachi','osho','kobungo','keno','shinbe','ogin','merchant','tono','karo','man1','man2','woman1','oldman','traveler','guard'];
+const CAST={sosuke:{n:'荘助',k:'sosuke',sk:.75,dr:226,se:5},genpachi:{n:'現八',k:'genpachi',sk:.85,dr:224,se:8},kobungo:{n:'小文吾',k:'kobungo',sk:1.05,dr:246,se:6},dosetsu:{n:'道節',k:'dosetsu',sk:.7,dr:240,se:7},keno:{n:'毛野',k:'keno',sk:.55,dr:216,se:4},daikaku:{n:'大角',k:'osho',sk:1.25,dr:208,se:9},shinbe:{n:'親兵衛',k:'shinbe',sk:1.7,dr:176,se:1}};
+const SUBS=[{n:'博多の旦那',k:'man1',sk:1.3,dr:210,se:10},{n:'船頭',k:'man2',sk:1.1,dr:228,se:9.5},{n:'旅の浪人',k:'traveler',sk:.9,dr:222,se:8.5},{n:'門番',k:'guard',sk:1.45,dr:232,se:7.5},{n:'茶屋の女将',k:'woman1',sk:1.55,dr:182,se:6.5},{n:'隠居',k:'oldman',sk:1.35,dr:186,se:13},{n:'寺の和尚',k:'osho',sk:1.6,dr:196,se:12}];
+const GUESTS=[{n:'薩摩の殿',k:'tono',sk:1.15,dr:214,se:16,role:'大会委員長'},{n:'薩摩の勘定方',k:'man1',sk:1.5,dr:198,se:17},{n:'博多の豪商',k:'merchant',sk:1.6,dr:204,se:15},{n:'張さん',k:'merchant',sk:1.4,dr:206,se:11},
+ {n:'肥後の殿',k:'tono',sk:1,dr:220,se:14,role:'副委員長'},{n:'お銀',k:'ogin',sk:.95,dr:196,se:3,role:'副委員長'},{n:'対馬の殿',k:'tono',sk:1.3,dr:212,se:12.5},{n:'唐物屋',k:'merchant',sk:1.85,dr:190,se:11.5}];
+/* 打数の 呼び名 */
+const scoreName=(st,par)=>st==1?A.h1:({[-3]:A.al,[-2]:A.eg,[-1]:A.bd,0:A.par,1:A.bo,2:A.db,3:A.tb})[st-par]||`${st-par}打多い`;
+const fmt=t=>t.replace(/\{(\w+)\}/g,(m,k)=>A[k]||m);
+const TERR=['外（'+A.ob+'）',A.rf,A.fw,A.gn,A.bk,'池','帝の台'];
+/* 手引き：遊びの 中で 初めて 出会った 時にも 出す。中身は 本当の 決まり */
+const LESSON={
+ play:['打ち方',`<b>一</b>　「向き」で狙いを決め、下の段で${A.cl}を選ぶ。黄色い点が飛ぶ道すじ、輪が落ちる所。<br><b>二</b>　「打つ」を押すと、目盛りが右へ伸びる。もう一度押して<b>力</b>を決める。水色の印が、${A.pin}までちょうどの力。<br><b>三</b>　目盛りが左へ戻ってくる。左はしの黄色い所で押せば、まっすぐ飛ぶ。早く押すと右へ、遅れると左へ曲がる。大きく外すと打ち損じ。<br>押すのは「打つ」でも、絵の上でもよい。${A.gn}の上も同じ押し方で転がす。`],
+ out:['往路と復路',`18の${A.ho}のうち、1番から9番までを${A.out}、10番から18番までを${A.inn}と呼ぶ。${A.ch2}から出ていく9つがアウト、帰ってくる9つがイン。<br>人数の多い${A.cp}では、半分の組がアウトの1番から、残りの組がインの10番から同じ時刻に出る。インから出た組は、10〜18番のあとで1〜9番を回る。`],
+ par:['打数の呼び名',`${A.ho}ごとに決まった打数が${A.par}。3・4・5の三種類があり、18${A.ho}を合わせると72。<br>1打少ない＝${A.bd}／2打少ない＝${A.eg}／1打多い＝${A.bo}／2打多い＝${A.db}／3打多い＝${A.tb}。1打目で入れば${A.h1}。`],
+ honor:['打つ順番',`最初の${A.ho}は、くじなどで順番を決める。次からは、前の${A.ho}でいちばん打数の少なかった人が最初に打つ。この権利を${A.on}と呼ぶ。2打目からは、${A.pin}から遠い人が先に打つ。`],
+ club:['倶楽部の種類',`${A.cl}は14本まで持てる。遠くへ飛ぶ順に、${A.dr}（1W）、${A.wd}（3W・5W）、${A.ir}（4I〜9I）、寄せるための${A.wg}（PW・AW・SW）、転がすための${A.pt}（PT）。数字が小さいほど遠くへ飛ぶ。`],
+ ob:['殴毘（オービー）',`白い杭の外は${A.ob}。1打の罰を足して、打った場所から打ち直す。${A.ts}が${A.ob}なら、打ち直しは3打目になる。<br>多くの場には、進みを早くするための『${A.p4}』の決まりがある。${A.ts}が${A.ob}なら、前のほうに作ってある特設の${A.tee}から、4打目として打つ。`],
+ water:['池（罰の区域）',`赤い杭や黄色い杭で囲まれた池や川は${A.pa}。入れたら1打の罰を足して打ち直す。赤い杭なら、球が区域に入った所の横（${A.cl}2本ぶん以内で、${A.pin}に近づかない所）に球を落とせる。黄色い杭なら、入った所と${A.pin}を結んだ線の後ろへ下がって落とす。元の場所から打ち直してもよい。水の中からそのまま打てるなら、罰はない。`],
+ bunker:['蛮禍（バンカー）',`砂のくぼみが${A.bk}。罰はないが、打つ前に${A.cl}を砂につけてはいけない（つけると2打の罰）。飛ぶ距離が落ちるので、砂に強い${A.wg}の SW で出すのが基本。打った後は砂をならして出る。`],
+ ok:['一握桶（ワングリップOK）',`${A.gn}の上では${A.pt}で転がす。${A.cp}でよく使う『${A.ok}』は、球が穴から${A.pt}の握り（グリップ）1本ぶん（およそ25センチ）以内に止まれば、次の1打で入ったことにして拾い上げてよい決まり。打数は1打足す。`],
+ six:['六吋置（6インチプレース）',`『${A.six}』は、球のある所が悪い時（芝がはげている、くぼんでいるなど）に、元の位置から6インチ（およそ15センチ）以内へ置き直してよい決まり。${A.pin}に近づけてはいけない。${A.bk}と${A.pa}の中では使えない。`],
+ dc:['怒羅崑（ドラコン）',`${A.dc}はドライビングコンテストの略。決められた${A.ho}で、${A.ts}をいちばん遠くへ飛ばした人の勝ち。球が${A.fw}に止まっていなければ無効。<br>記録を出した人は、球の位置に旗を立てて名前を書く。後の人が超えたら旗を刺し直す。旗は最後の組が持ち帰る。`],
+ np:['仁亜嬪（ニアピン）',`${A.np}は、決められた${A.par}3の${A.ho}で、1打目を${A.pin}のいちばん近くに寄せた人の勝ち。1打目で${A.gn}に乗っていること（${A.wo}）が条件。旗に名前と距離を書いて刺しておく。`],
+ peria:['打舞流兵理亜（ダブルペリア）',`${A.dp}（新ペリアとも言う）は、その日だけの${A.hd}を決める方法。18${A.ho}のうち12${A.ho}（アウト6・イン6、${A.par}の合計48）を『隠し${A.ho}』にして、誰にも知らせずに回る。<br>終わってから、隠し${A.ho}の打数の合計を1.5倍し、72を引き、0.8を掛けた数が${A.hd}。総打数（${A.gr}）から${A.hd}を引いたものが${A.nt}で、${A.nt}の少ない人が上の順位になる。計算は場の人がやってくれる。`],
+ prize:['賞の呼び名',`優勝・準優勝・3位は${A.nt}の順。<br>${A.bg}＝${A.hd}を引かない総打数（${A.gr}）がいちばん少ない人。<br>${A.bb}＝下から2番目の人。${A.bm}＝いちばん下の人。<br>飛び賞＝5位・10位など、きりのいい順位の人。<br>大波賞＝アウトとインの打数の差がいちばん大きい人。小波賞＝差がいちばん小さい人。水平賞＝アウトとインが同じ打数の人。<br>当日賞＝開いた日の日付と同じ順位の人。`],
+ card:['打数札（スコアカード）',`打数は同じ組の人どうしで書き合う。書く役を${A.mk}と呼ぶ。回り終えたら本人が確かめて署名する。これが${A.at}。札は組ごとにまとめて出す。`],
+ kanji:['幹事の段取り',`<b>案内と組み合わせ表に書くこと</b>：競い方（${A.dp}）、${A.dc}と${A.np}の${A.ho}、${A.ok}、${A.six}、集まる時刻。<br><b>組み合わせ</b>：主賓（大会委員長）の組を${A.out}の1組目に、副委員長の組を${A.inn}の1組目に置く。幹事は最初の組か最後の組に入ると、回り終えた後の段取りが進めやすい。<br><b>前の日まで</b>：${A.dc}と${A.np}の旗を用意する（場に頼める）。出る人の名前の読み方を確かめておく。表彰で読み上げるからだ。<br><b>朝の開会式で伝えること</b>：競い方、球の扱い（${A.six}か、触らないか）、その日の決まり、回り終えた後の${A.sc}の出し方、宴の場所。<br><b>集計</b>：ふつうは場の人がやってくれる。隠し${A.ho}を決めるのも頼める。<br><b>同点の決め方</b>を先に決めておく（${A.hd}の少ない人を上、年かさの人を上、など）。<br><b>表彰式の順番</b>：主催者の挨拶 → 来賓の挨拶 → 乾杯 → 成績発表と表彰 → 優勝者の挨拶 → 閉会の言葉。`],
+ manner:['声と作法',`球が人のいる方へ飛んだら、大声で「${A.fa}！」と叫んで知らせる。前の組に打ち込まない。打つ人の後ろや正面に立たない。${A.gn}の上では、ほかの人の球の通り道を踏まない。`]};
+const LORDER=['play','out','par','honor','club','ob','water','bunker','ok','six','dc','np','peria','prize','card','kanji','manner'];
+/* 当て字の 言い伝え。本当の 決まりの 下に、囲みで 添える（船長「これをオマージュしよう」：起こりを 書物の 引用の 形で 語る） */
+const CITE='<cite>――里見書房刊『玉打ち事始』より</cite>';
+const YURAI={
+ dc:`${A.dc}……その昔、怒れる羅刹（らせつ）が棍のひと振りで、玉を崑崙（こんろん）の山の向こうまで飛ばしたという。以来、いちばん遠くへ飛ばした者を「怒羅崑」と称える。`,
+ np:`${A.np}……仁の心で打った玉は、亜（つ）ぐ者のないほど嬪（ひめ）のそばへ寄るという。嬪とは、穴に立つ旗の呼び名である。`,
+ ob:`${A.ob}……場の外には毘沙門天が立ち、迷いこんだ玉を殴り返すと恐れられた。白い杭は、その結界のしるしである。`,
+ bunker:`${A.bk}……南蛮渡りの砂の禍（わざわい）。落ちた者には、砂に棍を触れずに打つという行が課された。`,
+ ok:`${A.ok}……棍の握り一つぶんまで寄せた玉は、桶で水を汲むより易しいとして、打たずとも入ったものと見なした。`,
+ peria:`${A.dp}……打ち、舞い、流れるがごとく、兵（つわもの）の理（ことわり）を量る算法。腕の差を埋めるため、唐土の軍師が編んだと伝わる。`,
+ prize:`${A.bb}……敗れてなお武の美と威を失わぬ者に贈られた称号。いちばん下ではなく、その一つ上に贈るのが古くからの習いである。`};
+const GEN=['out','honor','club','manner'];
+/* ---------------- 場の 形：打ち出しを 原点、北（+y）へ 進む。距離は ヤード ---------------- */
+const RES=2;
+function mkHole(i){
+ const sp=HOLES[i],no=i+1,pts=[[0,0]],hd=[];let x=0,y=0,a=0;
+ for(const[len,turn]of sp.s){a+=turn*D2R;hd.push(a);x+=Math.sin(a)*len;y+=Math.cos(a)*len;pts.push([x,y])}
+ const cum=[0];for(let k=1;k<pts.length;k++)cum.push(cum[k-1]+Math.hypot(pts[k][0]-pts[k-1][0],pts[k][1]-pts[k-1][1]));
+ const L=cum[cum.length-1];
+ const at=t=>{t=clamp(t,0,L);let k=0;while(k<hd.length-1&&t>cum[k+1])k++;const u=t-cum[k],h=hd[k];return[pts[k][0]+Math.sin(h)*u,pts[k][1]+Math.cos(h)*u,h]};
+ const off=(t,o)=>{const[px,py,h]=at(t);return[px+Math.cos(h)*o,py-Math.sin(h)*o]};
+ const gc=pts[pts.length-1],[grx,gry]=sp.g,cup=[gc[0]+sp.pin[0],gc[1]+sp.pin[1]];
+ const el=arr=>(arr||[]).map(([t,o,rx,ry])=>{const[px,py]=off(t,o);return[px,py,rx,ry]}),B=el(sp.B),Wt=el(sp.W);
+ const fs=sp.fs??(sp.p==3?L-42:62),fe=L-gry*.5,fw=sp.fw,co=sp.co;
+ const proj=(px,py)=>{let bd=1e9,bt=0;for(let k=0;k<hd.length;k++){const ax=pts[k][0],ay=pts[k][1],sx=Math.sin(hd[k]),sy=Math.cos(hd[k]),ln=cum[k+1]-cum[k];let u=(px-ax)*sx+(py-ay)*sy;u=u<0?0:u>ln?ln:u;const d=Math.hypot(px-ax-sx*u,py-ay-sy*u);if(d<bd){bd=d;bt=cum[k]+u}}return[bd,bt]};
+ /* 0 外（殴毘）・1 羅怖・2 不壊上威・3 愚麟・4 蛮禍・5 池・6 帝の台 */
+ const terr=(px,py)=>{
+  for(const w of Wt){const dx=(px-w[0])/w[2],dy=(py-w[1])/w[3];if(dx*dx+dy*dy<1)return 5}
+  for(const b of B){const dx=(px-b[0])/b[2],dy=(py-b[1])/b[3];if(dx*dx+dy*dy<1)return 4}
+  {const dx=(px-gc[0])/grx,dy=(py-gc[1])/gry;if(dx*dx+dy*dy<1)return 3}
+  if(px>-4.5&&px<4.5&&py>-3&&py<4)return 6;
+  const[d,t]=proj(px,py);
+  if(t>=fs&&t<=fe&&d<fw+2.2*Math.sin(t*.045+no))return 2;
+  return d<co+3*Math.sin(t*.03+no*2)?1:0};
+ let x0=1e9,x1=-1e9,y0=1e9,y1=-1e9;for(const[px,py]of pts){x0=Math.min(x0,px);x1=Math.max(x1,px);y0=Math.min(y0,py);y1=Math.max(y1,py)}
+ const M=co+30;x0=Math.floor(x0-M);x1=Math.ceil(x1+M);y0=Math.floor(y0-M);y1=Math.ceil(y1+M);
+ const gw=(x1-x0)*RES,gh=(y1-y0)*RES,grid=new Uint8Array(gw*gh);
+ for(let j=0;j<gh;j++){const py=y0+(j+.5)/RES;for(let k=0;k<gw;k++)grid[j*gw+k]=terr(x0+(k+.5)/RES,py)}
+ const R=mulberry(no*7919+13),trees=[],nT=Math.round((x1-x0)*(y1-y0)/130);
+ for(let k=0;k<nT;k++){const px=x0+R()*(x1-x0),py=y0+R()*(y1-y0),sz=.75+R()*.6,kd=R()*3|0;if(terr(px,py))continue;const[d,t]=proj(px,py);if(d>co+55||d<co+3*Math.sin(t*.03+no*2)+4)continue;trees.push([px,py,sz,kd])}
+ const stakes=[];for(let t=0;t<=L;t+=18)for(const s of[-1,1]){const q=off(t,s*(co+3*Math.sin(t*.03+no*2)+1));stakes.push(q)}
+ /* 上から 見た 小さな 地図 */
+ const mms=Math.min(54/(x1-x0),92/(y1-y0)),mw=Math.ceil((x1-x0)*mms),mh=Math.ceil((y1-y0)*mms),mm=document.createElement('canvas');mm.width=mw;mm.height=mh;
+ {const c=mm.getContext('2d'),im=c.createImageData(mw,mh),d=im.data;for(let j=0;j<mh;j++)for(let k=0;k<mw;k++){const t=terr(x0+(k+.5)/mms,y1-(j+.5)/mms),p=MAPCOL[t],o=(j*mw+k)*4;d[o]=p[0];d[o+1]=p[1];d[o+2]=p[2];d[o+3]=255}c.putImageData(im,0,0)}
+ return{i,no,p:sp.p,L:Math.round(L),Lf:L,pts,hd,at,off,proj,terr,grid,gw,gh,x0,y0,x1,y1,gc,grx,gry,cup,B,W:Wt,trees,stakes,sl:sp.sl,dc:sp.dc,np:sp.np,tip:sp.tip,fw,co,fs,fe,mm,mms,mw,mh,
+  mae4:at(clamp(L-150,150,225))}}
+const MAPCOL=[[26,66,40],[58,128,52],[106,184,66],[150,220,96],[228,208,152],[56,124,204],[106,184,66]];
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+/* ---------------- 絵：後ろから 見た 場（遠近の ある 地面）、上から 見た 愚麟、力の 目盛り ---------------- */
+const W=240,H=250,HY=62,F=170,CAMH=12,CAMB=20;
+const cv=$('cv'),cx=cv.getContext('2d'),gg=$('gg'),gx=gg.getContext('2d');cx.imageSmoothingEnabled=false;
+const img=cx.createImageData(W,H),px=new Uint32Array(img.data.buffer),rp=new Uint32Array(14);
+const rgb=(r,g,b)=>(255<<24|b<<16|g<<8|r)>>>0;
+const PAL=[[[30,78,44],[24,66,38]],[[56,128,50],[48,116,44]],[[104,182,64],[92,168,58]],[[146,216,92],[134,204,84]],[[228,208,152],[214,194,138]],[[52,120,200],[74,146,218]],[[104,182,64],[92,168,58]]],FOG=[176,214,228];
+const ICON=new Image,SHINO=new Image;
+/* 木：三種類 × 霞み 三段 */
+const TREE=[0,1,2].map(kd=>[0,.34,.6].map(fog=>{const c=document.createElement('canvas');c.width=26;c.height=32;const g=c.getContext('2d'),R=mulberry(kd*31+7),G=[[30,92,46],[44,122,56],[70,150,66]],mix=p=>`rgb(${p.map((v,i)=>v+(FOG[i]-v)*fog|0)})`;
+ g.fillStyle=mix([92,62,38]);g.fillRect(11,22,4,10);
+ for(let y=0;y<26;y++)for(let x=0;x<26;x++){const dx=x-12.5,dy=y-(kd==1?13:12);let inn;if(kd==1)inn=Math.abs(dx)<(y+1)*.46&&y<25;else{const rx=kd?12.5:11,ry=kd?9:11.5;inn=dx*dx/(rx*rx)+dy*dy/(ry*ry)<1}if(!inn)continue;
+  const v=(-dx*.5+dy*.9)/12+R()*.5-.25;g.fillStyle=mix(G[v<-.25?2:v<.35?1:0]);g.fillRect(x,y,1,1)}return c}));
+/* 遠くの 山なみ（向きを 変えると 横に 流れる） */
+const MT=(()=>{const c=document.createElement('canvas');c.width=534;c.height=30;const g=c.getContext('2d'),k=Math.PI*2/534;
+ for(const[col,amp,base,f1,f2,ph]of[['#8fb4d0',9,13,3,7,0],['#6f9cb4',6,20,5,11,2],['#4e8a66',4,25,9,17,4]])for(let x=0;x<534;x++){const y=base-amp*(Math.sin(x*k*f1+ph)*.6+Math.sin(x*k*f2+ph*2)*.4);g.fillStyle=col;g.fillRect(x,y|0,1,30)}return c})();
+let H0=null,now=0,view='3d';
+const cam={x:0,y:-CAMB,h:CAMH,a:0},ball=[0,0];let bz=0,ballShow=true;
+const golfer={x:0,y:0,show:false,sw:0};
+let guide=null;   // {carry} 狙いの 線と 落ちる 所
+const flags=[];   // [x,y,色] 怒羅崑・仁亜嬪の 旗
+function project(wx,wy,z){const rx=wx-cam.x,ry=wy-cam.y,sa=Math.sin(cam.a),ca=Math.cos(cam.a),df=rx*sa+ry*ca;if(df<1)return null;const s=F/df;return[W/2+(rx*ca-ry*sa)*s,HY+(cam.h-(z||0))*s,s,df]}
+function draw3D(){
+ const h=H0,sa=Math.sin(cam.a),ca=Math.cos(cam.a),g=h.grid,gw=h.gw,gh=h.gh,x0=h.x0,y0=h.y0,tw=now*.003;
+ for(let y=0;y<=HY;y++){const u=y/HY;px.fill(rgb(92+u*96|0,160+u*62|0,232-u*2|0),y*W,y*W+W)}
+ for(let y=HY+1;y<H;y++){const d=cam.h*F/(y-HY),k=d/F,fog=clamp((d-80)/560,0,.66);
+  for(let t=0;t<7;t++)for(let s=0;s<2;s++){const p=PAL[t][s];rp[t*2+s]=rgb(p[0]+(FOG[0]-p[0])*fog|0,p[1]+(FOG[1]-p[1])*fog|0,p[2]+(FOG[2]-p[2])*fog|0)}
+  let wx=cam.x+sa*d-ca*(W/2)*k,wy=cam.y+ca*d+sa*(W/2)*k;const dx=ca*k,dy=-sa*k,far=d>240;let o=y*W;
+  for(let x=0;x<W;x++,wx+=dx,wy+=dy){let t=0;if(wx>x0&&wy>y0){const ix=(wx-x0)*RES|0,iy=(wy-y0)*RES|0;if(ix<gw&&iy<gh)t=g[iy*gw+ix]}
+   let s=0;if(!far){const ax=wx+4096,ay=wy+4096;if(t==2||t==6)s=(ax*.1|0)+(ay*.1|0)&1;else if(t==3)s=(ax*.4|0)+(ay*.4|0)&1;else if(t==5)s=(ax+ay)*.35+tw&1;else s=((ax*1.6|0)*7+(ay*1.6|0)*13&7)<2?1:0}
+   px[o++]=rp[t*2+s]}}
+ cx.putImageData(img,0,0);
+ {const o=((cam.a*F%534)+534)%534;cx.drawImage(MT,-o,HY-28);cx.drawImage(MT,534-o,HY-28)}
+ /* 立って いる 物を 遠い 順に */
+ const list=[],add=(wx,wy,z,ty,arg)=>{const rx=wx-cam.x,ry=wy-cam.y,df=rx*sa+ry*ca;if(df<2.5||df>640)return;const s=F/df,sx=W/2+(rx*ca-ry*sa)*s;if(sx<-70||sx>W+70)return;list.push([df,sx,HY+(cam.h-z)*s,s,ty,arg])};
+ for(const t of h.trees)add(t[0],t[1],0,0,t);
+ for(const s of h.stakes)add(s[0],s[1],0,1);
+ add(h.cup[0],h.cup[1],0,2);for(const f of flags)add(f[0],f[1],0,3,f[2]);
+ if(golfer.show)add(golfer.x,golfer.y,0,4);
+ if(ballShow)add(ball[0],ball[1],0,5);
+ if(guide){const n=Math.floor(guide.carry/12);for(let k=1;k<=n;k++)add(ball[0]+Math.sin(guide.a)*k*12,ball[1]+Math.cos(guide.a)*k*12,0,6);add(ball[0]+Math.sin(guide.a)*guide.carry,ball[1]+Math.cos(guide.a)*guide.carry,0,7)}
+ list.sort((a,b)=>b[0]-a[0]);
+ for(const[df,sx,sy,s,ty,arg]of list){
+  if(ty==0){const hg=13*arg[2]*s,w=hg*.82;if(hg<2.5){cx.fillStyle='#4a7a5e';cx.fillRect(sx|0,sy-hg|0,1,Math.ceil(hg))}else cx.drawImage(TREE[arg[3]][df<150?0:df<330?1:2],Math.round(sx-w/2),Math.round(sy-hg),Math.ceil(w),Math.ceil(hg))}
+  else if(ty==1){if(s>1.1){cx.fillStyle='#f2f2ee';cx.fillRect(sx|0,sy-s*1.2|0,Math.max(1,s*.22|0),Math.max(2,s*1.2|0))}}
+  else if(ty==2||ty==3){const ph=Math.max(ty==2?15:11,2.6*s)|0,X=sx|0,Y=sy|0;if(ty==2){cx.fillStyle='#10301c';cx.fillRect(X-Math.max(1,s*.3|0),Y,Math.max(3,s*.6|0),1)}cx.fillStyle='#f4f4f4';cx.fillRect(X,Y-ph,1,ph);cx.fillStyle=ty==2?'#e8402c':arg;cx.fillRect(X+1,Y-ph,Math.max(5,ph*.4|0),Math.max(3,ph*.24|0))}
+  else if(ty==4){const X=Math.round(sx),Y=Math.round(sy);cx.fillStyle='rgba(0,0,0,.25)';cx.fillRect(X-28,Y-1,26,3);
+   if(SHINO.complete&&SHINO.width)cx.drawImage(SHINO,0,72,24,24,X-37,Y-45,48,48);
+   const w=golfer.sw,th=(55+w*(w>0?200:120))*D2R,hx=X-9,hy=Y-17;cx.strokeStyle='#d8d8d0';cx.lineWidth=1.5;cx.beginPath();cx.moveTo(hx,hy);cx.lineTo(hx+Math.cos(th)*20,hy+Math.sin(th)*20);cx.stroke();cx.fillStyle='#8c8c84';cx.fillRect(hx+Math.cos(th)*20-1|0,hy+Math.sin(th)*20-1|0,3,2)}
+  else if(ty==5){const r=Math.max(1,.2*s),X=sx,Y=sy;cx.fillStyle='rgba(0,0,0,.3)';cx.fillRect(Math.round(X-r),Math.round(Y),Math.ceil(r*2),Math.max(1,r*.6|0));const by=Y-bz*s;cx.fillStyle='#fff';if(r<1.6)cx.fillRect(Math.round(X-r),Math.round(by-r*2+1),Math.max(2,Math.ceil(r*2)),Math.max(2,Math.ceil(r*2)));else{cx.beginPath();cx.arc(X,by-r,r,0,7);cx.fill()}}
+  else if(ty==6){cx.fillStyle='rgba(255,226,122,.9)';cx.fillRect(sx|0,sy|0,s>4?2:1,1)}
+  else if(ty==7){const rx=Math.max(3,5*s),ry=Math.max(1.5,rx*.28);cx.strokeStyle='#ffe27a';cx.lineWidth=1;cx.beginPath();cx.ellipse(sx,sy,rx,ry,0,0,7);cx.stroke()}}
+ /* 嬪までの 距離の 札 */
+ const q=project(h.cup[0],h.cup[1],0),pl=$('pl');if(q&&q[0]>8&&q[0]<W-8&&mode!='fly'){const ph=Math.max(15,2.6*q[2]);pl.hidden=false;pl.style.left=q[0]/W*100+'%';pl.style.top=(q[1]-ph-1)/H*100+'%';pl.textContent=Math.round(dist(ball,h.cup))}else pl.hidden=true;
+ /* 右上の 地図 */
+ const mx=W-h.mw-4,my=4,m2=(wx,wy)=>[mx+(wx-h.x0)*h.mms,my+(h.y1-wy)*h.mms];cx.fillStyle='#0a171e';cx.fillRect(mx-1,my-1,h.mw+2,h.mh+2);cx.drawImage(h.mm,mx,my);
+ if(guide){const[ax,ay]=m2(ball[0],ball[1]),[bx,by]=m2(ball[0]+Math.sin(guide.a)*guide.carry,ball[1]+Math.cos(guide.a)*guide.carry);cx.strokeStyle='#ffe27a';cx.lineWidth=1;cx.beginPath();cx.moveTo(ax,ay);cx.lineTo(bx,by);cx.stroke()}
+ for(const f of flags){const[fx,fy]=m2(f[0],f[1]);cx.fillStyle=f[2];cx.fillRect(fx-1|0,fy-1|0,2,2)}
+ {const[cx2,cy2]=m2(h.cup[0],h.cup[1]);cx.fillStyle='#e8402c';cx.fillRect(cx2-1|0,cy2-2|0,2,3);const[bx,by]=m2(ball[0],ball[1]);cx.fillStyle='#000';cx.fillRect(bx-2|0,by-2|0,4,4);cx.fillStyle='#fff';cx.fillRect(bx-1|0,by-1|0,2,2)}
+ /* 風の 矢印（左下）：上が 打つ 向き */
+ if(wind.v>0){const ox=20,oy=H-38,r=wind.a-cam.a,vx=Math.sin(r),vy=-Math.cos(r);cx.fillStyle='rgba(10,23,30,.6)';cx.beginPath();cx.arc(ox,oy,13,0,7);cx.fill();cx.strokeStyle='#fff';cx.lineWidth=2;cx.beginPath();cx.moveTo(ox-vx*8,oy-vy*8);cx.lineTo(ox+vx*8,oy+vy*8);cx.stroke();cx.beginPath();cx.moveTo(ox+vx*10,oy+vy*10);cx.lineTo(ox+vx*4-vy*4,oy+vy*4+vx*4);cx.lineTo(ox+vx*4+vy*4,oy+vy*4-vx*4);cx.fillStyle='#fff';cx.fill()}}
+/* 愚麟を 上から。上が 最初に 穴を 向いた 向き */
+const putt={S:8,c:[0,0],rot:0,max:8,hint:0};
+function w2p(wx,wy){const rx=wx-putt.c[0],ry=wy-putt.c[1],s=Math.sin(putt.rot),c=Math.cos(putt.rot);return[W/2+(rx*c-ry*s)*putt.S,H/2+8-(rx*s+ry*c)*putt.S]}
+function drawPutt(){
+ const h=H0,S=putt.S,el=(e,col)=>{const[x,y]=w2p(e[0],e[1]);cx.fillStyle=col;cx.beginPath();cx.ellipse(x,y,e[2]*S,e[3]*S,-putt.rot,0,7);cx.fill()};
+ cx.fillStyle='#3a8234';cx.fillRect(0,0,W,H);
+ cx.strokeStyle='#68b842';cx.lineWidth=h.fw*2*S;cx.lineCap='butt';cx.lineJoin='round';cx.beginPath();{const a=h.at(h.fs),b=h.at(h.fe);let p=w2p(a[0],a[1]);cx.moveTo(p[0],p[1]);for(let k=1;k<h.pts.length-1;k++){p=w2p(h.pts[k][0],h.pts[k][1]);cx.lineTo(p[0],p[1])}p=w2p(b[0],b[1]);cx.lineTo(p[0],p[1])}cx.stroke();
+ for(const w of h.W)el(w,'#3878c8');for(const b of h.B)el(b,'#e4d098');el([h.gc[0],h.gc[1],h.grx,h.gry],'#92d85c');
+ {const[x,y]=w2p(h.gc[0],h.gc[1]);cx.save();cx.beginPath();cx.ellipse(x,y,h.grx*S,h.gry*S,-putt.rot,0,7);cx.clip();cx.translate(x,y);cx.rotate(-putt.rot);cx.fillStyle='rgba(70,150,56,.2)';for(let k=-20;k<20;k+=2)cx.fillRect(-500,k*2*S,1000,2*S);cx.restore()}
+ /* 傾きを 流れる 点で 見せる */
+ const sl=h.sl,sm=Math.hypot(sl[0],sl[1]);if(sm>.05){const ux=sl[0]/sm,uy=sl[1]/sm,ph=(now*.0011*sm)%1;cx.fillStyle='#e8ffc0';for(let gy=-h.gry+2;gy<h.gry;gy+=3.2)for(let gx2=-h.grx+2;gx2<h.grx;gx2+=3.2){const k=((gx2*7+gy*13)%10+10)%10/10,t=(ph+k)%1,wx=h.gc[0]+gx2+ux*t*2.6,wy=h.gc[1]+gy+uy*t*2.6;if(h.terr(wx,wy)!=3)continue;const[x,y]=w2p(wx,wy);cx.globalAlpha=Math.sin(t*Math.PI)*.8;cx.fillRect(x|0,y|0,S>9?2:1,S>9?2:1)}cx.globalAlpha=1}
+ {const[x,y]=w2p(h.cup[0],h.cup[1]),r=Math.max(2,.16*S);cx.fillStyle='#0c1c10';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill();cx.fillStyle='#f4f4f4';cx.fillRect(x|0,y-16|0,1,16);cx.fillStyle='#e8402c';cx.fillRect((x|0)+1,y-16|0,6,4)}
+ for(const f of flags){const[x,y]=w2p(f[0],f[1]);cx.fillStyle='#f4f4f4';cx.fillRect(x|0,y-10|0,1,10);cx.fillStyle=f[2];cx.fillRect((x|0)+1,y-10|0,5,3)}
+ if(guide){const[x,y]=w2p(ball[0],ball[1]),n=Math.max(2,guide.carry*S/5|0);cx.fillStyle='#ffe27a';for(let k=1;k<=n;k++){const d=guide.carry*k/n,[qx,qy]=w2p(ball[0]+Math.sin(guide.a)*d,ball[1]+Math.cos(guide.a)*d);cx.fillRect(qx|0,qy|0,k==n?3:1,k==n?3:1)}}
+ if(ballShow){const[x,y]=w2p(ball[0],ball[1]),r=Math.max(2,.14*S);cx.fillStyle='rgba(0,0,0,.3)';cx.beginPath();cx.arc(x+1,y+1,r,0,7);cx.fill();cx.fillStyle='#fff';cx.beginPath();cx.arc(x,y,r,0,7);cx.fill()}
+ $('pl').hidden=true}
+/* 力の 目盛り。左の 白線が 打点、右端が 力いっぱい */
+const GZ=34,GW=196;const gauge={ph:0,pos:0,pw:0,hint:0};
+function drawGauge(){
+ gx.fillStyle='#0a171e';gx.fillRect(0,0,240,22);gx.fillStyle='#22343e';gx.fillRect(8,6,GZ+GW-2,10);
+ gx.fillStyle='#5a2a20';gx.fillRect(8,6,GZ-8-9,10);gx.fillStyle='#b8862c';gx.fillRect(GZ-9,6,18,10);gx.fillStyle='#ffe27a';gx.fillRect(GZ-3,6,6,10);
+ for(let k=1;k<=4;k++){gx.fillStyle=k==4?'#fff':'#6c8894';gx.fillRect(GZ+GW*k/4-1|0,3,1,16)}
+ if(gauge.hint>0&&gauge.hint<=1){const x=GZ+GW*gauge.hint|0;gx.fillStyle='#7ee0ff';gx.fillRect(x,1,1,5);gx.fillRect(x-1,1,3,2);gx.fillRect(x,16,1,5);gx.fillRect(x-1,19,3,2)}
+ if(gauge.ph>=2){gx.fillStyle='#ff8a1f';gx.fillRect(GZ,8,GW*gauge.pw|0,6)}
+ if(gauge.ph==1){gx.fillStyle='#ff8a1f';gx.fillRect(GZ,8,GW*gauge.pos|0,6)}
+ if(gauge.ph){const x=GZ+GW*gauge.pos|0;gx.fillStyle='#fff';gx.fillRect(x-1,2,3,18)}
+ gx.fillStyle='#fff';gx.fillRect(GZ,4,1,14)}
+/* 大きな 地図（手引きの 絵） */
+function bigMap(){const h=H0,w=h.x1-h.x0,hh=h.y1-h.y0,c=document.createElement('canvas');c.width=w;c.height=hh;c.id='mapc';const g=c.getContext('2d'),im=g.createImageData(w,hh),d=im.data;
+ for(let j=0;j<hh;j++)for(let k=0;k<w;k++){const t=h.terr(h.x0+k+.5,h.y1-j-.5),p=MAPCOL[t],o=(j*w+k)*4;d[o]=p[0];d[o+1]=p[1];d[o+2]=p[2];d[o+3]=255}g.putImageData(im,0,0);
+ const m=(q,col,r)=>{g.fillStyle='#000';g.fillRect(q[0]-h.x0-r-1,h.y1-q[1]-r-1,r*2+2,r*2+2);g.fillStyle=col;g.fillRect(q[0]-h.x0-r,h.y1-q[1]-r,r*2,r*2)};
+ if(h.p>3)m(h.mae4,'#ffe040',2);for(const f of flags)m(f,f[2],2);m(h.cup,'#e8402c',2);m(ball,'#fff',2);return c}
+/* ---------------- 遊びの 進み：狙う → 目盛りを 三度 押す → 飛ぶ → 止まる ---------------- */
+let mode='menu',aim=0,ci=0,st=0,lie=6,wind={a:0,v:0},anim=null,RD=null,sixOn=false,putts=0,turn=0,lastE=0,R=Math.random;
+const FRIC=.62,GSL=7.6,CUPR=.13,OKR=.3;
+const SND={tick:()=>Oto.tone(1400,1400,.03,'square',.03),set:()=>Oto.tone(880,1320,.06,'triangle',.08),hit:()=>{Oto.hiss(2600,.09,.5,0,1.2);Oto.tone(1500,700,.07,'triangle',.2)},putt:()=>Oto.tone(520,380,.06,'triangle',.16),
+ land:()=>Oto.hiss(500,.12,.25,0,.8),sand:()=>Oto.hiss(1800,.25,.3,0,.6),splash:()=>{Oto.hiss(900,.5,.5,0,.7);Oto.tone(300,90,.3,'sine',.12)},ob:()=>{Oto.tone(330,220,.25,'sawtooth',.05);Oto.tone(220,140,.35,'sawtooth',.05,.22)},
+ cup:()=>{Oto.tone(1320,1320,.07,'triangle',.14);Oto.tone(990,990,.09,'triangle',.12,.08);Oto.tone(1760,1760,.16,'triangle',.1,.17)},good:()=>[523,659,784,1047].forEach((f,i)=>Oto.tone(f,f,.16,'triangle',.11,i*.09)),
+ bad:()=>[392,330,262].forEach((f,i)=>Oto.tone(f,f,.2,'triangle',.09,i*.13)),fan:()=>[523,523,659,784,1047,784,1047].forEach((f,i)=>Oto.tone(f,f,i==6?.5:.13,'square',.05,i*.12))};
+const say=h=>{$('ms').innerHTML=h};
+let bnT=0;const banner=(h,sub,ms=1500)=>{$('bn').innerHTML=h+(sub?`<small>${sub}</small>`:'');clearTimeout(bnT);bnT=setTimeout(()=>{$('bn').innerHTML=''},FAST?0:ms)};
+const run=(T,fn)=>new Promise(res=>{if(FAST||T<=0){fn(1);res()}else anim={t:0,T,fn,res}});
+function page(html,btns,after){const e=$('in');$('ov').hidden=false;e.innerHTML=html+'<div class="a2"></div>';const a=e.querySelector('.a2');btns.forEach(([t,f,m,bk])=>{const b=document.createElement('button');b.innerHTML=t;if(m)b.className='main';if(bk)b.dataset.back=1;b.onclick=()=>{Oto.wake();f()};a.append(b)});if(after)e.append(...after);a.firstChild?.focus({preventScroll:true});$('ov').scrollTop=0}
+const closePage=()=>{$('ov').hidden=true};
+async function teach(key){if(sv.seen[key])return;sv.seen[key]=1;keep();if(FAST)return;await new Promise(res=>page(`<h2>${LESSON[key][0]}</h2><p>${LESSON[key][1]}</p>${YURAI[key]?`<div class="lore">${YURAI[key]}${CITE}</div>`:''}<p class="note">${A.cd}の番頭より。「手引き」でいつでも読み返せます。</p>`,[['わかった',()=>{closePage();res()},1]]))}
+const lieF=(c,l)=>l==1?(sixOn?.95:c.a=='wd'||c.a=='dr'?.8:c.a=='ir'?.88:.9):l==4?(c.n=='SW'?.9:c.a=='wg'?.78:c.a=='ir'?.62:.45):1,lieD=l=>l==1?(sixOn?1.1:1.35):l==4?1.6:1;
+const allowed=k=>k!=PT&&(k>0||lie==6&&st==0);
+function pickClub(){const d=dist(ball,H0.cup);let best=-1;for(let k=CLUBS.length-2;k>=0;k--){if(!allowed(k))continue;best=k;if(CLUBS[k].max*lieF(CLUBS[k],lie)>=d/(1+CLUBS[k].roll*.7))break}if(lie==4&&d<75)best=CLUBS.length-2;ci=best}
+function defaultAim(){const c=CLUBS[ci],reach=c.max*lieF(c,lie),d=dist(ball,H0.cup);let tg=H0.cup;if(d>reach*1.06){const pt=H0.proj(ball[0],ball[1])[1];tg=H0.at(Math.min(H0.Lf,pt+reach*.97))}aim=Math.atan2(tg[0]-ball[0],tg[1]-ball[1])}
+function camSnap(){cam.a=aim;cam.x=ball[0]-Math.sin(aim)*CAMB;cam.y=ball[1]-Math.cos(aim)*CAMB}
+function setGuide(){if(mode!='aim'&&mode!='gauge'){guide=null;return}const d=dist(ball,H0.cup);
+ if(ci==PT){guide={a:aim,carry:putt.max};gauge.hint=d/putt.max}else{const c=CLUBS[ci],reach=c.max*lieF(c,lie);guide={a:aim,carry:reach};gauge.hint=d/(1+c.roll*.7)/reach}}
+function setupShot(){
+ lie=H0.terr(ball[0],ball[1]);const d=dist(ball,H0.cup);ballShow=true;bz=0;gauge.ph=0;gauge.pos=0;turn=0;
+ if(lie==3){view='putt';ci=PT;aim=Math.atan2(H0.cup[0]-ball[0],H0.cup[1]-ball[1]);putt.max=[4,8,16,30,50].find(m=>m>=d*1.3)||50;putt.rot=aim;putt.c=[(ball[0]+H0.cup[0])/2,(ball[1]+H0.cup[1])/2];putt.S=clamp(150/Math.max(d,4),4.5,22);golfer.show=false}
+ else{view='3d';pickClub();defaultAim();camSnap();golfer.x=ball[0];golfer.y=ball[1];golfer.show=true;golfer.sw=0}
+ mode='aim';setGuide();refresh();caddy()}
+function caddy(){const h=H0,d=dist(ball,h.cup);
+ if(lie==3){const fx=Math.sin(aim),fy=Math.cos(aim),al=h.sl[0]*fx+h.sl[1]*fy,sd=h.sl[0]*fy-h.sl[1]*fx;say(`<b>番頭</b>　穴まで ${(d*YM).toFixed(1)}メートル。${al>.25?'下り':al<-.25?'上り':'ほぼ平ら'}で、${sd>.2?'右へ曲がります':sd<-.2?'左へ曲がります':'まっすぐです'}。水色の印が、平らな時の力の目安。`)}
+ else if(st==0){let s=`<b>番頭</b>　`+fmt(h.tip);if(h.dc){const r=RD.rec[h.i];s+=`<br>ここは${A.dc}。${r?`今の記録は${r.by}の ${r.d}${A.yd}。`:'まだ誰も記録を出していません。'}`}if(h.np){const r=RD.rec[h.i];s+=`<br>ここは${A.np}。${r?`今の記録は${r.by}の ${r.m.toFixed(2)}メートル。`:'まだ誰も乗せていません。'}`}say(s)}
+ else say(`<b>番頭</b>　${A.pin}まで ${Math.round(d)}${A.yd}。${lie==1?`${A.rf}からは飛ぶ距離が落ちます。`:lie==4?`${A.bk}です。${d<75?'SW で出しましょう。':'距離は半分ほどしか出ません。'}`:lie==2?`${A.fw}のいい所です。`:''}${d<=CLUBS[ci].max*lieF(CLUBS[ci],lie)*1.02?'水色の印が力の目安。':'まだ届きません。道なりに運びましょう。'}`)}
+function refresh(){const h=H0,c=CLUBS[ci],tp=RD.order.slice(0,RD.k).reduce((a,i)=>a+RD.sc[i]-HOLES[i].p,0);
+ $('tt').innerHTML=`第${h.no}番　${A.par}${h.p}・${h.L}${A.yd}${h.dc?'　'+A.dc:''}${h.np?'　'+A.np:''}<small>${RD.mode=='compe'?CUP+' ':''}${h.i<9?A.out:A.inn}　${RD.k+1}／${RD.order.length}　通算 ${tp>0?'+'+tp:tp==0?'±0':tp}</small>`;
+ $('h1').innerHTML=`${st+1}打目<br>${TERR[lie]}`;$('h2').innerHTML=view=='3d'&&wind.v?`<span style="margin-left:38px">風 ${wind.v}</span>`:view=='3d'?'無風':'';
+ $('cn').innerHTML=ci==PT?`<div>PT ${A.pt}<small>いっぱいで ${Math.round(putt.max*YM)}メートル</small></div>`:`<div>${c.n} ${A[c.a]}<small>いっぱいで ${Math.round(c.max*lieF(c,lie))}${A.yd}</small></div>`;
+ $('cl').disabled=$('cr').disabled=ci==PT||mode!='aim';$('bl').disabled=$('br').disabled=mode!='aim';
+ $('bs').textContent=mode=='aim'?'打つ（構える）':gauge.ph==1?'力を決める':gauge.ph==2?'打点で押す':'…';$('bs').disabled=mode!='aim'&&mode!='gauge';
+ const ex=$('ex');ex.innerHTML='';if(mode=='aim'&&lie==1&&!sixOn&&RD.mode!='one'){const b=document.createElement('button');b.innerHTML=`${A.six}を使う（球を置き直す）`;b.onclick=async()=>{await teach('six');sixOn=true;SND.set();say(`<b>番頭</b>　球を6インチ（およそ15センチ）以内の、芝のいい所へ置き直しました。${A.pin}には近づけていません。`);pickClub();setGuide();refresh()};ex.append(b)}ex.hidden=!ex.firstChild}
+function turnAim(s){if(mode!='aim')return;aim+=s*(ci==PT?.4:1.2)*D2R;if(view=='3d')camSnap();setGuide()}
+function club(s){if(mode!='aim'||ci==PT)return;let k=ci;do{k=(k+s+CLUBS.length)%CLUBS.length}while(!allowed(k));ci=k;SND.tick();setGuide();refresh()}
+function tap(){Oto.wake();if(!$('ov').hidden||anim)return;
+ if(mode=='aim'){gauge.ph=1;gauge.pos=0;gauge.dir=1;mode='gauge';SND.tick();refresh()}
+ else if(mode=='gauge'){if(gauge.ph==1){gauge.pw=Math.max(.04,gauge.pos);gauge.ph=2;SND.set();refresh()}else if(gauge.ph==2)impact(gauge.pos)}}
+function updGauge(dt){const sp=ci==PT?.8:1.05;
+ if(gauge.ph==1){gauge.pos+=gauge.dir*sp*dt;if(gauge.pos>=1){gauge.pos=1;gauge.dir=-1}else if(gauge.pos<=0&&gauge.dir<0){gauge.ph=0;gauge.pos=0;mode='aim';refresh()}golfer.sw=gauge.pos}
+ else if(gauge.ph==2){gauge.pos-=sp*dt;golfer.sw=Math.max(0,gauge.pos);if(gauge.pos<-.15)impact(gauge.pos)}}
+function impact(pos){const e=clamp(pos/.12,-1.6,1.6);lastE=e;ci==PT?strokePutt(gauge.pw,e):shoot(gauge.pw,e)}
+const setBall=q=>{ball[0]=q[0];ball[1]=q[1]};
+function dropPoint(from,to){const d=dist(from,to)||1,ux=(from[0]-to[0])/d,uy=(from[1]-to[1])/d;let k=0;for(;k<d;k++){const t=H0.terr(to[0]+ux*k,to[1]+uy*k);if(t!=5&&t!=0)break}k=Math.min(d,k+2);return[to[0]+ux*k,to[1]+uy*k]}
+async function shoot(p,e){
+ mode='fly';guide=null;gauge.ph=3;refresh();const c=CLUBS[ci],first=st==0,from=[ball[0],ball[1]],miss=Math.abs(e)>1,ee=clamp(e,-1.3,1.3),lf=lieF(c,lie);st++;
+ const dev=(ee*c.dev*lieD(lie)+(R()-.5)*1.4)*D2R;let carry=c.max*p*lf*(1-.2*Math.min(1,ee*ee))*(.975+R()*.05);if(miss)carry*=.4;
+ const dir=aim+dev,wk=wind.v*c.wk*clamp(carry/c.max+.15,0,1),wx=Math.sin(wind.a)*wk,wy=Math.cos(wind.a)*wk,dx=Math.sin(dir)*carry,dy=Math.cos(dir)*carry,apex=c.apex*(.3+.7*p)*(miss?.2:1);
+ SND.hit();await run(900+carry*10,u=>{ball[0]=from[0]+dx*u+wx*u*u;ball[1]=from[1]+dy*u+wy*u*u;bz=apex*4*u*(1-u)});
+ bz=0;let t=H0.terr(ball[0],ball[1]),res='ok';const land=[ball[0],ball[1]];
+ if(t==5)res='water';else if(t==0)res='ob';else if(t==4)SND.sand();else{SND.land();
+  let rem=carry*c.roll*(t==1?.35:t==3?.7:1)*(miss?2.2:1);const vx=dx+2*wx,vy=dy+2*wy,vl=Math.hypot(vx,vy)||1,ux=vx/vl*.5,uy=vy/vl*.5,path=[[ball[0],ball[1]]];let pos=path[0];
+  while(rem>0){pos=[pos[0]+ux,pos[1]+uy];path.push(pos);const tt=H0.terr(pos[0],pos[1]);if(tt==5){res='water';break}if(tt==0){res='ob';break}if(tt==4)break;
+   if(tt==3&&dist(pos,H0.cup)<.3&&rem<5){res='in';path.push([H0.cup[0],H0.cup[1]]);break}rem-=.5*(tt==1?3:tt==3?1.3:1)}
+  await run(path.length*26,u=>setBall(path[Math.min(path.length-1,u*(path.length-1)|0)]))}
+ await afterShot(res,first,from,land,e)}
+async function afterShot(res,first,from,land,e){
+ const h=H0,t=h.terr(ball[0],ball[1]);
+ if(res=='in'){ballShow=false;SND.cup();SND.fan();banner(st==1?A.h1+'！':A.ch+'！','',1800);await wait(1500);return holeOut()}
+ if(first&&(h.dc||h.np))await special(res=='ok'?t:-1,from);
+ if(res=='ob'){SND.ob();banner(A.ob+'！','1打の罰');await wait(1300);await teach('ob');RD.nOB=(RD.nOB||0)+1;
+  if(first&&h.p>3){st=3;setBall(h.mae4);say(`<b>番頭</b>　${A.p4}です。前の特設の${A.tee}から、4打目として打ちます。`)}else{st++;setBall(from);say(`<b>番頭</b>　1打の罰を足して、同じ所から打ち直しです。次は${st+1}打目。`)}await wait(500)}
+ else if(res=='water'){SND.splash();banner('池！','1打の罰');await wait(1300);await teach('water');st++;setBall(dropPoint(from,[ball[0],ball[1]]));await wait(300)}
+ else{if(t==4){banner(A.bk+'……');await wait(800);await teach('bunker')}else if(t==3){SND.good();banner(first&&h.p==3?A.wo+'！':`${A.gn}に乗った！`,`穴まで ${(dist(ball,h.cup)*YM).toFixed(1)}メートル`);await wait(1100)}
+  else if(t==2&&Math.abs(e)<.3&&dist(from,ball)>120){banner(A.ns+'！');await wait(800)}else if(t==1){banner(A.rf);await wait(600)}else await wait(350)}
+ if(st>=h.p*3){st=h.p*3;banner('打ち切り',`${A.par}の3倍で止めます`);await wait(1200);return holeOut()}
+ sixOn=false;setupShot();if(res=='water')say(`<b>番頭</b>　1打の罰を足して、池に入った所の手前に球を落としました。次は${st+1}打目。`)}
+/* 怒羅崑・仁亜嬪：1打目だけ。t は 止まった 所（-1 は 殴毘か 池） */
+async function special(t,from){const h=H0,r=RD.rec[h.i],me=RD.me[h.i]={};
+ if(h.dc){const d=Math.round(dist(from,ball));if(t==2){me.d=d;if(!r||d>r.d){RD.rec[h.i]={d,by:HERO,me:1};flags.length=0;flags.push([ball[0]+1.5,ball[1],'#ffd21e']);SND.fan();banner(`${A.dc} 記録更新！`,`${d}${A.yd}。旗に名前を書いて刺します`,2000);await wait(1800)}else{banner(`${d}${A.yd}`,`${A.dc}は ${r.by}の ${r.d}${A.yd}に届かず`);await wait(1300)}}
+  else{banner(`${A.dc}は無効`,t<0?'':`${A.fw}に止まっていません`);await wait(1200)}}
+ if(h.np){if(t==3){const m=Math.round(dist(ball,h.cup)*YM*100)/100;me.m=m;if(!r||m<r.m){RD.rec[h.i]={m,by:HERO,me:1};flags.length=0;flags.push([ball[0]+.4,ball[1],'#3ea0ff']);SND.fan();banner(`${A.np} 記録更新！`,`${m.toFixed(2)}メートル。旗に名前と距離を書きます`,2000);await wait(1800)}else{banner(`${m.toFixed(2)}メートル`,`${A.np}は ${r.by}の ${r.m.toFixed(2)}メートルに届かず`);await wait(1300)}}
+  else{banner(`${A.np}は無効`,t<0?'':`1打目で${A.gn}に乗っていません`);await wait(1200)}}}
+async function strokePutt(p,e){
+ mode='fly';guide=null;gauge.ph=3;refresh();st++;putts++;const from=[ball[0],ball[1]];SND.putt();
+ const D=putt.max*p,a=aim+(clamp(e,-1.5,1.5)*1.6+(R()-.5)*.5)*D2R;let v=Math.sqrt(2*FRIC*D)*(Math.abs(e)>1?.8:1),vx=Math.sin(a)*v,vy=Math.cos(a)*v,res='ok';
+ const step=dt=>{const tt=H0.terr(ball[0],ball[1]);if(tt==5){res='water';return true}if(tt==0){res='ob';return true}
+  const s=Math.hypot(vx,vy);if(dist(ball,H0.cup)<CUPR&&s<1.9){res='in';return true}
+  if(tt==3){vx+=H0.sl[0]*.01*GSL*dt;vy+=H0.sl[1]*.01*GSL*dt}
+  const s2=Math.hypot(vx,vy),dec=(tt==3?FRIC:tt==4?7:2.6)*dt;if(s2<=dec+.015)return true;vx-=vx/s2*dec;vy-=vy/s2*dec;ball[0]+=vx*dt;ball[1]+=vy*dt;return false};
+ await new Promise(done=>{if(FAST){for(let k=0;k<40000&&!step(1/240);k++);done()}else anim={step:dt=>{const n=Math.max(1,Math.round(dt*1.5*240)),q=dt*1.5/n;for(let k=0;k<n;k++)if(step(q))return true;return false},res:done}});
+ if(res=='in'){ballShow=false;SND.cup();banner('入った！');await wait(900);return holeOut()}
+ if(res!='ok'){res=='water'?SND.splash():SND.ob();banner(res=='water'?'池！':A.ob+'！','1打の罰');await wait(1200);st++;setBall(from)}
+ else{const d=dist(ball,H0.cup);if(H0.terr(ball[0],ball[1])==3&&d<=OKR&&RD.mode!='one'){await teach('ok');st++;SND.cup();banner(A.ok+'！',`残り ${Math.max(1,Math.round(d*YM*100))}センチ。1打足して拾い上げます`,1700);await wait(1400);return holeOut()}await wait(250)}
+ if(st>=H0.p*3){st=H0.p*3;banner('打ち切り',`${A.par}の3倍で止めます`);await wait(1200);return holeOut()}
+ setupShot()}
+/* 1宝流の 始まり */
+async function startHole(){
+ const i=RD.order[RD.k];mode='load';H0=mkHole(i);st=0;putts=0;sixOn=false;setBall([0,0]);bz=0;flags.length=0;anim=null;closePage();
+ const Rw=mulberry(RD.seed*31+i*17+5);wind={a:Rw()*Math.PI*2,v:[0,0,1,1,2,2,3,3,4,5][Rw()*10|0]};
+ if(RD.mode=='compe'){const r=soFar(i);if(r)RD.rec[i]=r;else delete RD.rec[i];if(r&&H0.dc){const q=H0.at(r.d);flags.push([q[0]+3,q[1],'#ffd21e'])}if(r&&H0.np){const an=Rw()*6.28;flags.push([H0.cup[0]+Math.sin(an)*r.m/YM,H0.cup[1]+Math.cos(an)*r.m/YM,'#3ea0ff'])}}
+ setupShot();banner(`第${H0.no}番`,`${A.par}${H0.p}・${H0.L}${A.yd}${H0.dc?'　'+A.dc:''}${H0.np?'　'+A.np:''}`,1700);Oto.bgm(3);
+ const nx=!sv.seen.play?'play':H0.dc&&!sv.seen.dc?'dc':H0.np&&!sv.seen.np?'np':GEN.find(k=>!sv.seen[k]);if(nx)await teach(nx)}
+let last=0;function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;now=t;
+ if(H0&&$('ov').hidden&&mode!='load'&&mode!='menu'){
+  if(mode=='aim'&&turn){aim+=turn*dt*(ci==PT?9:30)*D2R;if(view=='3d')camSnap();setGuide()}
+  if(mode=='gauge')updGauge(dt);
+  if(anim){if(anim.step){if(anim.step(dt)){const a=anim;anim=null;a.res()}}else{anim.t+=dt*1000;const u=Math.min(1,anim.t/anim.T);anim.fn(u);if(u>=1){const a=anim;anim=null;a.res()}}}
+  if(mode=='fly'&&view=='3d'){if(golfer.sw>-1)golfer.sw=Math.max(-1,golfer.sw-dt*6);const k=1-Math.exp(-dt*6),tx=ball[0]-Math.sin(cam.a)*CAMB,ty=ball[1]-Math.cos(cam.a)*CAMB;cam.x+=(tx-cam.x)*k;cam.y+=(ty-cam.y)*k}
+  view=='3d'?draw3D():drawPutt();drawGauge()}
+ requestAnimationFrame(frame)}
+/* ---------------- 魂兵（コンペ）：出る 人、打数、特別賞、打舞流兵理亜、表彰 ---------------- */
+const HERO=(QS.get('name')||'信乃').slice(0,6),PARTY=QS.get('party'),CUP=QS.get('cup')=='hakata'?'博多杯':'里八杯',HOST=CUP=='博多杯'?'博多の旦那衆':'里八株式会社';
+let sv={seen:{},n:0,best:null,rd:null,lore:0};try{sv={...sv,...JSON.parse(localStorage.getItem('goryufu1')||'{}')}}catch(e){}
+const keep=()=>{try{localStorage.setItem('goryufu1',JSON.stringify(sv))}catch(e){}};
+if(EMBED&&QS.has('open'))sv.n=Math.max(sv.n,+QS.get('open')||0);
+const tell=o=>EMBED&&parent.postMessage({mini:'goryufu',...o},'*');
+const gauss=r=>{let u=0;for(let k=0;k<6;k++)u+=r();return(u-3)*1.414},sum=(a,f,t)=>{let s=0;for(let k=f;k<t;k++)s+=a[k]||0;return s};
+const ic=k=>`<i class="ic" style="background-image:url(${ICON.src});background-position:-${ICONS.indexOf(k)*24}px 0"></i>`;
+let FLD=null;
+/* 組：0・1 が 往路から 出る 1組目・2組目、2・3 が 復路から 出る 1組目・2組目。幹事（遊ぶ 人）は 選んだ 側の 2組目 */
+function simField(){
+ const j=PARTY==null?Object.keys(CAST):PARTY.split(',').filter(k=>CAST[k]),slots=j.map(k=>CAST[k]).concat(SUBS).slice(0,7);
+ const me={n:HERO,k:'shino',me:1,se:2,sk:0,dr:0},gB=[me,...slots.slice(0,3)],gD=slots.slice(3,7),gA=GUESTS.slice(0,4),gC=GUESTS.slice(4,8);
+ const G=RD.start=='out'?[gA,gB,gC,gD]:[gA,gD,gC,gB],P=G.flat().map((p,id)=>({...p,g:id>>2,id}));
+ for(const p of P){if(p.me)continue;const r=mulberry(RD.seed+p.id*1013+7);
+  p.sc=HOLES.map(h=>{const z=p.sk+gauss(r)*.85+(h.p==3?-.08:h.p==5?.1:0);return h.p+clamp(Math.round(z),z<-1.7&&h.p>3?-2:-1,h.p)});p.dc={};p.np={};
+  HOLES.forEach((h,i)=>{if(h.dc){const ok=r()<clamp(.62-p.sk*.12,.3,.7),d=Math.round(p.dr+gauss(r)*10);if(ok)p.dc[i]=d}if(h.np){const ok=r()<clamp(.55-p.sk*.18,.15,.6),m=Math.round((Math.abs(gauss(r))*5.2+.35)*100)/100;if(ok)p.np[i]=m}})}
+ return{P,mine:RD.start=='out'?1:3}}
+/* 自分の 組が 着く 前に、その 宝流を 回り終えた 人たちの 記録 */
+function soFar(i){const h=HOLES[i];if(!h.dc&&!h.np)return null;const side=i<9?'out':'in',first=side=='out'?0:2;let best=null;
+ for(const p of FLD.P){if(p.me||p.g==FLD.mine||(side==RD.start&&p.g!=first))continue;if(h.dc&&p.dc[i]&&(!best||p.dc[i]>best.d))best={d:p.dc[i],by:p.n};if(h.np&&p.np[i]&&(!best||p.np[i]<best.m))best={m:p.np[i],by:p.n}}return best}
+function finalRec(i){const h=HOLES[i];let best=null;for(const p of FLD.P){const d=p.me?RD.me[i]?.d:p.dc[i],m=p.me?RD.me[i]?.m:p.np[i];if(h.dc&&d&&(!best||d>best.d))best={d,p};if(h.np&&m!=null&&(!best||m<best.m))best={m,p}}return best}
+function hidden(r){const pick=(a,n)=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=r()*(k+1)|0;[a[k],a[j]]=[a[j],a[k]]}return a.slice(0,n)},out=[];
+ for(const base of[0,9]){const by=p=>[...Array(9).keys()].map(k=>k+base).filter(i=>HOLES[i].p==p),two=r()<.5;out.push(...pick(by(3),two?2:1),...pick(by(5),two?2:1),...pick(by(4),two?2:4))}return out.sort((a,b)=>a-b)}
+function newRound(md,start,order){RD={mode:md,start,seed:Math.random()*1e9|0,k:0,order,sc:[],pt:[],rec:{},me:{},nOB:0};FLD=md=='compe'?simField():null;save();startHole()}
+const save=()=>{sv.rd=RD&&RD.mode!='one'?RD:null;keep()};
+function resume(){RD=sv.rd;FLD=RD.mode=='compe'?simField():null;startHole()}
+const vsPar=n=>n>0?'+'+n:n==0?'±0':''+n,played=()=>RD.order.slice(0,RD.k);
+/* 打数札 */
+function card(sc,hid){let h='';for(const[nm,b]of[[A.out,0],[A.inn,9]]){if(!RD.order.some(i=>i>=b&&i<b+9))continue;const ix=[...Array(9).keys()].map(k=>k+b),td=(f,c='td')=>ix.map(i=>`<${c}${hid&&hid.includes(i)?' style="color:#ffe27a"':''}>${f(i)}</${c}>`).join('');
+  h+=`<table class="card"><tr><th class="l">${nm}</th>${td(i=>i+1,'th')}<th>計</th></tr><tr><td class="l">${A.par}</td>${td(i=>HOLES[i].p)}<td>${sum(HOLES.map(q=>q.p),b,b+9)}</td></tr><tr><td class="l">打数</td>${td(i=>sc[i]??'・')}<td>${sum(sc,b,b+9)||'・'}</td></tr></table>`}return h}
+async function holeOut(){
+ mode='done';guide=null;const h=H0,i=h.i,df=st-h.p;RD.sc[i]=st;RD.pt[i]=putts;if(st==1&&h.np){RD.me[i]={m:0};RD.rec[i]={m:0,by:HERO,me:1}}df<0?SND.fan():df==0?SND.good():df>1?SND.bad():0;
+ let html=`<h2>第${h.no}番　${scoreName(st,h.p)}</h2><p>${st}打（${A.par}${h.p}）。うち${A.pt}で ${putts}打。</p>`;RD.k++;if(!sv.seen.par){teachNow('par');html+=`<p class="note">${LESSON.par[1]}</p>`}
+ if(RD.mode=='compe'){const G=FLD.P.filter(p=>p.g==FLD.mine),pl=played(),tot=p=>pl.reduce((a,x)=>a+(p.me?RD.sc[x]:p.sc[x])-HOLES[x].p,0);
+  html+=`<table><tr><th class="l">同じ組</th><th>この${A.ho}</th><th>通算</th></tr>`+G.map(p=>{const s=p.me?st:p.sc[i];return`<tr${p.me?' class="me"':''}><td class="l">${ic(p.k)}${p.n}</td><td>${s}　${scoreName(s,h.p)}</td><td>${vsPar(tot(p))}</td></tr>`}).join('')+'</table>';
+  for(const p of G){if(p.me)continue;const r=RD.rec[i];if(h.dc&&p.dc[i]&&(!r||p.dc[i]>r.d)){RD.rec[i]={d:p.dc[i],by:p.n};html+=`<p class="note">同じ組の${p.n}が ${p.dc[i]}${A.yd}を飛ばし、${A.dc}の旗を刺し直した。</p>`}if(h.np&&p.np[i]&&(!r||p.np[i]<r.m)){RD.rec[i]={m:p.np[i],by:p.n};html+=`<p class="note">同じ組の${p.n}が ${p.np[i].toFixed(2)}メートルに寄せ、${A.np}の旗を刺し直した。</p>`}}
+  if(h.dc||h.np){const r=RD.rec[i];html+=`<p class="note">${h.dc?A.dc:A.np}の今の記録：${r?`${r.by}　${h.dc?r.d+'ヤード':r.m.toFixed(2)+'メートル'}`:'まだ誰もいない'}</p>`}
+  if(RD.k<RD.order.length&&RD.k!=9){const best=Math.min(...G.map(p=>p.me?st:p.sc[i])),hn=G.find(p=>(p.me?st:p.sc[i])==best);html+=`<p class="note">次の${A.ho}の${A.on}（最初に打つ人）は、いちばん少なかった${hn.n}。</p>`}}
+ else html+=`<p>ここまで ${vsPar(played().reduce((a,x)=>a+RD.sc[x]-HOLES[x].p,0))}。</p>`;
+ save();const end=RD.k>=RD.order.length;page(html,[[end?'回り終えた':RD.mode=='compe'&&RD.k==9?`${A.hf}が終わった`:`次の${A.ho}へ`,()=>end?finish():RD.mode=='compe'&&RD.k==9?halfTime():startHole(),1]])}
+function halfTime(){const a=RD.start=='out'?[A.out,A.inn,0]:[A.inn,A.out,9];teachNow('card');
+ page(`<h2>昼の休み</h2><p>前の${A.hf}（9${A.ho}）が終わりました。${a[0]}は ${sum(RD.sc,a[2],a[2]+9)}打。</p>${card(RD.sc)}<p class="note">9つ回った所で${A.ch2}に戻り、昼飯をとります。${a[0]}から出た組は、午後に${a[1]}を回ります。打数は、同じ組の人どうしで${A.sc}に書き合います。</p>`,[[`午後の${a[1]}へ`,startHole,1]])}
+const teachNow=k=>{if(!sv.seen[k]){sv.seen[k]=1;keep()}};
+function finish(){
+ const pl=RD.order,tot=sum(RD.sc,0,18),par=pl.reduce((a,i)=>a+HOLES[i].p,0);
+ if(RD.mode!='compe'){const one=RD.mode=='one';sv.rd=null;keep();return page(`<h2>${one?'打ち終えた':'回り終えた'}</h2><p>${tot}打（${A.par}${par}）　${vsPar(tot-par)}</p>${one?'':card(RD.sc)}`,[['戻る',menu,1]])}
+ page(`<h2>18${A.ho}を回り終えた</h2><p>${A.out} ${sum(RD.sc,0,9)}　${A.inn} ${sum(RD.sc,9,18)}　合わせて <span class="big">${tot}</span>打（${A.gr}）</p>${card(RD.sc)}<p class="note">${A.sc}を確かめて署名し（${A.at}）、組の4人ぶんをまとめて出します。この後、${A.ch2}で成績発表です。</p>`,[['成績発表へ',results,1]])}
+function results(){
+ const P=FLD.P,me=P.find(p=>p.me);me.sc=RD.sc.slice();const hid=hidden(mulberry(RD.seed+999)),r1=v=>Math.round(v*10)/10;
+ for(const p of P){p.out=sum(p.sc,0,9);p.inn=sum(p.sc,9,18);p.gross=p.out+p.inn;p.hs=hid.reduce((a,i)=>a+Math.min(p.sc[i],HOLES[i].p*2),0);p.hd=clamp(r1((p.hs*1.5-72)*.8),0,36);p.net=r1(p.gross-p.hd)}
+ const rank=P.slice().sort((a,b)=>a.net-b.net||a.hd-b.hd||b.se-a.se),my=rank.indexOf(me)+1,nm=p=>`${ic(p.k)}${p.n}`;
+ const raw=r1((me.hs*1.5-72)*.8);
+ const p1=()=>page(`<h2>成績の出し方</h2><p>今日の競い方は${A.dp}。隠し${A.ho}が明かされました。</p><p class="big">${hid.map(i=>i+1).join('・')}番</p>${card(RD.sc,hid)}<p class="note">黄色が隠し${A.ho}（${A.out}6つ・${A.inn}6つ、${A.par}の合計48）。${A.par}の2倍を超えた${A.ho}は、2倍として数えます。</p>
+  <div class="calc">隠し${A.ho}の打数の合計　${me.hs}<br>${me.hs} × 1.5 ＝ ${r1(me.hs*1.5)}<br>${r1(me.hs*1.5)} − 72 ＝ ${r1(me.hs*1.5-72)}<br>${r1(me.hs*1.5-72)} × 0.8 ＝ ${raw}${raw!=me.hd?`　→ ${me.hd}（0から36の間に収める）`:''}<br>${A.hd}　<span class="big">${me.hd}</span><br>${A.gr} ${me.gross} − ${A.hd} ${me.hd} ＝ ${A.nt} <span class="big">${me.net}</span></div><p class="note">隠し${A.ho}でたくさん打った人ほど${A.hd}が大きくなります。だから腕に差があっても、誰が勝つか分かりません。</p>`,[['順位を見る',p2,1]]);
+ const p2=()=>page(`<h2>順位</h2><p>${A.nt}の少ない順。${HERO}は <span class="big">${my}位</span>。</p><table><tr><th>位</th><th class="l">名前</th><th>${A.out}</th><th>${A.inn}</th><th>${A.gr}</th><th>${A.hd}</th><th>${A.nt}</th></tr>${rank.map((p,k)=>`<tr${p.me?' class="me"':''}><td>${k+1}</td><td class="l">${nm(p)}</td><td>${p.out}</td><td>${p.inn}</td><td>${p.gross}</td><td>${p.hd.toFixed(1)}</td><td>${p.net.toFixed(1)}</td></tr>`).join('')}</table><p class="note">同点は、${A.hd}の少ない人が上。それも同じなら年かさの人が上。この決め方は幹事が先に決めて、案内に書いておきます。</p>`,[['表彰式へ',p3,1],['成績の出し方に戻る',p1]]);
+ const bg=P.slice().sort((a,b)=>a.gross-b.gross||rank.indexOf(a)-rank.indexOf(b))[0],wave=P.slice().sort((a,b)=>Math.abs(b.out-b.inn)-Math.abs(a.out-a.inn)||rank.indexOf(a)-rank.indexOf(b)),big=wave[0],small=wave[wave.length-1],day=new Date().getDate();
+ const aw=[];HOLES.forEach((h,i)=>{if(h.np){const r=finalRec(i);aw.push([`${A.np}賞（${i+1}番）`,r?r.p:null,r?r.m.toFixed(2)+'メートル':'乗せた人がいない'])}});HOLES.forEach((h,i)=>{if(h.dc){const r=finalRec(i);aw.push([`${A.dc}賞（${i+1}番）`,r?r.p:null,r?r.d+'ヤード':`${A.fw}に止めた人がいない`])}});
+ aw.push(['大波賞',big,`${A.out} ${big.out}・${A.inn} ${big.inn}（差 ${Math.abs(big.out-big.inn)}）`],[small.out==small.inn?'水平賞':'小波賞',small,`${A.out} ${small.out}・${A.inn} ${small.inn}（差 ${Math.abs(small.out-small.inn)}）`]);
+ if(day<=16&&![1,2,3,5,10,15,16].includes(day))aw.push([`当日賞（今日は${day}日）`,rank[day-1],`${day}位`]);
+ aw.push(['飛び賞（10位）',rank[9],'10位'],['飛び賞（5位）',rank[4],'5位'],[`${A.bm}`,rank[15],'いちばん下'],[`${A.bb}賞`,rank[14],'下から2番目'],[`${A.bg}`,bg,`${A.gr} ${bg.gross}`],['3位',rank[2],`${A.nt} ${rank[2].net.toFixed(1)}`],['準優勝',rank[1],`${A.nt} ${rank[1].net.toFixed(1)}`],['優勝',rank[0],`${A.nt} ${rank[0].net.toFixed(1)}`]);
+ const mine=aw.filter(a=>a[1]&&a[1].me).map(a=>a[0]),n=my==1?3:my<=3||mine.length?2:1;
+ const p3=()=>{SND.fan();sv.n=Math.max(sv.n,n);if(!sv.best||me.net<sv.best.net)sv.best={gross:me.gross,net:me.net,rank:my};sv.rd=null;keep();tell({ev:'clear',n:sv.n});teachNow('peria');teachNow('prize');
+  page(`<h2>表彰式</h2><p class="note">式の順番：主催者の挨拶 → 来賓の挨拶 → 乾杯 → 成績発表と表彰 → 優勝者の挨拶 → 閉会の言葉。${CUP}では、特別賞から読み上げ、優勝を最後にしました。</p><table>${aw.map(([t,p,v])=>`<tr${p&&p.me?' class="me"':''}><td class="l">${t}</td><td class="l">${p?nm(p):'該当なし'}</td><td>${v}</td></tr>`).join('')}</table>
+  <p>${mine.length?`${HERO}は「${mine.map(t=>t.replace(/<rt>.*?<\/rt>|<[^>]+>/g,'')).join('」「')}」を受けた。`:`${HERO}は ${my}位。賞には届かなかった。`}</p><p class="note">幹事のつとめ、おつかれさまでした。賞の呼び名は「手引き」にまとめてあります。</p>`,[['終わる',menu,1],['順位に戻る',p2]])};
+ p1()}
+/* ---------------- 入口・魂兵の 朝・手引き・地図 ---------------- */
+const LORE=`<div class="lore"><b style="font-weight:400;font-size:19px">${A.go}</b>……<br>棍（ぼう）で玉を打ち、遠くの穴に入れるまでの打数を競う技くらべ。その昔、唐土（もろこし）の棍の名人、伍 流風（ご りゅうふ）が、弟子を鍛えるために始めたと伝わる。南蛮人の言う「ごるふ」は、この名が海を渡ってなまったものだという。${CITE}</div>`;
+function menu(){
+ mode='menu';H0=null;Oto.bgm(3);$('tt').innerHTML=`${A.go}`;say('');
+ const b=[];if(sv.rd)b.push([`つづきから<small>${sv.rd.mode=='compe'?CUP:'半分'}　${sv.rd.k+1}つ目の${A.ho}から</small>`,resume,1]);
+ b.push([`${CUP}に出る<small>18${A.ho}の${A.cp}。幹事として回り、成績発表まで</small>`,compeIntro,!sv.rd],
+  [`半分だけ回る・${A.out}<small>1番から9番（アウト）</small>`,()=>newRound('half','out',[0,1,2,3,4,5,6,7,8])],[`半分だけ回る・${A.inn}<small>10番から18番（イン）</small>`,()=>newRound('half','in',[9,10,11,12,13,14,15,16,17])],
+  [`1${A.ho}だけ打つ<small>好きな番号で練習</small>`,pickHole],[`幹事の腕だめし<small>決まりの問答 十問${sv.quiz!=null?`　これまでの最高 ${sv.quiz}問`:''}</small>`,quiz],['手引き<small>決まりと呼び名、当て字の読み方</small>',()=>help(menu)],[Oto.on?'曲を止める':'曲を流す',()=>{Oto.toggle();menu()}]);
+ if(EMBED)b.push(['帰る',()=>tell({done:sv.n>0,n:sv.n}),0,1]);
+ page(`<h2>${A.go}</h2>${LORE}${sv.best?`<p class="note">これまでの最もよい成績：${A.gr} ${sv.best.gross}・${A.nt} ${sv.best.net}・${sv.best.rank}位</p>`:''}`,b)}
+/* 幹事の 腕だめし：十問。先頭が 正しい 答え。並びは 出す たびに まぜる */
+const QUIZ=[
+ [`18の${A.ho}のうち、${A.out}と呼ぶのは？`,['1番から9番','10番から18番','奇数の番号'],`${A.ch2}から出ていく前の9つが${A.out}、帰ってくる後の9つが${A.inn}。`],
+ [`人数の多い${A.cp}で、${A.inn}から出る組が最初に回るのは？`,['10番','1番','18番'],`半分の組は1番から、残りの組は10番から、同じ時刻に出る。`],
+ [`${A.dp}の「隠し${A.ho}」は、18のうちいくつ？`,['12','6','9'],`${A.out}6つ・${A.inn}6つの12。${A.par}の合計が48になるように選ぶ。`],
+ [`隠し${A.ho}の打数の合計が60。${A.hd}はいくつ？`,['14.4','18','9.6'],`（60 × 1.5 − 72）× 0.8 ＝ 14.4。`],
+ [`${A.nt}とは？`,[`${A.gr}から${A.hd}を引いた数`,`${A.gr}に${A.hd}を足した数`,`隠し${A.ho}の打数の合計`],`${A.gr}は実際に打った総打数。そこから${A.hd}を引いたものが${A.nt}で、順位は${A.nt}で決める。`],
+ [`${A.dc}で記録になるのは？`,[`${A.fw}に止まった球だけ`,`${A.rf}でも、遠くへ飛べばよい`,`${A.gn}に乗った球だけ`],`${A.ts}をいちばん遠くへ飛ばした人の勝ち。ただし${A.fw}に止まっていなければ無効。`],
+ [`${A.np}の条件は？`,[`1打目で${A.gn}に乗っている`,`2打目までに${A.gn}に乗っている`,`球が${A.pin}に当たっている`],`${A.par}3の${A.ho}で、1打目を${A.pin}のいちばん近くに寄せた人の勝ち。乗っていなければ無効。`],
+ [`${A.bb}賞をもらうのは？`,['下から2番目の人','いちばん下の人','ちょうど真ん中の人'],`いちばん下の人は${A.bm}と呼ぶ。`],
+ [`${A.bg}とは？`,[`${A.hd}を引かない総打数が、いちばん少ない人`,`${A.nt}がいちばん少ない人`,'いちばん遠くへ飛ばした人'],`ベストグロスの略。${A.hd}に関係なく、その日いちばん少ない打数で回った人。`],
+ [`${A.ts}が${A.ob}。同じ所から打ち直すと、何打目？`,['3打目','2打目','4打目'],`1打の罰を足すので3打目。「${A.p4}」の決まりがある場では、前の特設の${A.tee}から4打目として打つ。`],
+ [`${A.ok}で球を拾い上げた。打数はどうする？`,['1打足す','足さない','2打足す'],`次の1打で入ったことにするので、1打足して数える。`],
+ [`${A.six}で、してはいけないのは？`,[`${A.pin}に近づけて置く`,'芝のいい所へ置く','元の位置から15センチ以内に置く'],`6インチ（およそ15センチ）以内なら置き直してよいが、${A.pin}に近づけてはいけない。`],
+ [`次の${A.ho}で最初に打つ人（${A.on}）は？`,[`前の${A.ho}で、いちばん打数の少なかった人`,`前の${A.ho}で、いちばん打数の多かった人`,'いちばん年かさの人'],`2打目からは、${A.pin}から遠い人が先に打つ。`],
+ [`池（${A.pa}）に入れた。罰は？`,['1打','2打','罰はない'],`1打の罰を足して、球が入った所の近く（${A.pin}に近づかない所）に落として打つ。`],
+ [`大波賞をもらうのは？`,[`${A.out}と${A.inn}の打数の差が、いちばん大きい人`,'池にいちばん多く入れた人',`${A.gr}がいちばん多い人`],`差がいちばん小さい人は小波賞、同じ打数なら水平賞。`],
+ [`打った球が、人のいる方へ飛んだ。叫ぶ言葉は？`,[A.fa,A.on,A.ns],`大声で「ファー！」と叫んで知らせる。`],
+ [`主賓（大会委員長）の組は、組み合わせ表のどこに置く？`,[`${A.out}の1組目`,`${A.out}の最後の組`,`${A.inn}の最後の組`],`主賓は最初の組に置く。副委員長の組は${A.inn}の1組目に置いた。`],
+ [`回り終えた後、${A.sc}を本人が確かめて署名することを何と言う？`,[A.at,A.mk,A.on],`打数を書く役が${A.mk}、確かめて署名するのが${A.at}。`]];
+function quiz(){
+ const qs=QUIZ.map((q,i)=>[R(),i]).sort((a,b)=>a[0]-b[0]).slice(0,10).map(x=>QUIZ[x[1]]);let k=0,ok=0;mode='menu';H0=null;
+ const head=()=>`<p class="note">幹事の腕だめし　${k+1}／10</p>`;
+ const ask=()=>{const[q,as,why]=qs[k],ord=[[R(),0],[R(),1],[R(),2]].sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+  page(`${head()}<h2 style="font-size:19px;line-height:1.9">${q}</h2>`,ord.map(j=>[as[j],()=>{const hit=j==0;if(hit){ok++;SND.good()}else SND.bad();
+   page(`${head()}<h2>${hit?'正解':'残念'}</h2><p>答えは「${as[0]}」。</p><p>${why}</p>`,[[k<9?'次の問い':'結果を見る',()=>{k++;k<10?ask():end()},1]])}]))};
+ const end=()=>{sv.quiz=Math.max(sv.quiz||0,ok);keep();if(ok==10)SND.fan();page(`<h2>幹事の腕だめし</h2><p><span class="big">${ok}</span>／10問 正解。${ok==10?'もう立派な幹事です。':ok>=7?'あと少し。「手引き」で確かめましょう。':'「手引き」を読んで、もう一度どうぞ。'}</p>`,[['もう一度',quiz,1],['手引きを読む',()=>help(menu)],['戻る',menu,0,1]])};
+ ask()}
+function pickHole(){const g=document.createElement('div');g.style.cssText='display:grid;grid-template-columns:repeat(3,1fr);gap:6px';HOLES.forEach((h,i)=>{const b=document.createElement('button');b.innerHTML=`${i+1}番<small style="display:block;font-size:12px;color:var(--pale)">${ATE.par[0]}${h.p}${h.dc?'・怒':''}${h.np?'・仁':''}</small>`;b.onclick=()=>{Oto.wake();newRound('one',i<9?'out':'in',[i])};g.append(b)});
+ page(`<h2>1${A.ho}だけ打つ</h2><p class="note">1〜9番が${A.out}、10〜18番が${A.inn}。「怒」は${A.dc}、「仁」は${A.np}の${A.ho}。</p>`,[['戻る',menu,0,1]],[g])}
+function compeIntro(){
+ const dc=HOLES.map((h,i)=>h.dc?i+1:0).filter(Boolean),np=HOLES.map((h,i)=>h.np?i+1:0).filter(Boolean);
+ page(`<h2>${CUP} ${A.go}大会</h2><p>${HOST}が開く${A.cp}。今日の幹事は${HERO}。朝の挨拶で、皆に決まりを伝えます。</p>
+ <dl><dt>競い方</dt><dd>${A.dp}。${A.hd}の上限は36。</dd><dt>${A.dc}</dt><dd>${dc.join('番・')}番（${A.fw}に止まった球だけ）</dd><dt>${A.np}</dt><dd>${np.join('番・')}番（1打目で${A.gn}に乗った球だけ）</dd>
+ <dt>${A.ok}</dt><dd>あり。握り1本ぶん以内は、1打足して拾い上げる。</dd><dt>${A.six}</dt><dd>あり。${A.rf}などで球を置き直してよい。</dd><dt>${A.ob}</dt><dd>${A.ts}が外へ出たら${A.p4}。</dd><dt>同点の時</dt><dd>${A.hd}の少ない人が上。同じなら年かさの人が上。</dd></dl>
+ <p class="note">この7つは、本当の${A.cp}でも案内と組み合わせ表に書いておく事柄です。</p>`,[[`${A.out}の2組目で出る<small>1番から。午後に10〜18番</small>`,()=>pairing('out'),1],[`${A.inn}の2組目で出る<small>10番から。午後に1〜9番</small>`,()=>pairing('in')],['戻る',menu,0,1]])}
+function pairing(start){
+ RD={mode:'compe',start,seed:Math.random()*1e9|0,k:0,order:start=='out'?[...Array(18).keys()]:[9,10,11,12,13,14,15,16,17,0,1,2,3,4,5,6,7,8],sc:[],pt:[],rec:{},me:{},nOB:0};FLD=simField();
+ const nm=[`${A.out}・1組目`,`${A.out}・2組目`,`${A.inn}・1組目`,`${A.inn}・2組目`];
+ page(`<h2>組み合わせ表</h2><table>${[0,1,2,3].map(g=>`<tr${g==FLD.mine?' class="me"':''}><th class="l" style="width:6.2em">${nm[g]}</th><td class="l">${FLD.P.filter(p=>p.g==g).map(p=>`${ic(p.k)}${p.n}${p.role?`<small style="color:var(--pale)">（${p.role}）</small>`:p.me?'<small style="color:var(--pale)">（幹事）</small>':''}`).join('<br>')}</td></tr>`).join('')}</table>
+ <p class="note">${A.out}の組は1番から、${A.inn}の組は10番から、同じ時刻に出ます。大会委員長の組は${A.out}の1組目、副委員長の組は${A.inn}の1組目に置きました。</p>`,[['出立する',()=>{save();startHole()},1],['戻る',compeIntro,0,1]])}
+function help(back){
+ const dl=LORDER.map(k=>`<dt>${sv.seen[k]?'◆':'◇'} ${LESSON[k][0]}</dt><dd>${LESSON[k][1]}${YURAI[k]?`<div class="lore">${YURAI[k]}${CITE}</div>`:''}</dd>`).join(''),tb=Object.values(ATE).map(([k,r])=>`<tr><td class="l">${k}</td><td class="l">${r}</td></tr>`).join('');
+ page(`<h2>手引き</h2><p class="note">◆は遊びの中で出会った決まり。中身は本当の決まりのままです。</p><dl>${dl}</dl><h3>当て字の読み方</h3><table>${tb}</table>`,[['閉じる',back,1,1]])}
+function showMap(){if(!H0)return;const c=bigMap(),lg=document.createElement('div');lg.className='lg';lg.innerHTML=[[6,`${A.tee}の台（打ち出し）`],[2,A.fw],[1,A.rf],[4,A.bk],[5,`池（${A.pa}）`],[3,A.gn],[0,`外（${A.ob}）`]].map(([t,s])=>`<span><i style="background:rgb(${MAPCOL[t]})"></i>${s}</span>`).join('')+`<span><i style="background:#e8402c"></i>${A.pin}</span><span><i style="background:#fff"></i>球</span>${H0.p>3?`<span><i style="background:#ffe040"></i>特設の${A.tee}（${A.p4}）</span>`:''}<span><i style="background:#ffd21e"></i>${A.dc}の旗</span><span><i style="background:#3ea0ff"></i>${A.np}の旗</span>`;
+ page(`<h2>第${H0.no}番の地図</h2><p class="note">${A.par}${H0.p}・${H0.L}${A.yd}。下が打ち出し、上が${A.gn}。</p>`,[['閉じる',closePage,1,1]],[c,lg])}
+/* 押す 所 */
+$('bs').addEventListener('pointerdown',e=>{e.preventDefault();tap()});$('bs').onclick=e=>{if(!e.detail)tap()};for(const el of[cv,gg])el.addEventListener('pointerdown',e=>{if(mode=='gauge'){e.preventDefault();tap()}});
+for(const[id,s]of[['bl',-1],['br',1]]){const b=$(id);let held=0,tm=0;b.addEventListener('pointerdown',()=>{Oto.wake();held=1;turnAim(s);tm=setTimeout(()=>{turn=s},230)});const up=()=>{clearTimeout(tm);turn=0};b.addEventListener('pointerup',up);b.addEventListener('pointerleave',up);b.addEventListener('pointercancel',up);b.addEventListener('click',()=>{if(!held)turnAim(s);held=0})}
+$('cl').onclick=()=>club(-1);$('cr').onclick=()=>club(1);$('bmap').onclick=()=>{if(mode=='aim')showMap()};$('bhelp').onclick=()=>{if(mode=='aim'||mode=='menu')help(mode=='menu'?menu:closePage)};
+$('qt').onclick=()=>{if(mode=='menu'||!H0)return;if(mode!='aim')return;page(`<h2>やめますか</h2><p>${RD.mode=='one'?'練習をやめて戻ります。':`終わった${A.ho}の打数は残ります。次は、この${A.ho}の最初から続けられます。`}</p>`,[['続ける',closePage,1,1],['やめて戻る',menu]])};
+Keys.grab=k=>{if(mode!='aim'&&mode!='gauge')return false;if(k=='ok'){tap();return true}if(k=='back')return false;if(mode=='aim'){if(k=='left')turnAim(-1);else if(k=='right')turnAim(1);else if(k=='up')club(-1);else club(1)}return true};
+ICON.src=SPR_ICONS;SHINO.src=SPR_SHINO;
+/* 試験用の 入口（遊ぶ 人には 関係なし） */
+window.__t={get RD(){return RD},get H(){return H0},get FLD(){return FLD},get mode(){return mode},get st(){return st},get ball(){return ball},get lie(){return lie},get ci(){return ci},get aim(){return aim},set aim(v){aim=v;camSnap();setGuide()},get gauge(){return gauge},get putt(){return putt},get cam(){return cam},set fast(v){FAST=v},sv,HOLES,LESSON,ATE,
+ shoot,strokePutt,setupShot,startHole,newRound,menu,results,hidden,mkHole,tap,club,turnAim,quiz,QUIZ,set rnd(f){R=f},
+ async auto(err=1.2){let g=0;while(mode!='done'&&g++<60){if(mode!='aim'){await new Promise(r=>setTimeout(r,5));continue}if(ci==PT)await strokePutt(clamp(gauge.hint*1.07+.02,.05,1),(R()-.5)*err*.5);else await shoot(clamp(gauge.hint,.25,1),(R()-.5)*err)}return st}};
+requestAnimationFrame(frame);menu();
+</script></body></html>
