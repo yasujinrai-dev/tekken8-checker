@@ -206,7 +206,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 /* 里八ダッシュ（2026-12-24 船長「2作目を作って、いい方があったら1作目と入れ替える」）：hk-r7q2m9 の コミット ed7b711 の 写し。
    1作目と 違うのは 版名・題名・記録の 置き場（dash）だけ。最初に 開いた 時に 1作目の 記録を 一度だけ 写す（1作目の 記録は 読むだけ） */
 try { if (!localStorage.getItem('shinhakkenden.dash.init')) { for (const k of ['save.v1', 'save.v1.s2', 'save.v1.s3', 'prefs']) { const v = localStorage.getItem('shinhakkenden.' + k); if (v) localStorage.setItem('shinhakkenden.dash.' + k, v); } localStorage.setItem('shinhakkenden.dash.init', '1'); } } catch (e) {}
-const BUILD = '2026-12-24dash2';
+const BUILD = '2026-12-24dash3';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -17540,6 +17540,72 @@ PICS.miyako = 'data:image/webp;base64,UklGRlJEAABXRUJQVlA4TEZEAAAvz8J3AKVAaBtJkJ
   await say('手を のばすと、指が|冷たい 鏡に 当たった。||そこに 見えて いるのに、|入れない。'); SND.sfx('dark'); Pic.hide(); G.whiteFlash = 0.3; SND.bgm(G.map.def.bgm);
   await say('光が すっと 消えた。||鏡の 奥には、紫の うずだけが|残って いる。'); Save.auto(); }; }
 
+/* =====================================================================
+   隠し仲間：ガラクタ（2026-11-25・12-09 船長）
+   中国へ 渡った 後に 日向村へ 戻ると、鉄吉が からくりを 諦めて 草むらに 捨てて いる。拾って 埃を 払うと 注文を つける：ザル → 玉鋼 → 油
+   ・何でも 八つまで 取り付けられる。取り付けた 物の 分だけ 強く なるが、戦うたびに 傷み、しまいに 壊れて なくなる。貴重品は 壊れない
+   ・取り付けた 武器の 力の 合計で 称号が 変わる。デスマシーンに なる 品は 別次元の 街に ある（まだ ない）ので、今は 届かない
+   ===================================================================== */
+Object.assign(ART_CHARS, { garakuta: {"pal":["#0c0a10","#ff6a3a","#a8763e","#d8a860","#ffd23a","#5c6670","#9aa4ae","#d8e0e6","#6c4822","#f0a828","#d8a43a","#96621f"],"cells":[".24/.24/.24/.24/.24/.10aba.11/.11a.12/.7a10.7/.7acd6ca.7/.7ada2d2a2da.7/.7adaea2eada.7/.7ada2d2a2da.7/.7acda4dca.7/.7a10.7/.5a3fg6fa3.5/.4aga.agh2g2fa.aga.4/.4afa.agi4fa.afa.4/.4aga.agiji2fa.aga.4/.5a.2ag5fa.2a.5/.8a8.8/.7ag2a.2afa.8/.7a4.2ag2a.7/.13a4.7/.24",".24/.24/.24/.24/.24/.10aba.11/.11a.12/.7a10.7/.7acd6ca.7/.7ada2d2a2da.7/.7adaea2eada.7/.7ada2d2a2da.7/.7acda4dca.7/.7a10.7/.5a3fg6fa3.5/.4aga.agh2g2fa.aga.4/.4afa.agi4fa.afa.4/.4aga.agiji2fa.aga.4/.5a.2ag5fa.2a.5/.8a8.8/.8afa.2afa.8/.7ag2a.2ag2a.7/.7a4.2a4.7/.24",".24/.24/.24/.24/.24/.10aba.11/.11a.12/.7a10.7/.7acd6ca.7/.7ada2d2a2da.7/.7adaea2eada.7/.7ada2d2a2da.7/.7acda4dca.7/.7a10.7/.5a3fg6fa3.5/.4aga.agh2g2fa.aga.4/.4afa.agi4fa.afa.4/.4aga.agiji2fa.aga.4/.5a.2ag5fa.2a.5/.8a8.8/.8afa.2ag2a.7/.7ag2a.2a4.7/.7a4.13/.24",".24/.24/.24/.24/.24/.10aba.11/.11a.12/.7a10.7/.7ad7ca.7/.7a3d6a.7/.7aead2id3a.7/.7a3d2id3a.7/.7a2d6ca.7/.7a10.7/.8ag5fa.8/.8ag2a3fa2.7/.8ag2agafgka.6/.8ag2afafa2.7/.8ag2agafa.8/.8a8.8/.7ag2a.2afa.8/.7a4.2ag2a.7/.13a4.7/.24",".24/.24/.24/.24/.24/.10aba.11/.11a.12/.7a10.7/.7ad7ca.7/.7a3d6a.7/.7aead2id3a.7/.7a3d2id3a.7/.7a2d6ca.7/.7a10.7/.8ag5fa.8/.8ag2a3fa2.7/.8ag2agafgka.6/.8ag2afafa2.7/.8ag2agafa.8/.8a8.8/.8afa.2afa.8/.7ag2a.2ag2a.7/.7a4.2a4.7/.24",".24/.24/.24/.24/.24/.10aba.11/.11a.12/.7a10.7/.7ad7ca.7/.7a3d6a.7/.7aead2id3a.7/.7a3d2id3a.7/.7a2d6ca.7/.7a10.7/.8ag5fa.8/.8ag2a3fa2.7/.8ag2agafgka.6/.8ag2afafa2.7/.8ag2agafa.8/.8a8.8/.8afa.2ag2a.7/.7ag2a.2a4.7/.7a4.13/.24",".24/.24/.24/.24/.24/.11aba.10/.12a.11/.7a10.7/.7acd7a.7/.7ad6a3.7/.7ad3id2aea.7/.7ad3id2a3.7/.7acd6a2.7/.7a10.7/.8afg5a.8/.7a2fa3g2a.8/.6akgfagag2a.8/.7a2fafag2a.8/.8afagag2a.8/.8a8.8/.8afa.2ag2a.7/.7ag2a.2a4.7/.7a4.13/.24",".24/.24/.24/.24/.24/.11aba.10/.12a.11/.7a10.7/.7acd7a.7/.7ad6a3.7/.7ad3id2aea.7/.7ad3id2a3.7/.7acd6a2.7/.7a10.7/.8afg5a.8/.7a2fa3g2a.8/.6akgfagag2a.8/.7a2fafag2a.8/.8afagag2a.8/.8a8.8/.8afa.2afa.8/.7ag2a.2ag2a.7/.7a4.2a4.7/.24",".24/.24/.24/.24/.24/.11aba.10/.12a.11/.7a10.7/.7acd7a.7/.7ad6a3.7/.7ad3id2aea.7/.7ad3id2a3.7/.7acd6a2.7/.7a10.7/.8afg5a.8/.7a2fa3g2a.8/.6akgfagag2a.8/.7a2fafag2a.8/.8afagag2a.8/.8a8.8/.7ag2a.2afa.8/.7a4.2ag2a.7/.13a4.7/.24",".24/.24/.24/.24/.24/.10aba.11/.11a.12/.7a10.7/.7acd6ca.7/.7ad8a.7/.7adi6da.7/.7ad8a.7/.7acd6ca.7/.7a10.7/.5a3fg6fa3.5/.4aga.ag2k2gfa.aga.4/.4afa.agkl2kfa.afa.4/.4aga.ag2k2gfa.aga.4/.5a.2ag5fa.2a.5/.8a8.8/.7ag2a.2afa.8/.7a4.2ag2a.7/.13a4.7/.24",".24/.24/.24/.24/.24/.10aba.11/.11a.12/.7a10.7/.7acd6ca.7/.7ad8a.7/.7adi6da.7/.7ad8a.7/.7acd6ca.7/.7a10.7/.5a3fg6fa3.5/.4aga.ag2k2gfa.aga.4/.4afa.agkl2kfa.afa.4/.4aga.ag2k2gfa.aga.4/.5a.2ag5fa.2a.5/.8a8.8/.8afa.2afa.8/.7ag2a.2ag2a.7/.7a4.2a4.7/.24",".24/.24/.24/.24/.24/.10aba.11/.11a.12/.7a10.7/.7acd6ca.7/.7ad8a.7/.7adi6da.7/.7ad8a.7/.7acd6ca.7/.7a10.7/.5a3fg6fa3.5/.4aga.ag2k2gfa.aga.4/.4afa.agkl2kfa.afa.4/.4aga.ag2k2gfa.aga.4/.5a.2ag5fa.2a.5/.8a8.8/.8afa.2ag2a.7/.7ag2a.2a4.7/.7a4.13/.24"]} }); DUP_HERO.add('garakuta');
+Object.assign(N, { gara: 'ガラクタ' });
+Object.assign(ITEMS, { gTamahagane: { name: '玉鋼', kind: 'key', desc: '権太が 打った 混じり気の ない 鋼。ガラクタの 注文の 品' }, gAbura: { name: '鯨の油', kind: 'key', desc: '日南の 漁師に もらった 油。ガラクタの 注文の 品' } });
+Object.assign(SKILLS, {
+  g_bara: { name: 'ばらまき', mp: 0, target: 'enemies', kind: 'phys', mult: 0.7, sfx: 'hit', fx: 'spell', verb: '！', desc: '体じゅうの 物を 振りまわして 敵すべてを 打つ' },
+  g_issei: { name: '総攻撃', mp: 0, target: 'enemies', kind: 'phys', mult: 0.95, sfx: 'hit', fx: 'spell', verb: '！', desc: '取り付けた 武器を ぜんぶ 飛ばして 敵すべてを 打つ' },
+});
+const GARA_MAX = 8, garaParts = m => (m && m.parts) || [], garaKey = id => ITEMS[id] && ITEMS[id].kind === 'key';
+const garaLife = id => garaKey(id) ? null : ['w', 'a'].includes(ITEMS[id].kind) ? 30 : 12;    // 何回の 戦いで 壊れるか
+function garaGain(id) { const it = ITEMS[id]; if (!it) return {}; if (it.kind === 'w') return { atk: Math.max(1, Math.round((it.atk || 0) * 0.3)) }; if (it.kind === 'a') return { def: Math.max(1, Math.round((it.def || 0) * 0.3)) }; if (it.kind === 'key') return { atk: 4, def: 3 }; return { hp: 12 }; }
+const garaPow = m => garaParts(m).reduce((s, p) => s + ((ITEMS[p.id] && ITEMS[p.id].kind === 'w' && ITEMS[p.id].atk) || 0), 0);
+const garaText = id => { const g = garaGain(id), n = { atk: '力', def: '守', hp: 'HP' }; return Object.keys(g).map(k => n[k] + '+' + g[k]).join(' '); };
+MEMBERS.garakuta = { name: 'ガラクタ', full: 'ガラクタ', bead: '', sprite: 'garakuta', wt: '--', hidden: true,
+  base: { hp: 34, mp: 0, atk: 8, def: 7, agi: 5 }, grow: { hp: 7.0, mp: 0, atk: 1.3, def: 1.4, agi: 1.1 }, learn: [[1, 'g_bara']],
+  cls: [{ name: 'ガラクタ', noMp: true }, { name: 'ねこがた', noMp: true, bonus: { hp: 10, agi: 14 } }, { name: 'きどうてつじん', noMp: true, bonus: { hp: 40, atk: 12, def: 14 }, learn: ['g_issei'] }, { name: 'デスマシーン', noMp: true, bonus: { hp: 60, atk: 40, def: 20 } }],
+  clsDef: m => { const p = garaPow(m); return p >= 420 && garaParts(m).some(q => ITEMS[q.id] && ITEMS[q.id].ijigen) ? 3 : p >= 240 ? 2 : p >= 90 ? 1 : 0; } };
+JOB.garakuta = 'からくり人形';
+LINES_MEMBER.garakuta = m => ['ガシャン！', 'モット クレ！', 'ピー……ガッ！', 'テツキチ、ミテロ！'];
+{ const s0 = stat; stat = function (m, k) { let v = s0(m, k); if (m.id === 'garakuta') for (const p of garaParts(m)) v += garaGain(p.id)[k] || 0; return v; };
+  const c0 = canEquip; canEquip = function (m, id) { return m.id === 'garakuta' ? false : c0(m, id); };
+  const e0 = equipMember; equipMember = function (m, pre) { return m.id === 'garakuta' ? garaMenu(m) : e0(m, pre); }; }
+const garaFit = m => { m.hp = Math.min(m.hp, stat(m, 'hp')); };
+/* 取り付けの 画面：八つの 枠 */
+async function garaMenu(m) {
+  let cur = 0; for (;;) {
+    const P = garaParts(m), rows = Array.from({ length: GARA_MAX }, (_, i) => P[i] ? { label: itemName(P[i].id), right: garaText(P[i].id) + (P[i].left == null ? '　∞' : '　残' + P[i].left) } : { label: '（あき）', right: '' });
+    const i = await UI.choose(rows, { x: 8, y: 36, w: 224, rows: 8, cancel: true, start: cur, title: clsName(m) + '　力' + stat(m, 'atk') + ' 守' + stat(m, 'def') + ' HP' + stat(m, 'hp') }); if (i < 0) return; cur = i;
+    if (P[i]) { if ((await ask(itemName(P[i].id) + 'を はずしますか？', ['はずす', 'そのまま'])) !== 0) continue; const [q] = P.splice(i, 1); if (!garaKey(q.id)) { if (q.left < garaLife(q.id)) (G.flags.garaUsed || (G.flags.garaUsed = {}))[q.id] = q.left; addItem(q.id); } garaFit(m); SND.sfx('ok'); continue; }
+    const ids = bagList(id => !P.some(q => garaKey(id) && q.id === id)); if (!ids.length) { await say('取り付ける 物が ない。'); continue; }
+    const c = await UI.choose(ids.map(id => ({ label: itemName(id), right: garaText(id), rcls: 'up' })), { x: 8, y: 36, w: 224, rows: 8, cancel: true, title: '何を 取り付ける？' }); if (c < 0) continue;
+    const id = ids[c], U = G.flags.garaUsed || {}; m.parts = P; const a = clsOf(m);
+    if (garaKey(id)) P.push({ id, left: null }); else { removeItem(id); P.push({ id, left: U[id] ?? garaLife(id) }); delete U[id]; }   // 貴重品は 袋に 残した まま（話で 使えなく なるのを 防ぐ）。はずして 付け直しても 傷みは 戻らない
+    SND.sfx('buff'); if (clsOf(m) > a) await tekWin(['クラスチェンジ', 'ガラクタは'], clsName(m), 'に なった！', '取り付けた 武器が 強いほど 称号が 上がる'); } }
+/* 戦うたびに 傷む。貴重品は 話で 手放したら 外れる */
+{ const v0 = victory; victory = async function () { const r = await v0(); if (B.sim) return r;
+  const m = B.party.find(x => x.id === 'garakuta'); if (!m || !m.parts || m.hp <= 0) return r; const a = clsOf(m), broke = [];
+  for (const p of m.parts) if (p.left != null) p.left--;
+  m.parts = m.parts.filter(p => { if (p.left == null) return !!G.bag[p.id]; if (p.left > 0) return true; broke.push(p.id); return false; });
+  for (const id of broke) { SND.sfx('bump'); await out('ガラクタの ' + itemName(id) + 'が 壊れて 落ちた！', 800); }
+  garaFit(m); if (clsOf(m) < a) await out('ガラクタは ' + clsName(m) + 'に 戻った。', 800); return r; }; }
+
+/* ---------------- 日向村：捨てられた からくり ---------------- */
+const garaOut = () => flag('ch1') && !flag('garaJoin'), garaNeed = () => !flag('garaZaru') ? 'zaru' : !flag('garaHagane') ? 'gTamahagane' : 'gAbura';
+STORY.otsuka.npcs.push({ id: 'gara', sprite: 'garakuta', name: '？？？', x: 3, y: 22, dir: 'down', noFright: true, cond: garaOut, talk: () => garaTalk() });
+async function garaTalk() {
+  const O = N.gara;
+  if (!flag('garaFound')) { await Z(null, '草むらに、からくり人形が|捨てられて いる。||鉄吉の 作って いた|物だ。'); if ((await ask('埃を 払って やりますか？', ['払う', 'そのまま'])) !== 0) return;
+    SND.sfx('kibu'); G.shake = 0.3; await Z('？？？', '……ガ。||……ガガ。'); await Z(null, 'からくりの 目に、|灯が ともった！'); await Z(N.shino, '動いた……！'); await Z(O, 'ハラ ヘッタ。||アタマ、サムイ。|ザル ヲ クレ。'); setFlag('garaFound'); Save.auto(); return; }
+  const k = garaNeed(); if (!G.bag[k]) { await Z(O, k === 'zaru' ? 'アタマ、サムイ。||ザル ヲ クレ。' : k === 'gTamahagane' ? 'ホネ、ホシイ。||タマハガネ ヲ クレ。' : 'ギシギシ スル。||アブラ ヲ クレ。'); return; }
+  removeItem(k); SND.sfx('item');
+  if (k === 'zaru') { await Z(null, 'ザルを かぶせて やった。||からくりは、得意そうに|首を 回した。'); setFlag('garaZaru'); await Z(O, 'ツギ。||ホネ、ホシイ。|タマハガネ ヲ クレ。'); Save.auto(); return; }
+  if (k === 'gTamahagane') { await Z(null, '玉鋼の 骨を|入れて やった。||からくりは、二本の 足で|すっくと 立った！'); setFlag('garaHagane'); await Z(O, 'ツギ。||ギシギシ スル。|アブラ ヲ クレ。'); Save.auto(); return; }
+  await Z(null, '油を さして やった。||からくりが、一歩、|前へ 歩いた。'); await Z(O, 'アルケタ。'); await Z(O, 'オマエ、イイ ヤツ。||ツイテ イク。|モット イロイロ クレ。'); setFlag('garaJoin');
+  joinParty('garakuta', 1).parts = []; G.npcs = G.npcs.filter(n => n.id !== 'gara'); refreshFollowers(); SND.stopBgm(); await SND.jingle('join'); await Z(null, 'ガラクタが 仲間に くわわった！'); await Z(null, '（メニューの「そうび」で、|何でも 八つまで|取り付けられる。||戦うたびに 傷み、|しまいに 壊れる。|貴重品は 壊れない）'); await benchPick(); SND.bgm(MAPS.otsuka.bgm); Save.auto(); }
+/* 注文の 品：茶屋の おばば（ザル）、権太（玉鋼）、日南の 漁師（油） */
+{ const b = STORY.teahouse.npcs.find(n => n.id === 'baba'), t0 = b.talk; b.talk = async () => { if (garaOut() && flag('garaFound') && !flag('garaZaru') && !G.bag.zaru) { await Z('茶屋のおばば', 'また ザルかい？||……からくりの、帽子に。|長生きは する もんだねえ。'); await getItem('zaru', 'ザルを もらった。'); Save.auto(); return; } return t0(); };
+  const k0 = smithKagi; smithKagi = async function () { if (garaOut() && flag('garaZaru') && !flag('garaHagane') && !G.bag.gTamahagane) { await Z('権太', '鉄吉の からくりが|動いた だと？'); await Z('権太', '……あいつには 言うなよ。||いちばん いい 鋼を|使って やって くれ。'); await getItem('gTamahagane', '玉鋼を 受け取った！'); Save.auto(); return true; } return k0(); };
+  const r = STORY.nichinan.npcs.find(n => n.id === 'ryoshi'), r0 = r.talk; r.talk = async () => { if (garaOut() && flag('garaHagane') && !G.bag.gAbura) { await Z('漁師', '油が 要るのか？||こないだ 揚がった|鯨の 油が あるぞ。'); await Z('漁師', '海を 静めて くれた|礼だ。持って いけ。'); await getItem('gAbura', '鯨の油を もらった！'); Save.auto(); return; } return r0(); };
+  const d = STORY.weapon_shop.npcs.find(n => n.id === 'deshi'), d0 = d.talk; d.talk = async () => { const T = '鉄吉'; if (flag('garaJoin')) { await Z(T, 'あいつが……|歩いて いったんだ。||おいらの 作った|からくりが！'); await Z(T, 'おいら、もう 一度|作って みるよ。'); return; } if (flag('garaFound')) { await Z(T, 'からくりが 動いた？||……からかうのは|やめて くれよ。'); return; } if (flag('ch1')) { await Z(T, 'からくりは やめたんだ。||おいらには 才能が ない。|村の 南の 草むらに|捨てて きたよ。'); return; } return d0(); }; }
+{ const s0 = sideLate; sideLate = function () { const w = worldSpot(); if (garaOut() && flag('garaFound') && w && w[0] === 'world') return !flag('garaZaru') ? 'からくりが ザルを ほしがって いる。||峠の 茶屋に あった はずだ。' : !flag('garaHagane') ? 'からくりが 玉鋼を ほしがって いる。||日向村の 鍛冶屋の|権太に 聞いて みよう。' : 'からくりが 油を ほしがって いる。||日南の 漁師なら|持って いるかも しれない。'; return s0(); }; }
 
 window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
 </script>
