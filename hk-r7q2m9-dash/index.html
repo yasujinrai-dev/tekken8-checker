@@ -206,7 +206,7 @@ ruby{ruby-position:over;ruby-align:center}rt{font-size:4.6rem;line-height:1;lett
 /* 里八ダッシュ（2026-12-24 船長「2作目を作って、いい方があったら1作目と入れ替える」）：hk-r7q2m9 の コミット ed7b711 の 写し。
    1作目と 違うのは 版名・題名・記録の 置き場（dash）だけ。最初に 開いた 時に 1作目の 記録を 一度だけ 写す（1作目の 記録は 読むだけ） */
 try { if (!localStorage.getItem('shinhakkenden.dash.init')) { for (const k of ['save.v1', 'save.v1.s2', 'save.v1.s3', 'prefs']) { const v = localStorage.getItem('shinhakkenden.' + k); if (v) localStorage.setItem('shinhakkenden.dash.' + k, v); } localStorage.setItem('shinhakkenden.dash.init', '1'); } } catch (e) {}
-const BUILD = '2026-12-24dash5';
+const BUILD = '2026-12-24dash6';
 // 2026-12-04：iPhoneでアプリを開きっぱなしにすると古い版のまま残るので、アプリに戻ったときにも確かめる。
 // 遊んでいる途中なら読み込み直さず、題名画面に戻ったときに更新する（セーブしていない進み具合を消さないため）
 let NEW_BUILD = null;
@@ -7664,8 +7664,8 @@ STORY.world = {
       if (!flag('met_tomoe')) {
         setFlag('met_tomoe');
         await say('……ふう。|この 黒い 土の 妖怪どもも|ずいぶん 斬った。', { name: '女剣士' });
-        await say('あたしは 巴。|薩摩の 剣を 学ぶ 者さ。||あんたも 腰に 刀を 差してるね。|でも まだまだ ひよっこだ。', { name: '巴' });
-        await say('腕を 上げたら|また ここへ おいで。||そのときは 一つ 手合わせしよう。', { name: '巴' });
+        await say('あたしは 巴。|薩摩の 剣を 学ぶ 者さ。', { name: '巴' });
+        await say('腕を 上げたら、|一つ 手合わせ しよう。', { name: '巴' });
       } else await tomoeDuel();
     } },
   ],
@@ -12036,16 +12036,9 @@ STORY.osumi = {
     { x: 6, y: 9, to: 'house_osumi', tx: 3, ty: 4, dir: 'up' },
   ],
   npcs: [
-    { id: 'o1', sprite: 'oldman', name: '年寄り', x: 9, y: 6, dir: 'down', talk: say1('年寄り',
-      'よう こんな 沼の 奥まで|来なすった。||ここは 大隅村。|まわりは ぐるりと 毒の 沼じゃ。',
-      '沼に 大蝦蟇が 出るように なって、|鹿児島の 城下へ 通う 者も|おらんように なった。',
-      '殿さまに 助けを 願う 文を|何度も 持たせたが……|使いは 一人も 戻らなんだ。') },
-    { id: 'o2', sprite: 'woman1', name: '村の女', x: 12, y: 8, wander: true, radius: 2, talk: say1('村の女',
-      '巴さまと いう 女の 剣士さまが、|ときどき 沼の 妖怪を|斬りに 来て くださるんだよ。',
-      '城の 侍は 一人も 来やしない。|守って くれてるのは|巴さま だけさ。') },
-    { id: 'o3', sprite: 'man2', name: '男', x: 4, y: 10, wander: true, radius: 2, talk: say1('男',
-      'お鈴の 母ちゃんは、|沼の 大蝦蟇に やられちまった。',
-      'あの 子は それから 毎晩、|殿さまに 手紙を 書いてる。|……届けて くれる 者も おらんのに。') },
+    { id: 'o1', sprite: 'oldman', name: '年寄り', x: 9, y: 6, dir: 'down', talk: say1('年寄り', () => flag('majinOk') ? '沼の 道が、また|通れるように なったよ。' : '沼に 大蝦蟇が 出るように なって、|城下へ 通う 者も おらん。') },
+    { id: 'o2', sprite: 'woman1', name: '村の女', x: 12, y: 8, wander: true, radius: 2, talk: say1('村の女', () => flag('majinOk') ? '城の お侍が、沼を|見回って くれてるよ。' : '村を 守って くれるのは、|巴さまと いう 剣士さま だけさ。') },
+    { id: 'o3', sprite: 'man2', name: '男', x: 4, y: 10, wander: true, radius: 2, talk: say1('男', () => flag('majinOk') ? 'お鈴の 手紙が、|殿さまに 届いたんだってな。' : 'お鈴の 母ちゃんは、|沼の 大蝦蟇に やられちまった。') },
   ],
   objects: [
     look(10, 6, ['井戸だ。|水は 少し 濁っている。']),
@@ -12055,10 +12048,9 @@ STORY.osumi = {
   ],
 };
 townInn('inn_osumi', '大隅村の宿', ['osumi', 5, 4], 6, 'osumi');
-townHouse('house_osumi', '村長の家', ['osumi', 6, 10], [{ id: 'osa', sprite: 'oldman', name: '村長', x: 3, y: 2, talk: say1('村長',
-  () => flag('majinOk') ? '殿さまが 兵を 出して くださった。|これで 沼の 道も 通える。||お鈴の 手紙の おかげじゃ……' : 'ご覧の とおりの 貧しい 村じゃ。|城下の 殿さまは、薩摩は 安泰と|言うて おられるそうな。',
-  () => flag('majinOk') ? 'ありがたい ことじゃ。' : '……この 村の ことなど、|はなから 見えて おらんのじゃろう。',
-  () => flag('nushiDone') ? '沼の 蛙が 静かに なった。||お鈴の おっかあも、|ようやく 眠れる じゃろう。' : '沼の 祠から、夜ごと|太い 蛙の 声が する。||あの 祠の いわれは、代々の|殿さましか 知らぬ そうな。') }], 20);
+townHouse('house_osumi', '村長の家', ['osumi', 6, 10], [{ id: 'osa', sprite: 'oldman', name: '村長', x: 3, y: 2, talk: turn1('村長',
+  () => flag('nushiDone') ? '沼の 蛙が、|静かに なったのう。' : '沼の 祠から、夜ごと|太い 蛙の 声が するんじゃ。',
+  () => flag('nushiDone') ? null : flag('majinOk') ? '殿さまが 兵を|出して くださった。' : 'あの 祠の いわれは、代々の|殿さましか 知らぬ そうな。') }], 20);
 townHouse('house_osuzu', 'お鈴の家', ['osumi', 13, 4], [{ id: 'osuzu', sprite: 'child', name: 'お鈴', x: 3, y: 2, talk: osuzuTalk }], 5);
 async function osuzuTalk() {
   const N1 = { name: 'お鈴' };
@@ -12076,7 +12068,7 @@ async function osuzuTalk() {
   if (G.bag.chitegami) { await say('お願い。|その 手紙を 殿さまに……', N1); return; }
   await say('……お侍さま？', N1);
   await say('おっかあは 沼で 大蝦蟇に|やられたの。||あたしを 逃がそうと して……', N1);
-  await say('殿さまに 手紙を 書いてるの。|村を 助けて くださいって。||でも 誰も 城まで 届けて くれない。', N1);
+  await say('殿さまに 手紙を 書いてるの。||でも、誰も|届けて くれない。', N1);
   if (!flag('majinQuest')) { await say('（机の 上の 手紙に|赤黒い しみが ついている……）'); return; }
   // 後の章：魔人像が要ると分かってから、手紙を託される
   await say('お侍さまは 鹿児島の 城へ|行くの？||だったら、これを……', N1);
@@ -12093,16 +12085,12 @@ STORY.kagoshima = {
     { x: 6, y: 17, to: 'arms_kago', tx: 4, ty: 4, dir: 'up' }, { x: 17, y: 17, to: 'jigendojo', tx: 5, ty: 5, dir: 'up' },
   ],
   npcs: [
-    { id: 'm1', sprite: 'man2', name: '町人', x: 9, y: 14, wander: true, radius: 3, talk: say1('町人',
-      '城下の 外は 黒い 土。|夜な夜な 妖怪が 出るから、|日が 暮れたら 門を 閉めるのさ。',
-      'それでも 殿さまは 「薩摩は 安泰」の|一点張りだ。') },
-    { id: 'm2', sprite: 'man1', name: '侍', x: 16, y: 9, wander: true, radius: 2, talk: say1('侍',
-      '城の 裏手の 洞窟には|魔人像と いう 古い 像が|祀られて おる。',
-      '妖怪が 棲みついたゆえ、|同心が 中で 見張って おるのだ。|殿の お許しなくば 通れぬぞ。') },
+    { id: 'm1', sprite: 'man2', name: '町人', x: 9, y: 14, wander: true, radius: 3, talk: say1('町人', '夜な夜な 妖怪が 出るから、|日が 暮れたら 門を 閉めるのさ。') },
+    { id: 'm2', sprite: 'man1', name: '侍', x: 16, y: 9, wander: true, radius: 2, talk: turn1('侍', '城の 裏手の 洞窟には、|魔人像と いう 古い 像が ある。', '裏の 洞窟は、殿の|お許しなくば 通れぬぞ。') },
     { id: 'w1', sprite: 'woman2', name: '町の女', x: 16, y: 19, wander: true, radius: 2, talk: say1('町の女',
-      '大隅の 沼の 奥に 村が あるって|聞くけど、もう 何年も|誰も 行って ないねえ。') },
+      '大隅の 沼の 奥に、|村が あるんだって。') },
     { id: 'c1', sprite: 'child', name: '子ども', x: 8, y: 19, wander: true, radius: 2, talk: say1('子ども',
-      'チェストォ！||道場の まねっこ だよ。|示現流は 一の 太刀で|勝負を 決めるんだ！') },
+      'チェストォ！||道場の まねっこ だよ！') },
   ],
   objects: [look(15, 14, ['井戸だ。']), look(4, 20, ['石灯籠だ。']), look(21, 20, ['石灯籠だ。']),
     look(20, 18, ['看板に 太い 字で|『示現流』と ある。||中から 「チェストォ！」と|鋭い 掛け声が 聞こえる。'])],
@@ -12125,11 +12113,11 @@ STORY.kagoshima_jo1 = {
     { x: 6, y: 0, to: 'kagoshima_jo2', tx: 7, ty: 7, dir: 'up', sfx: 'stairs' },
   ],
   npcs: [
-    { id: 'ban1', sprite: 'guard', name: '番兵', x: 5, y: 7, dir: 'up', talk: say1('番兵', '鹿児島城へ ようこそ。|殿は 天守の 上の 間に おられる。||奥の 階段を 上がられよ。') },
+    { id: 'ban1', sprite: 'guard', name: '番兵', x: 5, y: 7, dir: 'up', talk: say1('番兵', '殿は 天守の 上の 間に|おられる。') },
     { id: 'ban2', sprite: 'guard', name: '番兵', x: 7, y: 7, dir: 'up', talk: () => flag('majinOk')
-      ? say1('番兵', '殿が 大隅へ 兵を 出された。|城の 中も 慌ただしく なったわ。')()
-      : say1('番兵', '城下の 外は 黒い 土。|妖怪が 増える 一方じゃが、|殿は 「安泰」の 一点張りでな。')() },
-    { id: 'samu1', sprite: 'man1', name: '侍', x: 4, y: 5, dir: 'right', talk: say1('侍', '薩摩の 剣は 一の太刀に 命を 懸ける。|二の太刀は 考えるな、と|道場で 叩き込まれたものよ。') },
+      ? say1('番兵', '殿が 大隅へ|兵を 出された。')()
+      : say1('番兵', '城下の 外は、|妖怪が 増える 一方じゃ。')() },
+    { id: 'samu1', sprite: 'man1', name: '侍', x: 4, y: 5, dir: 'right', talk: say1('侍', '薩摩の 剣は、|一の太刀に 命を 懸ける。') },
     { id: 'yari', sprite: 'guard', name: '槍持ち', x: 9, y: 2, dir: 'left', talk: say1('槍持ち', '槍は 毎朝 磨いて おる。|使う 日が 来ぬのが 一番じゃがな。') },
   ],
   objects: [look(4, 0, ['槍が ずらりと 掛けて ある。']), look(8, 0, ['槍が ずらりと 掛けて ある。'])],
@@ -12141,10 +12129,10 @@ STORY.kagoshima_jo2 = {
   ],
   npcs: [
     { id: 'karo', sprite: 'oldman', name: '家老', x: 2, y: 2, dir: 'down', talk: () => flag('majinOk')
-      ? say1('家老', '殿が 目を 覚まされた。|あの 文を 届けて くれたのは|そなたか。礼を 言う。')()
-      : say1('家老', '殿は 豪気な お方じゃが、|黒い 土の 話だけは|耳に 入れたがらぬ。', '……民の 声が 殿に 届けば|よいのじゃが。')() },
-    { id: 'jochu', sprite: 'woman1', name: '女中', x: 12, y: 2, dir: 'left', talk: say1('女中', '台所は 毎日が 戦ですよ。|殿は 黒豚の 汁が お好きでね。') },
-    { id: 'samu2', sprite: 'man2', name: '侍', x: 5, y: 2, dir: 'right', talk: say1('侍', '天守の 殿の 間は この上じゃ。|くれぐれも 無礼の ないように。', '殿は 伍流風に 夢中でな。||勝った 相手には、|秘密の 話も なさる そうじゃ。') },
+      ? say1('家老', 'あの 文を 届けて くれたのは|そなたか。礼を 言う。')()
+      : say1('家老', '民の 声が 殿に 届けば|よいのじゃが……。')() },
+    { id: 'jochu', sprite: 'woman1', name: '女中', x: 12, y: 2, dir: 'left', talk: say1('女中', '殿は 黒豚の 汁が|お好きでね。') },
+    { id: 'samu2', sprite: 'man2', name: '侍', x: 5, y: 2, dir: 'right', talk: say1('侍', '殿は 伍流風に|夢中で おられる。') },
     { id: 'samu3', sprite: 'guard', name: '侍', x: 2, y: 6, dir: 'up', talk: say1('侍', 'ここは 武具の 間。|刀は 侍の 魂じゃ、触れるでないぞ。') },
   ],
   objects: [look(2, 0, ['掛け軸に 桜島の 絵。']), look(12, 0, ['掛け軸に 「一の太刀」と|太い 字で 書いて ある。']),
@@ -12161,7 +12149,7 @@ STORY.kagoshima_jo = {
 };
 async function satsumaTono() {
   const T = { name: '薩摩の殿' };
-  if (flag('majinOk')) { await say('大隅へは 兵を 出した。|もう 誰にも 「安泰」などとは|言わせぬ。', T); await say('魔人像は そちに 任せる。|裏の 洞窟の 兵には 話して ある。', T); return; }
+  if (flag('majinOk')) { await say(flag('majinGot') ? '「安泰」などとは、|もう 言わぬ。' : '魔人像は、裏の 洞窟じゃ。', T); return; }
   if (G.bag.chitegami) {
     await say('（信乃は お鈴の 手紙を|殿に 差し出した）');
     await say('なんじゃ、この 汚れた 文は。', T);
@@ -12169,31 +12157,30 @@ async function satsumaTono() {
     await say('…………。');
     await say('『とのさま　むらを　たすけて|ください。おっかあは　ぬまの|かえるに　たべられました』', { name: 'お鈴の 手紙' });
     await say('……これは 血か。', T);
-    await say('わしが 治める 限り 安泰と……|城の 窓から 見える ものだけ 見て、|わしは そう 言うて おったのか。', T);
+    await say('城の 窓から 見える ものだけ 見て、|わしは 安泰と|言うて おったのか。', T);
     removeItem('chitegami'); setFlag('majinOk');
     await say('者ども！ 大隅へ 兵を 出せ！|沼の 大蝦蟇を 一匹 残らず 討て！', T);
     SND.bgm(G.map.def.bgm);
-    await say('そちが 魔人像を 求めて おるとは|聞いて おる。|裏の 洞窟へ 入る ことを 許す。', T);
-    await say('この 文を 届けて くれた|礼じゃ。……かたじけない。', T);
+    await say('……よう 届けて くれた。', T);
+    await say('魔人像を 持って いくが よい。|裏の 洞窟じゃ。', T);
     return;
   }
   if (flag('majinQuest')) {
-    await say('魔人像なら 貸せぬぞ。|家宝を 動かすには、|それだけの わけが 要る。', T);
+    await say('魔人像は 貸せぬ。|家宝を 動かすには、|わけが 要る。', T);
     await say('（大隅村の 声を|殿に 届けられれば……）');
     if ((await ask('それとも もう 一番、|伍流風の 相手を するか？', ['受けて立つ', 'やめる'], T)) === 0) { const w = await tonoMatch(); await say(w ? 'ぬう、また 負けたわ！||……じゃが 楽しいのう。' : 'わっはっは！|今日は わしの 勝ちじゃ。', T); }
     return;
   }
   if (!flag('tonoSeen')) {
     await say('おお、旅の 者か。|よう まいった。', T);
-    await say('わしが 治めて おる 限り、|この 薩摩は 安泰じゃ！||わっはっは！', T);
-    await say('黒い 土の 妖怪？|城下の 門さえ 閉めて おれば|なんの 障りも ないわ。', T);
+    await say('城の 窓から 見る 限り、|薩摩は 安泰じゃ！||わっはっは！', T);
     await say('……ときに 旅の 者。||棒で 玉を 打つ 遊び、|伍流風を 知って おるか。', T);
     await say('家来どもは 皆 わざと 負ける。|つまらんで いかん。', T);
     setFlag('tonoSeen');
   }
-  if (flag('hokoraSeen')) { await say('ほう、沼の 祠とな。||……あれは 代々の 殿だけに|伝わる 話じゃ。', T); await say('ただでは 教えられぬな。||伍流風の 三番勝負で|わしに 勝ったら 教えてやろう。', T); }
-  else await say('三番勝負で わしに 勝ったら、|代々の 殿だけに 伝わる|沼の 話を 教えてやろう。', T);
-  if ((await ask('どうじゃ、受けるか？', ['受けて立つ', 'やめる'], T)) !== 0) { await say('なんじゃ、つまらん。||気が 向いたら また まいれ。', T); return; }
+  if (flag('hokoraSeen')) { await say('ほう、沼の 祠とな。||伍流風で わしに 勝ったら、|教えて やろう。', T); }
+  else await say('伍流風で わしに 勝ったら、|沼の 祠の 話を|教えて やろう。', T);
+  if ((await ask('三番勝負じゃ。|受けるか？', ['受けて立つ', 'やめる'], T)) !== 0) { await say('なんじゃ、つまらん。||気が 向いたら また まいれ。', T); return; }
   const win = await tonoMatch();
   if (win === null) { await say('なんじゃ、逃げるのか。||わしは いつでも 受けるぞ。', T); return; }
   if (!win) {
@@ -12202,12 +12189,10 @@ async function satsumaTono() {
     await say('次は 叛泥を ' + G.flags.tonoHd + '打 やろう。||そちの 打数から 引いて|数える、という ことじゃ。', T); return;
   }
   await say('参った！||わしに 手加減 せなんだのは、|そちが 初めてじゃ。', T);
-  await say('約束じゃ。教えて やろう。', T);
-  await say('大隅の 沼の 祠には、|蝦蟇の主と いう 大妖怪が|封じて ある。', T);
-  await say('封じて おったのは、|扉に はめた 魔人像。||じゃが 先々代が 珍しがって、|城の 裏の 洞窟へ 移した。', T);
-  await say('それから 沼に 蛙が 増えた|そうじゃが……||城の 窓から 見る 限り、|薩摩は 安泰よ！', T);
+    await say('大隅の 沼の 祠には、|蝦蟇の主と いう 大妖怪が|封じて ある。', T);
+  await say('祠の 扉は、魔人像を|はめると 開く。', T);
   setFlag('majinQuest'); Save.auto();
-  await say('像を 貸せ？　ならぬ！||家宝を 動かすには、|それだけの わけが 要る。', T);
+  await say('像を 貸せ？　ならぬ！|あれは 家宝じゃ。', T);
   await say('（大隅村の 人たちに|話を 聞いて みよう）');
 }
 /* 2026-12-23 船長「ゴルフで勝たないと情報くれない殿様のところ」：伍流風の 三番勝負（mini/goryufu.html の match=tono）。
@@ -12251,13 +12236,12 @@ STORY.jigendojo = {
 };
 async function dojoTalk() {
   const S = { name: '師範' };
-  if (flag('jigen')) { await say('道節どの、蜻蛉は 一つの 戦いに|三度までと 心得よ。||二の 太刀を 頼む 者に、|一の 太刀は 振れぬ。', S); return; }
+  if (flag('jigen')) { await say('道節どの、蜻蛉は 一つの 戦いに|三度までと 心得よ。', S); return; }
   const d = G.party.find(m => m.id === 'dosetsu');
   if (!d) {
     const r = (G.reserve || []).find(m => m.id === 'dosetsu');
     if (r) { await say('火を まとう 荒武者が|おるそうな。||その 者を 連れて まいれ。|立ち合うて みたい。', S); return; }
-    await say('ここは 示現流の 道場。|一の 太刀に 命を 懸ける 剣じゃ。', S);
-    await say('そなたの 剣は 筋が 良いが、|まっすぐ すぎる。||荒ぶる 気を 刃に 乗せる 者でなければ|示現流は 身に つかぬ。', S);
+        await say('荒ぶる 気を 刃に 乗せる|者で なければ、|示現流は 身に つかぬ。', S);
     return;
   }
   await say('ほう……そなた、火を まとう 剣を|使うな。||荒い が、迷いの ない 気じゃ。', S);
@@ -12282,13 +12266,13 @@ async function dojoTalk() {
   }
   G.party = keep; refreshFollowers();
   await say('……見事。', S);
-  await say('最後の 一撃、まさに 蜻蛉の|太刀筋で あった。||そなたに 示現流を 授けよう。', S);
+  await say('そなたに|示現流を 授けよう。', S);
   const sk0 = skillsOf(d);
   setFlag('jigen'); setCls(d, 2);
   SND.stopBgm(); await SND.jingle('item'); SND.bgm(G.map.def.bgm);
   await say('道節は 「' + MEMBERS.dosetsu.cls[2].name + '」に なった！');
   await learnWins(d, skillsOf(d).filter(s => !sk0.includes(s)));
-  await say('怒りが 満ちたら「土」の 型に|変化せよ。||蜻蛉は 一つの 戦いに|三度まで じゃ。', S);
+  await say('怒りが 満ちたら「土」の 型に|変化せよ。', S);
   d.hp = stat(d, 'hp'); d.mp = stat(d, 'mp');
   Save.auto();
 }
@@ -12299,7 +12283,7 @@ async function doshinOust() {
   const D = { name: '同心' };
   SND.sfx('bump');
   await say('こらっ！ そこの 者！', D);
-  await say('ここは 魔人像を 祀る 洞窟。|妖怪が 棲みついて おる ゆえ、|殿の お許しなき 者は 通せぬ！', D);
+  await say('殿の お許しなき 者は、|通せぬ！', D);
   await say('さあ、出た 出た！', D);
   await say('（同心に 背中を 押されて、|洞窟の 外へ 追い出された……）');
   await warp('world', WP.majin[0], WP.majin[1] + 1, 'down', { sfx: 'bump' });
@@ -12309,7 +12293,7 @@ STORY.majin_do = {
   npcs: [
     { id: 'doshin', sprite: 'doshin', name: '同心', x: 9, y: 10, dir: 'down', cond: () => !flag('majinOk'), talk: doshinOust },
     { id: 'doshin2', sprite: 'doshin', name: '同心', x: 8, y: 11, dir: 'right',   // 2026-12-02 通路の真ん中に立って奥へ行けなかった
-      cond: () => flag('majinOk'), talk: say1('同心', '殿の お許しは 聞いて おる。|お通り くだされ。||中は 妖怪の 巣じゃ。|お気を つけて。') },
+      cond: () => flag('majinOk'), talk: say1('同心', '中は 妖怪の 巣じゃ。|お気を つけて。') },
   ],
   triggers: [{ area: [1, 1, 18, 10], cond: () => !flag('majinOk'), run: doshinOust }],
   objects: [
@@ -12394,7 +12378,7 @@ async function kushiEvent() {
   // 巴：大隅の村を守っていることを一言足す
   const tb = W.npcs.find(n => n.id === 'tomoe');
   if (tb) { const t0 = tb.talk; tb.talk = async () => {
-    if (flag('met_tomoe') && !flag('tomoeOsumi')) { setFlag('tomoeOsumi'); await say('大隅の 沼の 奥に 村が ある。|城の 侍は 誰も 守りに 行かない。||だから あたしが 斬ってるのさ。', { name: '巴' }); return; }
+    if (flag('met_tomoe') && !flag('tomoeOsumi')) { setFlag('tomoeOsumi'); await say('大隅の 沼の 奥の 村を、|守って やって おくれ。', { name: '巴' }); return; }
     await t0();
   }; }
 })();
